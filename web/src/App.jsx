@@ -737,7 +737,7 @@ export default function App() {
               <Sparkles size={16} />
               <span>
                 <strong>Firmware Update Available (v{firmwareDiff.webVersion}):</strong>{' '}
-                {firmwareDiff.changedFiles.length} firmware file(s) on your MacroPad 3×3 differ from this build. Your profiles stay untouched.
+                Your MacroPad 3×3 is currently on v{firmwareDiff.deviceVersion}. Your profiles stay untouched.
               </span>
             </div>
             <div className="fw-update-banner-actions">

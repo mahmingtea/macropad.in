@@ -20,17 +20,7 @@ export function Header({
 
   const renderFwButton = () => {
     if (!isConnected) {
-      return (
-        <button
-          type="button"
-          className="ghost fw-pill"
-          onClick={onOpenFirmwareModal}
-          title="Firmware Manager & USB Drive Flash"
-        >
-          <Cpu size={14} />
-          <span>Firmware</span>
-        </button>
-      );
+      return null;
     }
 
     if (fwStatus === 'update_available') {
@@ -39,10 +29,10 @@ export function Header({
           type="button"
           className="fw-pill update-available"
           onClick={onOpenFirmwareModal}
-          title={`Firmware update v${firmwareDiff.webVersion} available (${firmwareDiff.changedFiles.length} file(s) changed)`}
+          title={`Firmware update v${firmwareDiff.webVersion} available`}
         >
           <ArrowUpCircle size={14} />
-          <span>Update ({firmwareDiff.changedFiles.length})</span>
+          <span>Update</span>
         </button>
       );
     }
@@ -67,10 +57,10 @@ export function Header({
           type="button"
           className="ghost fw-pill"
           onClick={onOpenFirmwareModal}
-          title="Older firmware without Web Serial OTA — click to install once via CIRCUITPY"
+          title="Device firmware does not support web updates yet"
         >
           <Cpu size={14} />
-          <span>Enable OTA</span>
+          <span>Firmware</span>
         </button>
       );
     }
@@ -80,7 +70,7 @@ export function Header({
         type="button"
         className="ghost fw-pill"
         onClick={onOpenFirmwareModal}
-        title="Check or manage device firmware"
+        title="Check device firmware updates"
       >
         <Cpu size={14} />
         <span>{isCheckingFirmware ? 'Checking FW...' : 'Firmware'}</span>

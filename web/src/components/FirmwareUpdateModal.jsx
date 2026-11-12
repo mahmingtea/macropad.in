@@ -4,13 +4,12 @@ import {
   CheckCircle2,
   ArrowUpCircle,
   RefreshCw,
-  HardDrive,
   AlertTriangle,
   Cpu,
   Usb,
   ShieldCheck,
 } from 'lucide-react';
-import { FIRMWARE_BUNDLE, flashViaCircuitPyDirectory } from '../utils/firmwareOta';
+import { FIRMWARE_BUNDLE } from '../utils/firmwareOta';
 
 export function FirmwareUpdateModal({
   isOpen,
@@ -25,9 +24,11 @@ export function FirmwareUpdateModal({
   const dialogRef = useRef(null);
   const [progress, setProgress] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
-  const [usbStatus, setUsbStatus] = useState(null);
 
-  const isBusy = progress?.phase === 'starting' || progress?.phase === 'uploading' || progress?.phase === 'writing' || progress?.phase === 'rebooting';
+  const isBusy =
+    progress?.phase === 'starting' ||
+    progress?.phase === 'uploading' ||
+    progress?.phase === 'rebooting';
   const hasRebooted = progress?.phase === 'rebooted';
 
   useEffect(() => {
@@ -53,7 +54,6 @@ export function FirmwareUpdateModal({
   const handleClose = () => {
     if (isBusy) return;
     setErrorMsg(null);
-    if (!isBusy && progress?.phase === 'done') setProgress(null);
     onClose();
   };
 
@@ -76,36 +76,11 @@ export function FirmwareUpdateModal({
   const handleInstallOtaClick = async () => {
     if (!firmwareDiff?.changedFiles?.length) return;
     setErrorMsg(null);
-    setUsbStatus(null);
     try {
       await onInstallOta(firmwareDiff.changedFiles, (p) => setProgress(p));
       setProgress({ phase: 'rebooted', percent: 100 });
     } catch (err) {
-      setErrorMsg(err.message || 'Firmware OTA update failed');
-      setProgress(null);
-    }
-  };
-
-  const handleUsbDriveFlash = async () => {
-    if (!('showDirectoryPicker' in window)) {
-      setErrorMsg('Your browser does not support File System Access (showDirectoryPicker). Please use Chrome or Edge, or run ./deploy.sh.');
-      return;
-    }
-    setErrorMsg(null);
-    setUsbStatus(null);
-    try {
-      const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
-      const filesToWrite =
-        firmwareDiff?.status === 'update_available' && firmwareDiff.changedFiles.length > 0
-          ? firmwareDiff.changedFiles
-          : FIRMWARE_BUNDLE.files;
-
-      await flashViaCircuitPyDirectory(dirHandle, filesToWrite, (p) => setProgress(p));
-      setUsbStatus(`Wrote ${filesToWrite.length} firmware file(s) to "${dirHandle.name}". CircuitPython will reload automatically (user profiles preserved).`);
-    } catch (err) {
-      if (err.name !== 'AbortError') {
-        setErrorMsg(err.message || 'Failed writing to CIRCUITPY drive');
-      }
+      setErrorMsg(err.message || 'Firmware update failed');
       setProgress(null);
     }
   };
@@ -135,9 +110,9 @@ export function FirmwareUpdateModal({
           <div className="fw-modal-title-group">
             <Cpu size={18} className="fw-modal-icon" />
             <div>
-              <h2 id="fw-modal-title" className="fw-modal-title">Firmware Update Center</h2>
+              <h2 id="fw-modal-title" className="fw-modal-title">Firmware Update</h2>
               <p className="fw-modal-subtitle">
-                Web bundle v{FIRMWARE_BUNDLE.version} &bull; Incremental CRC32 verification
+                Latest version: v{FIRMWARE_BUNDLE.version}
               </p>
             </div>
           </div>
@@ -153,13 +128,12 @@ export function FirmwareUpdateModal({
         </div>
 
         <div className="fw-modal-body">
-          {/* Status Summary Banner */}
           {hasRebooted ? (
             <div className="fw-status-box success">
               <CheckCircle2 size={18} />
               <div>
                 <strong>Firmware Updated! Device is rebooting...</strong>
-                <p>Wait ~2 seconds for USB enumeration, then reconnect to confirm everything is up to date.</p>
+                <p>Wait ~2 seconds for your MacroPad to restart, then reconnect to confirm.</p>
               </div>
             </div>
           ) : isUpToDate ? (
@@ -167,7 +141,7 @@ export function FirmwareUpdateModal({
               <ShieldCheck size={18} />
               <div>
                 <strong>Up to Date (v{firmwareDiff.deviceVersion})</strong>
-                <p>Every file on your MacroPad 3×3 matches the latest firmware CRC32 checksum. No flashing needed.</p>
+                <p>Your MacroPad 3×3 is already on the latest firmware. No update needed.</p>
               </div>
             </div>
           ) : hasUpdate ? (
@@ -176,7 +150,7 @@ export function FirmwareUpdateModal({
               <div>
                 <strong>Update Available: v{firmwareDiff.webVersion}</strong>
                 <p>
-                  Device reports v{firmwareDiff.deviceVersion}. Only the {firmwareDiff.changedFiles.length} modified file(s) below will be updated — your <code>profiles.json</code> is untouched.
+                  Installed: v{firmwareDiff.deviceVersion}. Click <strong>Install Update</strong> to update cleanly over USB — your profiles stay untouched.
                 </p>
               </div>
             </div>
@@ -184,9 +158,9 @@ export function FirmwareUpdateModal({
             <div className="fw-status-box info">
               <AlertTriangle size={18} />
               <div>
-                <strong>Pre-OTA Firmware Detected</strong>
+                <strong>Web Updater Not Yet Installed on Device</strong>
                 <p>
-                  Your device is running older firmware without Web Serial OTA support. Do a one-time install via USB Drive (<code>CIRCUITPY</code>) below to enable future one-click web updates.
+                  This MacroPad is running pre-OTA firmware. Deploy once via <code>./deploy.sh</code> in USB Edit Mode to enable future one-click web updates.
                 </p>
               </div>
             </div>
@@ -197,27 +171,25 @@ export function FirmwareUpdateModal({
                 <strong>{isConnected ? 'Checking device firmware...' : 'Device Not Connected'}</strong>
                 <p>
                   {isConnected
-                    ? 'Click Check Now if automatic inspection did not complete.'
-                    : 'Connect your MacroPad 3×3 via Web Serial to check for updates automatically, or install directly to a mounted CIRCUITPY drive below.'}
+                    ? 'Click Check Now if the automatic check did not complete.'
+                    : 'Connect your MacroPad 3×3 via Web Serial to check for firmware updates.'}
                 </p>
               </div>
             </div>
           )}
 
-          {/* Read-only Flash Notice */}
           {isConnected && firmwareDiff && firmwareDiff.writable === false && (
             <div className="fw-status-box warning">
               <AlertTriangle size={18} />
               <div>
                 <strong>Device Flash is Read-Only (USB Edit Mode)</strong>
                 <p>
-                  Your MacroPad booted with the <code>CIRCUITPY</code> drive mounted, which locks flash writes from Python. Either unplug &amp; replug normally (without holding the rotary knob) for Web Serial OTA, or use the <code>CIRCUITPY</code> Drive button below.
+                  Unplug and replug your MacroPad normally without holding the rotary knob, then reconnect to install updates from the web.
                 </p>
               </div>
             </div>
           )}
 
-          {/* Error & USB messages */}
           {errorMsg && (
             <div className="fw-status-box danger">
               <AlertTriangle size={18} />
@@ -228,24 +200,12 @@ export function FirmwareUpdateModal({
             </div>
           )}
 
-          {usbStatus && (
-            <div className="fw-status-box success">
-              <CheckCircle2 size={18} />
-              <div>
-                <strong>USB Drive Updated</strong>
-                <p>{usbStatus}</p>
-              </div>
-            </div>
-          )}
-
-          {/* Progress Bar */}
           {isBusy && progress && (
             <div className="fw-progress-card">
               <div className="fw-progress-meta">
                 <span>
-                  {progress.phase === 'starting' && 'Preparing RP2040 flash...'}
-                  {progress.phase === 'uploading' && `Updating ${progress.fileName} (${progress.fileIndex + 1}/${progress.totalFiles})`}
-                  {progress.phase === 'writing' && `Writing ${progress.fileName} (${progress.fileIndex + 1}/${progress.totalFiles})`}
+                  {progress.phase === 'starting' && 'Preparing update...'}
+                  {progress.phase === 'uploading' && 'Installing firmware update...'}
                   {progress.phase === 'rebooting' && 'Rebooting device...'}
                 </span>
                 <strong>{progress.percent ?? 0}%</strong>
@@ -253,57 +213,6 @@ export function FirmwareUpdateModal({
               <div className="fw-progress-track">
                 <div className="fw-progress-fill" style={{ width: `${progress.percent ?? 0}%` }} />
               </div>
-            </div>
-          )}
-
-          {/* Changed Files List */}
-          {hasUpdate && (
-            <div className="fw-file-list-wrap">
-              <div className="fw-file-list-header">
-                <span>Files to Update ({firmwareDiff.changedFiles.length})</span>
-                <span className="fw-muted-note">
-                  {firmwareDiff.unchangedFiles.length} unchanged skipped &bull; {Math.ceil(firmwareDiff.totalChangedBytes / 1024)} KB total
-                </span>
-              </div>
-              <ul className="fw-file-list">
-                {firmwareDiff.changedFiles.map((f) => (
-                  <li key={f.name} className="fw-file-row">
-                    <code>{f.name}</code>
-                    <div className="fw-file-meta">
-                      <span className={`fw-change-tag ${f.changeType}`}>
-                        {f.changeType === 'new' ? 'New' : 'Modified'}
-                      </span>
-                      <span className="fw-crc-pill" title={`Device: ${f.deviceCrc || 'missing'} -> Web: ${f.crc32}`}>
-                        {f.crc32}
-                      </span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Initial / USB Drive Fallback */}
-          {(!isUpToDate || !isConnected) && (
-            <div className="fw-usb-card">
-              <div className="fw-usb-info">
-                <HardDrive size={16} />
-                <div>
-                  <div className="fw-usb-title">USB Drive Fallback (CIRCUITPY)</div>
-                  <div className="fw-usb-desc">
-                    Hold rotary knob while plugging in USB to mount <code>CIRCUITPY</code>, then select that drive to copy firmware without touching <code>profiles.json</code> or <code>lib/</code>.
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="ghost"
-                onClick={handleUsbDriveFlash}
-                disabled={isBusy}
-              >
-                <HardDrive size={14} />
-                <span>Flash CIRCUITPY</span>
-              </button>
             </div>
           )}
         </div>
@@ -314,11 +223,14 @@ export function FirmwareUpdateModal({
               <button
                 type="button"
                 className="ghost"
-                onClick={onCheckFirmware}
+                onClick={() => {
+                  setErrorMsg(null);
+                  onCheckFirmware();
+                }}
                 disabled={isBusy || isCheckingFirmware}
               >
                 <RefreshCw size={14} className={isCheckingFirmware ? 'spin' : ''} />
-                <span>{isCheckingFirmware ? 'Checking...' : 'Check for Updates'}</span>
+                <span>{isCheckingFirmware ? 'Checking...' : 'Check Now'}</span>
               </button>
             )}
           </div>
@@ -329,13 +241,7 @@ export function FirmwareUpdateModal({
             </button>
 
             {hasRebooted && (
-              <button
-                type="button"
-                className="primary"
-                onClick={() => {
-                  onReconnect();
-                }}
-              >
+              <button type="button" className="primary" onClick={onReconnect}>
                 <Usb size={15} />
                 <span>Reconnect Device</span>
               </button>
@@ -350,9 +256,7 @@ export function FirmwareUpdateModal({
                 autofocus
               >
                 <ArrowUpCircle size={15} />
-                <span>
-                  {isBusy ? 'Updating...' : `Install Update (${firmwareDiff.changedFiles.length})`}
-                </span>
+                <span>{isBusy ? 'Updating...' : 'Install Update'}</span>
               </button>
             )}
           </div>

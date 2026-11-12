@@ -8,7 +8,7 @@ export const PRODUCT_CONFIG = {
   name: BASE_NAME,
   title: 'HMEHKHEP',
   tagline: 'macro studio',
-  pageTitle: `${BASE_NAME} — Macro Studio`,
+  pageTitle: 'HMEHKHEP — Macro Studio',
   connectTitle: `Connect ${BASE_NAME} via Web Serial`,
   connectedStatus: `${BASE_NAME} Active`,
   defaultExportPrefix: FILE_PREFIX,

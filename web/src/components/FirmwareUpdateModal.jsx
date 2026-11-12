@@ -10,6 +10,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { FIRMWARE_BUNDLE } from '../utils/firmwareOta';
+import { PRODUCT_CONFIG } from '../config/product';
 
 export function FirmwareUpdateModal({
   isOpen,
@@ -133,7 +134,7 @@ export function FirmwareUpdateModal({
               <CheckCircle2 size={18} />
               <div>
                 <strong>Firmware Updated! Device is rebooting...</strong>
-                <p>Wait ~2 seconds for your MacroPad to restart, then reconnect to confirm.</p>
+                <p>Wait ~2 seconds for your {PRODUCT_CONFIG.name} to restart, then reconnect to confirm.</p>
               </div>
             </div>
           ) : isUpToDate ? (
@@ -141,7 +142,7 @@ export function FirmwareUpdateModal({
               <ShieldCheck size={18} />
               <div>
                 <strong>Up to Date (v{firmwareDiff.deviceVersion})</strong>
-                <p>Your MacroPad 3×3 is already on the latest firmware. No update needed.</p>
+                <p>Your {PRODUCT_CONFIG.name} is already on the latest firmware. No update needed.</p>
               </div>
             </div>
           ) : hasUpdate ? (
@@ -160,7 +161,7 @@ export function FirmwareUpdateModal({
               <div>
                 <strong>Web Updater Not Yet Installed on Device</strong>
                 <p>
-                  This MacroPad is running pre-OTA firmware. Deploy once via <code>./deploy.sh</code> in USB Edit Mode to enable future one-click web updates.
+                  This {PRODUCT_CONFIG.name} is running pre-OTA firmware. Deploy once via <code>./deploy.sh</code> in USB Edit Mode to enable future one-click web updates.
                 </p>
               </div>
             </div>
@@ -172,7 +173,7 @@ export function FirmwareUpdateModal({
                 <p>
                   {isConnected
                     ? 'Click Check Now if the automatic check did not complete.'
-                    : 'Connect your MacroPad 3×3 via Web Serial to check for firmware updates.'}
+                    : `Connect your ${PRODUCT_CONFIG.name} via Web Serial to check for firmware updates.`}
                 </p>
               </div>
             </div>
@@ -184,7 +185,7 @@ export function FirmwareUpdateModal({
               <div>
                 <strong>Device Flash is Read-Only (USB Edit Mode)</strong>
                 <p>
-                  Unplug and replug your MacroPad normally without holding the rotary knob, then reconnect to install updates from the web.
+                  Unplug and replug your {PRODUCT_CONFIG.name} normally without holding the rotary knob, then reconnect to install updates from the web.
                 </p>
               </div>
             </div>

@@ -9,6 +9,7 @@ import { SerialConsole } from './components/SerialConsole';
 import { PcLibraryView } from './components/PcLibraryView';
 import { FirmwareUpdateModal } from './components/FirmwareUpdateModal';
 import { useWebSerial } from './hooks/useWebSerial';
+import { PRODUCT_CONFIG } from './config/product';
 import {
   getPcLibrary,
   savePcProfile,
@@ -201,6 +202,10 @@ export default function App() {
   };
 
   // Callback when profiles are received over USB Serial
+  useEffect(() => {
+    document.title = PRODUCT_CONFIG.pageTitle;
+  }, []);
+
   const handleProfilesFromDevice = useCallback((receivedConfig) => {
     const devOsMode = (receivedConfig.os_mode === 'mac' || receivedConfig.os_mode === 'win')
       ? receivedConfig.os_mode
@@ -225,7 +230,7 @@ export default function App() {
       setActiveProfileIdx(0);
     }
     setSelectedKeyIdx(0);
-    showToast(`Connected to MacroPad 3×3 Mini (${devOsMode === 'mac' ? 'macOS ' : 'Windows ⊞'})`);
+    showToast(`Connected to ${PRODUCT_CONFIG.name} (${devOsMode === 'mac' ? 'macOS ' : 'Windows ⊞'})`);
   }, []);
 
   const handleOsModeFromDevice = useCallback((mode) => {
@@ -504,7 +509,7 @@ export default function App() {
     };
     const ok = await syncProfiles(payload);
     if (ok) {
-      showToast('Saved profiles to 3×3 Mini NVRAM & Flash!');
+      showToast(`Saved profiles to ${PRODUCT_CONFIG.name} NVRAM & Flash!`);
     }
   };
 
@@ -520,9 +525,9 @@ export default function App() {
     const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(exportData, null, 2));
     const dlAnchor = document.createElement('a');
     dlAnchor.setAttribute('href', dataStr);
-    dlAnchor.setAttribute('download', 'macropad_3x3_profiles.json');
+    dlAnchor.setAttribute('download', `${PRODUCT_CONFIG.defaultExportPrefix}_profiles.json`);
     dlAnchor.click();
-    showToast('Downloaded macropad_3x3_profiles.json backup');
+    showToast(`Downloaded ${PRODUCT_CONFIG.defaultExportPrefix}_profiles.json backup`);
   };
 
   const handleSaveCurrentSlotToPc = (customName) => {
@@ -621,7 +626,7 @@ export default function App() {
     const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(pcLibrary, null, 2));
     const dlAnchor = document.createElement('a');
     dlAnchor.setAttribute('href', dataStr);
-    dlAnchor.setAttribute('download', 'macropad_3x3_library.json');
+    dlAnchor.setAttribute('download', `${PRODUCT_CONFIG.defaultExportPrefix}_library.json`);
     dlAnchor.click();
     showToast('Downloaded Local Library backup');
   };
@@ -737,7 +742,7 @@ export default function App() {
               <Sparkles size={16} />
               <span>
                 <strong>Firmware Update Available (v{firmwareDiff.webVersion}):</strong>{' '}
-                Your MacroPad 3×3 is currently on v{firmwareDiff.deviceVersion}. Your profiles stay untouched.
+                Your {PRODUCT_CONFIG.name} is currently on v{firmwareDiff.deviceVersion}. Your profiles stay untouched.
               </span>
             </div>
             <div className="fw-update-banner-actions">
@@ -873,7 +878,7 @@ export default function App() {
                   </div>
 
                   <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.4 }}>
-                    The 3×3 Mini indicates active states through two small lights directly under the Mode button:
+                    The {PRODUCT_CONFIG.name} indicates active states through two small lights directly under the Mode button:
                   </p>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>

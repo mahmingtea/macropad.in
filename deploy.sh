@@ -29,7 +29,10 @@ else
     exit 1
 fi
 
-echo "==> Deploying 3x3 Mini Firmware from $FW_DIR to $TARGET_DIR..."
+PRODUCT_NAME=$(sed -n 's/^PRODUCT_NAME[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$FW_DIR/version.py" 2>/dev/null)
+PRODUCT_NAME="${PRODUCT_NAME:-hmehkhep-mini}"
+
+echo "==> Deploying $PRODUCT_NAME Firmware from $FW_DIR to $TARGET_DIR..."
 
 # Copy Python scripts
 [ -f "$FW_DIR/boot.py" ] && cp "$FW_DIR/boot.py" "$TARGET_DIR/" || true
@@ -64,5 +67,5 @@ dot_clean "$TARGET_DIR" 2>/dev/null || true
 
 sync
 
-echo "==> 3x3 Mini Firmware successfully deployed to $TARGET_DIR!"
+echo "==> $PRODUCT_NAME Firmware successfully deployed to $TARGET_DIR!"
 echo "==> Done! RP2040-Zero will reload automatically."

@@ -112,5 +112,9 @@ keyboard.keymap = [profile["keymap"] for profile in PROFILES]
 # 10. Start KMK Engine
 # -----------------------------------------------------------------------------
 if __name__ == '__main__':
-    print("[MacroPad 3x3 Mini] Starting KMK Engine...")
+    try:
+        from version import PRODUCT_NAME
+        print(f"[{PRODUCT_NAME}] Starting KMK Engine...")
+    except ImportError:
+        print("[hmehkhep-mini] Starting KMK Engine...")
     keyboard.go()

@@ -16,11 +16,17 @@ import supervisor
 import usb_cdc
 import usb_hid
 
+try:
+    from version import PRODUCT_MANUFACTURER, PRODUCT_NAME
+except ImportError:
+    PRODUCT_MANUFACTURER = "hmehkhep"
+    PRODUCT_NAME = "hmehkhep-mini"
+
 # 1. Custom USB Identification
 try:
     supervisor.set_usb_identification(
-        manufacturer="MacroPad",
-        product="MacroPad 3x3 Mini",
+        manufacturer=PRODUCT_MANUFACTURER,
+        product=PRODUCT_NAME,
     )
 except Exception as e:
     print(f"[BOOT] USB identification note: {e}")

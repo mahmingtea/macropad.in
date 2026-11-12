@@ -1,5 +1,6 @@
 import React from 'react';
 import { Usb, PowerOff, Upload, Download, Radio, Sun, Moon, Cpu, ArrowUpCircle, CheckCircle2 } from 'lucide-react';
+import { PRODUCT_CONFIG } from '../config/product';
 
 export function Header({
   isConnected,
@@ -80,10 +81,10 @@ export function Header({
   return (
     <header className="app-header">
       <div className="brand-area">
-        <div className="brand-logo-badge">RP2040 // 3x3 MINI</div>
+        <div className="brand-logo-badge">{PRODUCT_CONFIG.badge}</div>
         <div>
-          <h1 className="brand-title">MacroPad 3×3 Studio</h1>
-          <p className="brand-subtitle">3×3 Mini Configurator &amp; Serial Control</p>
+          <h1 className="brand-title">{PRODUCT_CONFIG.title}</h1>
+          <p className="brand-subtitle">{PRODUCT_CONFIG.subtitle}</p>
         </div>
       </div>
 
@@ -108,7 +109,7 @@ export function Header({
 
         {/* Device Connection Actions */}
         {!isConnected ? (
-          <button className="primary" onClick={onConnect} title="Connect 3×3 Mini via Web Serial">
+          <button className="primary" onClick={onConnect} title={PRODUCT_CONFIG.connectTitle}>
             <Usb size={15} />
             <span>Connect Device</span>
           </button>

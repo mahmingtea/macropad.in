@@ -1,6 +1,7 @@
 import React, { useState, useId } from 'react';
 import { X } from 'lucide-react';
 import { RotaryKnob } from './RotaryKnob';
+import { PRODUCT_CONFIG } from '../config/product';
 
 function formatKeyDisplay(code, osMode = 'win') {
   if (!code || typeof code !== 'string') return '';
@@ -141,7 +142,7 @@ export function PhysicalDevice3x3({
           <div
             className={`usb-cable-connector ${isConnected ? 'connected' : ''}`}
             onClick={!isConnected ? onConnect : undefined}
-            title={isConnected ? 'USB-C Connected — 3×3 Mini Active' : 'USB-C Disconnected — Click to connect'}
+            title={isConnected ? `USB-C Connected — ${PRODUCT_CONFIG.connectedStatus}` : 'USB-C Disconnected — Click to connect'}
             style={{ cursor: !isConnected ? 'pointer' : 'default' }}
           >
             <span className={`usb-status-dot ${isConnected ? 'active' : ''}`} />
@@ -260,7 +261,7 @@ export function PhysicalDevice3x3({
 
         {/* Case Bottom Footnote Badge */}
         <div className="device-case-footer">
-          <span className="device-badge-text">MACROPAD 3×3 MINI</span>
+          <span className="device-badge-text">{PRODUCT_CONFIG.name.toUpperCase()}</span>
           <span
             className="device-badge-profile"
             style={{

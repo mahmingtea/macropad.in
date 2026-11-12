@@ -160,7 +160,8 @@ const VALID_NAMED_KEYS = [
   'BACKSPACE', 'BSPC', 'DELETE', 'DEL', 'INSERT', 'INS',
   'CAPS', 'CAPSLOCK', 'UP', 'DOWN', 'LEFT', 'RIGHT',
   'PAGEUP', 'PGUP', 'PAGEDOWN', 'PGDN', 'HOME', 'END',
-  'VOL+', 'VOL-', 'VOLD', 'VOLU', 'MUTE', 'PLAY', 'PAUSE', 'NEXT', 'PREV',
+  'VOL+', 'VOL-', 'VOLD', 'VOLU', 'MUTE', 'PLAY', 'PAUSE', 'NEXT', 'PREV', 'STOP',
+  'MPRV', 'MPLY', 'MNXT', 'MSTP',
   'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12',
   'F13', 'F14', 'F15', 'F16', 'F17', 'F18', 'F19', 'F20', 'F21', 'F22', 'F23', 'F24',
   'PRINT_SCREEN', 'PRINTSCREEN', 'PSCR', 'SCROLL_LOCK', 'PAUSE_BREAK', 'NUM_LOCK', 'NO'

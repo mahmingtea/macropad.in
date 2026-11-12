@@ -6,7 +6,7 @@ const FILE_PREFIX = BASE_NAME.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(
 // Central product branding configuration (inherits PRODUCT_NAME from firmware/version.py)
 export const PRODUCT_CONFIG = {
   name: BASE_NAME,
-  badge: `RP2040 // ${BASE_NAME.toUpperCase()}`,
+  badge: BASE_NAME.toUpperCase(),
   title: BASE_NAME,
   subtitle: `${BASE_NAME} Studio & Serial Control`,
   pageTitle: `${BASE_NAME} — Studio & RGB Configurator`,

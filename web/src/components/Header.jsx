@@ -115,7 +115,7 @@ export function Header({
           </button>
         ) : (
           <>
-            <button className="success" onClick={onSync} title="Write profiles to RP2040 flash / NVRAM">
+            <button className="success" onClick={onSync} title="Write profiles to device flash / NVRAM">
               <Upload size={15} />
               <span>Sync to Device</span>
             </button>

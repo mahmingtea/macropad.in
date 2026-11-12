@@ -35,6 +35,27 @@ class MacroPad3x3(KMKKeyboard):
         # connects to the row wire.
         self.diode_orientation = DiodeOrientation.COL2ROW
 
+        # High-rate matrix scanner (1000 Hz w/ debounce on CP >= 9.2, 500 Hz fallback)
+        try:
+            from kmk.scanners.keypad import MatrixScanner
+            try:
+                self.matrix = MatrixScanner(
+                    column_pins=self.col_pins,
+                    row_pins=self.row_pins,
+                    columns_to_anodes=self.diode_orientation,
+                    interval=0.001,
+                    debounce_threshold=5,
+                )
+            except TypeError:
+                self.matrix = MatrixScanner(
+                    column_pins=self.col_pins,
+                    row_pins=self.row_pins,
+                    columns_to_anodes=self.diode_orientation,
+                    interval=0.002,
+                )
+        except Exception as e:
+            print(f"[KB] Custom MatrixScanner fallback to KMK default: {e}")
+
         # ---------------------------------------------------------------------
         # Top-Left Dedicated Mode Switch Button
         # ---------------------------------------------------------------------

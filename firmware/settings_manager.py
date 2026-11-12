@@ -1,0 +1,291 @@
+"""
+Headless Settings and Profile State Manager for 3x3 Mini Macro-Pad.
+
+Features:
+- Dedicated Top-Left Mode Key (GP6):
+  - Standalone Tap (< 500ms): Cycles profiles (1 -> 2 -> ... -> N -> 1).
+  - Profile indicator LED #1 updates to matching profile color.
+- Top Key + Knob Click Combo:
+  - Toggles OS mode (Mac  ↔ Windows ⊞) in real-time.
+  - OS indicator LED #0 flashes white and updates to active OS color.
+- Standalone Knob Click (GP9):
+  - Executes active profile's encoder click action (e.g. Mute, Play/Pause, Enter).
+- Real-time Web Serial telemetry streaming for web app simulation.
+"""
+
+import sys
+import supervisor
+import digitalio
+from kmk.extensions import Extension
+from kmk.keys import KC
+from profiles import (
+    save_nvm_settings,
+    build_profile_keymaps,
+    translate_key_str,
+    parse_key,
+)
+
+COMBO_HOLD_WINDOW_MS = 600
+
+class HeadlessSettingsManager(Extension):
+    def __init__(
+        self,
+        profiles,
+        rgb_manager,
+        top_button_pin,
+        encoder_button_pin,
+        initial_os_mode="win",
+        initial_active_profile=0,
+    ):
+        self.profiles = profiles
+        self.rgb = rgb_manager
+        self.top_btn_pin = top_button_pin
+        self.knob_btn_pin = encoder_button_pin
+
+        self.os_mode = initial_os_mode  # "mac" or "win"
+        self.active_profile_idx = max(0, min(initial_active_profile, len(self.profiles) - 1)) if self.profiles else 0
+
+        # Hardware IO pins
+        self.top_io = None
+        self.knob_io = None
+
+        # Button state tracking
+        self.top_down = False
+        self.top_press_start = 0
+        self.combo_fired = False
+
+        self.knob_down = False
+        self.knob_press_start = 0
+
+        self.keyboard = None
+
+    def during_bootup(self, keyboard):
+        self.keyboard = keyboard
+
+        # Configure Top Mode Switch Button (GP6)
+        try:
+            self.top_io = digitalio.DigitalInOut(self.top_btn_pin)
+            self.top_io.direction = digitalio.Direction.INPUT
+            self.top_io.pull = digitalio.Pull.UP
+        except Exception as e:
+            print(f"[Settings] Error configuring top button pin GP6: {e}")
+
+        # Configure Rotary Encoder Button (GP9)
+        try:
+            self.knob_io = digitalio.DigitalInOut(self.knob_btn_pin)
+            self.knob_io.direction = digitalio.Direction.INPUT
+            self.knob_io.pull = digitalio.Pull.UP
+        except Exception as e:
+            print(f"[Settings] Error configuring knob button pin GP9: {e}")
+
+        # Restore active layer on KMK engine
+        if self.keyboard and self.active_profile_idx > 0:
+            try:
+                self.keyboard.active_layers = [self.active_profile_idx]
+            except Exception as e:
+                print(f"[Settings] Boot active layer note: {e}")
+
+        # Synchronize dual-RGB LEDs on boot
+        if self.rgb:
+            self.rgb.set_os_mode(self.os_mode)
+            cur_p = self.profiles[self.active_profile_idx] if self.profiles else {}
+            self.rgb.set_profile_color(cur_p.get("color", "#FF3366"), self.active_profile_idx)
+
+    def on_runtime_enable(self, sandbox):
+        return
+
+    def on_runtime_disable(self, sandbox):
+        return
+
+    def before_matrix_scan(self, sandbox):
+        now = supervisor.ticks_ms()
+
+        # Tick RGB animations (flash restores)
+        if self.rgb:
+            self.rgb.tick(now)
+
+        # ---------------------------------------------------------------------
+        # Non-Blocking Button & Combo Detection
+        # ---------------------------------------------------------------------
+        top_pressed = not self.top_io.value if self.top_io else False
+        knob_pressed = not self.knob_io.value if self.knob_io else False
+
+        # 1. Top Mode Button Transition
+        if top_pressed:
+            if not self.top_down:
+                self.top_down = True
+                self.top_press_start = now
+                self.combo_fired = False
+                try:
+                    sys.stdout.write("EV:TOP_BTN:DOWN\n")
+                except Exception:
+                    pass
+            else:
+                # Top button is held down: Check if Rotary Knob is pushed -> Combo!
+                if knob_pressed and not self.knob_down and not self.combo_fired:
+                    self.combo_fired = True
+                    self.knob_down = True
+                    self.on_os_toggle_combo()
+        else:
+            if self.top_down:
+                self.top_down = False
+                elapsed = now - self.top_press_start
+                try:
+                    sys.stdout.write("EV:TOP_BTN:UP\n")
+                except Exception:
+                    pass
+
+                # If combo did NOT fire and tap duration is < 500ms -> Cycle Profile!
+                if not self.combo_fired and elapsed < 500:
+                    self.cycle_profile()
+                self.combo_fired = False
+
+        # 2. Rotary Encoder Knob Button Transition (when NOT in combo)
+        if knob_pressed:
+            if not self.knob_down:
+                self.knob_down = True
+                self.knob_press_start = now
+
+                # If Top Button is held, combo was handled above.
+                # If Top Button is NOT held, this is a normal knob click.
+                if not self.top_down:
+                    self.trigger_knob_click()
+        else:
+            if self.knob_down:
+                self.knob_down = False
+
+        return sandbox
+
+    def after_matrix_scan(self, sandbox):
+        # Stream 3x3 matrix key events to Web Serial for real-time canvas animation
+        if sandbox.matrix_update:
+            key_num = sandbox.matrix_update.key_number
+            is_pressed = sandbox.matrix_update.pressed
+            try:
+                if is_pressed:
+                    sys.stdout.write(f"EV:K:P:{key_num}\n")
+                else:
+                    sys.stdout.write(f"EV:K:R:{key_num}\n")
+            except Exception:
+                pass
+        return sandbox
+
+    def before_hid_send(self, sandbox):
+        return sandbox
+
+    def after_hid_send(self, sandbox):
+        return sandbox
+
+    def on_os_toggle_combo(self):
+        """Toggle OS Mode between 'mac' and 'win'."""
+        new_mode = "win" if self.os_mode == "mac" else "mac"
+        self.set_os_mode(new_mode)
+        print(f"[Combo] OS Mode toggled to: {self.os_mode.upper()}")
+
+        # Flash LED #0 (OS indicator) white to confirm toggle
+        if self.rgb:
+            self.rgb.flash_feedback(0, (255, 255, 255), 250)
+
+        # Broadcast telemetry
+        try:
+            sys.stdout.write(f"EV:OS:{self.os_mode}\n")
+        except Exception:
+            pass
+
+    def cycle_profile(self):
+        """Cycle to the next profile slot."""
+        if not self.profiles:
+            return
+        next_idx = (self.active_profile_idx + 1) % len(self.profiles)
+        self.set_active_profile(next_idx)
+        print(f"[Profile] Cycled to slot {self.active_profile_idx + 1}: {self.profiles[self.active_profile_idx]['name']}")
+
+        # Flash LED #1 (Profile indicator) briefly
+        if self.rgb:
+            self.rgb.flash_feedback(1, (255, 255, 255), 200)
+
+        # Broadcast telemetry
+        try:
+            sys.stdout.write(f"EV:PROFILE:{self.active_profile_idx}\n")
+        except Exception:
+            pass
+
+    def set_active_profile(self, index):
+        """Activate a profile slot (0..N-1) and update KMK layer and RGB color."""
+        if not self.profiles:
+            return
+        self.active_profile_idx = max(0, min(int(index), len(self.profiles) - 1))
+
+        if self.keyboard:
+            try:
+                self.keyboard.active_layers = [self.active_profile_idx]
+            except Exception as e:
+                print(f"[Settings] Error setting active layer: {e}")
+
+        # Update Profile LED color
+        if self.rgb:
+            cur_p = self.profiles[self.active_profile_idx]
+            self.rgb.set_profile_color(cur_p.get("color", "#FF3366"), self.active_profile_idx)
+
+        # Save to hardware NVRAM
+        save_nvm_settings(self.os_mode, self.active_profile_idx)
+
+    def set_os_mode(self, new_mode):
+        """Switch OS mode ('mac' or 'win') and rebuild keymaps."""
+        self.os_mode = "mac" if str(new_mode).lower().startswith("m") else "win"
+
+        # Update OS LED color
+        if self.rgb:
+            self.rgb.set_os_mode(self.os_mode)
+
+        # Rebuild keymaps with new OS shortcuts
+        if self.keyboard and self.profiles:
+            try:
+                new_keymaps = build_profile_keymaps(self.profiles, self.os_mode)
+                self.keyboard.keymap = new_keymaps
+                self.keyboard.active_layers = [self.active_profile_idx]
+            except Exception as e:
+                print(f"[Settings] Keymap rebuild note: {e}")
+
+        # Save to hardware NVRAM
+        save_nvm_settings(self.os_mode, self.active_profile_idx)
+
+    def trigger_knob_click(self):
+        """Execute active profile's encoder click action."""
+        if not self.profiles:
+            return
+        cur_p = self.profiles[self.active_profile_idx]
+        encoder_keys = cur_p.get("encoder")
+        if encoder_keys and len(encoder_keys) >= 3:
+            click_key = encoder_keys[2]
+            if click_key and click_key != KC.NO and self.keyboard:
+                try:
+                    self.keyboard.tap_key(click_key)
+                except Exception as e:
+                    print(f"[Settings] Knob click execute note: {e}")
+        try:
+            sys.stdout.write("EV:KNOB:CLICK\n")
+        except Exception:
+            pass
+
+    def on_encoder_turn(self, direction):
+        """Execute active profile's encoder turn action (direction: -1 CCW, 1 CW)."""
+        if not self.profiles:
+            return
+        cur_p = self.profiles[self.active_profile_idx]
+        encoder_keys = cur_p.get("encoder")
+        if not encoder_keys or len(encoder_keys) < 2 or not self.keyboard:
+            return
+
+        target_key = encoder_keys[0] if direction < 0 else encoder_keys[1]
+        if target_key and target_key != KC.NO:
+            try:
+                self.keyboard.tap_key(target_key)
+            except Exception as e:
+                print(f"[Settings] Encoder turn execute note: {e}")
+
+        try:
+            dir_str = "CCW" if direction < 0 else "CW"
+            sys.stdout.write(f"EV:ENC:{dir_str}\n")
+        except Exception:
+            pass

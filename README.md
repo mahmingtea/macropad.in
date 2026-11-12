@@ -1,0 +1,87 @@
+# 3x3 Mini Macro-Pad (Dual-RGB, Headless) with RP2040-Zero
+
+A compact, display-free [KMK Firmware](http://kmkfw.io/) implementation for a 9-key (3×3) macropad using the **Waveshare RP2040-Zero**, a dedicated **Mode switch**, an **EC11 rotary encoder**, and **dual WS2812B indicator LEDs** visible through two casing holes directly beneath the Mode key — paired with a dedicated **React + Vite Web Studio**.
+
+---
+
+## 🌟 Features
+
+* **3×3 Mechanical Matrix (9 Keys) + Top Mode Switch:** Ultra-compact layout with 5 hardware profile slots stored cleanly in flash / NVRAM.
+* **Dual Indicator LEDs:**
+  * **OS Indicator (Left hole):** Lights white (`#FFFFFF`) on macOS or blue (`#0078D4`) on Windows (fully customizable via Web Studio).
+  * **Profile Indicator (Right hole):** Shows each profile's assigned color (Coral, Mint, Purple, Amber, Blue, or custom hex).
+* **Zero-Menu Combos:**
+  * **Tap Mode Key:** Cycles through active profiles `#1`–`#5`.
+  * **Hold Mode Key + Click Knob:** Toggles OS mode (`Mac  ↔ Win ⊞`) and automatically switches shortcuts (`CMD ↔ CTRL`).
+* **Web Studio Configurator ([`web/`](web/)):** Live browser configurator over **Web Serial API** (`navigator.serial`) featuring keystroke recording (for both keys and rotary knob directions/press), quick 2-color LED popover, local preset library, and live key/knob telemetry.
+* **Stealth Mode vs. Edit Mode:** Normal plug-in boots as a clean USB HID keyboard + Web Serial device; hold the rotary knob button while plugging in USB to mount `CIRCUITPY`.
+
+---
+
+## 📌 Hardware Pinout Quick Reference
+
+Full wiring diagrams are in [**`PINOUT.md`**](PINOUT.md).
+
+| Component | Pin Function | RP2040-Zero GPIO | Notes |
+|:---|:---|:---|:---|
+| **Matrix Rows** | Row 0 – Row 2 | `GP0`, `GP1`, `GP2` | Diode cathode (`COL2ROW`) |
+| **Matrix Cols** | Col 0 – Col 2 | `GP3`, `GP4`, `GP5` | Active HIGH scan |
+| **Mode Button** | Top-Left Switch | `GP6` | Active LOW with internal pull-up |
+| **Rotary Encoder** | A (CLK), B (DT), SW | `GP7`, `GP8`, `GP9` | SW active LOW (Hold at boot to mount `CIRCUITPY`) |
+| **Dual RGB LEDs** | 2× WS2812B DIN | `GP10` | LED 0 = OS, LED 1 = Active Profile |
+| **Onboard RGB** | Built-in NeoPixel | `GP16` | RP2040-Zero onboard LED |
+
+---
+
+## 🌐 React + Vite Web App (`web/`)
+
+### Running Locally
+```bash
+cd web
+npm install
+npm run dev
+# Opens at http://localhost:3000
+```
+
+### Deploying to Cloudflare Pages (Git Integration)
+Connect this repository to **Cloudflare Pages** with:
+* **Root directory:** `web`
+* **Build command:** `npm run build`
+* **Build output directory:** `dist`
+* **Build watch paths (Include):** `web/*`
+
+Or deploy manually via Wrangler:
+```bash
+cd web
+npm run build
+npx wrangler pages deploy dist --project-name macropad-3x3-studio
+```
+
+---
+
+## ⚙️ Firmware Setup & Deployment (`firmware/`)
+
+1. Flash CircuitPython onto your Waveshare RP2040-Zero.
+2. Hold the **rotary knob button (`GP9`)** while plugging in USB to mount `/Volumes/CIRCUITPY`.
+3. Download KMK & NeoPixel libraries into `firmware/lib/`:
+   ```bash
+   cd firmware && ./install_libs.sh
+   ```
+4. Deploy firmware from the repository root:
+   ```bash
+   ./deploy.sh
+   ```
+
+---
+
+## 📁 Repository Structure
+
+```text
+macropad-3x3/
+├── firmware/           # CircuitPython & KMK firmware (code.py, kb.py, rgb_manager.py, settings_manager.py, etc.)
+├── web/                # React 18 + Vite Web Studio (Web Serial, Knob Keystroke Recorder, Dual-LED Quick Picker)
+├── case3dfile/         # 3D-printable mini case STL files (base.stl, cover.stl, knob.stl)
+├── deploy.sh           # Root firmware deploy helper script
+├── PINOUT.md           # Hardware pinout & wiring diagram
+└── README.md           # Project documentation
+```

@@ -1,0 +1,30 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+.vite/
+.wrangler/
+
+# Environment Variables
+.env
+.env.*
+!.env.example
+
+# Python / CircuitPython Byte-compiled Files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Firmware Binaries (distribute via GitHub Releases if needed)
+*.uf2
+
+# macOS Metadata
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+
+# Editor & Logs
+.vscode/
+.idea/
+*.log
+npm-debug.log*

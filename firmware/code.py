@@ -1,0 +1,116 @@
+"""
+KMK Firmware runtime for 3x3 Mini Macro-Pad.
+Waveshare RP2040-Zero + 3x3 Switch Matrix + Dedicated Mode Key + Rotary Encoder + Dual-RGB Indicator LEDs.
+
+Features:
+- Headless, display-free ultra-compact design.
+- Dedicated Top-Left button for instant profile cycling.
+- Top Button + Knob Click combo for real-time OS mode switching (Mac  ↔ Win ⊞).
+- Dual WS2812B NeoPixel indicators:
+  - LED 0: Power & OS status (Customizable Mac vs. Win color).
+  - LED 1: Active Profile / Layer status (Customizable per profile).
+- Full Web Serial customizer support with live physical state reflection.
+"""
+
+from kb import MacroPad3x3
+from kmk.keys import KC
+from kmk.modules.layers import Layers
+from kmk.modules.encoder import EncoderHandler
+from kmk.modules.holdtap import HoldTap
+from kmk.modules.macros import Macros
+from kmk.extensions.media_keys import MediaKeys
+
+from rgb_manager import DualRgbManager
+from settings_manager import HeadlessSettingsManager
+from serial_manager import SerialManager
+
+# -----------------------------------------------------------------------------
+# 1. Hardware Abstraction
+# -----------------------------------------------------------------------------
+keyboard = MacroPad3x3()
+
+# -----------------------------------------------------------------------------
+# 2. MediaKeys Setup (Must be registered early so VOLU/VOLD/MUTE exist on KC)
+# -----------------------------------------------------------------------------
+media_keys = MediaKeys()
+keyboard.extensions.append(media_keys)
+
+# -----------------------------------------------------------------------------
+# 3. Load Saved State & Profiles
+# -----------------------------------------------------------------------------
+from profiles import PROFILES, macros, get_saved_os_mode, get_saved_active_profile
+saved_os_mode = get_saved_os_mode()
+saved_active_profile = get_saved_active_profile()
+
+# -----------------------------------------------------------------------------
+# 4. Dual WS2812B NeoPixel RGB Setup (GP10)
+# -----------------------------------------------------------------------------
+rgb = DualRgbManager(rgb_pin=keyboard.rgb_pin, brightness=0.35)
+
+# -----------------------------------------------------------------------------
+# 5. Extension & Module Setup
+# -----------------------------------------------------------------------------
+layers = Layers()
+holdtap = HoldTap()
+encoder_handler = EncoderHandler()
+if not macros:
+    macros = Macros()
+
+keyboard.modules.append(layers)
+keyboard.modules.append(holdtap)
+keyboard.modules.append(encoder_handler)
+keyboard.modules.append(macros)
+
+# -----------------------------------------------------------------------------
+# 6. Headless Settings Manager (Top Button, Knob Click, Combos, Profile Layers)
+# -----------------------------------------------------------------------------
+settings_manager = HeadlessSettingsManager(
+    profiles=PROFILES,
+    rgb_manager=rgb,
+    top_button_pin=keyboard.top_btn_pin,
+    encoder_button_pin=keyboard.encoder_btn,
+    initial_os_mode=saved_os_mode,
+    initial_active_profile=saved_active_profile,
+)
+keyboard.extensions.append(settings_manager)
+
+# -----------------------------------------------------------------------------
+# 7. Web Serial Communication Manager
+# -----------------------------------------------------------------------------
+serial_manager = SerialManager(
+    settings_manager=settings_manager,
+    rgb_manager=rgb,
+)
+keyboard.extensions.append(serial_manager)
+
+# -----------------------------------------------------------------------------
+# 8. Rotary Encoder Handler
+# -----------------------------------------------------------------------------
+# Pass None for button pin because settings_manager monitors GP9 for combos
+encoder_handler.pins = (
+    (keyboard.encoder_a, keyboard.encoder_b, None, False),
+)
+
+# Dummy maps to satisfy EncoderHandler internal structure
+encoder_handler.map = [
+    ((KC.NO, KC.NO, KC.NO),)
+] * len(PROFILES)
+
+# Route rotary motion through settings_manager
+def on_encoder_move(kb, encoder_id, state):
+    direction = state["direction"]  # -1 for CCW, 1 for CW
+    settings_manager.on_encoder_turn(direction)
+
+encoder_handler.on_move_do = on_encoder_move
+
+# -----------------------------------------------------------------------------
+# 9. Keymaps from Profiles (Each profile becomes a KMK layer)
+# -----------------------------------------------------------------------------
+keyboard.keymap = [profile["keymap"] for profile in PROFILES]
+
+# -----------------------------------------------------------------------------
+# 10. Start KMK Engine
+# -----------------------------------------------------------------------------
+if __name__ == '__main__':
+    print("[MacroPad 3x3 Mini] Starting KMK Engine...")
+    keyboard.go()

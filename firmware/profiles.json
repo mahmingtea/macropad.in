@@ -1,0 +1,92 @@
+{
+  "model": "3x3_mini",
+  "version": 1,
+  "max_profiles": 5,
+  "os_mode": "win",
+  "os_colors": {
+    "mac": "#FFFFFF",
+    "win": "#0078D4"
+  },
+  "profiles": [
+    {
+      "name": "Dev",
+      "color": "#FF3366",
+      "encoder_label": "System Volume",
+      "encoder": ["VOLD", "VOLU", "MUTE"],
+      "keymap": [
+        "CMD+C", "CMD+V", "CMD+Z",
+        "CMD+X", "CMD+S", "CMD+F",
+        "CMD+P", "CMD+SHIFT+P", "CMD+/"
+      ],
+      "key_labels": [
+        "Copy", "Paste", "Undo",
+        "Cut", "Save", "Find",
+        "Quick Open", "Palette", "Comment //"
+      ]
+    },
+    {
+      "name": "Numpad",
+      "color": "#00E676",
+      "encoder_label": "Math / Enter",
+      "encoder": ["-", "+", "ENTER"],
+      "keymap": [
+        "7", "8", "9",
+        "4", "5", "6",
+        "1", "2", "3"
+      ],
+      "key_labels": [
+        "7", "8", "9",
+        "4", "5", "6",
+        "1", "2", "3"
+      ]
+    },
+    {
+      "name": "Media",
+      "color": "#9D4EDD",
+      "encoder_label": "Master Vol",
+      "encoder": ["VOL-", "VOL+", "MUTE"],
+      "keymap": [
+        "MPRV", "MPLY", "MNXT",
+        "VOLU", "MUTE", "VOLD",
+        "CMD+SHIFT+A", "CMD+SHIFT+V", "SPACE"
+      ],
+      "key_labels": [
+        "Prev", "Play/Pause", "Next",
+        "Vol +", "Mute", "Vol -",
+        "Mic Toggle", "Cam Toggle", "Push2Talk"
+      ]
+    },
+    {
+      "name": "Timeline",
+      "color": "#FF9E00",
+      "encoder_label": "Jog / Scrub",
+      "encoder": ["LEFT", "RIGHT", "SPACE"],
+      "keymap": [
+        "I", "O", "CMD+K",
+        "V", "B", "CMD+Z",
+        "J", "K", "L"
+      ],
+      "key_labels": [
+        "Mark In", "Mark Out", "Razor Cut",
+        "Select (V)", "Blade (B)", "Undo",
+        "Shuttle Rev", "Pause (K)", "Shuttle Fwd"
+      ]
+    },
+    {
+      "name": "Gaming",
+      "color": "#00B4D8",
+      "encoder_label": "Game Vol",
+      "encoder": ["VOL-", "VOL+", "MUTE"],
+      "keymap": [
+        "CTRL+SHIFT+M", "CTRL+SHIFT+D", "ALT+Z",
+        "F1", "F2", "F3",
+        "WIN+G", "WIN+D", "ALT+TAB"
+      ],
+      "key_labels": [
+        "Discord Mute", "Discord Deafen", "Overlay",
+        "Quick Ping", "Quick Chat", "Scoreboard",
+        "Game Bar", "Show Desktop", "Alt+Tab"
+      ]
+    }
+  ]
+}

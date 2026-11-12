@@ -1,0 +1,989 @@
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Header } from './components/Header';
+import { ProfileTabs } from './components/ProfileTabs';
+import { PhysicalDevice3x3 } from './components/PhysicalDevice3x3';
+import { EncoderControls } from './components/EncoderControls';
+import { KeyEditor } from './components/KeyEditor';
+import { RgbSettingsModal } from './components/RgbSettingsModal';
+import { SerialConsole } from './components/SerialConsole';
+import { PcLibraryView } from './components/PcLibraryView';
+import { useWebSerial } from './hooks/useWebSerial';
+import {
+  getPcLibrary,
+  savePcProfile,
+  deletePcProfile,
+  duplicatePcProfile,
+  getDeviceDraft,
+  saveDeviceDraft,
+  generateId,
+  createDefaultConfig,
+  STORAGE_KEYS,
+  DEFAULT_PROFILE_COLORS,
+  DEFAULT_OS_COLORS,
+} from './utils/storage';
+import { Download, Upload as FileUpload, CheckCircle, AlertCircle, Sliders, RotateCw, Sparkles } from 'lucide-react';
+
+const MAX_PROFILES = 5;
+const TOTAL_KEYS = 9;
+
+function translateKeyStrForUi(keyStr, targetOs = 'mac') {
+  if (!keyStr || typeof keyStr !== 'string') return keyStr;
+  const s = keyStr.trim();
+  const upper = s.toUpperCase();
+
+  if (upper === 'VOLD' || upper === 'VOLUME_DOWN') return 'VOL-';
+  if (upper === 'VOLU' || upper === 'VOLUME_UP') return 'VOL+';
+  if (upper.startsWith('EMOJI(') || upper.startsWith('TEXT(') || upper.startsWith('MACRO(')) return s;
+
+  if (targetOs === 'mac') {
+    const macMap = {
+      'CTRL+C': 'CMD+C',
+      'CTRL+V': 'CMD+V',
+      'CTRL+X': 'CMD+X',
+      'CTRL+A': 'CMD+A',
+      'CTRL+Z': 'CMD+Z',
+      'CTRL+Y': 'CMD+SHIFT+Z',
+      'CTRL+S': 'CMD+S',
+      'CTRL+F': 'CMD+F',
+      'CTRL+P': 'CMD+P',
+      'CTRL+W': 'CMD+W',
+      'CTRL+/': 'CMD+/',
+      'CTRL+B': 'CMD+B',
+      'CTRL+SHIFT+P': 'CMD+SHIFT+P',
+      'ALT+TAB': 'CMD+TAB',
+      'WIN+.': 'CTRL+CMD+SPACE',
+      'CTRL+CMD+SPACE': 'CTRL+CMD+SPACE',
+      'EMOJI_PICKER': 'CTRL+CMD+SPACE',
+      'EMOJI': 'CTRL+CMD+SPACE',
+    };
+    if (macMap[upper]) return macMap[upper];
+    if (upper.startsWith('CTRL+') && !upper.startsWith('CTRL+`') && !upper.includes('CMD')) {
+      return 'CMD+' + s.slice(5);
+    }
+  } else if (targetOs === 'win') {
+    const winMap = {
+      'CMD+C': 'CTRL+C',
+      'CMD+V': 'CTRL+V',
+      'CMD+X': 'CTRL+X',
+      'CMD+A': 'CTRL+A',
+      'CMD+Z': 'CTRL+Z',
+      'CMD+SHIFT+Z': 'CTRL+Y',
+      'CMD+S': 'CTRL+S',
+      'CMD+F': 'CTRL+F',
+      'CMD+P': 'CTRL+P',
+      'CMD+W': 'CTRL+W',
+      'CMD+/': 'CTRL+/',
+      'CMD+B': 'CTRL+B',
+      'CMD+SHIFT+P': 'CTRL+SHIFT+P',
+      'CMD+TAB': 'ALT+TAB',
+      'CTRL+CMD+SPACE': 'WIN+.',
+      'WIN+.': 'WIN+.',
+      'EMOJI_PICKER': 'WIN+.',
+      'EMOJI': 'WIN+.',
+    };
+    if (winMap[upper]) return winMap[upper];
+    if (upper.startsWith('CMD+')) {
+      return 'CTRL+' + s.slice(4);
+    }
+  }
+  return s;
+}
+
+function sanitizeProfilesForDevice(rawProfiles) {
+  return (rawProfiles || []).map((prof, pIdx) => {
+    const rawKeymap = prof.keymap || [];
+    const keymap = rawKeymap.map((k) => {
+      if (!k || typeof k !== 'string' || !k.trim() || k.trim() === 'TEXT()' || k.trim() === 'MACRO()') {
+        return 'NO';
+      }
+      return k.trim();
+    });
+    while (keymap.length < TOTAL_KEYS) keymap.push('NO');
+
+    const rawLabels = prof.key_labels || [];
+    const labels = rawLabels.map((l, i) => {
+      if (!l || typeof l !== 'string' || !l.trim()) {
+        return `Key ${i + 1}`;
+      }
+      return l.trim();
+    });
+    while (labels.length < TOTAL_KEYS) labels.push(`Key ${labels.length + 1}`);
+
+    return {
+      ...prof,
+      color: prof.color || DEFAULT_PROFILE_COLORS[pIdx % DEFAULT_PROFILE_COLORS.length],
+      keymap: keymap.slice(0, TOTAL_KEYS),
+      key_labels: labels.slice(0, TOTAL_KEYS),
+    };
+  });
+}
+
+export default function App() {
+  // Theme State (Defaults to Light Mode)
+  const [theme, setTheme] = useState(() => {
+    const userToggled = localStorage.getItem('macropad_user_toggled_theme');
+    if (userToggled) {
+      return localStorage.getItem('macropad_theme') || 'light';
+    }
+    return 'light';
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('macropad_theme', theme);
+    const metaTag = document.querySelector('meta[name="color-scheme"]');
+    if (metaTag) {
+      metaTag.content = theme;
+    }
+  }, [theme]);
+
+  const toggleTheme = () => {
+    localStorage.setItem('macropad_user_toggled_theme', 'true');
+    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
+  // Profile Configuration State
+  const [osMode, setOsMode] = useState(() => {
+    return localStorage.getItem(STORAGE_KEYS.OS_MODE) || 'win';
+  });
+
+  const [config, setConfig] = useState(() => {
+    const draft = getDeviceDraft();
+    if (draft && draft.profiles && Array.isArray(draft.profiles) && draft.profiles.length > 0) {
+      return draft;
+    }
+    const initialOs = localStorage.getItem(STORAGE_KEYS.OS_MODE) || 'win';
+    return createDefaultConfig(initialOs);
+  });
+
+  // Indicator Light Settings Modal State
+  const [isRgbModalOpen, setIsRgbModalOpen] = useState(false);
+
+  // Dual-Tier View Mode: 'device' (5 slots) or 'pc_library' (unlimited local presets)
+  const [viewMode, setViewMode] = useState('device');
+  const [pcLibrary, setPcLibrary] = useState(() => getPcLibrary());
+
+  useEffect(() => {
+    if (viewMode === 'pc_library') {
+      setPcLibrary(getPcLibrary());
+    }
+  }, [viewMode]);
+
+  useEffect(() => {
+    const handleSync = () => setPcLibrary(getPcLibrary());
+    window.addEventListener('storage', handleSync);
+    window.addEventListener('macropad_library_updated', handleSync);
+    return () => {
+      window.removeEventListener('storage', handleSync);
+      window.removeEventListener('macropad_library_updated', handleSync);
+    };
+  }, []);
+
+  const [activeProfileIdx, setActiveProfileIdx] = useState(0);
+  const [selectedKeyIdx, setSelectedKeyIdx] = useState(0);
+  const [selectedTarget, setSelectedTarget] = useState('key'); // 'key', 'knob', 'rgb'
+  const [toast, setToast] = useState(null);
+
+  // Auto-save working draft
+  useEffect(() => {
+    saveDeviceDraft({
+      ...config,
+      model: '3x3_mini',
+      os_mode: osMode,
+      active_profile: activeProfileIdx,
+    });
+  }, [config, osMode, activeProfileIdx]);
+
+  const showToast = (message, isError = false) => {
+    setToast({ message, isError });
+    setTimeout(() => setToast(null), 3200);
+  };
+
+  // Callback when profiles are received over USB Serial
+  const handleProfilesFromDevice = useCallback((receivedConfig) => {
+    const devOsMode = (receivedConfig.os_mode === 'mac' || receivedConfig.os_mode === 'win')
+      ? receivedConfig.os_mode
+      : (localStorage.getItem(STORAGE_KEYS.OS_MODE) || 'win');
+
+    setOsMode(devOsMode);
+    localStorage.setItem(STORAGE_KEYS.OS_MODE, devOsMode);
+
+    if (receivedConfig.profiles && Array.isArray(receivedConfig.profiles)) {
+      receivedConfig.profiles = receivedConfig.profiles.map((p, idx) => ({
+        ...p,
+        color: p.color || DEFAULT_PROFILE_COLORS[idx % DEFAULT_PROFILE_COLORS.length],
+        keymap: (p.keymap || []).slice(0, TOTAL_KEYS).map(k => translateKeyStrForUi(k, devOsMode)),
+        encoder: (p.encoder || ['VOL-', 'VOL+', 'MUTE']).map(k => translateKeyStrForUi(k, devOsMode)),
+      }));
+    }
+
+    setConfig({ ...receivedConfig, model: '3x3_mini' });
+    if (typeof receivedConfig.active_profile === 'number') {
+      setActiveProfileIdx(Math.max(0, Math.min(receivedConfig.active_profile, (receivedConfig.profiles || []).length - 1)));
+    } else {
+      setActiveProfileIdx(0);
+    }
+    setSelectedKeyIdx(0);
+    showToast(`Connected to MacroPad 3×3 Mini (${devOsMode === 'mac' ? 'macOS ' : 'Windows ⊞'})`);
+  }, []);
+
+  const handleOsModeFromDevice = useCallback((mode) => {
+    if (mode === 'mac' || mode === 'win') {
+      setOsMode(mode);
+      localStorage.setItem(STORAGE_KEYS.OS_MODE, mode);
+      setConfig(prev => {
+        const nextProfiles = prev.profiles.map(p => ({
+          ...p,
+          keymap: (p.keymap || []).map(k => translateKeyStrForUi(k, mode)),
+          encoder: (p.encoder || ['VOL-', 'VOL+', 'MUTE']).map(k => translateKeyStrForUi(k, mode)),
+        }));
+        return { ...prev, os_mode: mode, profiles: nextProfiles };
+      });
+      showToast(`Device OS set to ${mode === 'mac' ? 'macOS ' : 'Windows ⊞'}`);
+    }
+  }, []);
+
+  // Live Physical Hardware Telemetry State
+  const [pressedKeys, setPressedKeys] = useState(new Set());
+  const [knobRotationDeg, setKnobRotationDeg] = useState(0);
+  const [isKnobTwisting, setIsKnobTwisting] = useState(null);
+  const [isKnobPressed, setIsKnobPressed] = useState(false);
+  const knobTwistTimeoutRef = useRef(null);
+  const knobClickTimeoutRef = useRef(null);
+
+  const handleDeviceEvent = useCallback((event) => {
+    if (event.type === 'key_press') {
+      const idx = event.keyIdx;
+      setPressedKeys((prev) => {
+        const next = new Set(prev);
+        next.add(idx);
+        return next;
+      });
+
+      const activeEl = document.activeElement;
+      const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
+      const isRecording = Boolean(document.querySelector('.record-keystroke-btn.recording, .record-inline-btn.recording, .macro-record-banner.recording'));
+      if (!isTyping && !isRecording && idx >= 0 && idx < TOTAL_KEYS) {
+        setSelectedKeyIdx(idx);
+        setSelectedTarget('key');
+      }
+
+      setTimeout(() => {
+        setPressedKeys((prev) => {
+          if (!prev.has(idx)) return prev;
+          const next = new Set(prev);
+          next.delete(idx);
+          return next;
+        });
+      }, 200);
+    } else if (event.type === 'key_release') {
+      const idx = event.keyIdx;
+      setPressedKeys((prev) => {
+        if (!prev.has(idx)) return prev;
+        const next = new Set(prev);
+        next.delete(idx);
+        return next;
+      });
+    } else if (event.type === 'knob_turn') {
+      const delta = event.direction === 'cw' ? 24 : -24;
+      setKnobRotationDeg((prev) => prev + delta);
+      setIsKnobTwisting(event.direction);
+      if (knobTwistTimeoutRef.current) clearTimeout(knobTwistTimeoutRef.current);
+      knobTwistTimeoutRef.current = setTimeout(() => {
+        setIsKnobTwisting(null);
+      }, 250);
+    } else if (event.type === 'knob_click') {
+      setIsKnobPressed(true);
+      if (knobClickTimeoutRef.current) clearTimeout(knobClickTimeoutRef.current);
+      knobClickTimeoutRef.current = setTimeout(() => {
+        setIsKnobPressed(false);
+      }, 200);
+    } else if (event.type === 'profile_switch') {
+      setActiveProfileIdx(event.profileIdx);
+    }
+  }, []);
+
+  const handleDeviceDisconnect = useCallback(() => {
+    showToast('Device unplugged (Disconnected)', true);
+    setPressedKeys(new Set());
+    setIsKnobTwisting(null);
+    setIsKnobPressed(false);
+  }, []);
+
+  // Web Serial Hook
+  const {
+    isConnected,
+    isSupported,
+    logs,
+    connect,
+    disconnect,
+    requestProfiles,
+    syncProfiles,
+    ping,
+    setActiveProfileOnDevice,
+    setOsModeOnDevice,
+    clearLogs,
+    send,
+  } = useWebSerial(handleProfilesFromDevice, handleOsModeFromDevice, handleDeviceEvent, handleDeviceDisconnect);
+
+  const handleChangeOsMode = (mode) => {
+    setOsMode(mode);
+    localStorage.setItem(STORAGE_KEYS.OS_MODE, mode);
+    if (isConnected) {
+      setOsModeOnDevice(mode);
+    }
+    setConfig(prev => {
+      const nextProfiles = prev.profiles.map(p => ({
+        ...p,
+        keymap: (p.keymap || []).map(k => translateKeyStrForUi(k, mode)),
+        encoder: (p.encoder || ['VOL-', 'VOL+', 'MUTE']).map(k => translateKeyStrForUi(k, mode)),
+      }));
+      return { ...prev, os_mode: mode, profiles: nextProfiles };
+    });
+    showToast(`OS Mode set to ${mode === 'mac' ? 'macOS  (CMD shortcuts)' : 'Windows ⊞ (CTRL shortcuts)'}`);
+  };
+
+  // Profile CRUD Actions
+  const handleSelectProfile = (idx) => {
+    setActiveProfileIdx(idx);
+    if (isConnected) {
+      setActiveProfileOnDevice(idx);
+    }
+  };
+
+  const handleCycleProfile = () => {
+    if (!config.profiles || config.profiles.length === 0) return;
+    const nextIdx = (activeProfileIdx + 1) % config.profiles.length;
+    handleSelectProfile(nextIdx);
+    showToast(`Cycled to ${config.profiles[nextIdx]?.name || ('Profile ' + (nextIdx + 1))}`);
+  };
+
+  const handleToggleOsMode = () => {
+    const nextMode = osMode === 'mac' ? 'win' : 'mac';
+    handleChangeOsMode(nextMode);
+  };
+
+  const handleAddProfile = () => {
+    if (config.profiles.length >= MAX_PROFILES) {
+      showToast(`Maximum ${MAX_PROFILES} profiles reached`, true);
+      return;
+    }
+    const newIdx = config.profiles.length + 1;
+    const newColor = DEFAULT_PROFILE_COLORS[(newIdx - 1) % DEFAULT_PROFILE_COLORS.length];
+    const newProfile = {
+      name: `Profile ${newIdx}`,
+      color: newColor,
+      icon: 'custom',
+      encoder_label: 'System Volume',
+      encoder: ['VOL-', 'VOL+', 'MUTE'],
+      keymap: new Array(TOTAL_KEYS).fill('NO'),
+      key_labels: Array.from({ length: TOTAL_KEYS }, (_, i) => `Key ${i + 1}`)
+    };
+
+    setConfig(prev => ({
+      ...prev,
+      profiles: [...prev.profiles, newProfile]
+    }));
+    setActiveProfileIdx(config.profiles.length);
+    showToast(`Created Profile ${newIdx}`);
+  };
+
+  const handleDuplicateProfile = () => {
+    if (config.profiles.length >= MAX_PROFILES) {
+      showToast(`Maximum ${MAX_PROFILES} profiles reached`, true);
+      return;
+    }
+    const current = config.profiles[activeProfileIdx];
+    const copy = JSON.parse(JSON.stringify(current));
+    copy.name = `${copy.name} Copy`.slice(0, 12);
+
+    setConfig(prev => ({
+      ...prev,
+      profiles: [...prev.profiles, copy]
+    }));
+    setActiveProfileIdx(config.profiles.length);
+    showToast(`Duplicated to ${copy.name}`);
+  };
+
+  const handleDeleteProfile = () => {
+    if (config.profiles.length <= 1) {
+      showToast('At least 1 default profile must remain.', true);
+      return;
+    }
+    const name = config.profiles[activeProfileIdx].name;
+    const updated = config.profiles.filter((_, i) => i !== activeProfileIdx);
+    setConfig(prev => ({ ...prev, profiles: updated }));
+    setActiveProfileIdx(prev => Math.max(0, prev - 1));
+    showToast(`Deleted ${name}`);
+  };
+
+  const handleUpdateProfileField = (field, value) => {
+    setConfig(prev => {
+      const nextProfiles = [...prev.profiles];
+      nextProfiles[activeProfileIdx] = {
+        ...nextProfiles[activeProfileIdx],
+        [field]: value
+      };
+      return { ...prev, profiles: nextProfiles };
+    });
+  };
+
+  const handleChangeOsColor = (modeKey, hex) => {
+    setConfig(prev => ({
+      ...prev,
+      os_colors: {
+        ...(prev.os_colors || DEFAULT_OS_COLORS),
+        [modeKey]: hex,
+      }
+    }));
+  };
+
+  const handleResetColors = () => {
+    setConfig(prev => ({
+      ...prev,
+      os_colors: { ...DEFAULT_OS_COLORS },
+      profiles: prev.profiles.map((p, i) => ({
+        ...p,
+        color: DEFAULT_PROFILE_COLORS[i % DEFAULT_PROFILE_COLORS.length]
+      }))
+    }));
+    showToast('Reset indicator colors to defaults');
+  };
+
+  const handleUpdateEncoder = (newEncoder) => {
+    setConfig(prev => {
+      const nextProfiles = [...prev.profiles];
+      nextProfiles[activeProfileIdx] = {
+        ...nextProfiles[activeProfileIdx],
+        encoder: newEncoder
+      };
+      return { ...prev, profiles: nextProfiles };
+    });
+  };
+
+  const handleUpdateKey = (newLabel, newCode) => {
+    setConfig(prev => {
+      const nextProfiles = [...prev.profiles];
+      const cur = { ...nextProfiles[activeProfileIdx] };
+      const nextKeymap = [...(cur.keymap || new Array(TOTAL_KEYS).fill(''))];
+      const nextLabels = [...(cur.key_labels || new Array(TOTAL_KEYS).fill(''))];
+
+      nextKeymap[selectedKeyIdx] = newCode !== undefined ? newCode : '';
+      nextLabels[selectedKeyIdx] = newLabel !== undefined ? newLabel : '';
+
+      cur.keymap = nextKeymap;
+      cur.key_labels = nextLabels;
+      nextProfiles[activeProfileIdx] = cur;
+
+      return { ...prev, profiles: nextProfiles };
+    });
+  };
+
+  const handleSyncToDevice = async () => {
+    if (!isConnected) {
+      showToast('Connect Device first to sync.', true);
+      return;
+    }
+    const sanitizedProfiles = sanitizeProfilesForDevice(config.profiles);
+    const payload = {
+      ...config,
+      model: '3x3_mini',
+      profiles: sanitizedProfiles,
+      os_mode: osMode,
+      os_colors: config.os_colors || DEFAULT_OS_COLORS,
+      active_profile: activeProfileIdx,
+    };
+    const ok = await syncProfiles(payload);
+    if (ok) {
+      showToast('Saved profiles to 3×3 Mini NVRAM & Flash!');
+    }
+  };
+
+  const handleExportJson = () => {
+    const exportData = {
+      ...config,
+      model: '3x3_mini',
+      profiles: sanitizeProfilesForDevice(config.profiles),
+      os_mode: osMode,
+      os_colors: config.os_colors || DEFAULT_OS_COLORS,
+      active_profile: activeProfileIdx,
+    };
+    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(exportData, null, 2));
+    const dlAnchor = document.createElement('a');
+    dlAnchor.setAttribute('href', dataStr);
+    dlAnchor.setAttribute('download', 'macropad_3x3_profiles.json');
+    dlAnchor.click();
+    showToast('Downloaded macropad_3x3_profiles.json backup');
+  };
+
+  const handleSaveCurrentSlotToPc = (customName) => {
+    const cur = config.profiles[activeProfileIdx];
+    if (!cur) return;
+    const toSave = {
+      ...cur,
+      id: generateId(),
+      name: (customName || cur.name || `#${activeProfileIdx + 1}`).trim().slice(0, 16),
+      os_mode: osMode,
+    };
+    const saved = savePcProfile(toSave);
+    if (saved) {
+      setPcLibrary(getPcLibrary());
+      showToast(`Saved "${saved.name}" to Local Library!`);
+    }
+  };
+
+  const handleSaveAllSlotsToPc = () => {
+    const profiles = config.profiles || [];
+    let count = 0;
+    profiles.forEach((p, idx) => {
+      savePcProfile({
+        ...p,
+        id: generateId(),
+        name: `${p.name || 'Profile'} #${idx + 1}`.slice(0, 16),
+        os_mode: osMode,
+      });
+      count++;
+    });
+    setPcLibrary(getPcLibrary());
+    showToast(`Saved all ${count} profiles to Local Library!`);
+  };
+
+  const handleLoadProfileToSlot = (pcProfile, targetSlotIdx) => {
+    const safeSlot = Math.max(0, Math.min(targetSlotIdx, MAX_PROFILES - 1));
+
+    setConfig((prev) => {
+      const next = [...prev.profiles];
+      while (next.length <= safeSlot) {
+        next.push({
+          name: `Profile ${next.length + 1}`,
+          color: DEFAULT_PROFILE_COLORS[next.length % DEFAULT_PROFILE_COLORS.length],
+          icon: 'work',
+          encoder_label: 'System Volume',
+          encoder: ['VOL-', 'VOL+', 'MUTE'],
+          keymap: new Array(TOTAL_KEYS).fill('NO'),
+          key_labels: Array.from({ length: TOTAL_KEYS }, (_, i) => `Key ${i + 1}`),
+        });
+      }
+
+      const rawKeymap = pcProfile.keymap || [];
+      const translatedKeymap = rawKeymap.map((k) => translateKeyStrForUi(k, osMode));
+      while (translatedKeymap.length < TOTAL_KEYS) translatedKeymap.push('NO');
+
+      const rawLabels = pcProfile.key_labels || [];
+      const cleanLabels = [...rawLabels];
+      while (cleanLabels.length < TOTAL_KEYS) cleanLabels.push(`Key ${cleanLabels.length + 1}`);
+
+      const translatedEncoder = (pcProfile.encoder || ['VOL-', 'VOL+', 'MUTE']).map((k) => translateKeyStrForUi(k, osMode));
+
+      next[safeSlot] = {
+        name: (pcProfile.name || `Profile ${safeSlot + 1}`).slice(0, 12),
+        color: pcProfile.color || DEFAULT_PROFILE_COLORS[safeSlot % DEFAULT_PROFILE_COLORS.length],
+        icon: pcProfile.icon || 'custom',
+        encoder_label: pcProfile.encoder_label || 'System Volume',
+        encoder: translatedEncoder,
+        keymap: translatedKeymap.slice(0, TOTAL_KEYS),
+        key_labels: cleanLabels.slice(0, TOTAL_KEYS),
+      };
+
+      return { ...prev, profiles: next };
+    });
+
+    setActiveProfileIdx(safeSlot);
+    setViewMode('device');
+    showToast(`Loaded "${pcProfile.name}" into #${safeSlot + 1}!`);
+  };
+
+  const handleDeletePcProfile = (id) => {
+    if (deletePcProfile(id)) {
+      setPcLibrary(getPcLibrary());
+      showToast('Deleted preset from Local Library');
+    }
+  };
+
+  const handleDuplicatePcProfile = (id) => {
+    const dup = duplicatePcProfile(id);
+    if (dup) {
+      setPcLibrary(getPcLibrary());
+      showToast(`Duplicated to "${dup.name}"`);
+    }
+  };
+
+  const handleExportLibraryJson = () => {
+    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(pcLibrary, null, 2));
+    const dlAnchor = document.createElement('a');
+    dlAnchor.setAttribute('href', dataStr);
+    dlAnchor.setAttribute('download', 'macropad_3x3_library.json');
+    dlAnchor.click();
+    showToast('Downloaded Local Library backup');
+  };
+
+  const handleImportLibraryJson = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const parsed = JSON.parse(event.target.result);
+        const list = Array.isArray(parsed) ? parsed : (parsed.profiles ? parsed.profiles : [parsed]);
+        let importedCount = 0;
+        list.forEach((item) => {
+          if (item && item.keymap) {
+            savePcProfile({
+              ...item,
+              id: generateId(),
+              name: item.name || 'Imported Preset',
+            });
+            importedCount++;
+          }
+        });
+        setPcLibrary(getPcLibrary());
+        showToast(`Imported ${importedCount} presets into Local Library!`);
+      } catch (err) {
+        showToast(`JSON Import Error: ${err.message}`, true);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleImportJson = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const parsed = JSON.parse(event.target.result);
+        if (parsed.profiles && Array.isArray(parsed.profiles)) {
+          parsed.profiles = parsed.profiles.slice(0, MAX_PROFILES);
+          if (parsed.os_mode === 'mac' || parsed.os_mode === 'win') {
+            setOsMode(parsed.os_mode);
+            localStorage.setItem(STORAGE_KEYS.OS_MODE, parsed.os_mode);
+          }
+          setConfig({ ...parsed, model: '3x3_mini' });
+          if (typeof parsed.active_profile === 'number') {
+            setActiveProfileIdx(Math.max(0, Math.min(parsed.active_profile, parsed.profiles.length - 1)));
+          } else {
+            setActiveProfileIdx(0);
+          }
+          setSelectedKeyIdx(0);
+          showToast(`Imported ${parsed.profiles.length} profiles from JSON!`);
+        } else {
+          showToast('Invalid JSON: missing profiles array', true);
+        }
+      } catch (err) {
+        showToast(`JSON parse error: ${err.message}`, true);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const currentProfile = config.profiles[activeProfileIdx] || {};
+  const currentKeyLabel =
+    currentProfile.key_labels && currentProfile.key_labels[selectedKeyIdx] !== undefined
+      ? currentProfile.key_labels[selectedKeyIdx]
+      : '';
+  const currentKeyCode =
+    currentProfile.keymap && currentProfile.keymap[selectedKeyIdx] !== undefined
+      ? currentProfile.keymap[selectedKeyIdx]
+      : '';
+
+  const handleSelectKey = (idx) => {
+    setSelectedKeyIdx(idx);
+    setSelectedTarget('key');
+  };
+
+  const handleSelectKnob = () => {
+    setSelectedTarget('knob');
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+      <Header
+        isConnected={isConnected}
+        theme={theme}
+        osMode={osMode}
+        onChangeOsMode={handleChangeOsMode}
+        onToggleTheme={toggleTheme}
+        onConnect={connect}
+        onDisconnect={disconnect}
+        onSync={handleSyncToDevice}
+        onReadFromDevice={requestProfiles}
+        onPing={ping}
+      />
+
+      <main className="workbench-container" style={{ flex: 1 }}>
+        {!isSupported && (
+          <div style={{ background: '#cf222e15', border: '1px solid #cf222e', borderRadius: '8px', padding: '12px 16px', color: 'var(--danger)', fontSize: '0.85rem' }}>
+            <strong>Browser Notice:</strong> The Web Serial API is currently supported in Chromium browsers (Chrome, Edge, Brave, Arc, Opera). In other browsers, you can still edit profiles and use <strong>Export</strong>.
+          </div>
+        )}
+
+        <ProfileTabs
+          profiles={config.profiles}
+          activeIdx={activeProfileIdx}
+          onSelectProfile={handleSelectProfile}
+          onAddProfile={handleAddProfile}
+          onDuplicateProfile={handleDuplicateProfile}
+          onDeleteProfile={handleDeleteProfile}
+          onUpdateProfileField={handleUpdateProfileField}
+          viewMode={viewMode}
+          onChangeViewMode={setViewMode}
+          pcLibraryCount={pcLibrary.length}
+          onSaveCurrentSlotToPc={() => handleSaveCurrentSlotToPc(currentProfile.name)}
+          onOpenRgbModal={() => setIsRgbModalOpen(true)}
+        />
+
+        {viewMode === 'pc_library' ? (
+          <PcLibraryView
+            pcLibrary={pcLibrary}
+            activeDeviceProfile={currentProfile}
+            activeSlotIdx={activeProfileIdx}
+            onSaveCurrentSlotToPc={handleSaveCurrentSlotToPc}
+            onSaveAllSlotsToPc={handleSaveAllSlotsToPc}
+            onLoadProfileToSlot={handleLoadProfileToSlot}
+            onDeletePcProfile={handleDeletePcProfile}
+            onDuplicatePcProfile={handleDuplicatePcProfile}
+            onImportLibrary={handleImportLibraryJson}
+            onExportLibrary={handleExportLibraryJson}
+          />
+        ) : (
+          <div className="studio-grid">
+            {/* Left Column: Physical 3x3 Mini Enclosure */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              <PhysicalDevice3x3
+                profile={currentProfile}
+                activeProfileIdx={activeProfileIdx}
+                totalProfiles={config.profiles.length}
+                selectedKeyIdx={selectedKeyIdx}
+                onSelectKey={handleSelectKey}
+                onSelectKnob={handleSelectKnob}
+                onTurnKnobCcw={handleSelectKnob}
+                onTurnKnobCw={handleSelectKnob}
+                onClickKnob={() => setSelectedTarget('knob')}
+                isKnobSelected={selectedTarget === 'knob'}
+                osMode={osMode}
+                osColors={config.os_colors || DEFAULT_OS_COLORS}
+                isConnected={isConnected}
+                onConnect={connect}
+                pressedKeys={pressedKeys}
+                knobRotationDeg={knobRotationDeg}
+                isKnobTwisting={isKnobTwisting}
+                isKnobPressed={isKnobPressed}
+                onCycleProfile={handleCycleProfile}
+                onToggleOsMode={handleToggleOsMode}
+                onChangeOsColor={handleChangeOsColor}
+                onChangeProfileColor={(c) => handleUpdateProfileField('color', c)}
+              />
+            </div>
+
+            {/* Right Column: Studio Inspector */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+              <div className="inspector-tab-row">
+                <button
+                  type="button"
+                  className={`inspector-tab-btn ${selectedTarget === 'key' ? 'active' : ''}`}
+                  onClick={() => setSelectedTarget('key')}
+                >
+                  <Sliders size={14} />
+                  <span>Key #{selectedKeyIdx + 1}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`inspector-tab-btn ${selectedTarget === 'knob' ? 'active' : ''}`}
+                  onClick={() => setSelectedTarget('knob')}
+                >
+                  <RotateCw size={14} />
+                  <span>Rotary Knob</span>
+                </button>
+                <button
+                  type="button"
+                  className={`inspector-tab-btn ${selectedTarget === 'rgb' ? 'active' : ''}`}
+                  onClick={() => setSelectedTarget('rgb')}
+                >
+                  <Sparkles size={14} />
+                  <span>Indicator Lights</span>
+                </button>
+              </div>
+
+              {selectedTarget === 'key' ? (
+                <KeyEditor
+                  key={`${activeProfileIdx}-${selectedKeyIdx}`}
+                  selectedKeyIdx={selectedKeyIdx}
+                  currentLabel={currentKeyLabel}
+                  currentCode={currentKeyCode}
+                  onChangeKey={handleUpdateKey}
+                  osMode={osMode}
+                />
+              ) : selectedTarget === 'knob' ? (
+                <EncoderControls
+                  encoder={currentProfile.encoder}
+                  encoderLabel={currentProfile.encoder_label}
+                  onChangeEncoder={handleUpdateEncoder}
+                  onChangeLabel={(lbl) => handleUpdateProfileField('encoder_label', lbl)}
+                  osMode={osMode}
+                />
+              ) : (
+                <div className="studio-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <Sparkles size={18} color="var(--accent)" />
+                      <h3 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 700 }}>Indicator Lights Settings</h3>
+                    </div>
+                    <button
+                      type="button"
+                      className="primary"
+                      onClick={() => setIsRgbModalOpen(true)}
+                      style={{ fontSize: '0.78rem', padding: '5px 10px' }}
+                    >
+                      Palette Dialog
+                    </button>
+                  </div>
+
+                  <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.4 }}>
+                    The 3×3 Mini indicates active states through two small lights directly under the Mode button:
+                  </p>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+                    {/* OS Indicator */}
+                    <div className="studio-card" style={{ padding: '14px', background: 'var(--bg-subtle)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                        <div
+                          style={{
+                            width: '14px',
+                            height: '14px',
+                            borderRadius: '50%',
+                            backgroundColor: osMode === 'mac' ? (config.os_colors?.mac || '#FFFFFF') : (config.os_colors?.win || '#0078D4'),
+                            boxShadow: `0 0 8px ${osMode === 'mac' ? (config.os_colors?.mac || '#FFFFFF') : (config.os_colors?.win || '#0078D4')}`,
+                            border: '1px solid var(--border-color)',
+                          }}
+                        />
+                        <span style={{ fontSize: '0.82rem', fontWeight: 700 }}>OS Indicator</span>
+                      </div>
+                      <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                        Active: <strong>{osMode === 'mac' ? ' macOS' : '⊞ Windows'}</strong>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
+                        <input
+                          type="color"
+                          aria-label={`${osMode === 'mac' ? 'macOS' : 'Windows'} indicator color`}
+                          value={
+                            /^#[0-9A-Fa-f]{6}$/.test(osMode === 'mac' ? (config.os_colors?.mac || '#FFFFFF') : (config.os_colors?.win || '#0078D4'))
+                              ? (osMode === 'mac' ? (config.os_colors?.mac || '#FFFFFF') : (config.os_colors?.win || '#0078D4'))
+                              : (osMode === 'mac' ? '#FFFFFF' : '#0078D4')
+                          }
+                          onChange={(e) => handleChangeOsColor(osMode, e.target.value.toUpperCase())}
+                          style={{ width: '28px', height: '28px', padding: '1px', borderRadius: '4px', cursor: 'pointer' }}
+                        />
+                        <span style={{ fontSize: '0.74rem', fontFamily: 'var(--font-mono)' }}>
+                          {osMode === 'mac' ? (config.os_colors?.mac || '#FFFFFF') : (config.os_colors?.win || '#0078D4')}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="ghost"
+                        onClick={handleToggleOsMode}
+                        style={{ fontSize: '0.76rem', padding: '4px 8px', width: '100%', justifyContent: 'center' }}
+                      >
+                        Toggle OS Mode (Combo Test)
+                      </button>
+                    </div>
+
+                    {/* Profile Indicator */}
+                    <div className="studio-card" style={{ padding: '14px', background: 'var(--bg-subtle)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                        <div
+                          style={{
+                            width: '14px',
+                            height: '14px',
+                            borderRadius: '50%',
+                            backgroundColor: currentProfile.color || '#FF3366',
+                            boxShadow: `0 0 8px ${currentProfile.color || '#FF3366'}`,
+                          }}
+                        />
+                        <span style={{ fontSize: '0.82rem', fontWeight: 700 }}>Profile Indicator</span>
+                      </div>
+                      <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                        Color: <strong>{currentProfile.color || '#FF3366'}</strong>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <input
+                          type="color"
+                          value={currentProfile.color || '#FF3366'}
+                          onChange={(e) => handleUpdateProfileField('color', e.target.value)}
+                          style={{ width: '28px', height: '28px', padding: '1px', borderRadius: '4px', cursor: 'pointer' }}
+                        />
+                        <span style={{ fontSize: '0.74rem', fontFamily: 'var(--font-mono)' }}>{currentProfile.color || '#FF3366'}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Offline File Backup Card */}
+              <div className="studio-card" style={{ padding: '14px 18px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>File Backup &amp; Migration</span>
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <label>
+                      <input type="file" accept=".json" onChange={handleImportJson} style={{ display: 'none' }} />
+                      <span role="button" className="ghost" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '5px 10px', fontSize: '0.78rem', border: '1px solid var(--border-color)', borderRadius: '6px', cursor: 'pointer' }}>
+                        <FileUpload size={13} />
+                        Import
+                      </span>
+                    </label>
+                    <button className="ghost" onClick={handleExportJson} style={{ fontSize: '0.78rem', padding: '5px 10px' }}>
+                      <Download size={13} />
+                      Export
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <SerialConsole
+          logs={logs}
+          onClear={clearLogs}
+          onSendCommand={send}
+          isConnected={isConnected}
+        />
+      </main>
+
+      <RgbSettingsModal
+        isOpen={isRgbModalOpen}
+        onClose={() => setIsRgbModalOpen(false)}
+        activeProfileName={currentProfile.name || `Profile ${activeProfileIdx + 1}`}
+        activeProfileColor={currentProfile.color || DEFAULT_PROFILE_COLORS[activeProfileIdx % DEFAULT_PROFILE_COLORS.length]}
+        onChangeProfileColor={(c) => handleUpdateProfileField('color', c)}
+        osMode={osMode}
+        osColors={config.os_colors || DEFAULT_OS_COLORS}
+        onChangeOsColor={handleChangeOsColor}
+        onResetColors={handleResetColors}
+      />
+
+      {toast && (
+        <div style={{
+          position: 'fixed',
+          bottom: '24px',
+          right: '24px',
+          backgroundColor: toast.isError ? 'var(--danger)' : 'var(--success)',
+          color: '#ffffff',
+          padding: '12px 18px',
+          borderRadius: '8px',
+          fontWeight: 600,
+          fontSize: '0.88rem',
+          boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          zIndex: 9999,
+        }}>
+          {toast.isError ? <AlertCircle size={16} /> : <CheckCircle size={16} />}
+          <span>{toast.message}</span>
+        </div>
+      )}
+    </div>
+  );
+}

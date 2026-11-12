@@ -1,0 +1,292 @@
+import React, { useEffect, useRef } from 'react';
+import { X, Sparkles, Check, RotateCcw } from 'lucide-react';
+
+const COLOR_PALETTE = [
+  '#FF3366', // Coral
+  '#FF5E7E', // Soft Pink
+  '#00E676', // Mint
+  '#10B981', // Emerald
+  '#38BDF8', // Cyan
+  '#0078D4', // Azure
+  '#9D4EDD', // Purple
+  '#8B5CF6', // Violet
+  '#FF9E00', // Amber
+  '#F59E0B', // Golden
+  '#EF4444', // Red
+  '#EC4899', // Fuchsia
+  '#FFFFFF', // White
+  '#14B8A6', // Teal
+];
+
+export function RgbSettingsModal({
+  isOpen,
+  onClose,
+  activeProfileName = 'Profile',
+  activeProfileColor = '#FF3366',
+  onChangeProfileColor,
+  osMode = 'win',
+  osColors = { mac: '#FFFFFF', win: '#0078D4' },
+  onChangeOsColor,
+  onResetColors,
+}) {
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (isOpen) {
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    } else {
+      if (dialog.open) {
+        dialog.close();
+      }
+    }
+  }, [isOpen]);
+
+  const handleClickBackdrop = (event) => {
+    const dialog = dialogRef.current;
+    if (!dialog || event.target !== dialog) return;
+
+    const rect = dialog.getBoundingClientRect();
+    const isInsideContent = (
+      rect.top <= event.clientY &&
+      event.clientY <= rect.top + rect.height &&
+      rect.left <= event.clientX &&
+      event.clientX <= rect.left + rect.width
+    );
+
+    if (!isInsideContent) {
+      onClose();
+    }
+  };
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="rgb-modal-dialog"
+      aria-labelledby="rgb-dialog-title"
+      closedby="any"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={handleClickBackdrop}
+    >
+      <div className="rgb-dialog-content">
+        {/* Header */}
+        <div className="modal-header">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Sparkles size={18} style={{ color: 'var(--accent)' }} />
+            <h2 id="rgb-dialog-title" className="modal-title">Indicator Light Colors</h2>
+          </div>
+          <button className="ghost icon-btn" onClick={onClose} aria-label="Close dialog" type="button">
+            <X size={16} />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="modal-body">
+          <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.4 }}>
+            Two small indicator lights directly under the Mode button show the active OS and Profile.
+            Customize their colors below.
+          </p>
+
+          {/* Visual Indicator Preview */}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '28px',
+              padding: '16px',
+              background: 'light-dark(#161b22, #0d1117)',
+              borderRadius: '12px',
+              border: '1px solid var(--border-color)',
+            }}
+          >
+            {/* OS Light Preview */}
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+              <div
+                style={{
+                  width: '26px',
+                  height: '26px',
+                  borderRadius: '50%',
+                  background: osMode === 'mac' ? osColors.mac : osColors.win,
+                  boxShadow: `0 0 14px ${osMode === 'mac' ? osColors.mac : osColors.win}, 0 0 28px ${osMode === 'mac' ? osColors.mac : osColors.win}88`,
+                  border: '2px solid rgba(255, 255, 255, 0.4)',
+                  transition: 'all 0.2s ease',
+                }}
+              />
+              <span style={{ fontSize: '0.72rem', color: '#8b949e', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
+                OS ({osMode.toUpperCase()})
+              </span>
+            </div>
+
+            <div style={{ width: '1px', height: '44px', background: '#30363d' }} />
+
+            {/* Profile Light Preview */}
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
+              <div
+                style={{
+                  width: '26px',
+                  height: '26px',
+                  borderRadius: '50%',
+                  background: activeProfileColor,
+                  boxShadow: `0 0 14px ${activeProfileColor}, 0 0 28px ${activeProfileColor}88`,
+                  border: '2px solid rgba(255, 255, 255, 0.4)',
+                  transition: 'all 0.2s ease',
+                }}
+              />
+              <span style={{ fontSize: '0.72rem', color: '#8b949e', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
+                Profile ({activeProfileName})
+              </span>
+            </div>
+          </div>
+
+          {/* Section 1: Active Profile Indicator Color */}
+          <div className="rgb-section">
+            <label className="form-label" style={{ marginBottom: '8px', display: 'flex', justifyContent: 'space-between' }}>
+              <span>Profile Light Color ({activeProfileName})</span>
+              <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>{activeProfileColor}</span>
+            </label>
+
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center' }}>
+              {COLOR_PALETTE.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => onChangeProfileColor(c)}
+                  style={{
+                    width: '32px',
+                    height: '32px',
+                    borderRadius: '8px',
+                    backgroundColor: c,
+                    border: c === activeProfileColor ? '2px solid #ffffff' : '1px solid rgba(0,0,0,0.2)',
+                    boxShadow: c === activeProfileColor ? `0 0 8px ${c}` : 'none',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    transition: 'transform 0.1s ease',
+                  }}
+                  title={c}
+                >
+                  {c === activeProfileColor && <Check size={14} color={c === '#FFFFFF' ? '#000' : '#fff'} />}
+                </button>
+              ))}
+
+              <input
+                type="color"
+                value={activeProfileColor}
+                onChange={(e) => onChangeProfileColor(e.target.value)}
+                style={{
+                  width: '34px',
+                  height: '34px',
+                  padding: '2px',
+                  borderRadius: '8px',
+                  border: '1px solid var(--border-color)',
+                  background: 'none',
+                  cursor: 'pointer',
+                }}
+                title="Custom Color Picker"
+              />
+            </div>
+          </div>
+
+          {/* Section 2: Operating System Mode Colors */}
+          <div className="rgb-section">
+            <label className="form-label" style={{ marginBottom: '8px' }}>
+              OS Indicator Color
+            </label>
+
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
+              {/* macOS Color */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>macOS  Mode</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <input
+                    type="color"
+                    value={osColors.mac || '#FFFFFF'}
+                    onChange={(e) => onChangeOsColor('mac', e.target.value)}
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      padding: '2px',
+                      borderRadius: '6px',
+                      border: '1px solid var(--border-color)',
+                      cursor: 'pointer',
+                    }}
+                  />
+                  <input
+                    type="text"
+                    value={osColors.mac || '#FFFFFF'}
+                    onChange={(e) => onChangeOsColor('mac', e.target.value)}
+                    maxLength={7}
+                    style={{
+                      fontSize: '0.8rem',
+                      fontFamily: 'var(--font-mono)',
+                      padding: '4px 8px',
+                      width: '90px',
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* Windows Color */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Windows ⊞ Mode</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <input
+                    type="color"
+                    value={osColors.win || '#0078D4'}
+                    onChange={(e) => onChangeOsColor('win', e.target.value)}
+                    style={{
+                      width: '32px',
+                      height: '32px',
+                      padding: '2px',
+                      borderRadius: '6px',
+                      border: '1px solid var(--border-color)',
+                      cursor: 'pointer',
+                    }}
+                  />
+                  <input
+                    type="text"
+                    value={osColors.win || '#0078D4'}
+                    onChange={(e) => onChangeOsColor('win', e.target.value)}
+                    maxLength={7}
+                    style={{
+                      fontSize: '0.8rem',
+                      fontFamily: 'var(--font-mono)',
+                      padding: '4px 8px',
+                      width: '90px',
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="modal-footer">
+          <button
+            type="button"
+            className="ghost"
+            onClick={onResetColors}
+            style={{ fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '5px' }}
+          >
+            <RotateCcw size={13} />
+            <span>Reset Defaults</span>
+          </button>
+
+          <button type="button" className="primary" onClick={onClose} autoFocus>
+            <span>Done</span>
+          </button>
+        </div>
+      </div>
+    </dialog>
+  );
+}

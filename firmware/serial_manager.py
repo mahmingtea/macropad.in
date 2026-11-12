@@ -1,0 +1,243 @@
+"""
+Serial Command Manager for 3x3 Mini Macro-Pad.
+Enables real-time Web Serial bidirectional communication with the web customizer:
+- PING -> PONG
+- GET_PROFILES -> Streams active JSON configuration (with model: '3x3_mini' and RGB colors)
+- SET_PROFILES <json> -> Updates profiles in flash/NVRAM and reloads layers live
+- GET_STATUS -> Returns active profile, model ('3x3_mini'), and device state
+- SET_ACTIVE <idx> -> Switches active profile remotely
+- SET_OS <mode> -> Switches OS mode remotely
+"""
+
+import sys
+import supervisor
+import json
+from kmk.extensions import Extension
+from profiles import (
+    load_profiles_json,
+    parse_key,
+    save_nvm_profiles,
+    save_nvm_settings,
+    build_profile_keymaps,
+    parse_profiles_list,
+    rgb_to_hex,
+)
+
+class SerialManager(Extension):
+    def __init__(self, settings_manager, rgb_manager):
+        self.settings = settings_manager
+        self.rgb = rgb_manager
+        self.keyboard = None
+        self.rx_buffer = ""
+        self.cached_profiles_data = None
+
+    def during_bootup(self, keyboard):
+        self.keyboard = keyboard
+
+    def on_runtime_enable(self, sandbox):
+        return
+
+    def on_runtime_disable(self, sandbox):
+        return
+
+    def before_matrix_scan(self, sandbox):
+        # Non-blocking check for incoming serial data from Web Serial
+        try:
+            available = supervisor.runtime.serial_bytes_available
+            while available > 0:
+                chunk = sys.stdin.read(min(available, 64))
+                if not chunk:
+                    break
+                self.rx_buffer += chunk
+                available = supervisor.runtime.serial_bytes_available
+
+            if "\n" in self.rx_buffer:
+                lines = self.rx_buffer.split("\n")
+                self.rx_buffer = lines[-1]
+                for line in lines[:-1]:
+                    cmd = line.strip()
+                    if cmd:
+                        self.handle_command(cmd)
+        except Exception:
+            pass
+
+        return sandbox
+
+    def after_matrix_scan(self, sandbox):
+        return sandbox
+
+    def before_hid_send(self, sandbox):
+        return sandbox
+
+    def after_hid_send(self, sandbox):
+        return sandbox
+
+    def handle_command(self, cmd_line):
+        """Process incoming Web Serial command."""
+        if cmd_line == "PING":
+            sys.stdout.write("PONG\n")
+            return
+
+        if cmd_line == "GET_PROFILES":
+            self.send_profiles_json()
+            return
+
+        if cmd_line.startswith("SET_PROFILES "):
+            json_payload = cmd_line[len("SET_PROFILES "):].strip()
+            self.apply_new_profiles(json_payload)
+            return
+
+        if cmd_line == "GET_STATUS":
+            status = {
+                "status": "ok",
+                "model": "3x3_mini",
+                "active_profile": self.settings.active_profile_idx,
+                "total_profiles": len(self.settings.profiles),
+                "os_mode": self.settings.os_mode,
+                "os_colors": {
+                    "mac": rgb_to_hex(*self.rgb.os_colors.get("mac", (255, 255, 255))) if self.rgb else "#FFFFFF",
+                    "win": rgb_to_hex(*self.rgb.os_colors.get("win", (0, 120, 212))) if self.rgb else "#0078D4",
+                }
+            }
+            sys.stdout.write("STATUS:" + json.dumps(status) + "\n")
+            return
+
+        if cmd_line == "GET_OS":
+            sys.stdout.write(f"OS:{self.settings.os_mode}\n")
+            return
+
+        if cmd_line.startswith("SET_OS "):
+            mode = cmd_line[len("SET_OS "):].strip().lower()
+            self.settings.set_os_mode(mode)
+            sys.stdout.write(f"OS_OK:{self.settings.os_mode}\n")
+            return
+
+        if cmd_line.startswith("SET_ACTIVE "):
+            try:
+                idx = int(cmd_line[len("SET_ACTIVE "):].strip())
+                self.settings.set_active_profile(idx)
+                sys.stdout.write("ACTIVE_OK\n")
+            except Exception as e:
+                sys.stdout.write(f"ACTIVE_ERR:{e}\n")
+            return
+
+        if cmd_line in ("CLEAR_NVM", "RESET_PROFILES"):
+            try:
+                from profiles import clear_nvm_profiles
+                clear_nvm_profiles()
+                self.cached_profiles_data = None
+                sys.stdout.write("CLEAR_OK\n")
+            except Exception as e:
+                sys.stdout.write(f"CLEAR_ERR:{e}\n")
+            return
+
+        sys.stdout.write("UNKNOWN_CMD\n")
+
+    def send_profiles_json(self):
+        """Send profiles JSON bracketed by markers for reliable web parsing."""
+        data = None
+        if self.cached_profiles_data and isinstance(self.cached_profiles_data, dict):
+            data = dict(self.cached_profiles_data)
+        else:
+            try:
+                from profiles import load_nvm_profiles
+                data = load_nvm_profiles()
+            except Exception:
+                pass
+
+        if not data:
+            try:
+                with open("/profiles.json", "r") as f:
+                    data = json.load(f)
+            except Exception:
+                pass
+
+        if not data or not isinstance(data, dict):
+            # Fallback serialize from live in-memory profiles
+            mac_col = rgb_to_hex(*self.rgb.os_colors.get("mac", (255, 255, 255))) if self.rgb else "#FFFFFF"
+            win_col = rgb_to_hex(*self.rgb.os_colors.get("win", (0, 120, 212))) if self.rgb else "#0078D4"
+            data = {
+                "model": "3x3_mini",
+                "version": 1,
+                "max_profiles": 5,
+                "os_mode": self.settings.os_mode,
+                "os_colors": {"mac": mac_col, "win": win_col},
+                "active_profile": self.settings.active_profile_idx,
+                "profiles": [
+                    {
+                        "name": p.get("name", f"Profile {i + 1}"),
+                        "color": p.get("color", "#FF3366"),
+                        "encoder_label": p.get("encoder_label", "System Volume"),
+                        "encoder": p.get("raw_encoder", ["VOLD", "VOLU", "MUTE"]),
+                        "keymap": p.get("raw_keymap", ["NO"] * 9),
+                        "key_labels": p.get("key_labels", [f"Key {j + 1}" for j in range(9)])
+                    }
+                    for i, p in enumerate(self.settings.profiles)
+                ]
+            }
+
+        data["model"] = "3x3_mini"
+        data["os_mode"] = self.settings.os_mode
+        data["active_profile"] = self.settings.active_profile_idx
+
+        # Ensure os_colors exists
+        if "os_colors" not in data or not isinstance(data["os_colors"], dict):
+            mac_col = rgb_to_hex(*self.rgb.os_colors.get("mac", (255, 255, 255))) if self.rgb else "#FFFFFF"
+            win_col = rgb_to_hex(*self.rgb.os_colors.get("win", (0, 120, 212))) if self.rgb else "#0078D4"
+            data["os_colors"] = {"mac": mac_col, "win": win_col}
+
+        json_out = json.dumps(data)
+        sys.stdout.write("JSON_START\n")
+        sys.stdout.write(json_out + "\n")
+        sys.stdout.write("JSON_END\n")
+        sys.stdout.write(f"OS:{self.settings.os_mode}\n")
+
+    def apply_new_profiles(self, json_payload):
+        """Parse incoming JSON profiles payload, apply to KMK layers and NVRAM."""
+        try:
+            data = json.loads(json_payload)
+            if not isinstance(data, dict) or "profiles" not in data:
+                sys.stdout.write("PROFILES_ERR:Invalid JSON structure\n")
+                return
+
+            new_os_mode = data.get("os_mode", self.settings.os_mode).lower()
+            if new_os_mode in ("mac", "win"):
+                self.settings.os_mode = new_os_mode
+
+            # Update OS colors if present
+            if self.rgb and "os_colors" in data and isinstance(data["os_colors"], dict):
+                mac_c = data["os_colors"].get("mac")
+                win_c = data["os_colors"].get("win")
+                self.rgb.set_custom_os_colors(mac_c, win_c)
+
+            # Parse new profiles
+            parsed = parse_profiles_list(data["profiles"], self.settings.os_mode)
+            if not parsed:
+                sys.stdout.write("PROFILES_ERR:Parsed profiles empty\n")
+                return
+
+            self.settings.profiles = parsed
+            new_keymaps = build_profile_keymaps(self.settings.profiles, self.settings.os_mode)
+
+            if self.keyboard:
+                self.keyboard.keymap = new_keymaps
+                safe_active = max(0, min(self.settings.active_profile_idx, len(self.settings.profiles) - 1))
+                self.settings.active_profile_idx = safe_active
+                self.keyboard.active_layers = [safe_active]
+
+            # Update RGB colors
+            if self.rgb:
+                self.rgb.set_os_mode(self.settings.os_mode)
+                cur_p = self.settings.profiles[self.settings.active_profile_idx]
+                self.rgb.set_profile_color(cur_p.get("color", "#FF3366"), self.settings.active_profile_idx)
+                self.rgb.flash_feedback(1, (255, 255, 255), 250)
+
+            # Persist to Hardware NVRAM
+            self.cached_profiles_data = data
+            save_nvm_profiles(data)
+            save_nvm_settings(self.settings.os_mode, self.settings.active_profile_idx)
+
+            sys.stdout.write("SET_OK\n")
+            sys.stdout.write("PROFILES_OK\n")
+        except Exception as e:
+            sys.stdout.write(f"PROFILES_ERR:{e}\n")

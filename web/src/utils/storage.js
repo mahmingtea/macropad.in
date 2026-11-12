@@ -1,0 +1,399 @@
+/**
+ * LocalStorage Persistence and Profile Library Management for MacroPad 3x3 Mini
+ */
+
+export const STORAGE_KEYS = {
+  PC_LIBRARY: 'macropad_3x3_pc_library',
+  DEVICE_DRAFT: 'macropad_3x3_device_draft',
+  OS_MODE: 'macropad_os_mode',
+  THEME: 'macropad_theme',
+};
+
+export const DEFAULT_PROFILE_COLORS = [
+  '#FF3366', // Slot 1: Neon Coral
+  '#00E676', // Slot 2: Neon Mint
+  '#9D4EDD', // Slot 3: Vibrant Purple
+  '#FF9E00', // Slot 4: Warm Amber
+  '#00B4D8', // Slot 5: Ocean Blue
+];
+
+export const DEFAULT_OS_COLORS = {
+  mac: '#FFFFFF', // Pure White
+  win: '#0078D4', // Windows Azure
+};
+
+// Generate unique ID for PC presets
+export function generateId() {
+  return 'pc3_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 6);
+}
+
+// -----------------------------------------------------------------------------
+// 3x3 Mini Starter Presets (9 Keys + Top Mode Key + Dual-RGB + Rotary Knob)
+// First 5 correspond to the default firmware slots in firmware_3x3/profiles.json
+// -----------------------------------------------------------------------------
+export const STARTER_PRESETS = [
+  {
+    id: 'starter_3x3_dev',
+    name: 'Dev',
+    color: '#FF3366',
+    icon: 'work',
+    encoder_label: 'System Volume',
+    encoder: ['VOLD', 'VOLU', 'MUTE'],
+    keymap: [
+      'CMD+C', 'CMD+V', 'CMD+Z',
+      'CMD+X', 'CMD+S', 'CMD+F',
+      'CMD+P', 'CMD+SHIFT+P', 'CMD+/'
+    ],
+    key_labels: [
+      'Copy', 'Paste', 'Undo',
+      'Cut', 'Save', 'Find',
+      'Quick Open', 'Palette', 'Comment //'
+    ],
+    os_mode: 'mac',
+    createdAt: Date.now() - 70000,
+    updatedAt: Date.now() - 70000,
+  },
+  {
+    id: 'starter_3x3_numpad',
+    name: 'Numpad',
+    color: '#00E676',
+    icon: 'numpad',
+    encoder_label: 'Math / Enter',
+    encoder: ['-', '+', 'ENTER'],
+    keymap: [
+      '7', '8', '9',
+      '4', '5', '6',
+      '1', '2', '3'
+    ],
+    key_labels: [
+      '7', '8', '9',
+      '4', '5', '6',
+      '1', '2', '3'
+    ],
+    os_mode: 'win',
+    createdAt: Date.now() - 60000,
+    updatedAt: Date.now() - 60000,
+  },
+  {
+    id: 'starter_3x3_media',
+    name: 'Media',
+    color: '#9D4EDD',
+    icon: 'work',
+    encoder_label: 'Master Volume',
+    encoder: ['VOL-', 'VOL+', 'MUTE'],
+    keymap: [
+      'MPRV', 'MPLY', 'MNXT',
+      'VOLU', 'MUTE', 'VOLD',
+      'CMD+SHIFT+A', 'CMD+SHIFT+V', 'SPACE'
+    ],
+    key_labels: [
+      'Prev', 'Play/Pause', 'Next',
+      'Vol +', 'Mute', 'Vol -',
+      'Mic Toggle', 'Cam Toggle', 'Push2Talk'
+    ],
+    os_mode: 'mac',
+    createdAt: Date.now() - 50000,
+    updatedAt: Date.now() - 50000,
+  },
+  {
+    id: 'starter_3x3_timeline',
+    name: 'Video Cut',
+    color: '#FF9E00',
+    icon: 'editing',
+    encoder_label: 'Jog / Scrub',
+    encoder: ['LEFT', 'RIGHT', 'SPACE'],
+    keymap: [
+      'I', 'O', 'CMD+K',
+      'V', 'B', 'CMD+Z',
+      'J', 'K', 'L'
+    ],
+    key_labels: [
+      'Mark In', 'Mark Out', 'Razor Cut',
+      'Select (V)', 'Blade (B)', 'Undo',
+      'Shuttle Rev', 'Pause (K)', 'Shuttle Fwd'
+    ],
+    os_mode: 'mac',
+    createdAt: Date.now() - 40000,
+    updatedAt: Date.now() - 40000,
+  },
+  {
+    id: 'starter_3x3_audio',
+    name: 'Audio DAW',
+    color: '#14B8A6',
+    icon: 'editing',
+    encoder_label: 'Master Vol',
+    encoder: ['VOL-', 'VOL+', 'SPACE'],
+    keymap: [
+      'R', 'SPACE', 'CMD+T',
+      'M', 'S', 'CMD+D',
+      'CMD+[', 'CMD+]', 'CMD+S'
+    ],
+    key_labels: [
+      'Record', 'Play/Pause', 'Trim Clip',
+      'Mute Track', 'Solo Track', 'Duplicate',
+      'Zoom Out', 'Zoom In', 'Save Mix'
+    ],
+    os_mode: 'mac',
+    createdAt: Date.now() - 30000,
+    updatedAt: Date.now() - 30000,
+  },
+  {
+    id: 'starter_3x3_streaming',
+    name: 'Streaming',
+    color: '#EC4899',
+    icon: 'streaming',
+    encoder_label: 'Broadcast Vol',
+    encoder: ['VOL-', 'VOL+', 'F13'],
+    keymap: [
+      'F13', 'F14', 'F15',
+      'CTRL+SHIFT+M', 'CTRL+SHIFT+D', 'F16',
+      'CTRL+F9', 'CTRL+F10', 'F17'
+    ],
+    key_labels: [
+      'Scene: Main', 'Scene: Chat', 'Scene: BRB',
+      'Mute Mic', 'Deafen Audio', 'Clip Replay',
+      'Go Live', 'Record', 'End Stream'
+    ],
+    os_mode: 'win',
+    createdAt: Date.now() - 20000,
+    updatedAt: Date.now() - 20000,
+  },
+  {
+    id: 'starter_3x3_gaming',
+    name: 'Gaming',
+    color: '#00B4D8',
+    icon: 'gaming',
+    encoder_label: 'Game Volume',
+    encoder: ['VOL-', 'VOL+', 'MUTE'],
+    keymap: [
+      'CTRL+SHIFT+M', 'CTRL+SHIFT+D', 'ALT+Z',
+      'F1', 'F2', 'F3',
+      'WIN+G', 'WIN+D', 'ALT+TAB'
+    ],
+    key_labels: [
+      'Discord Mute', 'Discord Deafen', 'Overlay',
+      'Quick Ping', 'Quick Chat', 'Scoreboard',
+      'Game Bar', 'Show Desktop', 'Alt+Tab'
+    ],
+    os_mode: 'win',
+    createdAt: Date.now() - 10000,
+    updatedAt: Date.now() - 10000,
+  },
+];
+
+/**
+ * Get all 3x3 profiles stored in PC LocalStorage.
+ * Seeds with starter presets (or migrates 3x3 items from legacy key if present).
+ */
+export function getPcLibrary() {
+  try {
+    let raw = localStorage.getItem(STORAGE_KEYS.PC_LIBRARY);
+    if (!raw) {
+      const legacyRaw = localStorage.getItem('macropad_pc_library');
+      if (legacyRaw) {
+        try {
+          const legacyParsed = JSON.parse(legacyRaw);
+          if (Array.isArray(legacyParsed)) {
+            const filtered = legacyParsed.filter(
+              (p) => p && (p.model === '3x3_mini' || (p.keymap && p.keymap.length === 9))
+            );
+            if (filtered.length > 0) {
+              localStorage.setItem(STORAGE_KEYS.PC_LIBRARY, JSON.stringify(filtered));
+              raw = JSON.stringify(filtered);
+            }
+          }
+        } catch (_) {}
+      }
+    }
+
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEYS.PC_LIBRARY, JSON.stringify(STARTER_PRESETS));
+      return STARTER_PRESETS;
+    }
+
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      let modified = false;
+      const existingIds = new Set(parsed.map((p) => p.id));
+      const missingStarters = STARTER_PRESETS.filter((p) => !existingIds.has(p.id));
+      let updated = parsed;
+      if (missingStarters.length > 0) {
+        updated = [...parsed, ...missingStarters];
+        modified = true;
+      }
+      // Clean legacy "3x3" / "3×3" suffixes from built-in starter presets
+      if (!localStorage.getItem('macropad_3x3_clean_names_lib_v1')) {
+        updated = updated.map((item) => {
+          if (item && typeof item.id === 'string' && item.id.startsWith('starter_3x3_')) {
+            const fresh = STARTER_PRESETS.find((s) => s.id === item.id);
+            if (fresh && item.name !== fresh.name && /3[×x]3|OBS/i.test(item.name || '')) {
+              modified = true;
+              return { ...item, name: fresh.name };
+            }
+          }
+          return item;
+        });
+        localStorage.setItem('macropad_3x3_clean_names_lib_v1', '1');
+      }
+      if (modified) {
+        localStorage.setItem(STORAGE_KEYS.PC_LIBRARY, JSON.stringify(updated));
+      }
+      return updated;
+    }
+    return [];
+  } catch (e) {
+    console.error('Failed to load 3x3 PC profile library from localStorage:', e);
+    return [];
+  }
+}
+
+export function savePcProfile(profile) {
+  try {
+    const library = getPcLibrary();
+    const now = Date.now();
+    const existingIdx = library.findIndex((p) => p.id === profile.id);
+
+    const sanitized = {
+      ...profile,
+      id: profile.id || generateId(),
+      name: (profile.name || 'Untitled Preset').trim().slice(0, 16),
+      updatedAt: now,
+    };
+
+    if (existingIdx >= 0) {
+      library[existingIdx] = { ...library[existingIdx], ...sanitized };
+    } else {
+      sanitized.createdAt = now;
+      library.unshift(sanitized);
+    }
+
+    localStorage.setItem(STORAGE_KEYS.PC_LIBRARY, JSON.stringify(library));
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('macropad_library_updated'));
+    }
+    return sanitized;
+  } catch (e) {
+    console.error('Failed to save 3x3 PC profile to localStorage:', e);
+    return null;
+  }
+}
+
+export function deletePcProfile(id) {
+  try {
+    const library = getPcLibrary().filter((p) => p.id !== id);
+    localStorage.setItem(STORAGE_KEYS.PC_LIBRARY, JSON.stringify(library));
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('macropad_library_updated'));
+    }
+    return true;
+  } catch (e) {
+    console.error('Failed to delete 3x3 PC profile from localStorage:', e);
+    return false;
+  }
+}
+
+export function duplicatePcProfile(id) {
+  try {
+    const library = getPcLibrary();
+    const target = library.find((p) => p.id === id);
+    if (!target) return null;
+
+    const copy = {
+      ...JSON.parse(JSON.stringify(target)),
+      id: generateId(),
+      name: `${target.name} Copy`.slice(0, 16),
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+    };
+
+    library.unshift(copy);
+    localStorage.setItem(STORAGE_KEYS.PC_LIBRARY, JSON.stringify(library));
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('macropad_library_updated'));
+    }
+    return copy;
+  } catch (e) {
+    console.error('Failed to duplicate 3x3 PC profile:', e);
+    return null;
+  }
+}
+
+export function getDeviceDraft() {
+  try {
+    const raw =
+      localStorage.getItem(STORAGE_KEYS.DEVICE_DRAFT) ||
+      localStorage.getItem('macropad_device_draft_3x3');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+      // One-time migration for previous Mac default (#38BDF8) -> White (#FFFFFF)
+      if (!localStorage.getItem('macropad_3x3_mac_white_v1')) {
+        if (parsed.os_colors && typeof parsed.os_colors.mac === 'string' && parsed.os_colors.mac.toUpperCase() === '#38BDF8') {
+          parsed.os_colors.mac = '#FFFFFF';
+          localStorage.setItem(STORAGE_KEYS.DEVICE_DRAFT, JSON.stringify(parsed));
+        }
+        localStorage.setItem('macropad_3x3_mac_white_v1', '1');
+      }
+      // One-time migration to strip "3x3" / "3×3" from default profile names
+      if (!localStorage.getItem('macropad_3x3_clean_names_v1')) {
+        let renamed = false;
+        parsed.profiles = parsed.profiles.map((p) => {
+          if (p && typeof p.name === 'string' && /\s*3[×x]3\s*/i.test(p.name)) {
+            renamed = true;
+            return { ...p, name: p.name.replace(/\s*3[×x]3\s*/gi, ' ').trim() };
+          }
+          return p;
+        });
+        if (renamed) {
+          localStorage.setItem(STORAGE_KEYS.DEVICE_DRAFT, JSON.stringify(parsed));
+        }
+        localStorage.setItem('macropad_3x3_clean_names_v1', '1');
+      }
+      return parsed;
+    }
+  } catch (e) {
+    console.warn('Failed to parse 3x3 device draft from localStorage:', e);
+  }
+  return null;
+}
+
+export function saveDeviceDraft(config) {
+  try {
+    if (!config || !config.profiles) return;
+    localStorage.setItem(STORAGE_KEYS.DEVICE_DRAFT, JSON.stringify(config));
+  } catch (e) {
+    console.warn('Failed to save 3x3 device draft to localStorage:', e);
+  }
+}
+
+// 5 default device profiles matching firmware_3x3 slots
+const DEFAULT_SLOT_IDS = [
+  'starter_3x3_dev',
+  'starter_3x3_numpad',
+  'starter_3x3_media',
+  'starter_3x3_timeline',
+  'starter_3x3_gaming',
+];
+
+export function createDefaultConfig(os = 'win') {
+  const defaultSlots = DEFAULT_SLOT_IDS
+    .map((id) => STARTER_PRESETS.find((p) => p.id === id))
+    .filter(Boolean);
+
+  return {
+    model: '3x3_mini',
+    version: 1,
+    max_profiles: 5,
+    os_mode: os,
+    os_colors: { ...DEFAULT_OS_COLORS },
+    profiles: defaultSlots.map((p) => ({
+      name: p.name.slice(0, 12),
+      color: p.color,
+      icon: p.icon,
+      encoder_label: p.encoder_label,
+      encoder: [...p.encoder],
+      keymap: [...p.keymap],
+      key_labels: [...p.key_labels],
+    })),
+  };
+}

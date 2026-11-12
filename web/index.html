@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Declare support for both light and dark themes -->
+    <meta name="color-scheme" content="light dark" />
+    <title>MacroPad 3×3 Mini — Studio &amp; RGB Configurator</title>
+    <!-- Inline FOUC prevention script (Defaults to Light Mode) -->
+    <script>
+      (function() {
+        var userToggled = localStorage.getItem('macropad_user_toggled_theme');
+        var savedTheme = userToggled ? localStorage.getItem('macropad_theme') : null;
+        var theme = savedTheme || 'light';
+        document.documentElement.dataset.theme = theme;
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.content = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

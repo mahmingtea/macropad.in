@@ -83,7 +83,6 @@ export function Header({
       <div className="brand-area">
         <div>
           <h1 className="brand-title">{PRODUCT_CONFIG.title}</h1>
-          <p className="brand-subtitle">{PRODUCT_CONFIG.tagline}</p>
         </div>
       </div>
 

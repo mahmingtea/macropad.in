@@ -1,5 +1,5 @@
 import React from 'react';
-import { Usb, PowerOff, Upload, Download, Radio, Sun, Moon } from 'lucide-react';
+import { Usb, PowerOff, Upload, Download, Radio, Sun, Moon, Cpu, ArrowUpCircle, CheckCircle2 } from 'lucide-react';
 
 export function Header({
   isConnected,
@@ -12,7 +12,81 @@ export function Header({
   onSync,
   onReadFromDevice,
   onPing,
+  firmwareDiff,
+  isCheckingFirmware,
+  onOpenFirmwareModal,
 }) {
+  const fwStatus = firmwareDiff?.status;
+
+  const renderFwButton = () => {
+    if (!isConnected) {
+      return (
+        <button
+          type="button"
+          className="ghost fw-pill"
+          onClick={onOpenFirmwareModal}
+          title="Firmware Manager & USB Drive Flash"
+        >
+          <Cpu size={14} />
+          <span>Firmware</span>
+        </button>
+      );
+    }
+
+    if (fwStatus === 'update_available') {
+      return (
+        <button
+          type="button"
+          className="fw-pill update-available"
+          onClick={onOpenFirmwareModal}
+          title={`Firmware update v${firmwareDiff.webVersion} available (${firmwareDiff.changedFiles.length} file(s) changed)`}
+        >
+          <ArrowUpCircle size={14} />
+          <span>Update ({firmwareDiff.changedFiles.length})</span>
+        </button>
+      );
+    }
+
+    if (fwStatus === 'up_to_date') {
+      return (
+        <button
+          type="button"
+          className="fw-pill up-to-date"
+          onClick={onOpenFirmwareModal}
+          title={`Firmware v${firmwareDiff.deviceVersion} is up to date`}
+        >
+          <CheckCircle2 size={14} />
+          <span>v{firmwareDiff.deviceVersion}</span>
+        </button>
+      );
+    }
+
+    if (fwStatus === 'legacy_unknown') {
+      return (
+        <button
+          type="button"
+          className="ghost fw-pill"
+          onClick={onOpenFirmwareModal}
+          title="Older firmware without Web Serial OTA — click to install once via CIRCUITPY"
+        >
+          <Cpu size={14} />
+          <span>Enable OTA</span>
+        </button>
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        className="ghost fw-pill"
+        onClick={onOpenFirmwareModal}
+        title="Check or manage device firmware"
+      >
+        <Cpu size={14} />
+        <span>{isCheckingFirmware ? 'Checking FW...' : 'Firmware'}</span>
+      </button>
+    );
+  };
   return (
     <header className="app-header">
       <div className="brand-area">
@@ -71,6 +145,9 @@ export function Header({
             </button>
           </>
         )}
+
+        {/* Firmware Version / Update Pill */}
+        {renderFwButton()}
 
         {/* Light / Dark Mode Toggle */}
         <button

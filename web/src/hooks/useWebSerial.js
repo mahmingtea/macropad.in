@@ -1,4 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { computeFirmwareDiff } from '../utils/firmwareOta';
+
+const OTA_CHUNK_B64_CHARS = 192; // Multiple of 4 chars -> exact 144 raw bytes per chunk
 
 export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent, onDisconnect) {
   const [isConnected, setIsConnected] = useState(false);
@@ -6,12 +9,17 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
   const [statusMessage, setStatusMessage] = useState('Disconnected');
   const [logs, setLogs] = useState([]);
   const [activePortInfo, setActivePortInfo] = useState(null);
+  const [firmwareDiff, setFirmwareDiff] = useState(null);
+  const [isCheckingFirmware, setIsCheckingFirmware] = useState(false);
 
   const portRef = useRef(null);
   const readerRef = useRef(null);
   const writerRef = useRef(null);
   const isReadingRef = useRef(false);
   const receivedFirstConfigRef = useRef(false);
+  const receivedFwInfoRef = useRef(false);
+  const pendingWaitersRef = useRef([]);
+  const otaBusyRef = useRef(false);
 
   const onDisconnectRef = useRef(onDisconnect);
   useEffect(() => {
@@ -30,13 +38,15 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
     setLogs((prev) => [...prev.slice(-150), { direction, text, time }]);
   }, []);
 
-  const send = useCallback(async (command) => {
+  const writeSerialCommand = useCallback(async (command, quiet = false) => {
     if (!writerRef.current) {
-      appendLog('ERR', 'Cannot send: Serial port not connected');
+      if (!quiet) appendLog('ERR', 'Cannot send: Serial port not connected');
       return false;
     }
     try {
-      appendLog('TX', command.length > 80 ? command.slice(0, 80) + '...' : command);
+      if (!quiet) {
+        appendLog('TX', command.length > 80 ? command.slice(0, 80) + '...' : command);
+      }
       const fullCmd = command.endsWith('\n') ? command : (command + '\n');
 
       if (fullCmd.length > 64) {
@@ -44,7 +54,7 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
         for (let i = 0; i < fullCmd.length; i += chunkSize) {
           const slice = fullCmd.slice(i, i + chunkSize);
           await writerRef.current.write(slice);
-          await new Promise((resolve) => setTimeout(resolve, 8));
+          await new Promise((resolve) => setTimeout(resolve, quiet ? 6 : 8));
         }
       } else {
         await writerRef.current.write(fullCmd);
@@ -56,9 +66,40 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
     }
   }, [appendLog]);
 
+  const send = useCallback((command) => writeSerialCommand(command, false), [writeSerialCommand]);
+
+  const sendAndWait = useCallback(async (command, matcher, { timeoutMs = 4000, quiet = false } = {}) => {
+    if (!writerRef.current) {
+      throw new Error('Serial port not connected');
+    }
+    let waiterObj;
+    const responsePromise = new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        pendingWaitersRef.current = pendingWaitersRef.current.filter((w) => w !== waiterObj);
+        reject(new Error(`Command timeout waiting for response to ${command.split(' ')[0]}`));
+      }, timeoutMs);
+      waiterObj = { matcher, resolve, reject, timer };
+      pendingWaitersRef.current.push(waiterObj);
+    });
+
+    const ok = await writeSerialCommand(command, quiet);
+    if (!ok) {
+      clearTimeout(waiterObj.timer);
+      pendingWaitersRef.current = pendingWaitersRef.current.filter((w) => w !== waiterObj);
+      throw new Error('Failed to write command to serial port');
+    }
+    return responsePromise;
+  }, [writeSerialCommand]);
+
   const disconnect = useCallback(async () => {
     const wasConnected = isConnected || isReadingRef.current || Boolean(portRef.current);
     isReadingRef.current = false;
+    otaBusyRef.current = false;
+    const waiters = pendingWaitersRef.current.splice(0);
+    for (const w of waiters) {
+      clearTimeout(w.timer);
+      w.reject(new Error('Device disconnected'));
+    }
     try {
       if (readerRef.current) {
         try {
@@ -83,6 +124,8 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
     } finally {
       setIsConnected(false);
       setActivePortInfo(null);
+      setFirmwareDiff(null);
+      setIsCheckingFirmware(false);
       setStatusMessage('Disconnected');
       appendLog('SYS', 'Serial connection closed');
       if (wasConnected && onDisconnectRef.current) {
@@ -115,6 +158,8 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
 
     try {
       receivedFirstConfigRef.current = false;
+      receivedFwInfoRef.current = false;
+      setFirmwareDiff(null);
       setStatusMessage('Requesting USB Serial device...');
       appendLog('SYS', 'Requesting serial port picker...');
       const port = await navigator.serial.requestPort({});
@@ -206,7 +251,9 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                   continue;
                 }
 
-                appendLog('RX', trimmed.length > 80 ? trimmed.slice(0, 80) + '...' : trimmed);
+                if (!(otaBusyRef.current && trimmed === 'OTA_DATA_OK')) {
+                  appendLog('RX', trimmed.length > 80 ? trimmed.slice(0, 80) + '...' : trimmed);
+                }
 
                 if (trimmed === 'JSON_START') {
                   isBufferingJson = true;
@@ -229,6 +276,10 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                     appendLog('ERR', `Failed to parse received profiles JSON: ${e.message}`);
                   }
                   jsonBuffer = '';
+                  if (!receivedFwInfoRef.current && writerRef.current) {
+                    setIsCheckingFirmware(true);
+                    writeSerialCommand('GET_FW_INFO', false).catch(() => {});
+                  }
                   continue;
                 }
 
@@ -237,7 +288,37 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                   continue;
                 }
 
-                if (trimmed === 'PONG') {
+                // Resolve waiting command promise if matched
+                if (pendingWaitersRef.current.length > 0) {
+                  const idx = pendingWaitersRef.current.findIndex((w) => w.matcher(trimmed));
+                  if (idx !== -1) {
+                    const [waiter] = pendingWaitersRef.current.splice(idx, 1);
+                    clearTimeout(waiter.timer);
+                    waiter.resolve(trimmed);
+                  }
+                }
+
+                if (trimmed.startsWith('FW_INFO:')) {
+                  receivedFwInfoRef.current = true;
+                  setIsCheckingFirmware(false);
+                  try {
+                    const fwParsed = JSON.parse(trimmed.slice(8));
+                    const diff = computeFirmwareDiff(fwParsed);
+                    setFirmwareDiff(diff);
+                    if (diff.status === 'up_to_date') {
+                      appendLog('SYS', `Firmware v${diff.deviceVersion} verified: all files up to date`);
+                    } else {
+                      appendLog('SYS', `Firmware update available: ${diff.changedFiles.length} file(s) differ from web bundle v${diff.webVersion}`);
+                    }
+                  } catch (e) {
+                    appendLog('ERR', `Failed to parse FW_INFO JSON: ${e.message}`);
+                  }
+                } else if (trimmed === 'UNKNOWN_CMD' && !receivedFwInfoRef.current) {
+                  receivedFwInfoRef.current = true;
+                  setIsCheckingFirmware(false);
+                  setFirmwareDiff(computeFirmwareDiff(null));
+                  appendLog('SYS', 'Legacy firmware detected (pre-OTA); Web Serial OTA requires one-time USB deploy');
+                } else if (trimmed === 'PONG') {
                   appendLog('SYS', 'Device Heartbeat: PONG received');
                 } else if (trimmed.startsWith('OS:')) {
                   const mode = trimmed.slice(3).toLowerCase();
@@ -287,6 +368,18 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
         } catch (e) {}
       }, 1200);
 
+      // Firmware check fallback if GET_PROFILES didn't trigger it
+      setTimeout(async () => {
+        try {
+          if (writerRef.current && !receivedFwInfoRef.current) {
+            setIsCheckingFirmware(true);
+            await writeSerialCommand('GET_FW_INFO', false);
+          }
+        } catch (e) {
+          setIsCheckingFirmware(false);
+        }
+      }, 1900);
+
     } catch (err) {
       if (err.name !== 'NotFoundError') {
         console.error(err);
@@ -298,6 +391,134 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
       setIsConnected(false);
     }
   }, [appendLog, onProfilesReceived, onOsModeReceived, disconnect, onDeviceEvent]);
+
+  const checkFirmwareStatus = useCallback(async () => {
+    if (!writerRef.current) return null;
+    setIsCheckingFirmware(true);
+    try {
+      const resp = await sendAndWait(
+        'GET_FW_INFO',
+        (line) => line.startsWith('FW_INFO:') || line === 'UNKNOWN_CMD' || line.startsWith('OTA_ERR:'),
+        { timeoutMs: 2500 },
+      );
+      if (resp.startsWith('FW_INFO:')) {
+        const diff = computeFirmwareDiff(JSON.parse(resp.slice(8)));
+        setFirmwareDiff(diff);
+        return diff;
+      }
+      if (resp === 'UNKNOWN_CMD') {
+        const diff = computeFirmwareDiff(null);
+        setFirmwareDiff(diff);
+        return diff;
+      }
+      throw new Error(resp);
+    } finally {
+      setIsCheckingFirmware(false);
+    }
+  }, [sendAndWait]);
+
+  const flashFirmwareOta = useCallback(async (filesToFlash, onProgress) => {
+    if (!filesToFlash || filesToFlash.length === 0) return;
+    if (!writerRef.current) throw new Error('Device not connected');
+    if (otaBusyRef.current) throw new Error('Firmware update already in progress');
+
+    otaBusyRef.current = true;
+    const totalBytes = filesToFlash.reduce((acc, f) => acc + f.size, 0);
+    let sentBytesTotal = 0;
+
+    try {
+      if (onProgress) {
+        onProgress({ phase: 'starting', fileIndex: 0, totalFiles: filesToFlash.length, fileName: '', percent: 0 });
+      }
+      const startResp = await sendAndWait(
+        'OTA_START',
+        (line) => line === 'OTA_READY' || line.startsWith('OTA_ERR:'),
+        { timeoutMs: 3000 },
+      );
+      if (startResp === 'OTA_ERR:READONLY_FS') {
+        throw new Error('Device flash is read-only (USB Edit Mode). Unplug and replug normally without holding the encoder knob, or update via CIRCUITPY Drive.');
+      }
+      if (startResp !== 'OTA_READY') {
+        throw new Error(`OTA start failed: ${startResp}`);
+      }
+
+      for (let i = 0; i < filesToFlash.length; i++) {
+        const file = filesToFlash[i];
+        if (onProgress) {
+          onProgress({
+            phase: 'uploading',
+            fileIndex: i,
+            totalFiles: filesToFlash.length,
+            fileName: file.name,
+            percent: Math.round((sentBytesTotal / Math.max(totalBytes, 1)) * 100),
+          });
+        }
+
+        const beginResp = await sendAndWait(
+          `OTA_BEGIN ${file.name} ${file.size}`,
+          (line) => line === 'OTA_BEGIN_OK' || line.startsWith('OTA_ERR:'),
+          { timeoutMs: 3000 },
+        );
+        if (beginResp !== 'OTA_BEGIN_OK') {
+          throw new Error(`Failed opening ${file.name}: ${beginResp}`);
+        }
+
+        const b64 = file.base64;
+        for (let offset = 0; offset < b64.length; offset += OTA_CHUNK_B64_CHARS) {
+          const slice = b64.slice(offset, offset + OTA_CHUNK_B64_CHARS);
+          const dataResp = await sendAndWait(
+            `OTA_DATA ${slice}`,
+            (line) => line === 'OTA_DATA_OK' || line.startsWith('OTA_ERR:'),
+            { timeoutMs: 4000, quiet: true },
+          );
+          if (dataResp !== 'OTA_DATA_OK') {
+            throw new Error(`Transfer error on ${file.name}: ${dataResp}`);
+          }
+          const approxBytes = Math.min(file.size, Math.round(((offset + slice.length) / Math.max(b64.length, 1)) * file.size));
+          if (onProgress) {
+            onProgress({
+              phase: 'uploading',
+              fileIndex: i,
+              totalFiles: filesToFlash.length,
+              fileName: file.name,
+              percent: Math.min(99, Math.round(((sentBytesTotal + approxBytes) / Math.max(totalBytes, 1)) * 100)),
+            });
+          }
+        }
+
+        const endResp = await sendAndWait(
+          `OTA_END ${file.crc32} ${file.size}`,
+          (line) => line.startsWith('OTA_FILE_OK:') || line.startsWith('OTA_ERR:'),
+          { timeoutMs: 6000 },
+        );
+        if (!endResp.startsWith('OTA_FILE_OK:')) {
+          throw new Error(`Verification failed for ${file.name}: ${endResp}`);
+        }
+        sentBytesTotal += file.size;
+        appendLog('SYS', `OTA verified ${file.name} (${file.crc32})`);
+      }
+
+      if (onProgress) {
+        onProgress({ phase: 'rebooting', fileIndex: filesToFlash.length, totalFiles: filesToFlash.length, fileName: '', percent: 100 });
+      }
+
+      try {
+        await sendAndWait(
+          'OTA_REBOOT',
+          (line) => line === 'OTA_REBOOTING' || line.startsWith('OTA_ERR:'),
+          { timeoutMs: 1500 },
+        );
+      } catch (rebootErr) {
+        const msg = String(rebootErr.message || '');
+        if (!msg.includes('disconnected') && !msg.includes('timeout')) {
+          throw rebootErr;
+        }
+      }
+      appendLog('SYS', 'OTA firmware update complete! Device is rebooting...');
+    } finally {
+      otaBusyRef.current = false;
+    }
+  }, [appendLog, sendAndWait]);
 
   const requestProfiles = useCallback(() => send('GET_PROFILES'), [send]);
   const syncProfiles = useCallback((configObject) => send(`SET_PROFILES ${JSON.stringify(configObject)}`), [send]);
@@ -312,6 +533,8 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
     statusMessage,
     logs,
     activePortInfo,
+    firmwareDiff,
+    isCheckingFirmware,
     connect,
     disconnect,
     requestProfiles,
@@ -320,6 +543,8 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
     setActiveProfileOnDevice,
     setOsModeOnDevice,
     requestOsMode,
+    checkFirmwareStatus,
+    flashFirmwareOta,
     send,
     clearLogs: () => setLogs([]),
   };

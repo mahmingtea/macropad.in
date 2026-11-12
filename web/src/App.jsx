@@ -7,6 +7,7 @@ import { KeyEditor } from './components/KeyEditor';
 import { RgbSettingsModal } from './components/RgbSettingsModal';
 import { SerialConsole } from './components/SerialConsole';
 import { PcLibraryView } from './components/PcLibraryView';
+import { FirmwareUpdateModal } from './components/FirmwareUpdateModal';
 import { useWebSerial } from './hooks/useWebSerial';
 import {
   getPcLibrary,
@@ -303,11 +304,15 @@ export default function App() {
     }
   }, []);
 
+  const [isFwModalOpen, setIsFwModalOpen] = useState(false);
+  const [isUpdateBannerDismissed, setIsUpdateBannerDismissed] = useState(false);
+
   const handleDeviceDisconnect = useCallback(() => {
     showToast('Device unplugged (Disconnected)', true);
     setPressedKeys(new Set());
     setIsKnobTwisting(null);
     setIsKnobPressed(false);
+    setIsUpdateBannerDismissed(false);
   }, []);
 
   // Web Serial Hook
@@ -315,6 +320,8 @@ export default function App() {
     isConnected,
     isSupported,
     logs,
+    firmwareDiff,
+    isCheckingFirmware,
     connect,
     disconnect,
     requestProfiles,
@@ -323,6 +330,8 @@ export default function App() {
     setActiveProfileOnDevice,
     setOsModeOnDevice,
     clearLogs,
+    checkFirmwareStatus,
+    flashFirmwareOta,
     send,
   } = useWebSerial(handleProfilesFromDevice, handleOsModeFromDevice, handleDeviceEvent, handleDeviceDisconnect);
 
@@ -710,12 +719,35 @@ export default function App() {
         onSync={handleSyncToDevice}
         onReadFromDevice={requestProfiles}
         onPing={ping}
+        firmwareDiff={firmwareDiff}
+        isCheckingFirmware={isCheckingFirmware}
+        onOpenFirmwareModal={() => setIsFwModalOpen(true)}
       />
 
       <main className="workbench-container" style={{ flex: 1 }}>
         {!isSupported && (
           <div style={{ background: '#cf222e15', border: '1px solid #cf222e', borderRadius: '8px', padding: '12px 16px', color: 'var(--danger)', fontSize: '0.85rem' }}>
             <strong>Browser Notice:</strong> The Web Serial API is currently supported in Chromium browsers (Chrome, Edge, Brave, Arc, Opera). In other browsers, you can still edit profiles and use <strong>Export</strong>.
+          </div>
+        )}
+
+        {isConnected && firmwareDiff?.status === 'update_available' && !isUpdateBannerDismissed && (
+          <div className="fw-update-banner" role="status">
+            <div className="fw-update-banner-text">
+              <Sparkles size={16} />
+              <span>
+                <strong>Firmware Update Available (v{firmwareDiff.webVersion}):</strong>{' '}
+                {firmwareDiff.changedFiles.length} firmware file(s) on your MacroPad 3×3 differ from this build. Your profiles stay untouched.
+              </span>
+            </div>
+            <div className="fw-update-banner-actions">
+              <button type="button" className="ghost" onClick={() => setIsUpdateBannerDismissed(true)}>
+                Later
+              </button>
+              <button type="button" className="primary" onClick={() => setIsFwModalOpen(true)}>
+                Review &amp; Update
+              </button>
+            </div>
           </div>
         )}
 
@@ -961,6 +993,17 @@ export default function App() {
         osColors={config.os_colors || DEFAULT_OS_COLORS}
         onChangeOsColor={handleChangeOsColor}
         onResetColors={handleResetColors}
+      />
+
+      <FirmwareUpdateModal
+        isOpen={isFwModalOpen}
+        onClose={() => setIsFwModalOpen(false)}
+        isConnected={isConnected}
+        firmwareDiff={firmwareDiff}
+        isCheckingFirmware={isCheckingFirmware}
+        onCheckFirmware={checkFirmwareStatus}
+        onInstallOta={flashFirmwareOta}
+        onReconnect={connect}
       />
 
       {toast && (

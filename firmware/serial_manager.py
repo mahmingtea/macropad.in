@@ -10,6 +10,7 @@ Enables real-time Web Serial bidirectional communication with the web customizer
 """
 
 import sys
+import time
 import supervisor
 import json
 from kmk.extensions import Extension
@@ -22,6 +23,7 @@ from profiles import (
     parse_profiles_list,
     rgb_to_hex,
 )
+from ota_helper import OtaManager
 
 class SerialManager(Extension):
     def __init__(self, settings_manager, rgb_manager):
@@ -30,6 +32,7 @@ class SerialManager(Extension):
         self.keyboard = None
         self.rx_buffer = ""
         self.cached_profiles_data = None
+        self.ota = OtaManager()
 
     def during_bootup(self, keyboard):
         self.keyboard = keyboard
@@ -129,6 +132,42 @@ class SerialManager(Extension):
                 sys.stdout.write("CLEAR_OK\n")
             except Exception as e:
                 sys.stdout.write(f"CLEAR_ERR:{e}\n")
+            return
+
+        if cmd_line == "GET_FW_INFO":
+            try:
+                info = self.ota.get_fw_info_dict()
+                sys.stdout.write(f"FW_INFO:{json.dumps(info)}\n")
+            except Exception as e:
+                sys.stdout.write(f"OTA_ERR:{e}\n")
+            return
+
+        if cmd_line == "OTA_START":
+            sys.stdout.write(self.ota.start() + "\n")
+            return
+
+        if cmd_line.startswith("OTA_BEGIN "):
+            sys.stdout.write(self.ota.begin_file(cmd_line[10:]) + "\n")
+            return
+
+        if cmd_line.startswith("OTA_DATA "):
+            sys.stdout.write(self.ota.write_data(cmd_line[9:]) + "\n")
+            return
+
+        if cmd_line.startswith("OTA_END "):
+            sys.stdout.write(self.ota.end_file(cmd_line[8:]) + "\n")
+            return
+
+        if cmd_line == "OTA_REBOOT":
+            try:
+                if self.rgb and self.rgb.pixels:
+                    self.rgb.pixels[0] = (0, 230, 118)
+                    self.rgb.pixels[1] = (0, 230, 118)
+            except Exception:
+                pass
+            sys.stdout.write("OTA_REBOOTING\n")
+            time.sleep(0.15)
+            self.ota.reboot()
             return
 
         sys.stdout.write("UNKNOWN_CMD\n")

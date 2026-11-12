@@ -38,6 +38,8 @@ cp "$FW_DIR/rgb_manager.py" "$TARGET_DIR/"
 cp "$FW_DIR/profiles.py" "$TARGET_DIR/"
 cp "$FW_DIR/settings_manager.py" "$TARGET_DIR/"
 cp "$FW_DIR/serial_manager.py" "$TARGET_DIR/"
+cp "$FW_DIR/ota_helper.py" "$TARGET_DIR/"
+cp "$FW_DIR/version.py" "$TARGET_DIR/"
 cp "$FW_DIR/code.py" "$TARGET_DIR/"
 [ -f "$FW_DIR/PINOUT.md" ] && cp "$FW_DIR/PINOUT.md" "$TARGET_DIR/" || true
 

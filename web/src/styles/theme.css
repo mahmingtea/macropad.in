@@ -2643,3 +2643,354 @@ dialog.rgb-modal-dialog::backdrop {
   font-size: 0.74rem !important;
   text-transform: uppercase;
 }
+
+
+/* =============================================================================
+   Firmware Update Center & OTA Status UI
+   ============================================================================= */
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+.fw-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.fw-pill.up-to-date {
+  background: light-dark(rgba(26, 127, 55, 0.1), rgba(63, 185, 80, 0.14));
+  color: light-dark(#1a7f37, #3fb950);
+  border: 1px solid light-dark(rgba(26, 127, 55, 0.25), rgba(63, 185, 80, 0.35));
+}
+
+.fw-pill.update-available {
+  background: light-dark(rgba(191, 135, 0, 0.14), rgba(210, 153, 34, 0.2));
+  color: light-dark(#9a6700, #f0b429);
+  border: 1px solid light-dark(rgba(191, 135, 0, 0.45), rgba(210, 153, 34, 0.5));
+}
+
+.fw-update-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: light-dark(rgba(191, 135, 0, 0.1), rgba(210, 153, 34, 0.14));
+  border: 1px solid light-dark(rgba(191, 135, 0, 0.35), rgba(210, 153, 34, 0.4));
+  color: var(--text-main);
+  font-size: 0.84rem;
+}
+
+.fw-update-banner-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fw-update-banner-text svg {
+  color: light-dark(#9a6700, #f0b429);
+  flex-shrink: 0;
+}
+
+.fw-update-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+dialog.fw-modal-dialog {
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 0;
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100vh - 32px);
+  background: var(--bg-panel);
+  color: var(--text-main);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  margin: auto;
+}
+
+.fw-modal-surface {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 34px);
+}
+
+.fw-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.fw-modal-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fw-modal-icon {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.fw-modal-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.fw-modal-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.fw-modal-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fw-status-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  border: 1px solid var(--border-color);
+}
+
+.fw-status-box svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.fw-status-box p {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+}
+
+.fw-status-box.success {
+  background: light-dark(rgba(26, 127, 55, 0.08), rgba(63, 185, 80, 0.12));
+  border-color: light-dark(rgba(26, 127, 55, 0.3), rgba(63, 185, 80, 0.35));
+}
+
+.fw-status-box.success svg {
+  color: light-dark(#1a7f37, #3fb950);
+}
+
+.fw-status-box.warning {
+  background: light-dark(rgba(191, 135, 0, 0.09), rgba(210, 153, 34, 0.14));
+  border-color: light-dark(rgba(191, 135, 0, 0.35), rgba(210, 153, 34, 0.4));
+}
+
+.fw-status-box.warning svg {
+  color: light-dark(#9a6700, #f0b429);
+}
+
+.fw-status-box.info {
+  background: light-dark(rgba(9, 105, 218, 0.07), rgba(56, 189, 248, 0.1));
+  border-color: light-dark(rgba(9, 105, 218, 0.25), rgba(56, 189, 248, 0.3));
+}
+
+.fw-status-box.info svg {
+  color: var(--accent);
+}
+
+.fw-status-box.danger {
+  background: light-dark(rgba(207, 34, 46, 0.08), rgba(248, 81, 73, 0.14));
+  border-color: light-dark(rgba(207, 34, 46, 0.35), rgba(248, 81, 73, 0.45));
+}
+
+.fw-status-box.danger svg {
+  color: var(--danger);
+}
+
+.fw-status-box.neutral {
+  background: var(--bg-subtle);
+}
+
+.fw-progress-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fw-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+}
+
+.fw-progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+
+.fw-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.15s ease;
+}
+
+.fw-file-list-wrap {
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.fw-file-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.fw-muted-note {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.fw-file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 185px;
+  overflow-y: auto;
+}
+
+.fw-file-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px;
+  font-size: 0.8rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.fw-file-row:last-child {
+  border-bottom: none;
+}
+
+.fw-file-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fw-change-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.fw-change-tag.modified {
+  background: light-dark(rgba(191, 135, 0, 0.14), rgba(210, 153, 34, 0.22));
+  color: light-dark(#9a6700, #f0b429);
+}
+
+.fw-change-tag.new {
+  background: light-dark(rgba(9, 105, 218, 0.12), rgba(56, 189, 248, 0.2));
+  color: var(--accent);
+}
+
+.fw-crc-pill {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.fw-usb-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-color);
+}
+
+.fw-usb-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.fw-usb-info svg {
+  color: var(--text-muted);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.fw-usb-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.fw-usb-desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+
+.fw-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  border-radius: 0 0 14px 14px;
+}
+
+.fw-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spin {
+  animation: fw-spin 0.9s linear infinite;
+}
+
+@keyframes fw-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

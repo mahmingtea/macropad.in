@@ -6,10 +6,9 @@ const FILE_PREFIX = BASE_NAME.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(
 // Central product branding configuration (inherits PRODUCT_NAME from firmware/version.py)
 export const PRODUCT_CONFIG = {
   name: BASE_NAME,
-  badge: BASE_NAME.toUpperCase(),
   title: BASE_NAME,
-  subtitle: `${BASE_NAME} Studio & Serial Control`,
-  pageTitle: `${BASE_NAME} — Studio & RGB Configurator`,
+  tagline: 'macro studio',
+  pageTitle: `${BASE_NAME} — Macro Studio`,
   connectTitle: `Connect ${BASE_NAME} via Web Serial`,
   connectedStatus: `${BASE_NAME} Active`,
   defaultExportPrefix: FILE_PREFIX,

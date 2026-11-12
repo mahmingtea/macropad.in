@@ -81,10 +81,9 @@ export function Header({
   return (
     <header className="app-header">
       <div className="brand-area">
-        <div className="brand-logo-badge">{PRODUCT_CONFIG.badge}</div>
         <div>
           <h1 className="brand-title">{PRODUCT_CONFIG.title}</h1>
-          <p className="brand-subtitle">{PRODUCT_CONFIG.subtitle}</p>
+          <p className="brand-subtitle">{PRODUCT_CONFIG.tagline}</p>
         </div>
       </div>
 

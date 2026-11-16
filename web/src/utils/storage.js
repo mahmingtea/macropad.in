@@ -61,8 +61,8 @@ export const STARTER_PRESETS = [
     name: 'Numpad',
     color: '#00B85F',
     icon: 'numpad',
-    encoder_label: 'Math / 0',
-    encoder: ['-', '+', '0'],
+    encoder_label: 'Back / Enter',
+    encoder: ['BACKSPACE', 'ENTER', '0'],
     keymap: [
       '7', '8', '9',
       '4', '5', '6',
@@ -352,8 +352,8 @@ export function getDeviceDraft() {
         }
         localStorage.setItem('macropad_3x3_clean_names_v1', '1');
       }
-      // One-time migration for updated default colors and numpad knob push ('0')
-      if (!localStorage.getItem('macropad_3x3_colors_v2')) {
+      // One-time migration for updated default colors and numpad knob actions (CCW: Backspace, CW: Enter, Push: 0)
+      if (!localStorage.getItem('macropad_3x3_colors_v3')) {
         let updated = false;
         if (parsed.profiles[0] && (parsed.profiles[0].color === '#FF3366' || !parsed.profiles[0].color)) {
           parsed.profiles[0].color = '#FF0040';
@@ -364,11 +364,9 @@ export function getDeviceDraft() {
             parsed.profiles[1].color = '#00B85F';
             updated = true;
           }
-          if (Array.isArray(parsed.profiles[1].encoder) && parsed.profiles[1].encoder[2] === 'ENTER') {
-            parsed.profiles[1].encoder[2] = '0';
-            parsed.profiles[1].encoder_label = 'Math / 0';
-            updated = true;
-          }
+          parsed.profiles[1].encoder = ['BACKSPACE', 'ENTER', '0'];
+          parsed.profiles[1].encoder_label = 'Back / Enter';
+          updated = true;
         }
         if (parsed.profiles[4] && (parsed.profiles[4].color === '#00B4D8' || !parsed.profiles[4].color)) {
           parsed.profiles[4].color = '#0033FF';
@@ -380,7 +378,7 @@ export function getDeviceDraft() {
         if (updated) {
           localStorage.setItem(STORAGE_KEYS.DEVICE_DRAFT, JSON.stringify(parsed));
         }
-        localStorage.setItem('macropad_3x3_colors_v2', '1');
+        localStorage.setItem('macropad_3x3_colors_v3', '1');
       }
       if (typeof parsed.brightness !== 'number' || isNaN(parsed.brightness)) {
         parsed.brightness = DEFAULT_BRIGHTNESS;

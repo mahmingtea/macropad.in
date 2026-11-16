@@ -281,6 +281,20 @@ class HeadlessSettingsManager(Extension):
 
     def on_encoder_turn(self, direction):
         """Execute active profile's encoder turn action (direction: -1 CCW, 1 CW)."""
+        # Mode button held down + knob turn -> Adjust LED Brightness live!
+        if self.top_down:
+            self.combo_fired = True
+            if self.rgb:
+                cur_pct = int(round(self.rgb.brightness * 100))
+                step = 5
+                new_pct = max(5, min(100, cur_pct + (step if direction > 0 else -step)))
+                self.rgb.set_brightness(new_pct / 100.0)
+                try:
+                    sys.stdout.write(f"BRIGHTNESS:{new_pct}\n")
+                except Exception:
+                    pass
+            return
+
         if not self.profiles:
             return
         cur_p = self.profiles[self.active_profile_idx]

@@ -62,9 +62,9 @@ DEFAULT_3X3_PROFILES = [
     {
         "name": "Numpad",
         "color": "#00B85F",  # Green
-        "encoder_label": "Math / 0",
-        "encoder": (KC.MINS, KC.PLUS, KC.N0),
-        "raw_encoder": ["-", "+", "0"],
+        "encoder_label": "Back / Enter",
+        "encoder": (KC.BSPC, KC.ENT, KC.N0),
+        "raw_encoder": ["BACKSPACE", "ENTER", "0"],
         "raw_keymap": [
             "7", "8", "9",
             "4", "5", "6",

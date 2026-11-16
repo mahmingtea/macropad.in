@@ -28,8 +28,8 @@
     {
       "name": "Numpad",
       "color": "#00B85F",
-      "encoder_label": "Math / 0",
-      "encoder": ["-", "+", "0"],
+      "encoder_label": "Back / Enter",
+      "encoder": ["BACKSPACE", "ENTER", "0"],
       "keymap": [
         "7", "8", "9",
         "4", "5", "6",

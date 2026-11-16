@@ -121,15 +121,8 @@ class HeadlessSettingsManager(Extension):
                 except Exception:
                     pass
             else:
-                elapsed = now - self.top_press_start
-
-                # Option A: Long Press Mode Button (>= 800ms) -> Toggle OS Mode!
-                if elapsed >= 800 and not self.combo_fired:
-                    self.combo_fired = True
-                    self.on_os_toggle_combo()
-
-                # Option B: Combo: Top button held + Knob clicked -> Toggle OS Mode!
-                elif knob_pressed and not self.combo_fired:
+                # Top button held: Check if Rotary Knob is pushed -> Combo!
+                if knob_pressed and not self.combo_fired:
                     self.combo_fired = True
                     self.on_os_toggle_combo()
         else:
@@ -141,8 +134,8 @@ class HeadlessSettingsManager(Extension):
                 except Exception:
                     pass
 
-                # Short tap (< 800ms) and no combo/long-press -> Cycle Profile / Layer!
-                if not self.combo_fired and elapsed < 800:
+                # If combo did NOT fire and tap duration is < 600ms -> Cycle Profile!
+                if not self.combo_fired and elapsed < 600:
                     self.cycle_profile()
                 self.combo_fired = False
 

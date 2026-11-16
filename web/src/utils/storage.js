@@ -43,13 +43,13 @@ export const STARTER_PRESETS = [
     encoder_label: 'System Volume',
     encoder: ['VOLD', 'VOLU', 'MUTE'],
     keymap: [
-      'CMD+C', 'CMD+V', 'ENTER',
-      'CMD+Z', 'CMD+TAB', 'CMD+W',
+      'CMD+C', 'CMD+V', 'CMD+A',
+      'CMD+Z', 'CMD+SHIFT+Z', 'CMD+TAB',
       'CMD+SHIFT+4', 'CMD+SPACE', 'CTRL+CMD+Q'
     ],
     key_labels: [
-      'Copy', 'Paste', 'Enter',
-      'Undo', 'App Switch', 'Close Tab',
+      'Copy', 'Paste', 'Select All',
+      'Undo', 'Redo', 'App Switch',
       'Snip / Screen', 'Search', 'Lock Screen'
     ],
     os_mode: 'mac',
@@ -379,6 +379,25 @@ export function getDeviceDraft() {
           localStorage.setItem(STORAGE_KEYS.DEVICE_DRAFT, JSON.stringify(parsed));
         }
         localStorage.setItem('macropad_3x3_colors_v3', '1');
+      }
+      // One-time migration for Profile 1 General keymap updates (K3: Select All, K5: Redo, K6: App Switch)
+      if (!localStorage.getItem('macropad_3x3_general_layout_v1')) {
+        let updated = false;
+        if (parsed.profiles[0] && Array.isArray(parsed.profiles[0].keymap)) {
+          parsed.profiles[0].keymap[2] = 'CMD+A';
+          parsed.profiles[0].keymap[4] = 'CMD+SHIFT+Z';
+          parsed.profiles[0].keymap[5] = 'CMD+TAB';
+          if (Array.isArray(parsed.profiles[0].key_labels)) {
+            parsed.profiles[0].key_labels[2] = 'Select All';
+            parsed.profiles[0].key_labels[4] = 'Redo';
+            parsed.profiles[0].key_labels[5] = 'App Switch';
+          }
+          updated = true;
+        }
+        if (updated) {
+          localStorage.setItem(STORAGE_KEYS.DEVICE_DRAFT, JSON.stringify(parsed));
+        }
+        localStorage.setItem('macropad_3x3_general_layout_v1', '1');
       }
       if (typeof parsed.brightness !== 'number' || isNaN(parsed.brightness)) {
         parsed.brightness = DEFAULT_BRIGHTNESS;

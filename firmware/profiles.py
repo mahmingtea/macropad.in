@@ -38,24 +38,24 @@ DEFAULT_3X3_PROFILES = [
         "encoder": (KC.VOLD, KC.VOLU, KC.MUTE),
         "raw_encoder": ["VOL-", "VOL+", "MUTE"],
         "raw_keymap": [
-            "CMD+C", "CMD+V", "ENTER",
-            "CMD+Z", "CMD+TAB", "CMD+W",
+            "CMD+C", "CMD+V", "CMD+A",
+            "CMD+Z", "CMD+SHIFT+Z", "CMD+TAB",
             "CMD+SHIFT+4", "CMD+SPACE", "CTRL+CMD+Q"
         ],
         "keymap": [
             KC.LGUI(KC.C),
             KC.LGUI(KC.V),
-            KC.ENT,
+            KC.LGUI(KC.A),
             KC.LGUI(KC.Z),
+            KC.LSHIFT(KC.LGUI(KC.Z)),
             KC.LGUI(KC.TAB),
-            KC.LGUI(KC.W),
             KC.LSHIFT(KC.LGUI(KC.N4)),
             KC.LGUI(KC.SPC),
             KC.LCTRL(KC.LGUI(KC.Q)),
         ],
         "key_labels": [
-            "Copy", "Paste", "Enter",
-            "Undo", "App Switch", "Close Tab",
+            "Copy", "Paste", "Select All",
+            "Undo", "Redo", "App Switch",
             "Snip / Screen", "Search", "Lock Screen"
         ]
     },

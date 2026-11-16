@@ -15,13 +15,13 @@
       "encoder_label": "System Volume",
       "encoder": ["VOLD", "VOLU", "MUTE"],
       "keymap": [
-        "CMD+C", "CMD+V", "ENTER",
-        "CMD+Z", "CMD+TAB", "CMD+W",
+        "CMD+C", "CMD+V", "CMD+A",
+        "CMD+Z", "CMD+SHIFT+Z", "CMD+TAB",
         "CMD+SHIFT+4", "CMD+SPACE", "CTRL+CMD+Q"
       ],
       "key_labels": [
-        "Copy", "Paste", "Enter",
-        "Undo", "App Switch", "Close Tab",
+        "Copy", "Paste", "Select All",
+        "Undo", "Redo", "App Switch",
         "Snip / Screen", "Search", "Lock Screen"
       ]
     },

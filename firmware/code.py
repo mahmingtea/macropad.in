@@ -45,7 +45,7 @@ saved_active_profile = get_saved_active_profile()
 # -----------------------------------------------------------------------------
 # 4. Dual WS2812B NeoPixel RGB Setup (GP10)
 # -----------------------------------------------------------------------------
-rgb = DualRgbManager(rgb_pin=keyboard.rgb_pin, brightness=0.50)
+rgb = DualRgbManager(rgb_pin=keyboard.rgb_pin, brightness=0.10)
 
 # -----------------------------------------------------------------------------
 # 5. Extension & Module Setup

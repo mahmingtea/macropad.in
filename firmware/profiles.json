@@ -3,7 +3,7 @@
   "version": 1,
   "max_profiles": 5,
   "os_mode": "win",
-  "brightness": 50,
+  "brightness": 10,
   "os_colors": {
     "mac": "#FFFFFF",
     "win": "#0078D4"
@@ -11,7 +11,7 @@
   "profiles": [
     {
       "name": "General",
-      "color": "#FF3366",
+      "color": "#FF0040",
       "encoder_label": "System Volume",
       "encoder": ["VOLD", "VOLU", "MUTE"],
       "keymap": [
@@ -27,9 +27,9 @@
     },
     {
       "name": "Numpad",
-      "color": "#00E676",
-      "encoder_label": "Math / Enter",
-      "encoder": ["-", "+", "ENTER"],
+      "color": "#00B85F",
+      "encoder_label": "Math / 0",
+      "encoder": ["-", "+", "0"],
       "keymap": [
         "7", "8", "9",
         "4", "5", "6",
@@ -75,7 +75,7 @@
     },
     {
       "name": "Gaming",
-      "color": "#00B4D8",
+      "color": "#0033FF",
       "encoder_label": "Game Vol",
       "encoder": ["VOL-", "VOL+", "MUTE"],
       "keymap": [

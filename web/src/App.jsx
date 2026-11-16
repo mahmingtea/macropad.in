@@ -1022,7 +1022,7 @@ export default function App() {
                       </div>
 
                       <div className="brightness-presets">
-                        {[20, 35, 50, 75, 100].map((preset) => (
+                        {[10, 25, 50, 75, 100].map((preset) => (
                           <button
                             key={preset}
                             type="button"

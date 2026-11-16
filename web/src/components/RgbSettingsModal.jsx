@@ -2,19 +2,20 @@ import React, { useEffect, useRef } from 'react';
 import { X, Sparkles, Check, RotateCcw, Sun } from 'lucide-react';
 
 const COLOR_PALETTE = [
+  '#FF0040', // Red (General default)
+  '#00B85F', // Green (Numpad default)
+  '#0033FF', // Blue (Gaming default)
   '#FF3366', // Coral
-  '#FF5E7E', // Soft Pink
   '#00E676', // Mint
-  '#10B981', // Emerald
   '#38BDF8', // Cyan
   '#0078D4', // Azure
-  '#9D4EDD', // Purple
+  '#9D4EDD', // Purple (Media default)
   '#8B5CF6', // Violet
-  '#FF9E00', // Amber
+  '#FF9E00', // Amber (Timeline default)
   '#F59E0B', // Golden
   '#EF4444', // Red
   '#EC4899', // Fuchsia
-  '#FFFFFF', // White
+  '#FFFFFF', // White (Mac OS default)
   '#14B8A6', // Teal
 ];
 
@@ -301,7 +302,7 @@ export function RgbSettingsModal({
             </div>
 
             <div className="brightness-presets">
-              {[20, 35, 50, 75, 100].map((preset) => (
+              {[10, 25, 50, 75, 100].map((preset) => (
                 <button
                   key={preset}
                   type="button"

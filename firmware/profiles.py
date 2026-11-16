@@ -33,7 +33,7 @@ MAX_PROFILES = 5
 DEFAULT_3X3_PROFILES = [
     {
         "name": "General",
-        "color": "#FF3366",  # Neon Coral
+        "color": "#FF0040",  # Red
         "encoder_label": "System Volume",
         "encoder": (KC.VOLD, KC.VOLU, KC.MUTE),
         "raw_encoder": ["VOL-", "VOL+", "MUTE"],
@@ -61,10 +61,10 @@ DEFAULT_3X3_PROFILES = [
     },
     {
         "name": "Numpad",
-        "color": "#00E676",  # Neon Mint
-        "encoder_label": "Math / Enter",
-        "encoder": (KC.MINS, KC.PLUS, KC.ENT),
-        "raw_encoder": ["-", "+", "ENTER"],
+        "color": "#00B85F",  # Green
+        "encoder_label": "Math / 0",
+        "encoder": (KC.MINS, KC.PLUS, KC.N0),
+        "raw_encoder": ["-", "+", "0"],
         "raw_keymap": [
             "7", "8", "9",
             "4", "5", "6",
@@ -133,7 +133,7 @@ DEFAULT_3X3_PROFILES = [
     },
     {
         "name": "Gaming",
-        "color": "#00B4D8",  # Ocean Blue
+        "color": "#0033FF",  # Blue
         "encoder_label": "Game Volume",
         "encoder": (KC.VOLD, KC.VOLU, KC.MUTE),
         "raw_encoder": ["VOL-", "VOL+", "MUTE"],

@@ -43,15 +43,15 @@ DEFAULT_OS_COLORS = {
 }
 
 DEFAULT_PROFILE_COLORS = [
-    (255, 51, 102),   # Slot 1: #FF3366 Neon Coral
-    (0, 230, 118),    # Slot 2: #00E676 Neon Mint
-    (157, 78, 221),   # Slot 3: #9D4EDD Vibrant Purple
-    (255, 158, 0),    # Slot 4: #FF9E00 Warm Amber
-    (0, 180, 216),    # Slot 5: #00B4D8 Ocean Blue
+    (255, 0, 64),     # Slot 1 (General): #FF0040 Red
+    (0, 184, 95),     # Slot 2 (Numpad): #00B85F Green
+    (157, 78, 221),   # Slot 3 (Media): #9D4EDD Vibrant Purple
+    (255, 158, 0),    # Slot 4 (Timeline): #FF9E00 Warm Amber
+    (0, 51, 255),     # Slot 5 (Gaming): #0033FF Blue
 ]
 
 class DualRgbManager:
-    def __init__(self, rgb_pin, brightness=0.50):
+    def __init__(self, rgb_pin, brightness=0.10):
         self.pin = rgb_pin
         self.brightness = brightness
         self.pixels = None

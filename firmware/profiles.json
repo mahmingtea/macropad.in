@@ -9,19 +9,19 @@
   },
   "profiles": [
     {
-      "name": "Dev",
+      "name": "General",
       "color": "#FF3366",
       "encoder_label": "System Volume",
       "encoder": ["VOLD", "VOLU", "MUTE"],
       "keymap": [
-        "CMD+C", "CMD+V", "CMD+Z",
-        "CMD+X", "CMD+S", "CMD+F",
-        "CMD+P", "CMD+SHIFT+P", "CMD+/"
+        "CMD+C", "CMD+V", "ENTER",
+        "CMD+Z", "CMD+TAB", "CMD+W",
+        "CMD+SHIFT+4", "CMD+SPACE", "CTRL+CMD+Q"
       ],
       "key_labels": [
-        "Copy", "Paste", "Undo",
-        "Cut", "Save", "Find",
-        "Quick Open", "Palette", "Comment //"
+        "Copy", "Paste", "Enter",
+        "Undo", "App Switch", "Close Tab",
+        "Snip / Screen", "Search", "Lock Screen"
       ]
     },
     {

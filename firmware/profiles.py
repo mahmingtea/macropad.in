@@ -32,31 +32,31 @@ MAX_PROFILES = 5
 # -----------------------------------------------------------------------------
 DEFAULT_3X3_PROFILES = [
     {
-        "name": "Dev",
+        "name": "General",
         "color": "#FF3366",  # Neon Coral
         "encoder_label": "System Volume",
         "encoder": (KC.VOLD, KC.VOLU, KC.MUTE),
         "raw_encoder": ["VOL-", "VOL+", "MUTE"],
         "raw_keymap": [
-            "CMD+C", "CMD+V", "CMD+Z",
-            "CMD+X", "CMD+S", "CMD+F",
-            "CMD+P", "CMD+SHIFT+P", "CMD+/"
+            "CMD+C", "CMD+V", "ENTER",
+            "CMD+Z", "CMD+TAB", "CMD+W",
+            "CMD+SHIFT+4", "CMD+SPACE", "CTRL+CMD+Q"
         ],
         "keymap": [
             KC.LGUI(KC.C),
             KC.LGUI(KC.V),
+            KC.ENT,
             KC.LGUI(KC.Z),
-            KC.LGUI(KC.X),
-            KC.LGUI(KC.S),
-            KC.LGUI(KC.F),
-            KC.LGUI(KC.P),
-            KC.LSHIFT(KC.LGUI(KC.P)),
-            KC.LGUI(KC.SLSH),
+            KC.LGUI(KC.TAB),
+            KC.LGUI(KC.W),
+            KC.LSHIFT(KC.LGUI(KC.N4)),
+            KC.LGUI(KC.SPC),
+            KC.LCTRL(KC.LGUI(KC.Q)),
         ],
         "key_labels": [
-            "Copy", "Paste", "Undo",
-            "Cut", "Save", "Find",
-            "Quick Open", "Palette", "Comment //"
+            "Copy", "Paste", "Enter",
+            "Undo", "App Switch", "Close Tab",
+            "Snip / Screen", "Search", "Lock Screen"
         ]
     },
     {
@@ -376,6 +376,9 @@ MAC_HOTKEYS_MAP = {
     "CTRL+W": "CMD+W",
     "CTRL+/": "CMD+/",
     "ALT+TAB": "CMD+TAB",
+    "WIN+D": "F11",
+    "WIN+SHIFT+S": "CMD+SHIFT+4",
+    "WIN+L": "CTRL+CMD+Q",
     "CTRL+SHIFT+P": "CMD+SHIFT+P",
     "WIN+.": "CTRL+CMD+SPACE",
     "EMOJI_PICKER": "CTRL+CMD+SPACE",
@@ -395,6 +398,8 @@ WIN_HOTKEYS_MAP = {
     "CMD+W": "CTRL+W",
     "CMD+/": "CTRL+/",
     "CMD+TAB": "ALT+TAB",
+    "CMD+SHIFT+4": "WIN+SHIFT+S",
+    "CTRL+CMD+Q": "WIN+L",
     "CMD+SHIFT+P": "CTRL+SHIFT+P",
     "CTRL+CMD+SPACE": "WIN+.",
     "EMOJI_PICKER": "WIN+.",

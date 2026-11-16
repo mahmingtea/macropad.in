@@ -33,21 +33,21 @@ export function generateId() {
 // -----------------------------------------------------------------------------
 export const STARTER_PRESETS = [
   {
-    id: 'starter_3x3_dev',
-    name: 'Dev',
+    id: 'starter_3x3_general',
+    name: 'General',
     color: '#FF3366',
     icon: 'work',
     encoder_label: 'System Volume',
     encoder: ['VOLD', 'VOLU', 'MUTE'],
     keymap: [
-      'CMD+C', 'CMD+V', 'CMD+Z',
-      'CMD+X', 'CMD+S', 'CMD+F',
-      'CMD+P', 'CMD+SHIFT+P', 'CMD+/'
+      'CMD+C', 'CMD+V', 'ENTER',
+      'CMD+Z', 'CMD+TAB', 'CMD+W',
+      'CMD+SHIFT+4', 'CMD+SPACE', 'CTRL+CMD+Q'
     ],
     key_labels: [
-      'Copy', 'Paste', 'Undo',
-      'Cut', 'Save', 'Find',
-      'Quick Open', 'Palette', 'Comment //'
+      'Copy', 'Paste', 'Enter',
+      'Undo', 'App Switch', 'Close Tab',
+      'Snip / Screen', 'Search', 'Lock Screen'
     ],
     os_mode: 'mac',
     createdAt: Date.now() - 70000,
@@ -368,7 +368,7 @@ export function saveDeviceDraft(config) {
 
 // 5 default device profiles matching firmware_3x3 slots
 const DEFAULT_SLOT_IDS = [
-  'starter_3x3_dev',
+  'starter_3x3_general',
   'starter_3x3_numpad',
   'starter_3x3_media',
   'starter_3x3_timeline',

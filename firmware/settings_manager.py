@@ -121,10 +121,16 @@ class HeadlessSettingsManager(Extension):
                 except Exception:
                     pass
             else:
-                # Top button is held down: Check if Rotary Knob is pushed -> Combo!
-                if knob_pressed and not self.knob_down and not self.combo_fired:
+                elapsed = now - self.top_press_start
+
+                # Option A: Long Press Mode Button (>= 800ms) -> Toggle OS Mode!
+                if elapsed >= 800 and not self.combo_fired:
                     self.combo_fired = True
-                    self.knob_down = True
+                    self.on_os_toggle_combo()
+
+                # Option B: Combo: Top button held + Knob clicked -> Toggle OS Mode!
+                elif knob_pressed and not self.combo_fired:
+                    self.combo_fired = True
                     self.on_os_toggle_combo()
         else:
             if self.top_down:
@@ -135,24 +141,36 @@ class HeadlessSettingsManager(Extension):
                 except Exception:
                     pass
 
-                # If combo did NOT fire and tap duration is < 500ms -> Cycle Profile!
-                if not self.combo_fired and elapsed < 500:
+                # Short tap (< 800ms) and no combo/long-press -> Cycle Profile / Layer!
+                if not self.combo_fired and elapsed < 800:
                     self.cycle_profile()
                 self.combo_fired = False
 
-        # 2. Rotary Encoder Knob Button Transition (when NOT in combo)
+        # 2. Rotary Encoder Knob Button Transition
         if knob_pressed:
             if not self.knob_down:
                 self.knob_down = True
                 self.knob_press_start = now
+                try:
+                    sys.stdout.write("EV:KNOB:DOWN\n")
+                except Exception:
+                    pass
 
-                # If Top Button is held, combo was handled above.
-                # If Top Button is NOT held, this is a normal knob click.
-                if not self.top_down:
+                # If Top Button is held down and combo hasn't fired yet -> Trigger Combo!
+                if self.top_down:
+                    if not self.combo_fired:
+                        self.combo_fired = True
+                        self.on_os_toggle_combo()
+                else:
+                    # Normal standalone knob click
                     self.trigger_knob_click()
         else:
             if self.knob_down:
                 self.knob_down = False
+                try:
+                    sys.stdout.write("EV:KNOB:UP\n")
+                except Exception:
+                    pass
 
         return sandbox
 
@@ -180,11 +198,11 @@ class HeadlessSettingsManager(Extension):
         """Toggle OS Mode between 'mac' and 'win'."""
         new_mode = "win" if self.os_mode == "mac" else "mac"
         self.set_os_mode(new_mode)
-        print(f"[Combo] OS Mode toggled to: {self.os_mode.upper()}")
+        print(f"[OS] Mode toggled to: {self.os_mode.upper()}")
 
-        # Flash LED #0 (OS indicator) white to confirm toggle
+        # Distinct blink on LED #0 (OS indicator) to confirm toggle
         if self.rgb:
-            self.rgb.flash_feedback(0, (255, 255, 255), 250)
+            self.rgb.flash_feedback(0, (0, 0, 0), 180)
 
         # Broadcast telemetry
         try:
@@ -202,7 +220,7 @@ class HeadlessSettingsManager(Extension):
 
         # Flash LED #1 (Profile indicator) briefly
         if self.rgb:
-            self.rgb.flash_feedback(1, (255, 255, 255), 200)
+            self.rgb.flash_feedback(1, (0, 0, 0), 140)
 
         # Broadcast telemetry
         try:

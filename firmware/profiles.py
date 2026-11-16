@@ -344,6 +344,10 @@ def parse_key(key_str, os_mode="win"):
         except Exception:
             return KC.NO
 
+    # Standalone single keys or aliases with '+' (e.g. VOL+)
+    if upper in ALIAS_MAP:
+        return parse_single_key(upper)
+
     # Multi-modifier combinations
     if "+" in s:
         parts = [p.strip() for p in s.split("+") if p.strip()]

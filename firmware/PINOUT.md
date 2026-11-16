@@ -104,8 +104,8 @@ The design places two WS2812B LEDs directly beneath **two small round holes in a
 
 | Action | Physical Gesture | Feedback / Result |
 | :--- | :--- | :--- |
-| **Cycle Profile** | Quick tap on Top-Left Button (`GP6` < 500ms) | Switches to next profile (1..5). LED #1 changes to matching profile color. |
-| **Toggle OS Mode** | Hold Top Button (`GP6`) + Click Rotary Knob (`GP9`) | Toggles between Mac  and Windows ⊞. LED #0 flashes white and switches color. |
+| **Cycle Profile** | Quick tap on Top-Left Mode Button (`GP6` < 800ms) | Cycles to next profile (1..5). LED #1 changes to matching profile color. |
+| **Toggle OS Mode** | **Hold Top-Left Mode Button (`GP6`) for ~0.8s** (Long Press)<br>*(or Hold Top Button + Click Knob)* | Toggles between Mac  and Windows ⊞. LED #0 blinks and switches color (Mac White / Win Blue). |
 | **Rotary Turn** | Rotate EC11 Knob CCW / CW | Triggers Volume Up/Down, Jog/Scrub, or custom shortcut. |
 | **Knob Push** | Push Rotary Knob down (alone) | Triggers active profile encoder click (Mute, Play/Pause, Enter). |
 | **Firmware Update Mount** | Hold Knob down while plugging in USB cable | Mounts `CIRCUITPY` mass-storage drive on host computer. |

@@ -229,6 +229,14 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                   if (onDeviceEvent) onDeviceEvent({ type: 'knob_click' });
                   continue;
                 }
+                if (trimmed === 'EV:KNOB:DOWN') {
+                  if (onDeviceEvent) onDeviceEvent({ type: 'knob_press', pressed: true });
+                  continue;
+                }
+                if (trimmed === 'EV:KNOB:UP') {
+                  if (onDeviceEvent) onDeviceEvent({ type: 'knob_press', pressed: false });
+                  continue;
+                }
                 if (trimmed.startsWith('EV:OS:')) {
                   const mode = trimmed.slice(6).toLowerCase();
                   if (onOsModeReceived) onOsModeReceived(mode);

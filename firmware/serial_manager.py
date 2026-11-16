@@ -21,8 +21,8 @@ from profiles import (
     save_nvm_settings,
     build_profile_keymaps,
     parse_profiles_list,
-    rgb_to_hex,
 )
+from rgb_manager import rgb_to_hex
 from ota_helper import OtaManager
 
 class SerialManager(Extension):

@@ -22,8 +22,9 @@ import {
   STORAGE_KEYS,
   DEFAULT_PROFILE_COLORS,
   DEFAULT_OS_COLORS,
+  DEFAULT_BRIGHTNESS,
 } from './utils/storage';
-import { Download, Upload as FileUpload, CheckCircle, AlertCircle, Sliders, RotateCw, Sparkles } from 'lucide-react';
+import { Download, Upload as FileUpload, CheckCircle, AlertCircle, Sliders, RotateCw, Sparkles, Sun } from 'lucide-react';
 
 const MAX_PROFILES = 5;
 const TOTAL_KEYS = 9;
@@ -162,6 +163,15 @@ export default function App() {
     return createDefaultConfig(initialOs);
   });
 
+  const [brightness, setBrightness] = useState(() => {
+    const draft = getDeviceDraft();
+    if (draft && typeof draft.brightness === 'number') {
+      return draft.brightness;
+    }
+    const saved = localStorage.getItem(STORAGE_KEYS.BRIGHTNESS);
+    return saved ? parseInt(saved, 10) : DEFAULT_BRIGHTNESS;
+  });
+
   // Indicator Light Settings Modal State
   const [isRgbModalOpen, setIsRgbModalOpen] = useState(false);
 
@@ -225,6 +235,11 @@ export default function App() {
         keymap: (p.keymap || []).slice(0, TOTAL_KEYS).map(k => translateKeyStrForUi(k, devOsMode)),
         encoder: (p.encoder || ['VOL-', 'VOL+', 'MUTE']).map(k => translateKeyStrForUi(k, devOsMode)),
       }));
+    }
+
+    if (typeof receivedConfig.brightness === 'number') {
+      setBrightness(receivedConfig.brightness);
+      localStorage.setItem(STORAGE_KEYS.BRIGHTNESS, String(receivedConfig.brightness));
     }
 
     setConfig({ ...receivedConfig, model: '3x3_mini' });
@@ -310,6 +325,10 @@ export default function App() {
       }, 200);
     } else if (event.type === 'profile_switch') {
       setActiveProfileIdx(event.profileIdx);
+    } else if (event.type === 'brightness' && typeof event.brightness === 'number') {
+      setBrightness(event.brightness);
+      localStorage.setItem(STORAGE_KEYS.BRIGHTNESS, String(event.brightness));
+      setConfig((prev) => ({ ...prev, brightness: event.brightness }));
     }
   }, []);
 
@@ -338,6 +357,7 @@ export default function App() {
     ping,
     setActiveProfileOnDevice,
     setOsModeOnDevice,
+    setBrightnessOnDevice,
     clearLogs,
     checkFirmwareStatus,
     flashFirmwareOta,
@@ -360,6 +380,20 @@ export default function App() {
     });
     showToast(`OS Mode set to ${mode === 'mac' ? 'macOS  (CMD shortcuts)' : 'Windows ⊞ (CTRL shortcuts)'}`);
   };
+
+  const handleChangeBrightness = useCallback((newBrightness) => {
+    const val = Math.max(5, Math.min(100, Math.round(newBrightness)));
+    setBrightness(val);
+    localStorage.setItem(STORAGE_KEYS.BRIGHTNESS, String(val));
+    setConfig((prev) => {
+      const next = { ...prev, brightness: val };
+      saveDeviceDraft(next);
+      return next;
+    });
+    if (isConnected) {
+      setBrightnessOnDevice(val);
+    }
+  }, [isConnected, setBrightnessOnDevice]);
 
   // Profile CRUD Actions
   const handleSelectProfile = (idx) => {
@@ -460,12 +494,14 @@ export default function App() {
     setConfig(prev => ({
       ...prev,
       os_colors: { ...DEFAULT_OS_COLORS },
+      brightness: DEFAULT_BRIGHTNESS,
       profiles: prev.profiles.map((p, i) => ({
         ...p,
         color: DEFAULT_PROFILE_COLORS[i % DEFAULT_PROFILE_COLORS.length]
       }))
     }));
-    showToast('Reset indicator colors to defaults');
+    handleChangeBrightness(DEFAULT_BRIGHTNESS);
+    showToast('Reset indicator colors & brightness to defaults');
   };
 
   const handleUpdateEncoder = (newEncoder) => {
@@ -957,6 +993,47 @@ export default function App() {
                         <span style={{ fontSize: '0.74rem', fontFamily: 'var(--font-mono)' }}>{currentProfile.color || '#FF3366'}</span>
                       </div>
                     </div>
+
+                    {/* Indicator LED Brightness Control */}
+                    <div className="brightness-card" style={{ gridColumn: 'span 2' }}>
+                      <div className="brightness-header">
+                        <div className="brightness-title-row">
+                          <Sun size={15} style={{ color: 'var(--accent)' }} />
+                          <label htmlFor="workbench-brightness-slider" style={{ fontSize: '0.82rem', fontWeight: 700, margin: 0, cursor: 'pointer' }}>
+                            LED Brightness
+                          </label>
+                        </div>
+                        <span className="brightness-pill">{brightness}%</span>
+                      </div>
+
+                      <div className="brightness-slider-wrap">
+                        <input
+                          id="workbench-brightness-slider"
+                          type="range"
+                          className="brightness-slider"
+                          min="5"
+                          max="100"
+                          step="5"
+                          value={brightness}
+                          aria-label="Indicator LED Brightness"
+                          aria-valuetext={`${brightness}%`}
+                          onChange={(e) => handleChangeBrightness(Number(e.target.value))}
+                        />
+                      </div>
+
+                      <div className="brightness-presets">
+                        {[20, 35, 50, 75, 100].map((preset) => (
+                          <button
+                            key={preset}
+                            type="button"
+                            className={`brightness-preset-btn ${brightness === preset ? 'active' : ''}`}
+                            onClick={() => handleChangeBrightness(preset)}
+                          >
+                            {preset}%
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
@@ -1001,6 +1078,8 @@ export default function App() {
         osMode={osMode}
         osColors={config.os_colors || DEFAULT_OS_COLORS}
         onChangeOsColor={handleChangeOsColor}
+        brightness={brightness}
+        onChangeBrightness={handleChangeBrightness}
         onResetColors={handleResetColors}
       />
 

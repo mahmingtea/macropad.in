@@ -3,6 +3,7 @@
   "version": 1,
   "max_profiles": 5,
   "os_mode": "win",
+  "brightness": 50,
   "os_colors": {
     "mac": "#FFFFFF",
     "win": "#0078D4"

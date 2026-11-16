@@ -237,6 +237,13 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                   if (onDeviceEvent) onDeviceEvent({ type: 'knob_press', pressed: false });
                   continue;
                 }
+                if (trimmed.startsWith('BRIGHTNESS:')) {
+                  const bVal = parseInt(trimmed.slice(11), 10);
+                  if (!isNaN(bVal) && onDeviceEvent) {
+                    onDeviceEvent({ type: 'brightness', brightness: bVal });
+                  }
+                  continue;
+                }
                 if (trimmed.startsWith('EV:OS:')) {
                   const mode = trimmed.slice(6).toLowerCase();
                   if (onOsModeReceived) onOsModeReceived(mode);
@@ -534,6 +541,8 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
   const setActiveProfileOnDevice = useCallback((index) => send(`SET_ACTIVE ${index}`), [send]);
   const setOsModeOnDevice = useCallback((mode) => send(`SET_OS ${mode}`), [send]);
   const requestOsMode = useCallback(() => send('GET_OS'), [send]);
+  const setBrightnessOnDevice = useCallback((pct) => send(`SET_BRIGHTNESS ${Math.round(pct)}`), [send]);
+  const requestBrightness = useCallback(() => send('GET_BRIGHTNESS'), [send]);
 
   return {
     isConnected,
@@ -551,6 +560,8 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
     setActiveProfileOnDevice,
     setOsModeOnDevice,
     requestOsMode,
+    setBrightnessOnDevice,
+    requestBrightness,
     checkFirmwareStatus,
     flashFirmwareOta,
     send,

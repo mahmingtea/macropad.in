@@ -7,7 +7,10 @@ export const STORAGE_KEYS = {
   DEVICE_DRAFT: 'macropad_3x3_device_draft',
   OS_MODE: 'macropad_os_mode',
   THEME: 'macropad_theme',
+  BRIGHTNESS: 'macropad_3x3_brightness',
 };
+
+export const DEFAULT_BRIGHTNESS = 50;
 
 export const DEFAULT_PROFILE_COLORS = [
   '#FF3366', // Slot 1: Neon Coral
@@ -349,6 +352,9 @@ export function getDeviceDraft() {
         }
         localStorage.setItem('macropad_3x3_clean_names_v1', '1');
       }
+      if (typeof parsed.brightness !== 'number' || isNaN(parsed.brightness)) {
+        parsed.brightness = DEFAULT_BRIGHTNESS;
+      }
       return parsed;
     }
   } catch (e) {
@@ -385,6 +391,7 @@ export function createDefaultConfig(os = 'win') {
     version: 1,
     max_profiles: 5,
     os_mode: os,
+    brightness: DEFAULT_BRIGHTNESS,
     os_colors: { ...DEFAULT_OS_COLORS },
     profiles: defaultSlots.map((p) => ({
       name: p.name.slice(0, 12),

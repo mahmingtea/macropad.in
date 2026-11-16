@@ -97,6 +97,7 @@ class SerialManager(Extension):
                 "active_profile": self.settings.active_profile_idx,
                 "total_profiles": len(self.settings.profiles),
                 "os_mode": self.settings.os_mode,
+                "brightness": int(round(self.rgb.brightness * 100)) if self.rgb else 50,
                 "os_colors": {
                     "mac": rgb_to_hex(*self.rgb.os_colors.get("mac", (255, 255, 255))) if self.rgb else "#FFFFFF",
                     "win": rgb_to_hex(*self.rgb.os_colors.get("win", (0, 120, 212))) if self.rgb else "#0078D4",
@@ -105,8 +106,30 @@ class SerialManager(Extension):
             sys.stdout.write("STATUS:" + json.dumps(status) + "\n")
             return
 
+        if cmd_line == "GET_BRIGHTNESS":
+            pct = int(round(self.rgb.brightness * 100)) if self.rgb else 50
+            sys.stdout.write(f"BRIGHTNESS:{pct}\n")
+            return
+
+        if cmd_line.startswith("SET_BRIGHTNESS "):
+            try:
+                val_str = cmd_line[len("SET_BRIGHTNESS "):].strip()
+                pct = int(float(val_str))
+                if self.rgb:
+                    self.rgb.set_brightness(pct / 100.0)
+                sys.stdout.write(f"BRIGHTNESS_OK:{pct}\n")
+            except Exception as e:
+                sys.stdout.write(f"BRIGHTNESS_ERR:{e}\n")
+            return
+
         if cmd_line == "GET_OS":
             sys.stdout.write(f"OS:{self.settings.os_mode}\n")
+            return
+
+        if cmd_line == "GET_PINS":
+            top_val = int(self.settings.top_io.value) if self.settings.top_io else -1
+            knob_val = int(self.settings.knob_io.value) if self.settings.knob_io else -1
+            sys.stdout.write(f"PINS:TOP={top_val}:KNOB={knob_val}\n")
             return
 
         if cmd_line.startswith("SET_OS "):
@@ -218,6 +241,7 @@ class SerialManager(Extension):
         data["model"] = "3x3_mini"
         data["os_mode"] = self.settings.os_mode
         data["active_profile"] = self.settings.active_profile_idx
+        data["brightness"] = int(round(self.rgb.brightness * 100)) if self.rgb else 50
 
         # Ensure os_colors exists
         if "os_colors" not in data or not isinstance(data["os_colors"], dict):
@@ -242,6 +266,13 @@ class SerialManager(Extension):
             new_os_mode = data.get("os_mode", self.settings.os_mode).lower()
             if new_os_mode in ("mac", "win"):
                 self.settings.os_mode = new_os_mode
+
+            # Update brightness if present
+            if self.rgb and "brightness" in data:
+                try:
+                    self.rgb.set_brightness(float(data["brightness"]) / 100.0)
+                except Exception as e:
+                    print(f"[Serial] Apply brightness note: {e}")
 
             # Update OS colors if present
             if self.rgb and "os_colors" in data and isinstance(data["os_colors"], dict):

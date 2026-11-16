@@ -51,7 +51,7 @@ DEFAULT_PROFILE_COLORS = [
 ]
 
 class DualRgbManager:
-    def __init__(self, rgb_pin, brightness=0.35):
+    def __init__(self, rgb_pin, brightness=0.50):
         self.pin = rgb_pin
         self.brightness = brightness
         self.pixels = None
@@ -104,6 +104,18 @@ class DualRgbManager:
             self.os_colors["win"] = hex_to_rgb(win_hex, DEFAULT_OS_COLORS["win"])
         self.current_os_color = self.os_colors.get(self.os_mode, self.os_colors["win"])
         self.apply_colors()
+
+    def set_brightness(self, val):
+        """Update physical LED brightness (0.05 to 1.0) and push immediately."""
+        try:
+            b = max(0.05, min(1.0, float(val)))
+            self.brightness = b
+            if self.pixels:
+                self.pixels.brightness = b
+                self.apply_colors()
+            print(f"[RGB] Brightness set to: {int(round(b * 100))}%")
+        except Exception as e:
+            print(f"[RGB] set_brightness note: {e}")
 
     def apply_colors(self):
         """Push current colors to physical LEDs."""

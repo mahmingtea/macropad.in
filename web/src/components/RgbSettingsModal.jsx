@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { X, Sparkles, Check, RotateCcw } from 'lucide-react';
+import { X, Sparkles, Check, RotateCcw, Sun } from 'lucide-react';
 
 const COLOR_PALETTE = [
   '#FF3366', // Coral
@@ -27,6 +27,8 @@ export function RgbSettingsModal({
   osMode = 'win',
   osColors = { mac: '#FFFFFF', win: '#0078D4' },
   onChangeOsColor,
+  brightness = 50,
+  onChangeBrightness,
   onResetColors,
 }) {
   const dialogRef = useRef(null);
@@ -115,9 +117,10 @@ export function RgbSettingsModal({
                   height: '26px',
                   borderRadius: '50%',
                   background: osMode === 'mac' ? osColors.mac : osColors.win,
-                  boxShadow: `0 0 14px ${osMode === 'mac' ? osColors.mac : osColors.win}, 0 0 28px ${osMode === 'mac' ? osColors.mac : osColors.win}88`,
+                  opacity: 0.2 + (brightness / 100) * 0.8,
+                  boxShadow: `0 0 ${Math.round(8 + (brightness / 100) * 12)}px ${osMode === 'mac' ? osColors.mac : osColors.win}, 0 0 ${Math.round(16 + (brightness / 100) * 20)}px ${osMode === 'mac' ? osColors.mac : osColors.win}88`,
                   border: '2px solid rgba(255, 255, 255, 0.4)',
-                  transition: 'all 0.2s ease',
+                  transition: 'all 0.15s ease',
                 }}
               />
               <span style={{ fontSize: '0.72rem', color: '#8b949e', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
@@ -135,9 +138,10 @@ export function RgbSettingsModal({
                   height: '26px',
                   borderRadius: '50%',
                   background: activeProfileColor,
-                  boxShadow: `0 0 14px ${activeProfileColor}, 0 0 28px ${activeProfileColor}88`,
+                  opacity: 0.2 + (brightness / 100) * 0.8,
+                  boxShadow: `0 0 ${Math.round(8 + (brightness / 100) * 12)}px ${activeProfileColor}, 0 0 ${Math.round(16 + (brightness / 100) * 20)}px ${activeProfileColor}88`,
                   border: '2px solid rgba(255, 255, 255, 0.4)',
-                  transition: 'all 0.2s ease',
+                  transition: 'all 0.15s ease',
                 }}
               />
               <span style={{ fontSize: '0.72rem', color: '#8b949e', fontFamily: 'var(--font-mono)', fontWeight: 700 }}>
@@ -266,6 +270,47 @@ export function RgbSettingsModal({
                   />
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* Section 3: Indicator LED Brightness */}
+          <div className="rgb-section">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Sun size={16} style={{ color: 'var(--accent)' }} />
+                <label htmlFor="modal-brightness-slider" className="form-label" style={{ margin: 0 }}>
+                  Indicator LED Brightness
+                </label>
+              </div>
+              <span className="brightness-pill">{brightness}%</span>
+            </div>
+
+            <div className="brightness-slider-wrap">
+              <input
+                id="modal-brightness-slider"
+                type="range"
+                className="brightness-slider"
+                min="5"
+                max="100"
+                step="5"
+                value={brightness}
+                aria-label="Indicator LED Brightness"
+                aria-valuetext={`${brightness}%`}
+                onChange={(e) => onChangeBrightness && onChangeBrightness(Number(e.target.value))}
+              />
+            </div>
+
+            <div className="brightness-presets">
+              {[20, 35, 50, 75, 100].map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  className={`brightness-preset-btn ${brightness === preset ? 'active' : ''}`}
+                  onClick={() => onChangeBrightness && onChangeBrightness(preset)}
+                >
+                  {preset}%
+                </button>
+              ))}
             </div>
           </div>
         </div>

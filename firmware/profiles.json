@@ -48,12 +48,12 @@
       "encoder": ["VOL-", "VOL+", "MUTE"],
       "keymap": [
         "MPRV", "MPLY", "MNXT",
-        "VOLU", "MUTE", "VOLD",
+        "VOLD", "MUTE", "VOLU",
         "CMD+SHIFT+A", "CMD+SHIFT+V", "SPACE"
       ],
       "key_labels": [
         "Prev", "Play/Pause", "Next",
-        "Vol +", "Mute", "Vol -",
+        "Vol -", "Mute", "Vol +",
         "Mic Toggle", "Cam Toggle", "Push2Talk"
       ]
     },

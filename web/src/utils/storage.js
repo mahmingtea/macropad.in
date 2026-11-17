@@ -86,12 +86,12 @@ export const STARTER_PRESETS = [
     encoder: ['VOL-', 'VOL+', 'MUTE'],
     keymap: [
       'MPRV', 'MPLY', 'MNXT',
-      'VOLU', 'MUTE', 'VOLD',
+      'VOLD', 'MUTE', 'VOLU',
       'CMD+SHIFT+A', 'CMD+SHIFT+V', 'SPACE'
     ],
     key_labels: [
       'Prev', 'Play/Pause', 'Next',
-      'Vol +', 'Mute', 'Vol -',
+      'Vol -', 'Mute', 'Vol +',
       'Mic Toggle', 'Cam Toggle', 'Push2Talk'
     ],
     os_mode: 'mac',
@@ -418,6 +418,23 @@ export function getDeviceDraft() {
           localStorage.setItem(STORAGE_KEYS.DEVICE_DRAFT, JSON.stringify(parsed));
         }
         localStorage.setItem('macropad_3x3_colors_v4', '1');
+      }
+      // One-time migration for Media profile (swap K4 Vol- and K6 Vol+)
+      if (!localStorage.getItem('macropad_3x3_media_vol_swap_v1')) {
+        let updated = false;
+        if (parsed.profiles[2] && Array.isArray(parsed.profiles[2].keymap)) {
+          parsed.profiles[2].keymap[3] = 'VOLD';
+          parsed.profiles[2].keymap[5] = 'VOLU';
+          if (Array.isArray(parsed.profiles[2].key_labels)) {
+            parsed.profiles[2].key_labels[3] = 'Vol -';
+            parsed.profiles[2].key_labels[5] = 'Vol +';
+          }
+          updated = true;
+        }
+        if (updated) {
+          localStorage.setItem(STORAGE_KEYS.DEVICE_DRAFT, JSON.stringify(parsed));
+        }
+        localStorage.setItem('macropad_3x3_media_vol_swap_v1', '1');
       }
       if (typeof parsed.brightness !== 'number' || isNaN(parsed.brightness)) {
         parsed.brightness = DEFAULT_BRIGHTNESS;

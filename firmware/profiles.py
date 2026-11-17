@@ -89,23 +89,23 @@ DEFAULT_3X3_PROFILES = [
         "raw_encoder": ["VOL-", "VOL+", "MUTE"],
         "raw_keymap": [
             "MPRV", "MPLY", "MNXT",
-            "VOLU", "MUTE", "VOLD",
+            "VOLD", "MUTE", "VOLU",
             "CMD+SHIFT+A", "CMD+SHIFT+V", "SPACE"
         ],
         "keymap": [
             getattr(KC, "MPRV", KC.NO),
             getattr(KC, "MPLY", KC.NO),
             getattr(KC, "MNXT", KC.NO),
-            getattr(KC, "VOLU", KC.NO),
-            getattr(KC, "MUTE", KC.NO),
             getattr(KC, "VOLD", KC.NO),
+            getattr(KC, "MUTE", KC.NO),
+            getattr(KC, "VOLU", KC.NO),
             KC.LSHIFT(KC.LGUI(KC.A)),
             KC.LSHIFT(KC.LGUI(KC.V)),
             KC.SPACE,
         ],
         "key_labels": [
             "Prev", "Play/Pause", "Next",
-            "Vol +", "Mute", "Vol -",
+            "Vol -", "Mute", "Vol +",
             "Mic Toggle", "Cam Toggle", "Push2Talk"
         ]
     },

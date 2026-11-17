@@ -1461,10 +1461,12 @@ input[type="text"]:focus, select:focus {
 }
 
 .knob-interactive-row {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  width: 100%;
+  height: 66px;
 }
 
 /* 3D Bronze/Copper Knurled Knob Body (matching physical photo) */
@@ -1472,6 +1474,8 @@ input[type="text"]:focus, select:focus {
   width: 66px;
   height: 66px;
   flex-shrink: 0;
+  margin: 0 auto;
+  z-index: 2;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #b68555 0%, #8e5a32 55%, #693c1d 100%);
   border: 2px solid #5a3215;
@@ -1576,6 +1580,31 @@ input[type="text"]:focus, select:focus {
   align-items: center;
   gap: 3px;
   transition: all 0.1s ease;
+  white-space: nowrap;
+  max-width: 90px;
+  box-sizing: border-box;
+}
+
+.knob-quick-btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.knob-quick-btn.ccw {
+  position: absolute;
+  right: calc(50% + 38px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+}
+
+.knob-quick-btn.cw {
+  position: absolute;
+  left: calc(50% + 38px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
 }
 
 .knob-quick-btn:hover {

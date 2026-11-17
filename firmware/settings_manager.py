@@ -52,10 +52,12 @@ class HeadlessSettingsManager(Extension):
         # Button state tracking
         self.top_down = False
         self.top_press_start = 0
+        self.last_top_time = -1000
         self.combo_fired = False
 
         self.knob_down = False
         self.knob_press_start = 0
+        self.last_knob_time = -1000
 
         self.keyboard = None
 
@@ -110,60 +112,62 @@ class HeadlessSettingsManager(Extension):
         top_pressed = not self.top_io.value if self.top_io else False
         knob_pressed = not self.knob_io.value if self.knob_io else False
 
-        # 1. Top Mode Button Transition
+        # 1. Top Mode Button Transition (Debounced)
         if top_pressed:
             if not self.top_down:
-                self.top_down = True
-                self.top_press_start = now
-                self.combo_fired = False
-                try:
-                    sys.stdout.write("EV:TOP_BTN:DOWN\n")
-                except Exception:
-                    pass
-            else:
-                # Top button held: Check if Rotary Knob is pushed -> Combo!
-                if knob_pressed and not self.combo_fired:
-                    self.combo_fired = True
-                    self.on_os_toggle_combo()
+                if (now - self.last_top_time) >= 50 or (now - self.last_top_time) < 0:
+                    self.top_down = True
+                    self.top_press_start = now
+                    self.last_top_time = now
+                    self.combo_fired = False
+                    try:
+                        sys.stdout.write("EV:TOP_BTN:DOWN\n")
+                    except Exception:
+                        pass
         else:
             if self.top_down:
-                self.top_down = False
-                elapsed = now - self.top_press_start
-                try:
-                    sys.stdout.write("EV:TOP_BTN:UP\n")
-                except Exception:
-                    pass
+                if (now - self.last_top_time) >= 50 or (now - self.last_top_time) < 0:
+                    self.top_down = False
+                    self.last_top_time = now
+                    elapsed = now - self.top_press_start
+                    try:
+                        sys.stdout.write("EV:TOP_BTN:UP\n")
+                    except Exception:
+                        pass
 
-                # If combo did NOT fire and tap duration is < 600ms -> Cycle Profile!
-                if not self.combo_fired and elapsed < 600:
-                    self.cycle_profile()
-                self.combo_fired = False
+                    # If combo did NOT fire and tap duration is < 600ms -> Cycle Profile!
+                    if not self.combo_fired and elapsed < 600:
+                        self.cycle_profile()
+                    self.combo_fired = False
 
-        # 2. Rotary Encoder Knob Button Transition
+        # 2. Rotary Encoder Knob Button Transition (Debounced)
         if knob_pressed:
             if not self.knob_down:
-                self.knob_down = True
-                self.knob_press_start = now
-                try:
-                    sys.stdout.write("EV:KNOB:DOWN\n")
-                except Exception:
-                    pass
+                if (now - self.last_knob_time) >= 60 or (now - self.last_knob_time) < 0:
+                    self.knob_down = True
+                    self.knob_press_start = now
+                    self.last_knob_time = now
+                    try:
+                        sys.stdout.write("EV:KNOB:DOWN\n")
+                    except Exception:
+                        pass
 
-                # If Top Button is held down and combo hasn't fired yet -> Trigger Combo!
-                if self.top_down:
-                    if not self.combo_fired:
+                    if self.top_down:
+                        # Top Mode button is held: each knob click toggles OS mode!
                         self.combo_fired = True
                         self.on_os_toggle_combo()
-                else:
-                    # Normal standalone knob click
-                    self.trigger_knob_click()
+                    else:
+                        # Normal standalone knob click
+                        self.trigger_knob_click()
         else:
             if self.knob_down:
-                self.knob_down = False
-                try:
-                    sys.stdout.write("EV:KNOB:UP\n")
-                except Exception:
-                    pass
+                if (now - self.last_knob_time) >= 60 or (now - self.last_knob_time) < 0:
+                    self.knob_down = False
+                    self.last_knob_time = now
+                    try:
+                        sys.stdout.write("EV:KNOB:UP\n")
+                    except Exception:
+                        pass
 
         return sandbox
 
@@ -195,7 +199,7 @@ class HeadlessSettingsManager(Extension):
 
         # Distinct blink on LED #0 (OS indicator) to confirm toggle
         if self.rgb:
-            self.rgb.flash_feedback(0, (0, 0, 0), 180)
+            self.rgb.flash_feedback(0, (0, 0, 0), 140)
 
         # Broadcast telemetry
         try:

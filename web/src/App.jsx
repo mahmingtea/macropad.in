@@ -382,7 +382,7 @@ export default function App() {
   };
 
   const handleChangeBrightness = useCallback((newBrightness) => {
-    const val = Math.max(5, Math.min(100, Math.round(newBrightness)));
+    const val = Math.max(10, Math.min(100, Math.round(newBrightness)));
     setBrightness(val);
     localStorage.setItem(STORAGE_KEYS.BRIGHTNESS, String(val));
     setConfig((prev) => {
@@ -1011,7 +1011,7 @@ export default function App() {
                           id="workbench-brightness-slider"
                           type="range"
                           className="brightness-slider"
-                          min="5"
+                          min="10"
                           max="100"
                           step="5"
                           value={brightness}

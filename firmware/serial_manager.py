@@ -114,7 +114,7 @@ class SerialManager(Extension):
         if cmd_line.startswith("SET_BRIGHTNESS "):
             try:
                 val_str = cmd_line[len("SET_BRIGHTNESS "):].strip()
-                pct = int(float(val_str))
+                pct = max(10, min(100, int(float(val_str))))
                 if self.rgb:
                     self.rgb.set_brightness(pct / 100.0)
                 sys.stdout.write(f"BRIGHTNESS_OK:{pct}\n")

@@ -66,18 +66,18 @@ class DualRgbManager:
         self._init_hardware()
 
     def _init_hardware(self):
-        """Initialize Adafruit NeoPixel driver on GP10."""
+        """Initialize Adafruit NeoPixel driver on GP10 with auto_write=False."""
         try:
             import neopixel
             self.pixels = neopixel.NeoPixel(
                 self.pin,
                 2,
                 brightness=self.brightness,
-                auto_write=True,
+                auto_write=False,
                 pixel_order=neopixel.GRB,
             )
             self.apply_colors()
-            print("[RGB] WS2812B dual-LED driver initialized on GP10.")
+            print("[RGB] WS2812B dual-LED driver initialized on GP10 (atomic write mode).")
         except Exception as e:
             print(f"[RGB] NeoPixel hardware init note: {e}")
             self.pixels = None
@@ -106,19 +106,19 @@ class DualRgbManager:
         self.apply_colors()
 
     def set_brightness(self, val):
-        """Update physical LED brightness (0.05 to 1.0) and push immediately."""
+        """Update physical LED brightness (clamped to safe 0.10 - 1.0 range) and push once."""
         try:
-            b = max(0.05, min(1.0, float(val)))
+            # Floor at 0.10 (10%) to prevent narrow-pulse PWM current spikes and rail brownout
+            b = max(0.10, min(1.0, float(val)))
             self.brightness = b
             if self.pixels:
                 self.pixels.brightness = b
-                self.apply_colors()
-            print(f"[RGB] Brightness set to: {int(round(b * 100))}%")
+                self.pixels.show()
         except Exception as e:
-            print(f"[RGB] set_brightness note: {e}")
+            pass
 
     def apply_colors(self):
-        """Push current colors to physical LEDs."""
+        """Push current colors to physical LEDs in a single atomic transmission."""
         if not self.pixels:
             return
         try:
@@ -126,6 +126,7 @@ class DualRgbManager:
             self.pixels[0] = self.current_os_color
             # LED 1: Active Profile
             self.pixels[1] = self.current_profile_color
+            self.pixels.show()
         except Exception:
             pass
 
@@ -136,6 +137,7 @@ class DualRgbManager:
         restore = self.current_os_color if led_idx == 0 else self.current_profile_color
         try:
             self.pixels[led_idx] = flash_color
+            self.pixels.show()
         except Exception:
             pass
         now = supervisor.ticks_ms()
@@ -155,6 +157,7 @@ class DualRgbManager:
             led = self.active_flash["led"]
             try:
                 self.pixels[led] = self.active_flash["restore"]
+                self.pixels.show()
             except Exception:
                 pass
             self.active_flash = None

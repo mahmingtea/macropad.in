@@ -291,12 +291,14 @@ class HeadlessSettingsManager(Extension):
             if self.rgb:
                 cur_pct = int(round(self.rgb.brightness * 100))
                 step = 5
-                new_pct = max(5, min(100, cur_pct + (step if direction > 0 else -step)))
-                self.rgb.set_brightness(new_pct / 100.0)
-                try:
-                    sys.stdout.write(f"BRIGHTNESS:{new_pct}\n")
-                except Exception:
-                    pass
+                # Floor clamped to 10% to eliminate narrow-pulse PWM brownout
+                new_pct = max(10, min(100, cur_pct + (step if direction > 0 else -step)))
+                if new_pct != cur_pct:
+                    self.rgb.set_brightness(new_pct / 100.0)
+                    try:
+                        sys.stdout.write(f"BRIGHTNESS:{new_pct}\n")
+                    except Exception:
+                        pass
             return
 
         if not self.profiles:

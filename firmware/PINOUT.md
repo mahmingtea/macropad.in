@@ -74,7 +74,8 @@ The design places two WS2812B LEDs directly beneath **two small round holes in a
    - **Customizable**: Color can be chosen in the Web Serial Customizer and stored to NVRAM.
 
 ### LED Electrical Connections:
-- `VCC` -> 3.3V (or 5V if 5V tolerant strip)
+- `VCC` -> **5V (VBUS pin)** *(Strongly Recommended)* or 3.3V with 10uF-100uF decoupling capacitor.
+  > **Crucial Electrical Note**: Connect WS2812B `VCC` to the RP2040-Zero **5V (VBUS)** pin. WS2812B LEDs are natively 5V devices. Powering them from the 3.3V pin forces the tiny onboard 3.3V LDO regulator to carry all LED current (up to 120mA on mixed colors like Purple `#9D4EDD` or White `#FFFFFF`). Powering from `5V` completely isolates the RP2040 3.3V core from LED current draw and PWM switching noise, preventing brownout resets.
 - `GND` -> Common GND
 - `DIN` of LED #0 -> RP2040 **GP10**
 - `DOUT` of LED #0 -> `DIN` of LED #1

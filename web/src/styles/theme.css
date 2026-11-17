@@ -1424,8 +1424,6 @@ input[type="text"]:focus, select:focus {
   cursor: pointer;
   transition: all 0.15s ease;
   height: 100%;
-  box-sizing: border-box;
-  overflow: hidden;
 }
 
 .rotary-knob-cluster:hover {
@@ -1466,15 +1464,14 @@ input[type="text"]:focus, select:focus {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  width: 100%;
-  max-width: 100%;
+  gap: 8px;
 }
 
 /* 3D Bronze/Copper Knurled Knob Body (matching physical photo) */
 .knob-cylinder-outer {
   width: 66px;
   height: 66px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #b68555 0%, #8e5a32 55%, #693c1d 100%);
   border: 2px solid #5a3215;
@@ -1569,25 +1566,16 @@ input[type="text"]:focus, select:focus {
   background: var(--bg-panel);
   border: 1px solid var(--border-color);
   border-radius: 6px;
-  padding: 3px 5px;
-  font-size: 0.64rem;
+  padding: 4px 6px;
+  font-size: 0.66rem;
   font-family: var(--font-mono);
   font-weight: 700;
   color: var(--text-muted);
   cursor: pointer;
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
   gap: 3px;
   transition: all 0.1s ease;
-  white-space: nowrap;
-  height: 24px;
-  min-height: 24px;
-  max-height: 24px;
-  max-width: 52px;
-  box-sizing: border-box;
-  overflow: hidden;
-  flex-shrink: 0;
 }
 
 .knob-quick-btn:hover {
@@ -1596,22 +1584,9 @@ input[type="text"]:focus, select:focus {
   background: var(--bg-subtle);
 }
 
-.knob-quick-btn .knob-quick-icon {
-  flex-shrink: 0;
-}
-
-.knob-quick-btn .knob-quick-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  display: inline-block;
-  max-width: 32px;
-}
-
 .knob-click-pill {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
   gap: 4px;
   font-size: 0.68rem;
   font-family: var(--font-mono);
@@ -1623,46 +1598,11 @@ input[type="text"]:focus, select:focus {
   cursor: pointer;
   transition: all 0.1s ease;
   white-space: nowrap;
-  height: 22px;
-  min-height: 22px;
-  max-height: 22px;
-  box-sizing: border-box;
-  max-width: 100%;
-  overflow: hidden;
-  line-height: 1;
 }
 
 .knob-click-pill:hover {
   border-color: var(--accent);
   color: var(--accent);
-}
-
-.knob-click-pill .knob-click-icon {
-  flex-shrink: 0;
-}
-
-.knob-click-pill .knob-click-content {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 110px;
-}
-
-.knob-click-pill .knob-click-label {
-  opacity: 0.8;
-  font-size: 0.64rem;
-  flex-shrink: 0;
-}
-
-.knob-click-pill .knob-click-code {
-  font-weight: 700;
-  color: var(--text-main);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Mechanical Switch Matrix Cluster */
@@ -2491,7 +2431,6 @@ button.mini-lights-under-mode:hover:not(:disabled) {
   width: 100%;
   height: 100%;
   box-sizing: border-box;
-  overflow: hidden;
 }
 
 /* Row 3, All Columns: 3x3 Matrix Grid Layout */

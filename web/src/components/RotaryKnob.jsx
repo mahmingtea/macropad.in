@@ -3,34 +3,9 @@ import { RotateCcw, RotateCw, CircleDot } from 'lucide-react';
 
 function formatEncoderKey(key) {
   if (!key) return '';
-  const upper = String(key).trim().toUpperCase();
-  const map = {
-    'VOLD': 'VOL-',
-    'VOLUME_DOWN': 'VOL-',
-    'VOLU': 'VOL+',
-    'VOLUME_UP': 'VOL+',
-    'BACKSPACE': 'BSPC',
-    'BKSP': 'BSPC',
-    'BSPC': 'BSPC',
-    'ENTER': 'ENTER',
-    'RETURN': 'ENTER',
-    'ENT': 'ENTER',
-    'ESCAPE': 'ESC',
-    'ESC': 'ESC',
-    'DELETE': 'DEL',
-    'DEL': 'DEL',
-    'SPACE': 'SPACE',
-    'SPACEBAR': 'SPACE',
-    'CAPSLOCK': 'CAPS',
-    'MUTE': 'MUTE',
-    'PLAY_PAUSE': 'PLAY',
-    'MPLY': 'PLAY',
-    'NEXT_TRACK': 'NEXT',
-    'MNXT': 'NEXT',
-    'PREV_TRACK': 'PREV',
-    'MPRV': 'PREV',
-  };
-  if (map[upper]) return map[upper];
+  const upper = String(key).toUpperCase();
+  if (upper === 'VOLD' || upper === 'VOLUME_DOWN') return 'VOL-';
+  if (upper === 'VOLU' || upper === 'VOLUME_UP') return 'VOL+';
   return key;
 }
 
@@ -92,10 +67,10 @@ export function RotaryKnob({
           type="button"
           className="knob-quick-btn ccw"
           onClick={handleTurnCcw}
-          title={`Rotate Left (CCW) — ${rawCcw}`}
+          title={`Rotate Left (CCW) — ${ccwDisplay}`}
         >
-          <RotateCcw size={12} className="knob-quick-icon" />
-          <span className="knob-quick-text">{ccwDisplay}</span>
+          <RotateCcw size={13} />
+          <span>{ccwDisplay}</span>
         </button>
 
         {/* 3D Cylindrical Bronze Knob Body */}
@@ -120,24 +95,17 @@ export function RotaryKnob({
           type="button"
           className="knob-quick-btn cw"
           onClick={handleTurnCw}
-          title={`Rotate Right (CW) — ${rawCw}`}
+          title={`Rotate Right (CW) — ${cwDisplay}`}
         >
-          <span className="knob-quick-text">{cwDisplay}</span>
-          <RotateCw size={12} className="knob-quick-icon" />
+          <span>{cwDisplay}</span>
+          <RotateCw size={13} />
         </button>
       </div>
 
-      {/* Knob Click Action Status (Strict 1-line no-shift pill) */}
-      <div
-        className="knob-click-pill"
-        onClick={handleClick}
-        title={`Knob Press Action: ${rawClick}`}
-      >
-        <CircleDot size={11} className="knob-click-icon" />
-        <span className="knob-click-content">
-          <span className="knob-click-label">Press:</span>
-          <strong className="knob-click-code">{clickDisplay}</strong>
-        </span>
+      {/* Knob Click Action Status */}
+      <div className="knob-click-pill" onClick={handleClick}>
+        <CircleDot size={11} />
+        <span>Press: <strong>{clickDisplay}</strong></span>
       </div>
     </div>
   );

@@ -11,7 +11,7 @@
   "profiles": [
     {
       "name": "General",
-      "color": "#FF0040",
+      "color": "#FF0000",
       "encoder_label": "System Volume",
       "encoder": ["VOLD", "VOLU", "MUTE"],
       "keymap": [
@@ -27,7 +27,7 @@
     },
     {
       "name": "Numpad",
-      "color": "#00B85F",
+      "color": "#00FF00",
       "encoder_label": "Back / Enter",
       "encoder": ["BACKSPACE", "ENTER", "0"],
       "keymap": [
@@ -75,7 +75,7 @@
     },
     {
       "name": "Gaming",
-      "color": "#0033FF",
+      "color": "#0000FF",
       "encoder_label": "Game Vol",
       "encoder": ["VOL-", "VOL+", "MUTE"],
       "keymap": [

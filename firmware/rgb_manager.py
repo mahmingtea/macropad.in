@@ -43,11 +43,11 @@ DEFAULT_OS_COLORS = {
 }
 
 DEFAULT_PROFILE_COLORS = [
-    (255, 0, 64),     # Slot 1 (General): #FF0040 Red
-    (0, 184, 95),     # Slot 2 (Numpad): #00B85F Green
+    (255, 0, 0),      # Slot 1 (General): #FF0000 Red
+    (0, 255, 0),      # Slot 2 (Numpad): #00FF00 Green
     (157, 78, 221),   # Slot 3 (Media): #9D4EDD Vibrant Purple
     (255, 158, 0),    # Slot 4 (Timeline): #FF9E00 Warm Amber
-    (0, 51, 255),     # Slot 5 (Gaming): #0033FF Blue
+    (0, 0, 255),      # Slot 5 (Gaming): #0000FF Blue
 ]
 
 class DualRgbManager:

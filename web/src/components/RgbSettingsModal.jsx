@@ -2,9 +2,9 @@ import React, { useEffect, useRef } from 'react';
 import { X, Sparkles, Check, RotateCcw, Sun } from 'lucide-react';
 
 const COLOR_PALETTE = [
-  '#FF0040', // Red (General default)
-  '#00B85F', // Green (Numpad default)
-  '#0033FF', // Blue (Gaming default)
+  '#FF0000', // Red (General default)
+  '#00FF00', // Green (Numpad default)
+  '#0000FF', // Blue (Gaming default)
   '#FF3366', // Coral
   '#00E676', // Mint
   '#38BDF8', // Cyan

@@ -13,11 +13,11 @@ export const STORAGE_KEYS = {
 export const DEFAULT_BRIGHTNESS = 10;
 
 export const DEFAULT_PROFILE_COLORS = [
-  '#FF0040', // Slot 1: Red
-  '#00B85F', // Slot 2: Green
+  '#FF0000', // Slot 1: Red
+  '#00FF00', // Slot 2: Green
   '#9D4EDD', // Slot 3: Vibrant Purple
   '#FF9E00', // Slot 4: Warm Amber
-  '#0033FF', // Slot 5: Blue
+  '#0000FF', // Slot 5: Blue
 ];
 
 export const DEFAULT_OS_COLORS = {
@@ -38,7 +38,7 @@ export const STARTER_PRESETS = [
   {
     id: 'starter_3x3_general',
     name: 'General',
-    color: '#FF0040',
+    color: '#FF0000',
     icon: 'work',
     encoder_label: 'System Volume',
     encoder: ['VOLD', 'VOLU', 'MUTE'],
@@ -59,7 +59,7 @@ export const STARTER_PRESETS = [
   {
     id: 'starter_3x3_numpad',
     name: 'Numpad',
-    color: '#00B85F',
+    color: '#00FF00',
     icon: 'numpad',
     encoder_label: 'Back / Enter',
     encoder: ['BACKSPACE', 'ENTER', '0'],
@@ -164,7 +164,7 @@ export const STARTER_PRESETS = [
   {
     id: 'starter_3x3_gaming',
     name: 'Gaming',
-    color: '#0033FF',
+    color: '#0000FF',
     icon: 'gaming',
     encoder_label: 'Game Volume',
     encoder: ['VOL-', 'VOL+', 'MUTE'],
@@ -398,6 +398,26 @@ export function getDeviceDraft() {
           localStorage.setItem(STORAGE_KEYS.DEVICE_DRAFT, JSON.stringify(parsed));
         }
         localStorage.setItem('macropad_3x3_general_layout_v1', '1');
+      }
+      // One-time migration for pure RGB default profile colors (General: #FF0000, Numpad: #00FF00, Gaming: #0000FF)
+      if (!localStorage.getItem('macropad_3x3_colors_v4')) {
+        let updated = false;
+        if (parsed.profiles[0] && (parsed.profiles[0].color === '#FF0040' || parsed.profiles[0].color === '#FF3366' || !parsed.profiles[0].color)) {
+          parsed.profiles[0].color = '#FF0000';
+          updated = true;
+        }
+        if (parsed.profiles[1] && (parsed.profiles[1].color === '#00B85F' || parsed.profiles[1].color === '#00E676' || !parsed.profiles[1].color)) {
+          parsed.profiles[1].color = '#00FF00';
+          updated = true;
+        }
+        if (parsed.profiles[4] && (parsed.profiles[4].color === '#0033FF' || parsed.profiles[4].color === '#00B4D8' || !parsed.profiles[4].color)) {
+          parsed.profiles[4].color = '#0000FF';
+          updated = true;
+        }
+        if (updated) {
+          localStorage.setItem(STORAGE_KEYS.DEVICE_DRAFT, JSON.stringify(parsed));
+        }
+        localStorage.setItem('macropad_3x3_colors_v4', '1');
       }
       if (typeof parsed.brightness !== 'number' || isNaN(parsed.brightness)) {
         parsed.brightness = DEFAULT_BRIGHTNESS;

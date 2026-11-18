@@ -557,7 +557,7 @@ export default function App() {
     };
     const ok = await syncProfiles(payload);
     if (ok) {
-      showToast(`Saved profiles to ${PRODUCT_CONFIG.name} NVRAM & Flash!`);
+      showToast('Saved profiles to device!');
     }
   };
 

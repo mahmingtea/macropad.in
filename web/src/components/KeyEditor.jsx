@@ -27,7 +27,7 @@ function parseMacroStringToSteps(code) {
       steps.push({
         id: generateId(),
         type: 'delay',
-        ms: Math.max(10, Math.min(parseInt(token, 10), 10000)),
+        ms: Math.max(0, Math.min(parseInt(token, 10), 10000)),
       });
     } else if (tUpper.startsWith('PRESS:')) {
       const k = token.slice(6).trim();
@@ -74,7 +74,8 @@ function stepsToMacroString(steps) {
   const tokens = [];
   for (const s of steps) {
     if (s.type === 'delay') {
-      const ms = Math.max(10, Math.min(Math.round(s.ms || 50), 10000));
+      const val = s.ms === '' || s.ms === undefined || s.ms === null ? 50 : parseInt(s.ms, 10);
+      const ms = isNaN(val) ? 50 : Math.max(0, Math.min(val, 10000));
       tokens.push(String(ms));
     } else if (s.type === 'action') {
       const act = s.action || 'TAP';
@@ -102,6 +103,55 @@ const QUICK_MACRO_KEYS = [
 ];
 
 const MACRO_PRESETS = [
+  {
+    name: 'Hadoken (QCF 236P)',
+    label: 'Hadoken',
+    desc: 'Down ➔ Down-Forward ➔ Forward + Punch (Overlap)',
+    steps: [
+      { type: 'action', action: 'PRESS', key: 'DOWN', label: 'Down' },
+      { type: 'delay', ms: 25 },
+      { type: 'action', action: 'PRESS', key: 'RGHT', label: 'Right' },
+      { type: 'delay', ms: 25 },
+      { type: 'action', action: 'RELEASE', key: 'DOWN', label: 'Rel Down' },
+      { type: 'delay', ms: 25 },
+      { type: 'action', action: 'PRESS', key: 'J', label: 'Punch (J)' },
+      { type: 'delay', ms: 30 },
+      { type: 'action', action: 'RELEASE', key: 'RGHT', label: 'Rel Right' },
+      { type: 'action', action: 'RELEASE', key: 'J', label: 'Rel Punch' },
+    ],
+  },
+  {
+    name: 'Shoryuken (DP 623P)',
+    label: 'Dragon Punch',
+    desc: 'Forward ➔ Down ➔ Down-Forward + Punch (Overlap)',
+    steps: [
+      { type: 'action', action: 'PRESS', key: 'RGHT', label: 'Right' },
+      { type: 'delay', ms: 25 },
+      { type: 'action', action: 'RELEASE', key: 'RGHT', label: 'Rel Right' },
+      { type: 'delay', ms: 20 },
+      { type: 'action', action: 'PRESS', key: 'DOWN', label: 'Down' },
+      { type: 'delay', ms: 25 },
+      { type: 'action', action: 'PRESS', key: 'RGHT', label: 'Right' },
+      { type: 'delay', ms: 25 },
+      { type: 'action', action: 'PRESS', key: 'J', label: 'Punch (J)' },
+      { type: 'delay', ms: 30 },
+      { type: 'action', action: 'RELEASE', key: 'DOWN', label: 'Rel Down' },
+      { type: 'action', action: 'RELEASE', key: 'RGHT', label: 'Rel Right' },
+      { type: 'action', action: 'RELEASE', key: 'J', label: 'Rel Punch' },
+    ],
+  },
+  {
+    name: 'Drive Impact (HP+HK)',
+    label: 'Drive Impact',
+    desc: 'Simultaneous heavy punch and heavy kick',
+    steps: [
+      { type: 'action', action: 'PRESS', key: 'U', label: 'HP (U)' },
+      { type: 'action', action: 'PRESS', key: 'I', label: 'HK (I)' },
+      { type: 'delay', ms: 35 },
+      { type: 'action', action: 'RELEASE', key: 'U', label: 'Rel HP' },
+      { type: 'action', action: 'RELEASE', key: 'I', label: 'Rel HK' },
+    ],
+  },
   {
     name: 'Esc ➔ Tab ➔ Enter',
     label: 'Esc Tab Enter',
@@ -650,10 +700,32 @@ export function KeyEditor({
   };
 
   const handleUpdateStepDelay = (id, newMs) => {
+    if (newMs === '') {
+      setMacroSteps((prev) => {
+        const next = prev.map((s) => (s.id === id ? { ...s, ms: '' } : s));
+        onChangeKey(currentLabel, stepsToMacroString(next));
+        return next;
+      });
+      return;
+    }
     const val = parseInt(newMs, 10);
-    const clamped = isNaN(val) ? 50 : Math.max(10, Math.min(val, 10000));
+    if (isNaN(val)) return;
+    const clamped = Math.max(0, Math.min(val, 10000));
     setMacroSteps((prev) => {
       const next = prev.map((s) => (s.id === id ? { ...s, ms: clamped } : s));
+      onChangeKey(currentLabel, stepsToMacroString(next));
+      return next;
+    });
+  };
+
+  const handleBlurStepDelay = (id) => {
+    setMacroSteps((prev) => {
+      const next = prev.map((s) => {
+        if (s.id !== id) return s;
+        const val = parseInt(s.ms, 10);
+        const finalMs = isNaN(val) || s.ms === '' ? 50 : Math.max(0, Math.min(val, 10000));
+        return { ...s, ms: finalMs };
+      });
       onChangeKey(currentLabel, stepsToMacroString(next));
       return next;
     });
@@ -1512,11 +1584,17 @@ export function KeyEditor({
                           <Clock size={11} color="var(--accent)" />
                           <input
                             type="number"
-                            min="10"
+                            min="0"
                             max="10000"
-                            step="10"
-                            value={step.ms || 50}
+                            step="5"
+                            value={step.ms !== undefined && step.ms !== null ? step.ms : ''}
                             onChange={(e) => handleUpdateStepDelay(step.id, e.target.value)}
+                            onBlur={() => handleBlurStepDelay(step.id)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') {
+                                e.currentTarget.blur();
+                              }
+                            }}
                             className="macro-delay-input"
                           />
                           <span className="macro-delay-unit">ms</span>

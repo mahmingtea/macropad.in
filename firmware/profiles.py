@@ -356,7 +356,7 @@ def parse_key(key_str, os_mode="win"):
         for token in tokens:
             t_upper = token.upper()
             if token.isdigit():
-                macro_items.append(max(10, min(int(token), 10000)))
+                macro_items.append(max(0, min(int(token), 10000)))
             elif t_upper.startswith("PRESS:"):
                 k = parse_key(token[6:].strip(), os_mode)
                 if k != KC.NO:

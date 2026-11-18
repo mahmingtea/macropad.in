@@ -28,6 +28,8 @@ function formatKeyDisplay(code, osMode = 'win') {
     return `MACRO (${keyTokens.length})`;
   }
 
+  if (upper === 'CMD+CMD+Q' || upper === 'CTRL+CMD+Q') return 'CTRL+CMD+Q';
+
   if (osMode === 'mac') {
     const macMap = {
       'CTRL+C': 'CMD+C',
@@ -44,11 +46,17 @@ function formatKeyDisplay(code, osMode = 'win') {
       'CTRL+B': 'CMD+B',
       'CTRL+SHIFT+P': 'CMD+SHIFT+P',
       'ALT+TAB': 'CMD+TAB',
+      'WIN+SHIFT+S': 'CMD+SHIFT+4',
+      'WIN+L': 'CTRL+CMD+Q',
+      'CTRL+CMD+Q': 'CTRL+CMD+Q',
+      'WIN+.': 'CTRL+CMD+SPACE',
+      'WIN+;': 'CTRL+CMD+SPACE',
+      'CTRL+CMD+SPACE': 'CTRL+CMD+SPACE',
+      'CMD+SHIFT+4': 'CMD+SHIFT+4',
     };
     if (macMap[upper]) return macMap[upper];
-    if (upper.startsWith('CTRL+') && !upper.startsWith('CTRL+`')) {
-      return 'CMD+' + trimmed.slice(5);
-    }
+    if (upper.startsWith('MOD+')) return 'CMD+' + trimmed.slice(4);
+    return trimmed;
   } else if (osMode === 'win') {
     const winMap = {
       'CMD+C': 'CTRL+C',
@@ -65,8 +73,16 @@ function formatKeyDisplay(code, osMode = 'win') {
       'CMD+B': 'CTRL+B',
       'CMD+SHIFT+P': 'CTRL+SHIFT+P',
       'CMD+TAB': 'ALT+TAB',
+      'CMD+SHIFT+4': 'WIN+SHIFT+S',
+      'WIN+SHIFT+S': 'WIN+SHIFT+S',
+      'CTRL+CMD+Q': 'WIN+L',
+      'CMD+CMD+Q': 'WIN+L',
+      'WIN+L': 'WIN+L',
+      'CTRL+CMD+SPACE': 'WIN+.',
+      'WIN+.': 'WIN+.',
     };
     if (winMap[upper]) return winMap[upper];
+    if (upper.startsWith('MOD+')) return 'CTRL+' + trimmed.slice(4);
     if (upper.startsWith('CMD+')) {
       return 'CTRL+' + trimmed.slice(4);
     }

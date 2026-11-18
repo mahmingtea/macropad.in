@@ -38,6 +38,8 @@ function translateKeyStrForUi(keyStr, targetOs = 'mac') {
   if (upper === 'VOLU' || upper === 'VOLUME_UP') return 'VOL+';
   if (upper.startsWith('EMOJI(') || upper.startsWith('TEXT(') || upper.startsWith('MACRO(')) return s;
 
+  if (upper === 'CMD+CMD+Q' || upper === 'CTRL+CMD+Q') return 'CTRL+CMD+Q';
+
   if (targetOs === 'mac') {
     const macMap = {
       'CTRL+C': 'CMD+C',
@@ -56,15 +58,17 @@ function translateKeyStrForUi(keyStr, targetOs = 'mac') {
       'ALT+TAB': 'CMD+TAB',
       'WIN+SHIFT+S': 'CMD+SHIFT+4',
       'WIN+L': 'CTRL+CMD+Q',
+      'CTRL+CMD+Q': 'CTRL+CMD+Q',
       'WIN+.': 'CTRL+CMD+SPACE',
+      'WIN+;': 'CTRL+CMD+SPACE',
       'CTRL+CMD+SPACE': 'CTRL+CMD+SPACE',
       'EMOJI_PICKER': 'CTRL+CMD+SPACE',
       'EMOJI': 'CTRL+CMD+SPACE',
     };
     if (macMap[upper]) return macMap[upper];
-    if (upper.startsWith('CTRL+') && !upper.startsWith('CTRL+`') && !upper.includes('CMD')) {
-      return 'CMD+' + s.slice(5);
-    }
+    if (upper.startsWith('MOD+')) return 'CMD+' + s.slice(4);
+    // Keep shortcuts that use CTRL or CMD on Mac intact
+    return s;
   } else if (targetOs === 'win') {
     const winMap = {
       'CMD+C': 'CTRL+C',
@@ -82,13 +86,17 @@ function translateKeyStrForUi(keyStr, targetOs = 'mac') {
       'CMD+SHIFT+P': 'CTRL+SHIFT+P',
       'CMD+TAB': 'ALT+TAB',
       'CMD+SHIFT+4': 'WIN+SHIFT+S',
+      'WIN+SHIFT+S': 'WIN+SHIFT+S',
       'CTRL+CMD+Q': 'WIN+L',
+      'CMD+CMD+Q': 'WIN+L',
+      'WIN+L': 'WIN+L',
       'CTRL+CMD+SPACE': 'WIN+.',
       'WIN+.': 'WIN+.',
       'EMOJI_PICKER': 'WIN+.',
       'EMOJI': 'WIN+.',
     };
     if (winMap[upper]) return winMap[upper];
+    if (upper.startsWith('MOD+')) return 'CTRL+' + s.slice(4);
     if (upper.startsWith('CMD+')) {
       return 'CTRL+' + s.slice(4);
     }

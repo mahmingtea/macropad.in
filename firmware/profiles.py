@@ -340,6 +340,10 @@ def parse_key(key_str, os_mode="win"):
             return KC.LCTRL(KC.LGUI(KC.SPACE))
         return KC.LGUI(KC.DOT)
 
+    # Defensive repair for legacy CMD+CMD+Q (Lock Screen)
+    if upper == "CMD+CMD+Q":
+        return KC.LCTRL(KC.LGUI(KC.Q))
+
     # TEXT(...) macro
     if upper.startswith("TEXT(") and clean_str.endswith(")"):
         text_content = clean_str[5:-1]
@@ -417,9 +421,14 @@ MAC_HOTKEYS_MAP = {
     "ALT+TAB": "CMD+TAB",
     "WIN+D": "F11",
     "WIN+SHIFT+S": "CMD+SHIFT+4",
+    "CMD+SHIFT+4": "CMD+SHIFT+4",
     "WIN+L": "CTRL+CMD+Q",
+    "CTRL+CMD+Q": "CTRL+CMD+Q",
+    "CMD+CMD+Q": "CTRL+CMD+Q",
     "CTRL+SHIFT+P": "CMD+SHIFT+P",
     "WIN+.": "CTRL+CMD+SPACE",
+    "WIN+;": "CTRL+CMD+SPACE",
+    "CTRL+CMD+SPACE": "CTRL+CMD+SPACE",
     "EMOJI_PICKER": "CTRL+CMD+SPACE",
     "EMOJI": "CTRL+CMD+SPACE",
 }
@@ -438,9 +447,13 @@ WIN_HOTKEYS_MAP = {
     "CMD+/": "CTRL+/",
     "CMD+TAB": "ALT+TAB",
     "CMD+SHIFT+4": "WIN+SHIFT+S",
+    "WIN+SHIFT+S": "WIN+SHIFT+S",
     "CTRL+CMD+Q": "WIN+L",
+    "CMD+CMD+Q": "WIN+L",
+    "WIN+L": "WIN+L",
     "CMD+SHIFT+P": "CTRL+SHIFT+P",
     "CTRL+CMD+SPACE": "WIN+.",
+    "WIN+.": "WIN+.",
     "EMOJI_PICKER": "WIN+.",
     "EMOJI": "WIN+.",
 }
@@ -455,17 +468,21 @@ def translate_key_str(key_str, os_mode="win"):
     if os_mode == "mac":
         if key_upper in MAC_HOTKEYS_MAP:
             return MAC_HOTKEYS_MAP[key_upper]
+        if "CMD" in key_upper:
+            return key_str
         if key_upper.startswith("MOD+"):
-            return "CMD+" + key_upper[4:]
-        if key_upper.startswith("CTRL+") and not key_upper.startswith("CTRL+`") and "CMD" not in key_upper:
-            return "CMD+" + key_upper[5:]
+            return "CMD+" + key_str[4:]
+        # Preserve general CTRL+... shortcuts on Mac (e.g. CTRL+UP, CTRL+TAB, CTRL+`)
+        return key_str
     else:
         if key_upper in WIN_HOTKEYS_MAP:
             return WIN_HOTKEYS_MAP[key_upper]
+        if "WIN" in key_upper and "CMD" not in key_upper:
+            return key_str
         if key_upper.startswith("MOD+"):
-            return "CTRL+" + key_upper[4:]
+            return "CTRL+" + key_str[4:]
         if key_upper.startswith("CMD+"):
-            return "CTRL+" + key_upper[4:]
+            return "CTRL+" + key_str[4:]
 
     return key_str
 

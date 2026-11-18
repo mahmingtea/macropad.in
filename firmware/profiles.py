@@ -258,22 +258,27 @@ ALIAS_MAP = {
     "BREAK": "PAUS",
 
     # Modifiers standalone
+    "CTRL": "LCTRL",
+    "CONTROL": "LCTRL",
     "LCTRL": "LCTRL",
     "RCTRL": "RCTRL",
+    "SHIFT": "LSHIFT",
     "LSHIFT": "LSHIFT",
     "RSHIFT": "RSHIFT",
+    "ALT": "LALT",
     "LALT": "LALT",
     "RALT": "RALT",
-    "LGUI": "LGUI",
-    "RGUI": "RGUI",
+    "OPT": "LALT",
+    "OPTION": "LALT",
     "CMD": "LGUI",
     "COMMAND": "LGUI",
     "WIN": "LGUI",
     "WINDOWS": "LGUI",
     "GUI": "LGUI",
     "SUPER": "LGUI",
-    "OPT": "LALT",
-    "OPTION": "LALT",
+    "LGUI": "LGUI",
+    "RGUI": "RGUI",
+    "META": "LGUI",
 
     # None
     "NO": "NO",
@@ -323,11 +328,11 @@ def parse_single_key(key_str):
     return KC.NO
 
 def parse_key(key_str, os_mode="win"):
-    """Parse key combination string (e.g. 'CTRL+C', 'CMD+SHIFT+P', 'VOLU')."""
+    """Parse key combination string (e.g. 'CTRL+C', 'CMD+SHIFT+P', 'VOLU', 'MACRO(...)')."""
     if not key_str or not isinstance(key_str, str):
         return KC.NO
-    s = key_str.strip()
-    upper = s.upper()
+    clean_str = key_str.strip()
+    upper = clean_str.upper()
 
     # EMOJI Picker macro
     if upper == "EMOJI_PICKER" or upper == "EMOJI":
@@ -336,12 +341,42 @@ def parse_key(key_str, os_mode="win"):
         return KC.LGUI(KC.DOT)
 
     # TEXT(...) macro
-    if upper.startswith("TEXT(") and upper.endswith(")"):
-        text_content = s[5:-1]
+    if upper.startswith("TEXT(") and clean_str.endswith(")"):
+        text_content = clean_str[5:-1]
         try:
-            from kmk.modules.macros import Macros
-            return KC.macro(text_content)
+            return KC.MACRO(text_content)
         except Exception:
+            return KC.NO
+
+    # Full Recorded Macro Sequence with Timings: MACRO(TAP:ESC, 85, TAP:TAB, 120, TAP:ENT)
+    if upper.startswith("MACRO(") and clean_str.endswith(")"):
+        inner = clean_str[6:-1].strip()
+        tokens = [t.strip() for t in inner.split(",") if t.strip()]
+        macro_items = []
+        for token in tokens:
+            t_upper = token.upper()
+            if token.isdigit():
+                macro_items.append(max(10, min(int(token), 10000)))
+            elif t_upper.startswith("PRESS:"):
+                k = parse_key(token[6:].strip(), os_mode)
+                if k != KC.NO:
+                    macro_items.append(Press(k))
+            elif t_upper.startswith("RELEASE:"):
+                k = parse_key(token[8:].strip(), os_mode)
+                if k != KC.NO:
+                    macro_items.append(Release(k))
+            elif t_upper.startswith("TAP:"):
+                k = parse_key(token[4:].strip(), os_mode)
+                if k != KC.NO:
+                    macro_items.append(Tap(k))
+            else:
+                k = parse_key(token, os_mode)
+                if k != KC.NO:
+                    macro_items.append(Tap(k))
+        try:
+            return KC.MACRO(*macro_items)
+        except Exception as e:
+            print(f"[Profiles] Error creating MACRO key: {e}")
             return KC.NO
 
     # Standalone single keys or aliases with '+' (e.g. VOL+)
@@ -349,8 +384,8 @@ def parse_key(key_str, os_mode="win"):
         return parse_single_key(upper)
 
     # Multi-modifier combinations
-    if "+" in s:
-        parts = [p.strip() for p in s.split("+") if p.strip()]
+    if "+" in clean_str:
+        parts = [p.strip() for p in clean_str.split("+") if p.strip()]
         if not parts:
             return KC.NO
         base_str = parts[-1]
@@ -362,7 +397,7 @@ def parse_key(key_str, os_mode="win"):
                 kc = getattr(KC, mod_fn_name)(kc)
         return kc
 
-    return parse_single_key(s)
+    return parse_single_key(clean_str)
 
 # -----------------------------------------------------------------------------
 # OS Mode Hotkey Translation

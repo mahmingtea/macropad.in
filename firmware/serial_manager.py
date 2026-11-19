@@ -375,6 +375,32 @@ class SerialManager(Extension):
                 self.reply(f"OTA_ERR:{e}\n")
             return
 
+        if cmd_line in ("REBOOT", "RESET"):
+            self.reply("REBOOTING\n")
+            try:
+                import time
+                time.sleep(0.05)
+                import microcontroller
+                microcontroller.reset()
+            except Exception:
+                try:
+                    import supervisor
+                    supervisor.reload()
+                except Exception:
+                    pass
+            return
+
+        if cmd_line == "RELOAD":
+            self.reply("RELOADING\n")
+            try:
+                import time
+                time.sleep(0.05)
+                import supervisor
+                supervisor.reload()
+            except Exception:
+                pass
+            return
+
         if cmd_line == "OTA_START":
             # 1. Visual indicator for firmware update mode (Amber)
             if self.rgb and self.rgb.pixels:

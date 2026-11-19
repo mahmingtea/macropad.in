@@ -91,10 +91,13 @@ export function FirmwareUpdateModal({
     setErrorMsg(null);
     try {
       await onInstallOta(files, (p) => setProgress(p));
-      setProgress({ phase: 'rebooted', percent: 100 });
+      setProgress({ phase: 'rebooting', percent: 100, fileName: 'Restarting device...' });
       if (onSoftReboot) {
         onSoftReboot();
       }
+      setTimeout(() => {
+        setProgress({ phase: 'rebooted', percent: 100 });
+      }, 1500);
     } catch (err) {
       setErrorMsg(err.message || 'Firmware update failed');
       setProgress(null);
@@ -112,10 +115,13 @@ export function FirmwareUpdateModal({
           percent: p.percent,
         });
       });
-      setProgress({ phase: 'rebooted', percent: 100 });
+      setProgress({ phase: 'rebooting', percent: 100, fileName: 'Restarting device...' });
       if (onSoftReboot) {
         onSoftReboot();
       }
+      setTimeout(() => {
+        setProgress({ phase: 'rebooted', percent: 100 });
+      }, 1500);
     } catch (err) {
       if (err.name !== 'AbortError') {
         setErrorMsg(err.message || 'Drive update failed');

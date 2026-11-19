@@ -4,9 +4,35 @@
 
 export const FIRMWARE_CHANGELOG = [
   {
-    version: '0.0.7',
+    version: '0.0.8',
     date: 'Latest Release',
     isLatest: true,
+    title: 'Streaming JSON Delivery & Silent Profile Sync',
+    changes: [
+      {
+        type: 'perf',
+        category: 'Memory & Heap',
+        title: 'Zero-Allocation Streaming Profile Serialization',
+        description: 'Replaced monolithic 3.2 KB JSON dumps with chunked, profile-by-profile streaming output and active GC collection, eliminating RP2040 heap fragmentation (3162B MemoryError).',
+      },
+      {
+        type: 'fix',
+        category: 'LED Sleep',
+        title: 'Silenced Background LED Sleep Echoes',
+        description: 'Silenced EV:LED_SLEEP serial echo broadcasts during background profile syncs, eliminating phantom "LED Sleep: Always On" toasts when saving key or label changes.',
+      },
+      {
+        type: 'fix',
+        category: 'Web Serial',
+        title: 'CircuitPython Terminal Escape Filtering',
+        description: 'Added automatic stripping of CircuitPython terminal title bar sequences (]0;code.py...) and ANSI escape codes for rock-solid version handshake and telemetry parsing.',
+      },
+    ],
+  },
+  {
+    version: '0.0.7',
+    date: 'Prior Release',
+    isLatest: false,
     title: 'Lightweight Version Verification & Zero-Latency Telemetry',
     changes: [
       {

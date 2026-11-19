@@ -400,6 +400,14 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                     setFirmwareDiff(diff);
                     if (diff.status === 'up_to_date') {
                       appendLog('SYS', `Firmware v${diff.deviceVersion} verified: up to date`);
+                      if (!receivedFirstConfigRef.current && writerRef.current) {
+                        setTimeout(() => {
+                          if (writerRef.current) {
+                            writeSerialCommand('GET_PROFILES', false).catch(() => {});
+                            writeSerialCommand('GET_ACTIVE', true).catch(() => {});
+                          }
+                        }, 100);
+                      }
                     } else {
                       appendLog('SYS', `Firmware update available: v${diff.deviceVersion} -> v${diff.webVersion}`);
                     }
@@ -418,6 +426,14 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                   setFirmwareDiff(diff);
                   if (diff.status === 'up_to_date') {
                     appendLog('SYS', `Firmware v${diff.deviceVersion} verified: up to date`);
+                    if (!receivedFirstConfigRef.current && writerRef.current) {
+                      setTimeout(() => {
+                        if (writerRef.current) {
+                          writeSerialCommand('GET_PROFILES', false).catch(() => {});
+                          writeSerialCommand('GET_ACTIVE', true).catch(() => {});
+                        }
+                      }, 100);
+                    }
                   } else {
                     appendLog('SYS', `Firmware update available: v${diff.deviceVersion} -> v${diff.webVersion}`);
                   }
@@ -456,19 +472,20 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
         }
       })();
 
+      // 1. First handshake: Query ONLY firmware version (<1ms, 0 byte heap allocation)
+      // This protects older devices (e.g. v0.0.7) from heap exhaustion crashes before they can update!
       setTimeout(() => {
         if (writerRef.current) {
           writeSerialCommand('GET_FW_VER', false).catch(() => {});
-          writeSerialCommand('GET_PROFILES', false).catch((e) => {
-            console.warn('Auto GET_PROFILES failed:', e);
-          });
-          writeSerialCommand('GET_ACTIVE', true).catch(() => {});
         }
-      }, 350);
+      }, 250);
 
+      // 2. Fallback for legacy devices that don't support GET_FW_VER:
+      // If no firmware response arrived after 1500ms, fall back to requesting profiles
       setTimeout(() => {
-        if (writerRef.current && !receivedFirstConfigRef.current) {
+        if (writerRef.current && !receivedFwInfoRef.current && !receivedFirstConfigRef.current) {
           writeSerialCommand('GET_PROFILES', false).catch(() => {});
+          writeSerialCommand('GET_ACTIVE', true).catch(() => {});
         }
       }, 1500);
 

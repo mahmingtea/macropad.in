@@ -480,14 +480,15 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
         }
       }, 250);
 
-      // 2. Fallback for legacy devices that don't support GET_FW_VER:
-      // If no firmware response arrived after 1500ms, fall back to requesting profiles
+      // 2. Fallback for legacy devices: if no firmware response after 1200ms, mark as legacy pre-OTA
       setTimeout(() => {
-        if (writerRef.current && !receivedFwInfoRef.current && !receivedFirstConfigRef.current) {
-          writeSerialCommand('GET_PROFILES', false).catch(() => {});
-          writeSerialCommand('GET_ACTIVE', true).catch(() => {});
+        if (writerRef.current && !receivedFwInfoRef.current) {
+          receivedFwInfoRef.current = true;
+          const diff = computeFirmwareDiff(null);
+          setFirmwareDiff(diff);
+          appendLog('SYS', 'Legacy device detected (pre-OTA); Web firmware update ready');
         }
-      }, 1500);
+      }, 1200);
 
     } catch (err) {
       if (err.name !== 'NotFoundError') {
@@ -505,28 +506,43 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
     if (!writerRef.current) return null;
     setIsCheckingFirmware(true);
     try {
-      const resp = await sendAndWait(
-        'GET_FW_INFO',
-        (line) => line.includes('FW_INFO:') || line.includes('FW_VER:') || line.includes('UNKNOWN_CMD') || line.includes('OTA_ERR:'),
-        { timeoutMs: 5000 },
-      );
-      if (resp.includes('FW_INFO:')) {
+      let resp = null;
+      // Step 1: Try lightweight GET_FW_VER first (<1ms, no heap allocation, supported on v0.0.7+)
+      try {
+        resp = await sendAndWait(
+          'GET_FW_VER',
+          (line) => line.includes('FW_VER:') || line.includes('UNKNOWN_CMD'),
+          { timeoutMs: 2000 },
+        );
+      } catch (_) {
+        // Step 2: Try GET_FW_INFO if GET_FW_VER timed out
+        try {
+          resp = await sendAndWait(
+            'GET_FW_INFO',
+            (line) => line.includes('FW_INFO:') || line.includes('FW_VER:') || line.includes('UNKNOWN_CMD') || line.includes('OTA_ERR:'),
+            { timeoutMs: 2500 },
+          );
+        } catch (_) {
+          // Device did not respond: gracefully mark as legacy pre-OTA firmware
+          resp = 'UNKNOWN_CMD';
+        }
+      }
+
+      if (resp && resp.includes('FW_INFO:')) {
         const diff = computeFirmwareDiff(JSON.parse(resp.slice(resp.indexOf('FW_INFO:') + 8)));
         setFirmwareDiff(diff);
         return diff;
       }
-      if (resp.includes('FW_VER:')) {
+      if (resp && resp.includes('FW_VER:')) {
         const ver = resp.slice(resp.indexOf('FW_VER:') + 7).trim();
         const diff = computeFirmwareDiff({ version: ver, model: '3x3_mini', writable: true });
         setFirmwareDiff(diff);
         return diff;
       }
-      if (resp === 'UNKNOWN_CMD') {
-        const diff = computeFirmwareDiff(null);
-        setFirmwareDiff(diff);
-        return diff;
-      }
-      throw new Error(resp);
+      // If UNKNOWN_CMD or timeout: gracefully mark as legacy pre-OTA firmware
+      const diff = computeFirmwareDiff(null);
+      setFirmwareDiff(diff);
+      return diff;
     } finally {
       setIsCheckingFirmware(false);
     }

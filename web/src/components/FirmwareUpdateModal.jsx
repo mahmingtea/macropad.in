@@ -11,8 +11,9 @@ import {
   History,
   ChevronDown,
   ChevronUp,
+  HardDrive,
 } from 'lucide-react';
-import { FIRMWARE_BUNDLE } from '../utils/firmwareOta';
+import { FIRMWARE_BUNDLE, flashViaFileSystemAccess } from '../utils/firmwareOta';
 import { PRODUCT_CONFIG } from '../config/product';
 import { FIRMWARE_CHANGELOG } from '../config/changelog';
 
@@ -97,6 +98,26 @@ export function FirmwareUpdateModal({
     }
   };
 
+  const handleFlashDriveClick = async () => {
+    setErrorMsg(null);
+    try {
+      setProgress({ phase: 'starting', percent: 0, fileName: 'Select CIRCUITPY folder' });
+      await flashViaFileSystemAccess((p) => {
+        setProgress({
+          phase: 'uploading',
+          fileName: p.fileName,
+          percent: p.percent,
+        });
+      });
+      setProgress({ phase: 'rebooted', percent: 100 });
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        setErrorMsg(err.message || 'Drive update failed');
+      }
+      setProgress(null);
+    }
+  };
+
   const status = firmwareDiff?.status;
   const isUpToDate = isConnected && status === 'up_to_date';
   const hasUpdate = isConnected && status === 'update_available';
@@ -170,9 +191,9 @@ export function FirmwareUpdateModal({
             <div className="fw-status-box info">
               <AlertTriangle size={18} />
               <div>
-                <strong>Web Updater Not Yet Installed on Device</strong>
+                <strong>Older Firmware Detected</strong>
                 <p>
-                  This {PRODUCT_CONFIG.name} is running pre-OTA firmware. Deploy once via <code>./deploy.sh</code> in USB Edit Mode to enable future one-click web updates.
+                  This {PRODUCT_CONFIG.name} is running an earlier firmware version that does not report version telemetry. You can update directly via <strong>Install Firmware</strong> over Web Serial below, or hold the knob while plugging in USB to mount CIRCUITPY and click <strong>Flash via CIRCUITPY Drive</strong>.
                 </p>
               </div>
             </div>
@@ -301,6 +322,19 @@ export function FirmwareUpdateModal({
               <button type="button" className="primary" onClick={onReconnect}>
                 <Usb size={15} />
                 <span>Reconnect Device</span>
+              </button>
+            )}
+
+            {'showDirectoryPicker' in window && !hasRebooted && (
+              <button
+                type="button"
+                className="secondary"
+                onClick={handleFlashDriveClick}
+                disabled={isBusy}
+                title="Hold knob while plugging in USB to mount CIRCUITPY drive, then click here to write all firmware files directly from Chrome without terminal"
+              >
+                <HardDrive size={15} />
+                <span>Flash via CIRCUITPY Drive</span>
               </button>
             )}
 

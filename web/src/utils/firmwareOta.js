@@ -81,3 +81,60 @@ export function computeFirmwareDiff(deviceInfo) {
     totalChangedBytes: changedFiles.reduce((acc, f) => acc + f.size, 0),
   };
 }
+
+/**
+ * Flash all firmware bundle files directly to a user-selected CIRCUITPY drive
+ * via the native Web File System Access API (window.showDirectoryPicker).
+ * Requires zero terminal commands and runs 100% in the web browser.
+ */
+export async function flashViaFileSystemAccess(onProgress) {
+  if (!('showDirectoryPicker' in window)) {
+    throw new Error('Web File System Access is not supported in this browser. Please use Google Chrome or Microsoft Edge.');
+  }
+
+  const dirHandle = await window.showDirectoryPicker({
+    id: 'circuitpy-firmware-deploy',
+    mode: 'readwrite',
+  });
+
+  const files = FIRMWARE_BUNDLE.files;
+  const total = files.length;
+
+  for (let i = 0; i < total; i++) {
+    const f = files[i];
+    if (onProgress) {
+      onProgress({
+        phase: 'writing',
+        fileName: f.name,
+        fileIndex: i,
+        totalFiles: total,
+        percent: Math.round((i / total) * 100),
+      });
+    }
+
+    const fileHandle = await dirHandle.getFileHandle(f.name, { create: true });
+    const writable = await fileHandle.createWritable();
+
+    // Decode base64 to binary
+    const binStr = atob(f.base64);
+    const bytes = new Uint8Array(binStr.length);
+    for (let j = 0; j < binStr.length; j++) {
+      bytes[j] = binStr.charCodeAt(j);
+    }
+
+    await writable.write(bytes);
+    await writable.close();
+  }
+
+  if (onProgress) {
+    onProgress({
+      phase: 'complete',
+      fileName: '',
+      fileIndex: total,
+      totalFiles: total,
+      percent: 100,
+    });
+  }
+
+  return true;
+}

@@ -173,7 +173,24 @@ export function FirmwareUpdateModal({
               <ShieldCheck size={18} />
               <div>
                 <strong>Up to Date (v{firmwareDiff.deviceVersion})</strong>
-                <p>Your device is already on the latest firmware. No update needed.</p>
+                <p>
+                  Your device is already on the latest firmware.{' '}
+                  {'showDirectoryPicker' in window && (
+                    <>
+                      Need a clean reinstall?{' '}
+                      <button
+                        type="button"
+                        className="fw-status-link"
+                        onClick={handleFlashDriveClick}
+                        disabled={isBusy}
+                      >
+                        <HardDrive size={13} />
+                        <span>Flash via CIRCUITPY drive</span>
+                      </button>
+                      .
+                    </>
+                  )}
+                </p>
               </div>
             </div>
           ) : hasUpdate ? (
@@ -182,7 +199,19 @@ export function FirmwareUpdateModal({
               <div>
                 <strong>Update Available: v{firmwareDiff.webVersion}</strong>
                 <p>
-                  Installed: v{firmwareDiff.deviceVersion}. Click <strong>Install Update</strong> to update cleanly over USB — your profiles stay untouched.
+                  Installed: v{firmwareDiff.deviceVersion}. Click <strong>Install Firmware</strong> below to update over Web Serial, or{' '}
+                  {'showDirectoryPicker' in window && (
+                    <button
+                      type="button"
+                      className="fw-status-link"
+                      onClick={handleFlashDriveClick}
+                      disabled={isBusy}
+                    >
+                      <HardDrive size={13} />
+                      <span>flash via CIRCUITPY drive</span>
+                    </button>
+                  )}
+                  .
                 </p>
               </div>
             </div>
@@ -192,7 +221,19 @@ export function FirmwareUpdateModal({
               <div>
                 <strong>Older Firmware Detected</strong>
                 <p>
-                  This device is running an earlier firmware version that does not report version telemetry. You can update directly via <strong>Install Firmware</strong> over Web Serial below, or hold the knob while plugging in USB to mount CIRCUITPY and click <strong>Flash via CIRCUITPY Drive</strong>.
+                  This device is running an earlier firmware version that does not report version telemetry. Update over Web Serial below, or{' '}
+                  {'showDirectoryPicker' in window && (
+                    <button
+                      type="button"
+                      className="fw-status-link"
+                      onClick={handleFlashDriveClick}
+                      disabled={isBusy}
+                    >
+                      <HardDrive size={13} />
+                      <span>flash via CIRCUITPY drive</span>
+                    </button>
+                  )}
+                  .
                 </p>
               </div>
             </div>
@@ -202,9 +243,25 @@ export function FirmwareUpdateModal({
               <div>
                 <strong>{isConnected ? 'Checking device firmware...' : 'Device Not Connected'}</strong>
                 <p>
-                  {isConnected
-                    ? 'Click Check Now if the automatic check did not complete.'
-                    : 'Connect your device via Web Serial to check for firmware updates.'}
+                  {isConnected ? (
+                    'Click Check Now if the automatic check did not complete.'
+                  ) : (
+                    <>
+                      Connect your device to check for updates, or{' '}
+                      {'showDirectoryPicker' in window && (
+                        <button
+                          type="button"
+                          className="fw-status-link"
+                          onClick={handleFlashDriveClick}
+                          disabled={isBusy}
+                        >
+                          <HardDrive size={13} />
+                          <span>flash via mounted CIRCUITPY drive</span>
+                        </button>
+                      )}
+                      .
+                    </>
+                  )}
                 </p>
               </div>
             </div>
@@ -216,7 +273,19 @@ export function FirmwareUpdateModal({
               <div>
                 <strong>Device Flash is Read-Only (USB Edit Mode)</strong>
                 <p>
-                  Unplug and replug your device normally without holding the rotary knob, then reconnect to install updates from the web.
+                  Unplug and replug without holding the knob to install over Web Serial, or{' '}
+                  {'showDirectoryPicker' in window && (
+                    <button
+                      type="button"
+                      className="fw-status-link"
+                      onClick={handleFlashDriveClick}
+                      disabled={isBusy}
+                    >
+                      <HardDrive size={13} />
+                      <span>flash directly to the mounted CIRCUITPY drive</span>
+                    </button>
+                  )}
+                  .
                 </p>
               </div>
             </div>
@@ -321,19 +390,6 @@ export function FirmwareUpdateModal({
               <button type="button" className="primary" onClick={onReconnect}>
                 <Usb size={15} />
                 <span>Reconnect Device</span>
-              </button>
-            )}
-
-            {'showDirectoryPicker' in window && !hasRebooted && (
-              <button
-                type="button"
-                className="secondary"
-                onClick={handleFlashDriveClick}
-                disabled={isBusy}
-                title="Hold knob while plugging in USB to mount CIRCUITPY drive, then click here to write all firmware files directly from Chrome without terminal"
-              >
-                <HardDrive size={15} />
-                <span>Flash via CIRCUITPY Drive</span>
               </button>
             )}
 

@@ -3114,6 +3114,36 @@ dialog.fw-modal-dialog {
   color: var(--text-muted);
 }
 
+.fw-status-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: var(--accent);
+  font-size: inherit;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  vertical-align: baseline;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.fw-status-link:hover:not(:disabled) {
+  opacity: 0.8;
+  color: var(--accent-hover, var(--accent));
+}
+
+.fw-status-link:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
 .fw-status-box.success {
   background: light-dark(rgba(26, 127, 55, 0.08), rgba(63, 185, 80, 0.12));
   border-color: light-dark(rgba(26, 127, 55, 0.3), rgba(63, 185, 80, 0.35));

@@ -444,6 +444,16 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                   appendLog('SYS', 'Legacy firmware detected (pre-OTA); Web Serial OTA requires one-time USB deploy');
                 } else if (trimmed === 'PONG') {
                   appendLog('SYS', 'Device Heartbeat: PONG received');
+                } else if (
+                  trimmed.includes('Press any key to enter the REPL') ||
+                  trimmed.includes('Use CTRL-D to reload') ||
+                  trimmed.includes('Adafruit CircuitPython')
+                ) {
+                  appendLog('SYS', 'Device at REPL prompt. Sending soft-reboot (CTRL-D) to launch code.py...');
+                  if (writerRef.current) {
+                    const encoder = new TextEncoder();
+                    writerRef.current.write(encoder.encode('\r\x04')).catch(() => {});
+                  }
                 } else if (trimmed.startsWith('OS:')) {
                   const mode = trimmed.slice(3).toLowerCase();
                   appendLog('SYS', `Device OS Mode is: ${mode === 'mac' ? 'macOS ' : 'Windows ⊞'}`);

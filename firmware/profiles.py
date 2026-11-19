@@ -718,8 +718,29 @@ def get_saved_led_sleep(filepath="/profiles.json"):
 def load_profiles_json(filepath="/profiles.json", os_mode=None):
     """
     Load 3x3 profiles configuration.
-    Priority: NVM -> /profiles.json -> DEFAULT_3X3_PROFILES.
+    Priority: Force Reset Check -> NVM -> /profiles.json -> DEFAULT_3X3_PROFILES.
     """
+    # Check if deploy.sh --force requested a factory reset via /.force_reset token
+    try:
+        with open("/.force_reset", "r") as f:
+            token = f.read().strip()
+        if token:
+            import microcontroller
+            nvm = getattr(microcontroller, "nvm", None)
+            if nvm and len(nvm) >= 10:
+                last_token = "".join(["%02x" % nvm[i] for i in range(6, 10)])
+                if token != last_token:
+                    print(f"[Profiles] Force reset token detected ({token} != {last_token}). Clearing NVRAM...")
+                    clear_nvm_profiles()
+                    try:
+                        token_clean = (token + "00000000")[:8]
+                        for i in range(4):
+                            nvm[6 + i] = int(token_clean[i * 2 : (i + 1) * 2], 16)
+                    except Exception as e:
+                        print(f"[Profiles] Token save note: {e}")
+    except Exception:
+        pass
+
     raw_data = load_nvm_profiles()
     if raw_data:
         print("[Profiles] Successfully loaded configuration from hardware NVRAM.")

@@ -50,6 +50,13 @@ cp "$FW_DIR/code.py" "$TARGET_DIR/"
 if [ ! -f "$TARGET_DIR/profiles.json" ] || [ "$1" == "--force" ]; then
     echo "==> Installing 3x3 default profiles.json..."
     cp "$FW_DIR/profiles.json" "$TARGET_DIR/"
+    if [ "$1" == "--force" ]; then
+        echo "==> Forcing factory profiles & clearing NVRAM..."
+        printf "%08x" $(date +%s) > "$TARGET_DIR/.force_reset"
+        for p in /dev/cu.usbmodem*; do
+            [ -e "$p" ] && echo "RESET_PROFILES" > "$p" 2>/dev/null || true
+        done
+    fi
 else
     echo "==> profiles.json already exists on device (user profiles preserved). Use --force to overwrite."
 fi

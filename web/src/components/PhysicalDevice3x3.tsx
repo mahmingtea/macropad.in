@@ -90,6 +90,33 @@ function formatKeyDisplay(code, osMode = 'win') {
   return trimmed;
 }
 
+export interface PhysicalDevice3x3Props {
+  profile?: any;
+  activeProfileIdx?: number;
+  totalProfiles?: number;
+  selectedKeyIdx?: number | null;
+  onSelectKey?: (idx: number) => void;
+  onHoverKey?: (idx: number, label?: string, rawCode?: string) => void;
+  onLeaveKey?: () => void;
+  onTurnKnobCcw?: () => void;
+  onTurnKnobCw?: () => void;
+  onClickKnob?: () => void;
+  onSelectKnob?: () => void;
+  isKnobSelected?: boolean;
+  osMode?: 'win' | 'mac' | string;
+  osColors?: { mac?: string; win?: string };
+  isConnected?: boolean;
+  onConnect?: () => void;
+  pressedKeys?: Set<number> | null;
+  knobRotationDeg?: number;
+  isKnobTwisting?: any;
+  isKnobPressed?: boolean;
+  onCycleProfile?: () => void;
+  onToggleOsMode?: () => void;
+  onChangeOsColor?: (mode: string, color: string) => void;
+  onChangeProfileColor?: (color: string) => void;
+}
+
 export function PhysicalDevice3x3({
   profile,
   activeProfileIdx,
@@ -115,7 +142,7 @@ export function PhysicalDevice3x3({
   onToggleOsMode,
   onChangeOsColor,
   onChangeProfileColor,
-}) {
+}: PhysicalDevice3x3Props) {
   const currentProfile = profile || {};
   const keymap = currentProfile.keymap || new Array(9).fill('NO');
   const labels = currentProfile.key_labels || new Array(9).fill('');

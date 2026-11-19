@@ -71,12 +71,12 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
 
   const send = useCallback((command) => writeSerialCommand(command, false), [writeSerialCommand]);
 
-  const sendAndWait = useCallback(async (command, matcher, { timeoutMs = 4000, quiet = false } = {}) => {
+  const sendAndWait = useCallback(async (command: string, matcher: (line: string) => boolean, { timeoutMs = 4000, quiet = false } = {}): Promise<string> => {
     if (!writerRef.current) {
       throw new Error('Serial port not connected');
     }
-    let waiterObj;
-    const responsePromise = new Promise((resolve, reject) => {
+    let waiterObj: any;
+    const responsePromise = new Promise<string>((resolve, reject) => {
       const timer = setTimeout(() => {
         pendingWaitersRef.current = pendingWaitersRef.current.filter((w) => w !== waiterObj);
         reject(new Error(`Command timeout waiting for response to ${command.split(' ')[0]}`));
@@ -211,11 +211,11 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
 
       // Track stream promises to properly await pipeTo closures on disconnect
       const textEncoder = new TextEncoderStream();
-      writableStreamClosedRef.current = textEncoder.readable.pipeTo(port.writable);
+      writableStreamClosedRef.current = textEncoder.readable.pipeTo(port.writable as any);
       writerRef.current = textEncoder.writable.getWriter();
 
       const textDecoder = new TextDecoderStream();
-      readableStreamClosedRef.current = port.readable.pipeTo(textDecoder.writable);
+      readableStreamClosedRef.current = port.readable.pipeTo(textDecoder.writable as any);
       const reader = textDecoder.readable.getReader();
       readerRef.current = reader;
       isReadingRef.current = true;

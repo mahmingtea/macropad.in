@@ -158,7 +158,7 @@ function sanitizeProfilesForDevice(rawProfiles, activeOs = 'win') {
     });
     while (labels.length < TOTAL_KEYS) labels.push(`Key ${labels.length + 1}`);
 
-    const res = {
+    const res: Record<string, any> = {
       name: (prof.name || `Profile ${pIdx + 1}`).slice(0, 12),
       color: prof.color || DEFAULT_PROFILE_COLORS[pIdx % DEFAULT_PROFILE_COLORS.length],
       encoder_label: (prof.encoder_label || 'System Volume').slice(0, 16),
@@ -303,7 +303,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem('macropad_theme', theme);
-    const metaTag = document.querySelector('meta[name="color-scheme"]');
+    const metaTag = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
     if (metaTag) {
       metaTag.content = theme;
     }
@@ -553,7 +553,7 @@ export default function App() {
   }, [switchProfilesOs, brightness, ledSleep]);
 
   // Live Physical Hardware Telemetry State
-  const [pressedKeys, setPressedKeys] = useState(new Set());
+  const [pressedKeys, setPressedKeys] = useState<Set<number>>(new Set<number>());
   const [knobRotationDeg, setKnobRotationDeg] = useState(0);
   const [isKnobTwisting, setIsKnobTwisting] = useState(null);
   const [isKnobPressed, setIsKnobPressed] = useState(false);
@@ -1190,7 +1190,7 @@ export default function App() {
     const reader = new FileReader();
     reader.onload = (event) => {
       try {
-        const parsed = JSON.parse(event.target.result);
+        const parsed = JSON.parse(event.target?.result as string);
         const list = Array.isArray(parsed) ? parsed : (parsed.profiles ? parsed.profiles : [parsed]);
         let importedCount = 0;
         list.forEach((item) => {
@@ -1219,7 +1219,7 @@ export default function App() {
     const reader = new FileReader();
     reader.onload = (event) => {
       try {
-        const parsed = JSON.parse(event.target.result);
+        const parsed = JSON.parse(event.target?.result as string);
         if (parsed.profiles && Array.isArray(parsed.profiles)) {
           parsed.profiles = parsed.profiles.slice(0, MAX_PROFILES);
           if (parsed.os_mode === 'mac' || parsed.os_mode === 'win') {

@@ -123,7 +123,7 @@ export function ProfileTabs({
                     role="tab"
                     aria-selected={isActive}
                     className={`profile-tab-item ${isActive ? 'active' : ''}`}
-                    style={{ '--tab-color': tabColor }}
+                    style={{ ['--tab-color' as any]: tabColor }}
                     onClick={() => onSelectProfile(idx)}
                   >
                     <span className="tab-badge">#{idx + 1}</span>

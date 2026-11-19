@@ -344,7 +344,7 @@ export function FirmwareUpdateModal({
                 className="primary"
                 onClick={handleInstallOtaClick}
                 disabled={isBusy}
-                autofocus
+                autoFocus
               >
                 <ArrowUpCircle size={15} />
                 <span>{isBusy ? 'Updating...' : `Install Firmware v${FIRMWARE_BUNDLE.version}`}</span>

@@ -237,8 +237,8 @@ export function EncoderControls({
   }, [recordingSlot, osMode, commitRecordedKey]);
 
   const blurActiveInput = () => {
-    if (document.activeElement && typeof document.activeElement.blur === 'function') {
-      document.activeElement.blur();
+    if (document.activeElement && 'blur' in document.activeElement) {
+      (document.activeElement as HTMLElement).blur();
     }
   };
 

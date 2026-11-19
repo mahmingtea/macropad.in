@@ -4,9 +4,49 @@
 
 export const FIRMWARE_CHANGELOG = [
   {
-    version: '0.0.4',
+    version: '0.0.6',
     date: 'Latest Release',
     isLatest: true,
+    title: 'LED Driver Resilience & Active Profile Synchronization',
+    changes: [
+      {
+        type: 'fix',
+        category: 'RGB LED',
+        title: 'NeoPixel Heap Allocation & Sleep Restoration',
+        description: 'Reordered initialization to instantiate DualRgbManager before loading KMK modules, eliminating RP2040 heap fragmentation (1280B MemoryError). Added automatic self-healing driver recovery and fixed sleep timer tick stalling.',
+      },
+      {
+        type: 'fix',
+        category: 'Web Serial',
+        title: 'Active Profile Web Sync',
+        description: 'Fixed web sync payload ingestion to immediately switch active hardware profile on device when saving profiles from the studio.',
+      },
+      {
+        type: 'perf',
+        category: 'Memory',
+        title: 'Zero-Copy NVRAM Profile Persistence',
+        description: 'Optimized NVRAM profile serialization to eliminate redundant 2.8 KB in-memory string duplicates, guaranteeing reliable saves under tight RP2040 RAM budgets.',
+      },
+    ],
+  },
+  {
+    version: '0.0.5',
+    date: 'Prior Release',
+    isLatest: false,
+    title: '10-Layer QMK/VIA Dual-OS Architecture',
+    changes: [
+      {
+        type: 'feat',
+        category: 'Architecture',
+        title: 'Dedicated Hardware Layers per OS',
+        description: 'Implemented 10-layer QMK/VIA architecture: Layers 0-4 for Windows and Layers 5-9 for macOS. Instant switching without keycode translation latency or modifier conflicts.',
+      },
+    ],
+  },
+  {
+    version: '0.0.4',
+    date: 'Prior Release',
+    isLatest: false,
     title: 'Bidirectional OS Translation & Boot Keymap Sync',
     changes: [
       {

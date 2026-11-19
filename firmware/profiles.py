@@ -594,15 +594,17 @@ def save_nvm_settings(os_mode, active_profile, led_sleep_mode="timeout", sleep_t
 def save_nvm_profiles(profiles_data):
     """Write complete profiles JSON payload directly into microcontroller.nvm."""
     try:
+        import gc
+        gc.collect()
         import microcontroller
         nvm = getattr(microcontroller, "nvm", None)
         if not nvm or len(nvm) < 128:
             return False
 
-        if isinstance(profiles_data, dict):
-            json_str = json.dumps(profiles_data)
-        elif isinstance(profiles_data, str):
+        if isinstance(profiles_data, str):
             json_str = profiles_data
+        elif isinstance(profiles_data, dict):
+            json_str = json.dumps(profiles_data)
         else:
             return False
 
@@ -628,6 +630,7 @@ def save_nvm_profiles(profiles_data):
             for i in range(payload_len):
                 nvm[NVM_PAYLOAD_OFFSET + i] = payload_bytes[i]
 
+        gc.collect()
         print(f"[NVM] Saved {payload_len} bytes to hardware NVRAM successfully.")
         return True
     except Exception as e:

@@ -80,7 +80,11 @@ class DualRgbManager:
 
     def _init_hardware(self):
         """Initialize Adafruit NeoPixel driver on GP10 with auto_write=False."""
+        if self.pixels is not None:
+            return True
         try:
+            import gc
+            gc.collect()
             import neopixel
             self.pixels = neopixel.NeoPixel(
                 self.pin,
@@ -91,11 +95,13 @@ class DualRgbManager:
             )
             self.apply_colors()
             print(f"[RGB] WS2812B dual-LED driver initialized on GP10 (sleep_mode={self.sleep_mode}, timeout={self.sleep_timeout_sec}s).")
+            return True
         except Exception as e:
             print(f"[RGB] NeoPixel hardware init note: {e}")
             self.pixels = None
+            return False
 
-    def set_sleep_config(self, mode, timeout_sec=None):
+    def set_sleep_config(self, mode, timeout_sec=None, flash_feedback=True):
         """Update LED sleep mode and optional timeout duration."""
         mode = str(mode).lower()
         if mode in (SLEEP_MODE_TIMEOUT, SLEEP_MODE_ALWAYS_ON, SLEEP_MODE_ALWAYS_OFF):
@@ -107,17 +113,24 @@ class DualRgbManager:
         self.last_activity_ms = now
 
         if self.sleep_mode == SLEEP_MODE_ALWAYS_OFF:
-            # Orange/Amber double-flash feedback, then stay off
-            self.flash_both((255, 120, 0), duration_ms=250)
+            if flash_feedback:
+                # Orange/Amber double-flash feedback, then stay off
+                self.flash_both((255, 120, 0), duration_ms=250)
             self.momentary_wake_end_ms = now + 1500
         elif self.sleep_mode == SLEEP_MODE_ALWAYS_ON:
             # Green feedback flash, stay awake
             self.is_asleep = False
-            self.flash_both((0, 255, 120), duration_ms=250)
+            if flash_feedback:
+                self.flash_both((0, 255, 120), duration_ms=250)
+            else:
+                self.apply_colors()
         else: # SLEEP_MODE_TIMEOUT
             # Azure/Cyan feedback flash, awake with timeout
             self.is_asleep = False
-            self.flash_both((0, 160, 255), duration_ms=250)
+            if flash_feedback:
+                self.flash_both((0, 160, 255), duration_ms=250)
+            else:
+                self.apply_colors()
 
     def wake(self, now_ms=None):
         """User activity detected (matrix key, knob turn/click, mode tap). Reset idle timer."""
@@ -188,7 +201,8 @@ class DualRgbManager:
     def apply_colors(self):
         """Push current colors to physical LEDs in a single atomic transmission."""
         if not self.pixels:
-            return
+            if not self._init_hardware():
+                return
         try:
             now = supervisor.ticks_ms()
             if self.sleep_mode == SLEEP_MODE_ALWAYS_OFF:
@@ -212,7 +226,10 @@ class DualRgbManager:
 
     def flash_feedback(self, led_idx, flash_color=(255, 255, 255), duration_ms=250):
         """Trigger an instant non-blocking visual flash on an LED."""
-        if not self.pixels or led_idx not in (0, 1):
+        if not self.pixels:
+            if not self._init_hardware():
+                return
+        if led_idx not in (0, 1):
             return
         restore = self.current_os_color if led_idx == 0 else self.current_profile_color
         try:
@@ -230,7 +247,8 @@ class DualRgbManager:
     def flash_both(self, flash_color=(255, 255, 255), duration_ms=250):
         """Trigger an instant visual flash on BOTH LEDs simultaneously for mode confirmations."""
         if not self.pixels:
-            return
+            if not self._init_hardware():
+                return
         try:
             self.pixels[0] = flash_color
             self.pixels[1] = flash_color
@@ -246,7 +264,8 @@ class DualRgbManager:
     def tick(self, now_ms=None):
         """Non-blocking tick to manage flash restores and sleep blanking/wake transitions."""
         if not self.pixels:
-            return
+            if not self._init_hardware():
+                return
         if now_ms is None:
             now_ms = supervisor.ticks_ms()
 

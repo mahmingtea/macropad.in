@@ -263,6 +263,7 @@ class SerialManager(Extension):
     def apply_new_profiles(self, json_payload):
         """Parse incoming JSON profiles payload, apply to KMK layers and NVRAM."""
         try:
+            import gc
             data = json.loads(json_payload)
             if not isinstance(data, dict) or "profiles" not in data:
                 sys.stdout.write("PROFILES_ERR:Invalid JSON structure\n")
@@ -271,6 +272,14 @@ class SerialManager(Extension):
             new_os_mode = data.get("os_mode", self.settings.os_mode).lower()
             if new_os_mode in ("mac", "win"):
                 self.settings.os_mode = new_os_mode
+
+            # Update active_profile from incoming payload if present
+            if "active_profile" in data:
+                try:
+                    target_active = int(data["active_profile"])
+                    self.settings.active_profile_idx = max(0, min(target_active, len(data["profiles"]) - 1))
+                except Exception:
+                    pass
 
             # Update brightness if present
             if self.rgb and "brightness" in data:
@@ -285,12 +294,12 @@ class SerialManager(Extension):
                 win_c = data["os_colors"].get("win")
                 self.rgb.set_custom_os_colors(mac_c, win_c)
 
-            # Update LED sleep config if present
+            # Update LED sleep config if present (silent update without visual flash)
             if "led_sleep" in data and isinstance(data["led_sleep"], dict):
                 ls = data["led_sleep"]
                 ls_mode = ls.get("mode", "timeout")
                 ls_sec = int(ls.get("timeout_sec", 300))
-                self.settings.set_led_sleep_mode(ls_mode, ls_sec, persist=False)
+                self.settings.set_led_sleep_mode(ls_mode, ls_sec, persist=False, flash_feedback=False)
 
             # Parse new profiles
             parsed = parse_profiles_list(data["profiles"], self.settings.os_mode)
@@ -317,14 +326,16 @@ class SerialManager(Extension):
                 self.rgb.flash_feedback(1, (255, 255, 255), 250)
 
             # Persist to Hardware NVRAM
+            gc.collect()
             self.cached_profiles_data = data
-            save_nvm_profiles(data)
+            save_nvm_profiles(json_payload)
             save_nvm_settings(
                 self.settings.os_mode,
                 self.settings.active_profile_idx,
                 self.rgb.sleep_mode if self.rgb else "timeout",
                 self.rgb.sleep_timeout_sec if self.rgb else 300,
             )
+            gc.collect()
 
             sys.stdout.write("SET_OK\n")
             sys.stdout.write("PROFILES_OK\n")

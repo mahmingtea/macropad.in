@@ -18,12 +18,7 @@ import supervisor
 import digitalio
 from kmk.extensions import Extension
 from kmk.keys import KC
-from profiles import (
-    save_nvm_settings,
-    build_profile_keymaps,
-    translate_key_str,
-    parse_key,
-)
+from profiles import save_nvm_settings
 
 COMBO_HOLD_WINDOW_MS = 600
 
@@ -327,7 +322,7 @@ class HeadlessSettingsManager(Extension):
             self.rgb.sleep_timeout_sec if self.rgb else 300,
         )
 
-    def set_led_sleep_mode(self, mode, timeout_sec=None, persist=True):
+    def set_led_sleep_mode(self, mode, timeout_sec=None, persist=True, flash_feedback=True):
         """Configure LED sleep mode ('timeout', 'always_on', 'always_off') and timeout duration."""
         mode = str(mode).lower()
         if mode not in ("timeout", "always_on", "always_off"):
@@ -338,7 +333,7 @@ class HeadlessSettingsManager(Extension):
             timeout_sec = max(10, min(86400, int(timeout_sec)))
 
         if self.rgb:
-            self.rgb.set_sleep_config(mode, timeout_sec)
+            self.rgb.set_sleep_config(mode, timeout_sec, flash_feedback=flash_feedback)
 
         if persist:
             save_nvm_settings(

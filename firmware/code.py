@@ -15,7 +15,26 @@ Features:
 import gc
 gc.collect()
 
+import board
 from kb import MacroPad3x3
+from rgb_manager import DualRgbManager
+
+# -----------------------------------------------------------------------------
+# 1. Hardware Abstraction & Early WS2812B NeoPixel Setup
+# MUST initialize NeoPixel on a fresh, unfragmented heap before KMK modules!
+# -----------------------------------------------------------------------------
+keyboard = MacroPad3x3()
+rgb = DualRgbManager(
+    rgb_pin=keyboard.rgb_pin,
+    brightness=0.10,
+    sleep_mode="timeout",
+    sleep_timeout_sec=300,
+)
+gc.collect()
+
+# -----------------------------------------------------------------------------
+# 2. KMK Core Imports & Modules
+# -----------------------------------------------------------------------------
 from kmk.keys import KC
 from kmk.modules.layers import Layers
 from kmk.modules.encoder import EncoderHandler
@@ -23,25 +42,20 @@ from kmk.modules.holdtap import HoldTap
 from kmk.modules.macros import Macros
 from kmk.extensions.media_keys import MediaKeys
 
-from rgb_manager import DualRgbManager
 from settings_manager import HeadlessSettingsManager
 from serial_manager import SerialManager
 gc.collect()
 
 # -----------------------------------------------------------------------------
-# 1. Hardware Abstraction
-# -----------------------------------------------------------------------------
-keyboard = MacroPad3x3()
-
-# -----------------------------------------------------------------------------
-# 2. MediaKeys Setup (Must be registered early so VOLU/VOLD/MUTE exist on KC)
+# 3. MediaKeys Setup (Must be registered early so VOLU/VOLD/MUTE exist on KC)
 # -----------------------------------------------------------------------------
 media_keys = MediaKeys()
 keyboard.extensions.append(media_keys)
 
 # -----------------------------------------------------------------------------
-# 3. Load Saved State & Profiles
+# 4. Load Saved State & Profiles
 # -----------------------------------------------------------------------------
+gc.collect()
 from profiles import (
     PROFILES,
     macros,
@@ -55,15 +69,14 @@ saved_os_mode = get_saved_os_mode()
 saved_active_profile = get_saved_active_profile()
 saved_led_sleep = get_saved_led_sleep()
 
-# -----------------------------------------------------------------------------
-# 4. Dual WS2812B NeoPixel RGB Setup (GP10)
-# -----------------------------------------------------------------------------
-rgb = DualRgbManager(
-    rgb_pin=keyboard.rgb_pin,
-    brightness=0.10,
-    sleep_mode=saved_led_sleep.get("mode", "timeout"),
-    sleep_timeout_sec=saved_led_sleep.get("timeout_sec", 300),
-)
+# Synchronize persisted sleep settings to RGB manager
+if rgb:
+    rgb.set_sleep_config(
+        saved_led_sleep.get("mode", "timeout"),
+        saved_led_sleep.get("timeout_sec", 300),
+        flash_feedback=False,
+    )
+gc.collect()
 
 # -----------------------------------------------------------------------------
 # 5. Extension & Module Setup

@@ -20,8 +20,7 @@ from kb import MacroPad3x3
 from rgb_manager import DualRgbManager
 
 # -----------------------------------------------------------------------------
-# 1. Hardware Abstraction & Early Setup
-# MUST initialize NeoPixel and Extension classes on fresh, unfragmented heap!
+# 1. Hardware Abstraction & Early Boot Flash
 # -----------------------------------------------------------------------------
 keyboard = MacroPad3x3()
 rgb = DualRgbManager(
@@ -33,7 +32,37 @@ rgb = DualRgbManager(
 if rgb:
     rgb.start_boot_flash()
 
-# Initialize OTA subsystem early on fresh, unfragmented heap (180KB+ contiguous memory)
+# -----------------------------------------------------------------------------
+# 2. KMK Core Imports & Modules (FIRST! Heavy KMK modules need 100% clean heap)
+# -----------------------------------------------------------------------------
+from kmk.keys import KC
+from kmk.modules.layers import Layers
+from kmk.modules.encoder import EncoderHandler
+from kmk.modules.holdtap import HoldTap
+from kmk.modules.macros import Macros
+from kmk.extensions.media_keys import MediaKeys
+
+# MediaKeys Setup (Must be registered early so VOLU/VOLD/MUTE exist on KC)
+media_keys = MediaKeys()
+keyboard.extensions.append(media_keys)
+
+layers = Layers()
+holdtap = HoldTap()
+encoder_handler = EncoderHandler()
+macros = Macros()
+
+keyboard.modules.append(layers)
+keyboard.modules.append(holdtap)
+keyboard.modules.append(encoder_handler)
+keyboard.modules.append(macros)
+
+if rgb:
+    rgb.boot_step()
+gc.collect()
+
+# -----------------------------------------------------------------------------
+# 3. Early OTA Manager (Instantiate on unfragmented heap)
+# -----------------------------------------------------------------------------
 try:
     from ota_helper import OtaManager
     ota_manager = OtaManager()
@@ -48,12 +77,10 @@ if rgb:
 gc.collect()
 
 # -----------------------------------------------------------------------------
-# 2. Load Saved State & Profiles
-# Import profiles early while heap is contiguous and unfragmented!
+# 4. Load Saved State & Profiles
 # -----------------------------------------------------------------------------
 from profiles import (
     PROFILES,
-    macros,
     get_saved_os_mode,
     get_saved_active_profile,
     get_saved_led_sleep,
@@ -79,38 +106,8 @@ if rgb:
 gc.collect()
 
 # -----------------------------------------------------------------------------
-# 3. KMK Core Imports & Modules
+# 5. Headless Settings Manager & Serial Manager
 # -----------------------------------------------------------------------------
-from kmk.keys import KC
-from kmk.modules.layers import Layers
-from kmk.modules.encoder import EncoderHandler
-from kmk.modules.holdtap import HoldTap
-from kmk.modules.macros import Macros
-from kmk.extensions.media_keys import MediaKeys
-
-# MediaKeys Setup (Must be registered early so VOLU/VOLD/MUTE exist on KC)
-media_keys = MediaKeys()
-keyboard.extensions.append(media_keys)
-
-layers = Layers()
-holdtap = HoldTap()
-encoder_handler = EncoderHandler()
-if not macros:
-    macros = Macros()
-
-keyboard.modules.append(layers)
-keyboard.modules.append(holdtap)
-keyboard.modules.append(encoder_handler)
-keyboard.modules.append(macros)
-if rgb:
-    rgb.boot_step()
-gc.collect()
-
-# -----------------------------------------------------------------------------
-# 4. Headless Settings Manager & Serial Manager
-# -----------------------------------------------------------------------------
-gc.collect()
-
 settings_manager = HeadlessSettingsManager(
     profiles=PROFILES,
     rgb_manager=rgb,
@@ -133,7 +130,7 @@ if rgb:
 gc.collect()
 
 # -----------------------------------------------------------------------------
-# 5. Rotary Encoder Handler
+# 6. Rotary Encoder Handler
 # -----------------------------------------------------------------------------
 # Pass None for button pin because settings_manager monitors GP9 for combos
 encoder_handler.pins = (
@@ -153,7 +150,7 @@ if rgb:
     rgb.boot_step()
 
 # -----------------------------------------------------------------------------
-# 6. Keymaps from Profiles (10 Hardware Layers: 0..4 Mac, 5..9 Windows)
+# 7. Keymaps from Profiles (10 Hardware Layers: 0..4 Mac, 5..9 Windows)
 # -----------------------------------------------------------------------------
 keyboard.keymap = build_10_layers(PROFILES)
 if rgb:
@@ -161,7 +158,7 @@ if rgb:
 gc.collect()
 
 # -----------------------------------------------------------------------------
-# 10. Start KMK Engine
+# 8. Start KMK Engine
 # -----------------------------------------------------------------------------
 if __name__ == '__main__':
     try:

@@ -35,50 +35,17 @@ ALLOWED_FILES = (
     "version.py",
 )
 
-_CRC_TABLE = None
-
-def _get_crc_table():
-    global _CRC_TABLE
-    if _CRC_TABLE is None:
-        t = []
-        for n in range(256):
-            c = n
-            for _ in range(8):
-                c = 0xEDB88320 ^ (c >> 1) if (c & 1) else (c >> 1)
-            t.append(c)
-        _CRC_TABLE = t
-    return _CRC_TABLE
-
-def crc32_update(data, crc=0):
-    t = _get_crc_table()
-    c = (crc ^ 0xFFFFFFFF) & 0xFFFFFFFF
-    for b in data:
-        c = t[(c ^ b) & 0xFF] ^ (c >> 8)
-    return (c ^ 0xFFFFFFFF) & 0xFFFFFFFF
-
-def _feed_watchdog():
-    try:
-        if microcontroller and hasattr(microcontroller, "watchdog") and microcontroller.watchdog:
-            microcontroller.watchdog.feed()
-    except Exception:
-        pass
-
 def compute_file_crc32(path):
     try:
         c = 0
-        use_native = hasattr(binascii, "crc32")
         with open(path, "rb") as f:
             while True:
-                _feed_watchdog()
                 buf = f.read(512)
                 if not buf:
                     break
-                if use_native:
-                    c = binascii.crc32(buf, c)
-                else:
-                    c = crc32_update(buf, c)
+                c = binascii.crc32(buf, c)
         return "%08x" % (c & 0xFFFFFFFF)
-    except (OSError, Exception):
+    except Exception:
         return None
 
 def is_fs_writable():
@@ -95,10 +62,7 @@ def disable_autoreload():
     try:
         supervisor.runtime.autoreload = False
     except Exception:
-        try:
-            supervisor.disable_autoreload()
-        except Exception:
-            pass
+        pass
 
 def _safe_remove(p):
     try:

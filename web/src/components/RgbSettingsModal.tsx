@@ -22,6 +22,7 @@ const COLOR_PALETTE = [
 export function RgbSettingsModal({
   isOpen,
   onClose,
+  isConnected,
   activeProfileName = 'Profile',
   activeProfileColor = '#FF3366',
   onChangeProfileColor,
@@ -35,6 +36,13 @@ export function RgbSettingsModal({
   onChangeLedSleep,
 }) {
   const dialogRef = useRef(null);
+
+  // Automatically close dialog if the device disconnects
+  useEffect(() => {
+    if (isConnected === false && isOpen) {
+      onClose();
+    }
+  }, [isConnected, isOpen, onClose]);
 
   useEffect(() => {
     const dialog = dialogRef.current;

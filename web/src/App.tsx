@@ -645,6 +645,9 @@ export default function App() {
     if (autoSyncTimerRef.current) {
       clearTimeout(autoSyncTimerRef.current);
     }
+    // Automatically close device-specific modals on disconnect
+    setIsFwModalOpen(false);
+    setIsRgbModalOpen(false);
   }, []);
 
   // Web Serial Hook
@@ -674,6 +677,14 @@ export default function App() {
     softReboot,
     send,
   } = useWebSerial(handleProfilesFromDevice, handleOsModeFromDevice, handleDeviceEvent, handleDeviceDisconnect);
+
+  // Automatically close device-dependent dialogs whenever device is not connected
+  useEffect(() => {
+    if (!isConnected) {
+      setIsFwModalOpen(false);
+      setIsRgbModalOpen(false);
+    }
+  }, [isConnected]);
 
   const handleChangeOsMode = (mode) => {
     setOsMode(mode);
@@ -1641,6 +1652,7 @@ export default function App() {
       <RgbSettingsModal
         isOpen={isRgbModalOpen}
         onClose={() => setIsRgbModalOpen(false)}
+        isConnected={isConnected}
         activeProfileName={currentProfile.name || `Profile ${activeProfileIdx + 1}`}
         activeProfileColor={currentProfile.color || DEFAULT_PROFILE_COLORS[activeProfileIdx % DEFAULT_PROFILE_COLORS.length]}
         onChangeProfileColor={(c) => handleUpdateProfileField('color', c)}

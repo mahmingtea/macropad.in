@@ -38,6 +38,15 @@ export function FirmwareUpdateModal({
     progress?.phase === 'rebooting';
   const hasRebooted = progress?.phase === 'rebooted';
 
+  // Automatically close dialog if the device disconnects
+  useEffect(() => {
+    if (!isConnected && isOpen) {
+      setProgress(null);
+      setErrorMsg(null);
+      onClose();
+    }
+  }, [isConnected, isOpen, onClose]);
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;

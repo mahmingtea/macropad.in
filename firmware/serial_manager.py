@@ -87,6 +87,8 @@ class SerialManager(Extension):
                     gc.collect()
                 except Exception as e:
                     print(f"[Serial] RX error: {e}")
+        except Exception:
+            pass
 
         return sandbox
 

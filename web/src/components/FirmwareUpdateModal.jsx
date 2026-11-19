@@ -83,10 +83,13 @@ export function FirmwareUpdateModal({
   };
 
   const handleInstallOtaClick = async () => {
-    if (!firmwareDiff?.changedFiles?.length) return;
+    const files = (firmwareDiff?.changedFiles?.length)
+      ? firmwareDiff.changedFiles
+      : FIRMWARE_BUNDLE.files;
+    if (!files || files.length === 0) return;
     setErrorMsg(null);
     try {
-      await onInstallOta(firmwareDiff.changedFiles, (p) => setProgress(p));
+      await onInstallOta(files, (p) => setProgress(p));
       setProgress({ phase: 'rebooted', percent: 100 });
     } catch (err) {
       setErrorMsg(err.message || 'Firmware update failed');
@@ -301,7 +304,7 @@ export function FirmwareUpdateModal({
               </button>
             )}
 
-            {hasUpdate && firmwareDiff.writable !== false && !hasRebooted && (
+            {isConnected && !isUpToDate && !hasRebooted && (
               <button
                 type="button"
                 className="primary"
@@ -310,7 +313,7 @@ export function FirmwareUpdateModal({
                 autofocus
               >
                 <ArrowUpCircle size={15} />
-                <span>{isBusy ? 'Updating...' : 'Install Update'}</span>
+                <span>{isBusy ? 'Updating...' : `Install Firmware v${FIRMWARE_BUNDLE.version}`}</span>
               </button>
             )}
           </div>

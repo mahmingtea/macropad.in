@@ -669,6 +669,11 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
         }
       }
       appendLog('SYS', 'OTA firmware update complete! Device is rebooting...');
+      setTimeout(() => {
+        if (writerRef.current) {
+          checkFirmwareStatus().catch(() => {});
+        }
+      }, 2500);
     } finally {
       otaBusyRef.current = false;
     }
@@ -760,8 +765,14 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
           writerRef.current.write(encoder.encode('\r\x04')).catch(() => {});
         }
       }, 150);
+      // 3. Auto-refresh firmware status after reboot completes
+      setTimeout(() => {
+        if (writerRef.current) {
+          checkFirmwareStatus().catch(() => {});
+        }
+      }, 2500);
     }
-  }, [appendLog]);
+  }, [appendLog, checkFirmwareStatus]);
 
   return {
     isConnected,

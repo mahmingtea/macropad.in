@@ -95,9 +95,14 @@ export function FirmwareUpdateModal({
       if (onSoftReboot) {
         onSoftReboot();
       }
-      setTimeout(() => {
+      setTimeout(async () => {
+        if (onCheckFirmware) {
+          try {
+            await onCheckFirmware();
+          } catch (_) {}
+        }
         setProgress({ phase: 'rebooted', percent: 100 });
-      }, 1500);
+      }, 2000);
     } catch (err) {
       setErrorMsg(err.message || 'Firmware update failed');
       setProgress(null);
@@ -119,9 +124,14 @@ export function FirmwareUpdateModal({
       if (onSoftReboot) {
         onSoftReboot();
       }
-      setTimeout(() => {
+      setTimeout(async () => {
+        if (onCheckFirmware) {
+          try {
+            await onCheckFirmware();
+          } catch (_) {}
+        }
         setProgress({ phase: 'rebooted', percent: 100 });
-      }, 1500);
+      }, 2000);
     } catch (err) {
       if (err.name !== 'AbortError') {
         setErrorMsg(err.message || 'Drive update failed');

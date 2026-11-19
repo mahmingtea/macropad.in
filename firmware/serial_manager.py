@@ -52,6 +52,10 @@ class SerialManager(Extension):
                 if hasattr(m, "map") and hasattr(m, "pins"):
                     self.encoder_handler = m
                     break
+        try:
+            self.reply(f"\nFW_VER:{FW_VERSION}\n")
+        except Exception:
+            pass
 
     def on_runtime_enable(self, sandbox):
         return

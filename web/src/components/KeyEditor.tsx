@@ -299,7 +299,7 @@ const PRESETS_LIBRARY_MAC = [
       { label: 'Terminal', code: 'CTRL+`' },
       { label: 'Sidebar Toggle', code: 'CMD+B' },
       { label: 'Comment Line', code: 'CMD+/' },
-      { label: 'Format Code', code: 'SHIFT+ALT+F' },
+      { label: 'Format Code', code: 'SHIFT+OPT+F' },
       { label: 'Run / Debug', code: 'F5' },
       { label: 'Close Editor', code: 'CMD+W' },
       { label: 'Split Editor', code: 'CMD+\\' },
@@ -822,7 +822,8 @@ export function KeyEditor({
     const newMods = [];
     if (modName === 'CTRL' ? !hasCtrl : hasCtrl) newMods.push('CTRL');
     if (modName === 'SHIFT' ? !hasShift : hasShift) newMods.push('SHIFT');
-    if (modName === 'ALT' ? !hasAlt : hasAlt) newMods.push('ALT');
+    const wantAlt = modName === 'ALT' || modName === 'OPT' ? !hasAlt : hasAlt;
+    if (wantAlt) newMods.push(isMac ? 'OPT' : 'ALT');
     const wantCmd = modName === 'CMD' || modName === 'WIN' ? !hasCmd : hasCmd;
     if (wantCmd) newMods.push(isMac ? 'CMD' : 'WIN');
 
@@ -850,7 +851,7 @@ export function KeyEditor({
     const activeMods = [];
     if (hasCtrl) activeMods.push('CTRL');
     if (hasShift) activeMods.push('SHIFT');
-    if (hasAlt) activeMods.push('ALT');
+    if (hasAlt) activeMods.push(isMac ? 'OPT' : 'ALT');
     if (hasCmd) activeMods.push(isMac ? 'CMD' : 'WIN');
 
     const newCode =
@@ -868,7 +869,8 @@ export function KeyEditor({
   };
 
   const handlePresetSelect = (preset) => {
-    onChangeKey(preset.label, preset.code);
+    const code = isMac ? preset.code.replace(/\bALT\b/g, 'OPT') : preset.code;
+    onChangeKey(preset.label, code);
   };
 
   const handleEmojiSelect = (item) => {
@@ -1181,7 +1183,7 @@ export function KeyEditor({
                   <optgroup key={gIdx} label={group.group}>
                     {group.items.map((item, iIdx) => (
                       <option key={iIdx} value={`${item.code}|${item.label}`}>
-                        {item.label} ({item.code})
+                        {item.label} ({isMac ? item.code.replace(/\bALT\b/g, 'OPT') : item.code})
                       </option>
                     ))}
                   </optgroup>
@@ -1210,7 +1212,7 @@ export function KeyEditor({
                   fontWeight: 700,
                 }}
               >
-                {currentCode || 'NO'}
+                {isMac ? (currentCode || 'NO').replace(/\bALT\b/g, 'OPT') : (currentCode || 'NO')}
               </code>
             </div>
           </div>

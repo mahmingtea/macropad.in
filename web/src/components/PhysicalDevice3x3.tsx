@@ -258,6 +258,7 @@ export function PhysicalDevice3x3({
               rotationDeg={knobRotationDeg}
               isTwisting={isKnobTwisting}
               isPressed={isKnobPressed || (isTopBtnHeld && isKnobPressed)}
+              osMode={osMode}
             />
           </div>
 

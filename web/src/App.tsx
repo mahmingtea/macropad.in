@@ -76,9 +76,8 @@ function translateKeyStrForUi(keyStr, targetOs = 'mac') {
       'EMOJI': 'CTRL+CMD+SPACE',
     };
     if (macMap[upper]) return macMap[upper];
-    if (upper.startsWith('MOD+')) return 'CMD+' + s.slice(4);
-    // Keep shortcuts that use CTRL or CMD on Mac intact
-    return s;
+    let res = upper.startsWith('MOD+') ? 'CMD+' + s.slice(4) : s;
+    return res.replace(/\bALT\b/g, 'OPT').replace(/\bLALT\b/g, 'OPT').replace(/\bRALT\b/g, 'OPT');
   } else if (targetOs === 'win') {
     const winMap = {
       'CMD+C': 'CTRL+C',
@@ -114,10 +113,8 @@ function translateKeyStrForUi(keyStr, targetOs = 'mac') {
       'EMOJI': 'WIN+.',
     };
     if (winMap[upper]) return winMap[upper];
-    if (upper.startsWith('MOD+')) return 'CTRL+' + s.slice(4);
-    if (upper.startsWith('CMD+')) {
-      return 'CTRL+' + s.slice(4);
-    }
+    let res = upper.startsWith('MOD+') ? 'CTRL+' + s.slice(4) : upper.startsWith('CMD+') ? 'CTRL+' + s.slice(4) : s;
+    return res.replace(/\bOPT\b/g, 'ALT').replace(/\bOPTION\b/g, 'ALT').replace(/\bLOPT\b/g, 'ALT').replace(/\bROPT\b/g, 'ALT');
   }
   return s;
 }
@@ -849,22 +846,22 @@ export default function App() {
       const encWin = [...(cur.encoder_win || cur.encoder || ['VOL-', 'VOL+', 'MUTE'])];
 
       if (isMac) {
-        encMac[0] = newEncoder[0];
-        encMac[1] = newEncoder[1];
-        encMac[2] = newEncoder[2];
+        encMac[0] = translateKeyStrForUi(newEncoder[0], 'mac');
+        encMac[1] = translateKeyStrForUi(newEncoder[1], 'mac');
+        encMac[2] = translateKeyStrForUi(newEncoder[2], 'mac');
         encWin[0] = translateKeyStrForUi(newEncoder[0], 'win');
         encWin[1] = translateKeyStrForUi(newEncoder[1], 'win');
         encWin[2] = translateKeyStrForUi(newEncoder[2], 'win');
       } else {
-        encWin[0] = newEncoder[0];
-        encWin[1] = newEncoder[1];
-        encWin[2] = newEncoder[2];
+        encWin[0] = translateKeyStrForUi(newEncoder[0], 'win');
+        encWin[1] = translateKeyStrForUi(newEncoder[1], 'win');
+        encWin[2] = translateKeyStrForUi(newEncoder[2], 'win');
         encMac[0] = translateKeyStrForUi(newEncoder[0], 'mac');
         encMac[1] = translateKeyStrForUi(newEncoder[1], 'mac');
         encMac[2] = translateKeyStrForUi(newEncoder[2], 'mac');
       }
 
-      cur.encoder = newEncoder;
+      cur.encoder = isMac ? encMac : encWin;
       cur.encoder_mac = encMac;
       cur.encoder_win = encWin;
       nextProfiles[activeProfileIdx] = cur;
@@ -887,16 +884,13 @@ export default function App() {
       const codeVal = newCode !== undefined ? newCode : 'NO';
       const labelVal = newLabel !== undefined ? newLabel : '';
 
-      nextKeymap[selectedKeyIdx] = codeVal;
-      nextLabels[selectedKeyIdx] = labelVal;
+      const translatedMac = translateKeyStrForUi(codeVal, 'mac');
+      const translatedWin = translateKeyStrForUi(codeVal, 'win');
 
-      if (isMac) {
-        nextKeymapMac[selectedKeyIdx] = codeVal;
-        nextKeymapWin[selectedKeyIdx] = translateKeyStrForUi(codeVal, 'win');
-      } else {
-        nextKeymapWin[selectedKeyIdx] = codeVal;
-        nextKeymapMac[selectedKeyIdx] = translateKeyStrForUi(codeVal, 'mac');
-      }
+      nextKeymap[selectedKeyIdx] = isMac ? translatedMac : translatedWin;
+      nextLabels[selectedKeyIdx] = labelVal;
+      nextKeymapMac[selectedKeyIdx] = translatedMac;
+      nextKeymapWin[selectedKeyIdx] = translatedWin;
 
       cur.keymap = nextKeymap;
       cur.key_labels = nextLabels;

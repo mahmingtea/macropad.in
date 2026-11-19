@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import { RotateCcw, RotateCw, CircleDot } from 'lucide-react';
 
-function formatEncoderKey(key) {
+function formatEncoderKey(key, isMac = false) {
   if (!key) return '';
   const upper = String(key).toUpperCase();
   if (upper === 'VOLD' || upper === 'VOLUME_DOWN') return 'VOL-';
   if (upper === 'VOLU' || upper === 'VOLUME_UP') return 'VOL+';
+  if (isMac) {
+    return String(key).replace(/\bALT\b/g, 'OPT').replace(/\bLALT\b/g, 'OPT').replace(/\bRALT\b/g, 'OPT');
+  }
   return key;
 }
 
@@ -20,7 +23,9 @@ export function RotaryKnob({
   rotationDeg = 0,
   isTwisting = null,
   isPressed = false,
-}) {
+  osMode = 'win',
+}: any) {
+  const isMac = osMode === 'mac';
   const [knobRotation, setKnobRotation] = useState(0);
   const effectiveRotation = knobRotation + rotationDeg;
 
@@ -28,9 +33,9 @@ export function RotaryKnob({
   const rawCw = (encoder && encoder[1]) || 'VOL+';
   const rawClick = (encoder && encoder[2]) || 'MUTE';
 
-  const ccwDisplay = formatEncoderKey(rawCcw);
-  const cwDisplay = formatEncoderKey(rawCw);
-  const clickDisplay = formatEncoderKey(rawClick);
+  const ccwDisplay = formatEncoderKey(rawCcw, isMac);
+  const cwDisplay = formatEncoderKey(rawCw, isMac);
+  const clickDisplay = formatEncoderKey(rawClick, isMac);
 
   const handleTurnCcw = (e) => {
     e.stopPropagation();

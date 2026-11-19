@@ -242,9 +242,9 @@ export const STARTER_PRESETS = [
     encoder_win: ['VOL-', 'VOL+', 'MUTE'],
     encoder: ['VOL-', 'VOL+', 'MUTE'],
     keymap_mac: [
-      'CTRL+SHIFT+M', 'CTRL+SHIFT+D', 'ALT+Z',
+      'CMD+SHIFT+M', 'CMD+SHIFT+D', 'OPT+Z',
       'F1', 'F2', 'F3',
-      'WIN+G', 'WIN+D', 'ALT+TAB'
+      'F13', 'CMD+F3', 'CMD+TAB'
     ],
     keymap_win: [
       'CTRL+SHIFT+M', 'CTRL+SHIFT+D', 'ALT+Z',

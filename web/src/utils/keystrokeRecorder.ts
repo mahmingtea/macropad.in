@@ -132,7 +132,7 @@ export function parseKeyboardEventToKMK(e, osMode = 'win') {
   } else if (code === 'ControlLeft' || code === 'ControlRight') {
     base = { code: 'CTRL', label: 'Ctrl' };
   } else if (code === 'AltLeft' || code === 'AltRight') {
-    base = { code: 'ALT', label: isMac ? 'Option' : 'Alt' };
+    base = { code: isMac ? 'OPT' : 'ALT', label: isMac ? 'Option' : 'Alt' };
   } else if (code === 'MetaLeft' || code === 'MetaRight') {
     base = { code: isMac ? 'CMD' : 'WIN', label: isMac ? 'Command' : 'Windows' };
   }
@@ -151,7 +151,7 @@ export function parseKeyboardEventToKMK(e, osMode = 'win') {
   if (!isModifierKey) {
     if (e.ctrlKey) mods.push('CTRL');
     if (e.shiftKey) mods.push('SHIFT');
-    if (e.altKey) mods.push('ALT');
+    if (e.altKey) mods.push(isMac ? 'OPT' : 'ALT');
     if (e.metaKey) mods.push(isMac ? 'CMD' : 'WIN');
   }
 

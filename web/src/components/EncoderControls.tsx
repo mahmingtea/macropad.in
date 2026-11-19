@@ -17,11 +17,14 @@ import {
 } from 'lucide-react';
 import { parseKeyboardEventToKMK } from '../utils/keystrokeRecorder';
 
-function formatEncoderKey(key) {
+function formatEncoderKey(key, isMac = false) {
   if (!key) return '';
   const upper = String(key).toUpperCase();
   if (upper === 'VOLD' || upper === 'VOLUME_DOWN') return 'VOL-';
   if (upper === 'VOLU' || upper === 'VOLUME_UP') return 'VOL+';
+  if (isMac) {
+    return String(key).replace(/\bALT\b/g, 'OPT').replace(/\bLALT\b/g, 'OPT').replace(/\bRALT\b/g, 'OPT');
+  }
   return key;
 }
 
@@ -44,9 +47,9 @@ export function EncoderControls({
   const rawCw = (encoder && encoder[1]) || 'VOL+';
   const rawClick = (encoder && encoder[2]) || 'MUTE';
 
-  const ccw = formatEncoderKey(rawCcw);
-  const cw = formatEncoderKey(rawCw);
-  const click = formatEncoderKey(rawClick);
+  const ccw = formatEncoderKey(rawCcw, isMac);
+  const cw = formatEncoderKey(rawCw, isMac);
+  const click = formatEncoderKey(rawClick, isMac);
 
   // Recording state: null | 'ccw' | 'cw' | 'click'
   const [recordingSlot, setRecordingSlot] = useState(null);
@@ -161,20 +164,21 @@ export function EncoderControls({
 
   const commitRecordedKey = useCallback(
     (code) => {
+      const cleanCode = isMac ? code.replace(/\bALT\b/g, 'OPT') : code;
       const [curCcw, curCw, curClick] = latestEncoderRef.current;
       let nextEncoder;
 
       if (recordingSlot === 'ccw') {
-        nextEncoder = [code, curCw, curClick];
+        nextEncoder = [cleanCode, curCw, curClick];
       } else if (recordingSlot === 'cw') {
-        nextEncoder = [curCcw, code, curClick];
+        nextEncoder = [curCcw, cleanCode, curClick];
       } else {
-        nextEncoder = [curCcw, curCw, code];
+        nextEncoder = [curCcw, curCw, cleanCode];
       }
 
       latestEncoderRef.current = nextEncoder;
       onChangeEncoder(nextEncoder);
-      setLastRecorded({ slot: recordingSlot, code });
+      setLastRecorded({ slot: recordingSlot, code: cleanCode });
 
       if (isSequenceMode) {
         if (recordingSlot === 'ccw') {
@@ -274,12 +278,18 @@ export function EncoderControls({
     setRecordingSlot(null);
     setIsSequenceMode(false);
     setLastRecorded(null);
-    onChangeEncoder([preset.ccw, preset.cw, preset.click]);
+    const cleanCcw = isMac ? preset.ccw.replace(/\bALT\b/g, 'OPT') : preset.ccw;
+    const cleanCw = isMac ? preset.cw.replace(/\bALT\b/g, 'OPT') : preset.cw;
+    const cleanClick = isMac ? preset.click.replace(/\bALT\b/g, 'OPT') : preset.click;
+    onChangeEncoder([cleanCcw, cleanCw, cleanClick]);
     onChangeLabel(preset.label);
   };
 
   const handleManualKeyChange = (newCcw, newCw, newClick) => {
-    const next = [newCcw, newCw, newClick];
+    const cleanCcw = isMac ? newCcw.replace(/\bALT\b/g, 'OPT') : newCcw;
+    const cleanCw = isMac ? newCw.replace(/\bALT\b/g, 'OPT') : newCw;
+    const cleanClick = isMac ? newClick.replace(/\bALT\b/g, 'OPT') : newClick;
+    const next = [cleanCcw, cleanCw, cleanClick];
     latestEncoderRef.current = next;
     onChangeEncoder(next);
   };

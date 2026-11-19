@@ -157,17 +157,30 @@ function sanitizeProfilesForDevice(rawProfiles, activeOs = 'win') {
     });
     while (labels.length < TOTAL_KEYS) labels.push(`Key ${labels.length + 1}`);
 
-    return {
-      ...prof,
+    const res = {
+      name: (prof.name || `Profile ${pIdx + 1}`).slice(0, 12),
       color: prof.color || DEFAULT_PROFILE_COLORS[pIdx % DEFAULT_PROFILE_COLORS.length],
-      keymap: activeKeymap,
-      keymap_mac: keymapMac,
-      keymap_win: keymapWin,
+      encoder_label: (prof.encoder_label || 'System Volume').slice(0, 16),
       encoder: activeEncoder,
-      encoder_mac: encMac,
-      encoder_win: encWin,
+      keymap: activeKeymap,
       key_labels: labels.slice(0, TOTAL_KEYS),
     };
+
+    // Only serialize explicit OS maps when they differ from the active keymap
+    if (JSON.stringify(keymapMac) !== JSON.stringify(activeKeymap)) {
+      res.keymap_mac = keymapMac;
+    }
+    if (JSON.stringify(keymapWin) !== JSON.stringify(activeKeymap)) {
+      res.keymap_win = keymapWin;
+    }
+    if (JSON.stringify(encMac) !== JSON.stringify(activeEncoder)) {
+      res.encoder_mac = encMac;
+    }
+    if (JSON.stringify(encWin) !== JSON.stringify(activeEncoder)) {
+      res.encoder_win = encWin;
+    }
+
+    return res;
   });
 }
 

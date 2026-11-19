@@ -29,6 +29,7 @@ class SerialManager(Extension):
         self.encoder_handler = encoder_handler
         self.keyboard = None
         self.rx_buffer = ""
+        self.rx_chunks = []
         self.cached_profiles_data = None
         self._ota = None
 
@@ -62,22 +63,23 @@ class SerialManager(Extension):
         # Non-blocking check for incoming serial data from Web Serial
         try:
             available = supervisor.runtime.serial_bytes_available
-            while available > 0:
-                chunk = sys.stdin.read(min(available, 64))
-                if not chunk:
-                    break
-                self.rx_buffer += chunk
-                available = supervisor.runtime.serial_bytes_available
+            if available > 0:
+                chunk = sys.stdin.read(available)
+                if chunk:
+                    self.rx_chunks.append(chunk)
 
-            if "\n" in self.rx_buffer:
-                lines = self.rx_buffer.split("\n")
-                self.rx_buffer = lines[-1]
+            if self.rx_chunks and "\n" in self.rx_chunks[-1]:
+                full_str = "".join(self.rx_chunks)
+                self.rx_chunks = []
+                lines = full_str.split("\n")
+                if lines[-1]:
+                    self.rx_chunks.append(lines[-1])
                 for line in lines[:-1]:
                     cmd = line.strip()
                     if cmd:
                         self.handle_command(cmd)
-        except Exception:
-            pass
+        except Exception as e:
+            print(f"[Serial] RX error: {e}")
 
         return sandbox
 

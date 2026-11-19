@@ -316,7 +316,7 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                   appendLog('RX', trimmed.length > 80 ? trimmed.slice(0, 80) + '...' : trimmed);
                 }
 
-                if (trimmed === 'JSON_START') {
+                if (trimmed.includes('JSON_START')) {
                   isBufferingJson = true;
                   jsonBuffer = '';
                   continue;
@@ -565,7 +565,7 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
         const endResp = await sendAndWait(
           `OTA_END ${file.crc32} ${file.size}`,
           (line) => line.startsWith('OTA_FILE_OK:') || line.startsWith('OTA_ERR:'),
-          { timeoutMs: 6000 },
+          { timeoutMs: 10000 },
         );
         if (!endResp.startsWith('OTA_FILE_OK:')) {
           throw new Error(`Verification failed for ${file.name}: ${endResp}`);
@@ -602,7 +602,7 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
       const resp = await sendAndWait(
         `SET_PROFILES ${JSON.stringify(configObject)}`,
         (line) => line === 'SET_OK' || line === 'SET_OK_MEM_ONLY' || line.startsWith('PROFILES_ERR:'),
-        { timeoutMs: 6000 }
+        { timeoutMs: 10000 }
       );
       if (resp.startsWith('PROFILES_ERR:')) {
         appendLog('ERR', `Device rejected profiles: ${resp}`);

@@ -59,10 +59,9 @@ class HeadlessSettingsManager(Extension):
         self.keyboard = None
 
     def get_hardware_layer(self):
-        """Calculate KMK hardware layer (Mac: 0..N-1, Windows: N..2N-1)."""
-        offset = len(self.profiles) if self.os_mode == "win" else 0
+        """Calculate KMK hardware layer (Profiles 0..N-1)."""
         safe_idx = max(0, min(self.active_profile_idx, len(self.profiles) - 1)) if self.profiles else 0
-        return safe_idx + offset
+        return safe_idx
 
     def during_bootup(self, keyboard):
         self.keyboard = keyboard
@@ -301,16 +300,19 @@ class HeadlessSettingsManager(Extension):
         )
 
     def set_os_mode(self, new_mode):
-        """Switch OS mode ('mac' or 'win') and activate corresponding hardware layer (0..4 Mac, 5..9 Win)."""
+        """Switch OS mode ('mac' or 'win') and rebuild keymaps."""
         self.os_mode = "mac" if str(new_mode).lower().startswith("m") else "win"
 
         # Update OS LED color
         if self.rgb:
             self.rgb.set_os_mode(self.os_mode)
 
-        # Instantaneous hardware layer switch (zero recompile overhead)
-        if self.keyboard:
+        # Rebuild keymaps with active OS shortcuts
+        if self.keyboard and self.profiles:
             try:
+                from profiles import build_profile_keymaps
+                new_keymaps = build_profile_keymaps(self.profiles, self.os_mode)
+                self.keyboard.keymap = new_keymaps
                 self.keyboard.active_layers = [self.get_hardware_layer()]
             except Exception as e:
                 print(f"[Settings] Error updating OS layer: {e}")

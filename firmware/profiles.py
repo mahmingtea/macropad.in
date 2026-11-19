@@ -446,37 +446,43 @@ def translate_key_str(key_str, os_mode="win"):
 
     return key_str
 
-def build_10_layers(profiles):
-    """
-    Build KMK 10-layer list for keyboard.keymap:
-    Layers 0..4: Mac layers for Profiles 0..4
-    Layers 5..9: Windows layers for Profiles 0..4
-    """
-    layers_mac = [p.get("keymap_mac", p.get("keymap", [])) for p in profiles]
-    layers_win = [p.get("keymap_win", p.get("keymap", [])) for p in profiles]
-    return layers_mac + layers_win
-
-def build_10_encoder_maps(profiles):
-    """
-    Build 10-layer tuple list for encoder_handler.map:
-    Layers 0..4: Mac encoder actions
-    Layers 5..9: Windows encoder actions
-    """
-    enc_mac = [((p.get("encoder_mac", p.get("encoder"))[0], p.get("encoder_mac", p.get("encoder"))[1], p.get("encoder_mac", p.get("encoder"))[2]),) for p in profiles]
-    enc_win = [((p.get("encoder_win", p.get("encoder"))[0], p.get("encoder_win", p.get("encoder"))[1], p.get("encoder_win", p.get("encoder"))[2]),) for p in profiles]
-    return enc_mac + enc_win
-
 def build_profile_keymaps(profiles, os_mode="mac"):
     """Regenerate KMK 3x3 keymaps and encoder bindings for all profiles according to active OS mode."""
     active_is_win = str(os_mode).lower().startswith("w")
     all_keymaps = []
     for p in profiles:
-        km = p.get("keymap_win" if active_is_win else "keymap_mac", p.get("keymap", []))
-        p["keymap"] = km
-        enc = p.get("encoder_win" if active_is_win else "encoder_mac", p.get("encoder"))
-        p["encoder"] = enc
+        if active_is_win:
+            if not p.get("keymap_win"):
+                raw = p.get("raw_keymap_win", ["NO"] * 9)
+                p["keymap_win"] = [parse_key(raw[i], "win") for i in range(9)]
+            if not p.get("encoder_win"):
+                raw_e = p.get("raw_encoder_win", ["VOL-", "VOL+", "MUTE"])
+                while len(raw_e) < 3: raw_e.append("NO")
+                p["encoder_win"] = (parse_key(raw_e[0], "win"), parse_key(raw_e[1], "win"), parse_key(raw_e[2], "win"))
+            km = p["keymap_win"]
+            p["keymap"] = km
+            p["encoder"] = p["encoder_win"]
+        else:
+            if not p.get("keymap_mac"):
+                raw = p.get("raw_keymap_mac", ["NO"] * 9)
+                p["keymap_mac"] = [parse_key(raw[i], "mac") for i in range(9)]
+            if not p.get("encoder_mac"):
+                raw_e = p.get("raw_encoder_mac", ["VOL-", "VOL+", "MUTE"])
+                while len(raw_e) < 3: raw_e.append("NO")
+                p["encoder_mac"] = (parse_key(raw_e[0], "mac"), parse_key(raw_e[1], "mac"), parse_key(raw_e[2], "mac"))
+            km = p["keymap_mac"]
+            p["keymap"] = km
+            p["encoder"] = p["encoder_mac"]
         all_keymaps.append(km)
     return all_keymaps
+
+def build_10_layers(profiles):
+    """Backward compatible alias returning active single-OS keymaps."""
+    return build_profile_keymaps(profiles, "win")
+
+def build_10_encoder_maps(profiles):
+    """Backward compatible alias returning dummy encoder map."""
+    return [((KC.NO, KC.NO, KC.NO),)] * len(profiles)
 
 # -----------------------------------------------------------------------------
 # Hardware NVM Settings & Profiles Persistence (RP2040 4KB Onboard NVRAM)
@@ -767,76 +773,52 @@ def load_profiles_json(filepath="/profiles.json", os_mode=None):
 def parse_profiles_list(raw_profiles_list, os_mode="mac"):
     """
     Parse list of raw profile dicts into KMK keymaps and 3x3 metadata.
-    Builds both Mac (Layers 0..4) and Windows (Layers 5..9) keymaps for every profile!
+    Only parses keys for the ACTIVE OS mode on boot to save massive RAM!
+    Opposite OS keys are parsed lazily on demand when toggling OS.
     """
     if not raw_profiles_list or not isinstance(raw_profiles_list, list):
         raw_profiles_list = get_default_3x3_profiles()
 
     parsed_profiles = []
     default_colors = ["#FF0000", "#00FF00", "#9D4EDD"]
+    active_is_win = str(os_mode).lower().startswith("w")
 
     for p_idx, p_data in enumerate(raw_profiles_list[:MAX_PROFILES]):
         name = p_data.get("name", f"Profile {p_idx + 1}")[:12]
         color = p_data.get("color", default_colors[p_idx % len(default_colors)])
         encoder_label = p_data.get("encoder_label", "System Volume")[:16]
 
-        # 1. Keymap Resolution: Explicit Mac & Win maps with fallback translation
-        if "keymap_mac" in p_data and isinstance(p_data["keymap_mac"], list):
-            raw_km_mac = list(p_data["keymap_mac"])
-        elif "keymap" in p_data and str(p_data.get("os_mode", os_mode)).lower() == "win":
-            raw_km_mac = [translate_key_str(k, "mac") for k in p_data.get("keymap", [])]
-        else:
-            raw_km_mac = list(p_data.get("keymap", []))
-
-        if "keymap_win" in p_data and isinstance(p_data["keymap_win"], list):
-            raw_km_win = list(p_data["keymap_win"])
-        else:
-            raw_km_win = [translate_key_str(k, "win") for k in raw_km_mac]
-
+        # 1. Keymaps
+        raw_km_mac = list(p_data.get("keymap_mac") or p_data.get("keymap", []))
         while len(raw_km_mac) < 9: raw_km_mac.append("NO")
+
+        raw_km_win = list(p_data.get("keymap_win") or p_data.get("keymap", []))
         while len(raw_km_win) < 9: raw_km_win.append("NO")
 
-        parsed_km_mac = [parse_key(raw_km_mac[i], "mac") for i in range(9)]
-        parsed_km_win = [parse_key(raw_km_win[i], "win") for i in range(9)]
-
-        # 2. Rotary Encoder Resolution: [ccw, cw, click]
-        if "encoder_mac" in p_data and isinstance(p_data["encoder_mac"], list):
-            raw_enc_mac = list(p_data["encoder_mac"])
-        elif "raw_encoder_mac" in p_data and isinstance(p_data["raw_encoder_mac"], list):
-            raw_enc_mac = list(p_data["raw_encoder_mac"])
+        # Parse only active OS keys on boot!
+        if active_is_win:
+            parsed_km_win = [parse_key(raw_km_win[i], "win") for i in range(9)]
+            parsed_km_mac = None
+            raw_enc_win = list(p_data.get("encoder_win") or p_data.get("raw_encoder_win") or p_data.get("encoder", ["VOL-", "VOL+", "MUTE"]))
+            while len(raw_enc_win) < 3: raw_enc_win.append("NO")
+            parsed_enc_win = (parse_key(raw_enc_win[0], "win"), parse_key(raw_enc_win[1], "win"), parse_key(raw_enc_win[2], "win"))
+            raw_enc_mac = list(p_data.get("encoder_mac") or p_data.get("raw_encoder_mac") or p_data.get("encoder", ["VOL-", "VOL+", "MUTE"]))
+            while len(raw_enc_mac) < 3: raw_enc_mac.append("NO")
+            parsed_enc_mac = None
         else:
-            raw_enc_mac = list(p_data.get("encoder", ["VOL-", "VOL+", "MUTE"]))
-        while len(raw_enc_mac) < 3: raw_enc_mac.append("NO")
+            parsed_km_mac = [parse_key(raw_km_mac[i], "mac") for i in range(9)]
+            parsed_km_win = None
+            raw_enc_mac = list(p_data.get("encoder_mac") or p_data.get("raw_encoder_mac") or p_data.get("encoder", ["VOL-", "VOL+", "MUTE"]))
+            while len(raw_enc_mac) < 3: raw_enc_mac.append("NO")
+            parsed_enc_mac = (parse_key(raw_enc_mac[0], "mac"), parse_key(raw_enc_mac[1], "mac"), parse_key(raw_enc_mac[2], "mac"))
+            raw_enc_win = list(p_data.get("encoder_win") or p_data.get("raw_encoder_win") or p_data.get("encoder", ["VOL-", "VOL+", "MUTE"]))
+            while len(raw_enc_win) < 3: raw_enc_win.append("NO")
+            parsed_enc_win = None
 
-        if "encoder_win" in p_data and isinstance(p_data["encoder_win"], list):
-            raw_enc_win = list(p_data["encoder_win"])
-        elif "raw_encoder_win" in p_data and isinstance(p_data["raw_encoder_win"], list):
-            raw_enc_win = list(p_data["raw_encoder_win"])
-        else:
-            raw_enc_win = [translate_key_str(k, "win") for k in raw_enc_mac]
-        while len(raw_enc_win) < 3: raw_enc_win.append("NO")
-
-        parsed_enc_mac = (
-            parse_key(raw_enc_mac[0], "mac"),
-            parse_key(raw_enc_mac[1], "mac"),
-            parse_key(raw_enc_mac[2], "mac"),
-        )
-        parsed_enc_win = (
-            parse_key(raw_enc_win[0], "win"),
-            parse_key(raw_enc_win[1], "win"),
-            parse_key(raw_enc_win[2], "win"),
-        )
-
-        # 3. Key Labels
+        # 2. Key Labels
         raw_labels = p_data.get("key_labels", [])
-        parsed_labels = []
-        for i in range(9):
-            if i < len(raw_labels):
-                parsed_labels.append(str(raw_labels[i])[:16])
-            else:
-                parsed_labels.append(f"Key {i + 1}")
+        parsed_labels = [str(raw_labels[i])[:16] if i < len(raw_labels) else f"Key {i + 1}" for i in range(9)]
 
-        active_is_win = str(os_mode).lower().startswith("w")
         parsed_profiles.append({
             "name": name,
             "color": color,
@@ -849,27 +831,13 @@ def parse_profiles_list(raw_profiles_list, os_mode="mac"):
             "keymap_win": parsed_km_win,
             "raw_encoder_win": raw_enc_win,
             "encoder_win": parsed_enc_win,
-            # Active OS aliases for backward compatibility
-            "raw_keymap": raw_km_win if active_is_win else raw_km_mac,
             "keymap": parsed_km_win if active_is_win else parsed_km_mac,
-            "raw_encoder": raw_enc_win if active_is_win else raw_enc_mac,
             "encoder": parsed_enc_win if active_is_win else parsed_enc_mac,
             "key_labels": parsed_labels,
         })
-        try:
-            import gc
-            gc.collect()
-        except Exception:
-            pass
 
     if not parsed_profiles:
         return parse_profiles_list(get_default_3x3_profiles(), os_mode)
-
-    try:
-        import gc
-        gc.collect()
-    except Exception:
-        pass
 
     return parsed_profiles
 

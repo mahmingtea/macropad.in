@@ -2486,8 +2486,9 @@ dialog.rgb-modal-dialog {
   background-color: var(--bg-panel);
   color: var(--text-main);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45), 0 4px 16px rgba(0, 0, 0, 0.2);
-  max-width: 490px;
+  max-width: 500px;
   width: calc(100vw - 32px);
+  max-height: min(88vh, 720px);
   padding: 0;
   margin: auto;
   position: fixed;
@@ -2520,18 +2521,20 @@ dialog.rgb-modal-dialog::backdrop {
 }
 
 .rgb-dialog-content {
-  padding: 20px 22px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  max-height: min(88vh, 720px);
+  height: 100%;
+  overflow: hidden;
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 12px;
+  padding: 16px 20px;
   border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
 }
 
 .modal-title {
@@ -2542,17 +2545,41 @@ dialog.rgb-modal-dialog::backdrop {
 }
 
 .modal-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
+  flex: 1 1 auto;
+}
+
+.modal-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.modal-body::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 999px;
+}
+
+.modal-body::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
 }
 
 .modal-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-top: 14px;
+  padding: 14px 20px;
   border-top: 1px solid var(--border-color);
+  background: var(--bg-subtle, rgba(0, 0, 0, 0.02));
+  flex-shrink: 0;
+  border-radius: 0 0 16px 16px;
 }
 
 .rgb-section {

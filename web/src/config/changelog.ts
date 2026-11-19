@@ -4,9 +4,35 @@
 
 export const FIRMWARE_CHANGELOG = [
   {
-    version: '0.0.14',
+    version: '0.0.15',
     date: 'Latest Release',
     isLatest: true,
+    title: 'Zero-Drop Web Serial OTA Soft Reboot',
+    changes: [
+      {
+        type: 'fix',
+        category: 'Firmware Serial',
+        title: 'Fix OTA_REBOOT UnboundLocalError Crash',
+        description: 'Eliminated shadowed module-level imports in serial_manager.py to prevent local variable referenced before assignment during OTA_REBOOT, ensuring reliable automated reboots on Web Serial OTA completion.',
+      },
+      {
+        type: 'feature',
+        category: 'OTA Lifecycle',
+        title: 'Zero-Drop Soft Reboot over USB CDC',
+        description: 'Firmware reboot now leverages supervisor.reload() so the USB serial connection remains continuously connected without re-prompting or losing the Web Serial port.',
+      },
+      {
+        type: 'fix',
+        category: 'Web Studio',
+        title: 'TextEncoderStream String Transmission Fix',
+        description: 'Fixed softReboot and REPL wakeup commands passing raw Uint8Array buffers to TextEncoderStream, ensuring all reboot and reload signals reach the board reliably.',
+      },
+    ],
+  },
+  {
+    version: '0.0.14',
+    date: 'Prior Release',
+    isLatest: false,
     title: 'Calm Rhythmic Boot Ping-Pong Pulse',
     changes: [
       {

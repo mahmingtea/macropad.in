@@ -451,8 +451,7 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                 ) {
                   appendLog('SYS', 'Device at REPL prompt. Sending soft-reboot (CTRL-D) to launch code.py...');
                   if (writerRef.current) {
-                    const encoder = new TextEncoder();
-                    writerRef.current.write(encoder.encode('\r\x04')).catch(() => {});
+                    writerRef.current.write('\r\x04').catch(() => {});
                   }
                 } else if (trimmed.startsWith('OS:')) {
                   const mode = trimmed.slice(3).toLowerCase();
@@ -751,18 +750,17 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
   const softReboot = useCallback(() => {
     if (writerRef.current) {
       appendLog('SYS', 'Sending reboot signal to device...');
-      const encoder = new TextEncoder();
-      // 1. Send clean serial REBOOT command first
-      writerRef.current.write(encoder.encode('REBOOT\n')).catch(() => {});
+      // 1. Send clean serial REBOOT command first (as string to TextEncoderStream)
+      writerRef.current.write('REBOOT\n').catch(() => {});
       // 2. Also send Ctrl+C (interrupt running loop) then Ctrl+D (soft reload) for raw CircuitPython supervisor
       setTimeout(() => {
         if (writerRef.current) {
-          writerRef.current.write(encoder.encode('\r\x03\r\x03')).catch(() => {});
+          writerRef.current.write('\r\x03\r\x03').catch(() => {});
         }
       }, 60);
       setTimeout(() => {
         if (writerRef.current) {
-          writerRef.current.write(encoder.encode('\r\x04')).catch(() => {});
+          writerRef.current.write('\r\x04').catch(() => {});
         }
       }, 150);
       // 3. Auto-refresh firmware status after reboot completes

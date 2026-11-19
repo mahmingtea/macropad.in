@@ -17,6 +17,11 @@ from kmk.extensions import Extension
 from rgb_manager import rgb_to_hex
 
 try:
+    import microcontroller
+except ImportError:
+    microcontroller = None
+
+try:
     from version import FW_VERSION, FW_MODEL
 except ImportError:
     FW_VERSION = "0.0.9"
@@ -382,25 +387,26 @@ class SerialManager(Extension):
         if cmd_line in ("REBOOT", "RESET"):
             self.reply("REBOOTING\n")
             try:
-                import time
                 time.sleep(0.05)
-                import microcontroller
-                microcontroller.reset()
-            except Exception:
                 try:
-                    import supervisor
-                    supervisor.reload()
+                    if supervisor:
+                        supervisor.reload()
                 except Exception:
                     pass
+                if microcontroller:
+                    microcontroller.reset()
+            except Exception:
+                pass
             return
 
         if cmd_line == "RELOAD":
             self.reply("RELOADING\n")
             try:
-                import time
                 time.sleep(0.05)
-                import supervisor
-                supervisor.reload()
+                if supervisor:
+                    supervisor.reload()
+                elif microcontroller:
+                    microcontroller.reset()
             except Exception:
                 pass
             return
@@ -456,11 +462,24 @@ class SerialManager(Extension):
                 if self.rgb and self.rgb.pixels:
                     self.rgb.pixels[0] = (0, 230, 118)
                     self.rgb.pixels[1] = (0, 230, 118)
+                    self.rgb.pixels.show()
             except Exception:
                 pass
             self.reply("OTA_REBOOTING\n")
-            time.sleep(0.15)
-            self.ota.reboot()
+            try:
+                time.sleep(0.05)
+            except Exception:
+                pass
+            try:
+                self.ota.reboot()
+            except Exception:
+                try:
+                    if supervisor:
+                        supervisor.reload()
+                except Exception:
+                    pass
+                if microcontroller:
+                    microcontroller.reset()
             return
 
         self.reply("UNKNOWN_CMD\n")

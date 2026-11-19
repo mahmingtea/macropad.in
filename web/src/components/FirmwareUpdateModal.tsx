@@ -92,9 +92,6 @@ export function FirmwareUpdateModal({
     try {
       await onInstallOta(files, (p) => setProgress(p));
       setProgress({ phase: 'rebooting', percent: 100, fileName: 'Restarting device...' });
-      if (onSoftReboot) {
-        onSoftReboot();
-      }
       setTimeout(async () => {
         if (onCheckFirmware) {
           try {
@@ -102,7 +99,7 @@ export function FirmwareUpdateModal({
           } catch (_) {}
         }
         setProgress({ phase: 'rebooted', percent: 100 });
-      }, 2000);
+      }, 2500);
     } catch (err) {
       setErrorMsg(err.message || 'Firmware update failed');
       setProgress(null);

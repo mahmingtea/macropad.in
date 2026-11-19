@@ -203,7 +203,10 @@ class OtaManager:
 
     def reboot(self):
         self._close_tmp()
+        try:
+            if supervisor:
+                supervisor.reload()
+        except Exception:
+            pass
         if microcontroller:
             microcontroller.reset()
-        elif supervisor:
-            supervisor.reload()

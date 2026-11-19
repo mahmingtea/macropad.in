@@ -23,7 +23,7 @@ except ImportError:
     FW_MODEL = "3x3_mini"
 
 class SerialManager(Extension):
-    def __init__(self, settings_manager, rgb_manager, encoder_handler=None):
+    def __init__(self, settings_manager, rgb_manager, encoder_handler=None, ota_manager=None):
         self.settings = settings_manager
         self.rgb = rgb_manager
         self.encoder_handler = encoder_handler
@@ -31,7 +31,7 @@ class SerialManager(Extension):
         self.rx_buffer = ""
         self.rx_chunks = []
         self.cached_profiles_data = None
-        self._ota = None
+        self._ota = ota_manager
 
     @property
     def ota(self):

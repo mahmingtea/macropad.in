@@ -33,6 +33,14 @@ rgb = DualRgbManager(
 if rgb:
     rgb.start_boot_flash()
 
+# Initialize OTA subsystem early on fresh, unfragmented heap (180KB+ contiguous memory)
+try:
+    from ota_helper import OtaManager
+    ota_manager = OtaManager()
+except Exception as e:
+    print(f"[BOOT] OTA early init note: {e}")
+    ota_manager = None
+
 from settings_manager import HeadlessSettingsManager
 from serial_manager import SerialManager
 if rgb:
@@ -117,6 +125,7 @@ serial_manager = SerialManager(
     settings_manager=settings_manager,
     rgb_manager=rgb,
     encoder_handler=encoder_handler,
+    ota_manager=ota_manager,
 )
 keyboard.extensions.append(serial_manager)
 if rgb:

@@ -90,11 +90,12 @@ class HeadlessSettingsManager(Extension):
             except Exception as e:
                 print(f"[Settings] Boot active layer note: {e}")
 
-        # Synchronize dual-RGB LEDs on boot
+        # Synchronize dual-RGB LEDs on boot and signal boot complete
         if self.rgb:
             self.rgb.set_os_mode(self.os_mode)
             cur_p = self.profiles[self.active_profile_idx] if self.profiles else {}
             self.rgb.set_profile_color(cur_p.get("color", "#FF3366"), self.active_profile_idx)
+            self.rgb.boot_ready()
 
     def on_runtime_enable(self, sandbox):
         return

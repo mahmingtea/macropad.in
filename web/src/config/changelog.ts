@@ -4,9 +4,35 @@
 
 export const FIRMWARE_CHANGELOG = [
   {
-    version: '0.0.10',
+    version: '0.0.11',
     date: 'Latest Release',
     isLatest: true,
+    title: 'Dynamic Boot Flashing Indicator & Pre-Boot NVRAM Detection',
+    changes: [
+      {
+        type: 'feature',
+        category: 'LED Animation',
+        title: 'Active LED Flashing During Bootup',
+        description: 'Replaces frozen default blue/red LEDs with an energetic boot flashing sequence until KMK engine is fully initialized and ready for keystrokes.',
+      },
+      {
+        type: 'perf',
+        category: 'Fast NVRAM Detection',
+        title: 'Instant OS Mode & Active Profile Detection on Power-On',
+        description: 'Reads hardware NVRAM memory at the very start of initialization to immediately display the correct OS and profile indicator colors without defaulting to Windows blue on Mac.',
+      },
+      {
+        type: 'feature',
+        category: 'Ready Confirmation',
+        title: 'Crisp Ready Flash & Settle',
+        description: 'Once all layers, modules, and key scanners are ready, the device gives a crisp confirmation blink before settling into solid active colors.',
+      },
+    ],
+  },
+  {
+    version: '0.0.10',
+    date: 'Prior Release',
+    isLatest: false,
     title: 'Lean 3-Profile Memory Architecture & Zero-Fragmentation OTA',
     changes: [
       {

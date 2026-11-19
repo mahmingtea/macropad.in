@@ -65,6 +65,23 @@ class DualRgbManager:
         self.current_os_color = self.os_colors["win"]
         self.current_profile_color = DEFAULT_PROFILE_COLORS[0]
 
+        # Early check for saved OS mode & profile in NVRAM so boot colors match active OS
+        try:
+            import microcontroller
+            nvm = getattr(microcontroller, "nvm", None)
+            if nvm and len(nvm) >= 8 and nvm[0] == 0xA5:
+                self.os_mode = "win" if nvm[1] == 1 else "mac"
+                self.current_os_color = self.os_colors.get(self.os_mode, self.os_colors["win"])
+                saved_p_idx = int(nvm[2])
+                if 0 <= saved_p_idx < len(DEFAULT_PROFILE_COLORS):
+                    self.current_profile_color = DEFAULT_PROFILE_COLORS[saved_p_idx]
+        except Exception:
+            pass
+
+        # Boot animation tracking
+        self.is_booting = True
+        self.boot_step_count = 0
+
         # Sleep state management
         valid_modes = (SLEEP_MODE_TIMEOUT, SLEEP_MODE_ALWAYS_ON, SLEEP_MODE_ALWAYS_OFF)
         self.sleep_mode = sleep_mode if sleep_mode in valid_modes else SLEEP_MODE_TIMEOUT
@@ -93,13 +110,74 @@ class DualRgbManager:
                 auto_write=False,
                 pixel_order=neopixel.GRB,
             )
-            self.apply_colors()
+            # Start dark; boot animation explicitly controls early lighting
+            self.pixels[0] = (0, 0, 0)
+            self.pixels[1] = (0, 0, 0)
+            self.pixels.show()
             print(f"[RGB] WS2812B dual-LED driver initialized on GP10 (sleep_mode={self.sleep_mode}, timeout={self.sleep_timeout_sec}s).")
             return True
         except Exception as e:
             print(f"[RGB] NeoPixel hardware init note: {e}")
             self.pixels = None
             return False
+
+    def start_boot_flash(self):
+        """Play an immediate rapid flash sequence upon power-on/reset."""
+        if not self.pixels:
+            if not self._init_hardware():
+                return
+        try:
+            import time
+            # 3 rapid blinks showing the device is powering on and booting
+            for _ in range(3):
+                self.pixels[0] = self.current_os_color
+                self.pixels[1] = self.current_profile_color
+                self.pixels.show()
+                time.sleep(0.06)
+                self.pixels[0] = (0, 0, 0)
+                self.pixels[1] = (0, 0, 0)
+                self.pixels.show()
+                time.sleep(0.05)
+        except Exception:
+            pass
+
+    def boot_step(self):
+        """Advance boot loading animation between heavy import/compilation stages."""
+        if not self.pixels or not getattr(self, "is_booting", False):
+            return
+        self.boot_step_count = getattr(self, "boot_step_count", 0) + 1
+        try:
+            if self.boot_step_count % 2 == 1:
+                # Alternating step 1: Left LED (OS) on, Right LED off
+                self.pixels[0] = self.current_os_color
+                self.pixels[1] = (0, 0, 0)
+            else:
+                # Alternating step 2: Left LED off, Right LED (Profile) on
+                self.pixels[0] = (0, 0, 0)
+                self.pixels[1] = self.current_profile_color
+            self.pixels.show()
+        except Exception:
+            pass
+
+    def boot_ready(self):
+        """Signal that KMK engine is initialized and ready for user input."""
+        self.is_booting = False
+        if not self.pixels:
+            return
+        try:
+            import time
+            # Quick dip then bright confirmation flash before locking solid
+            self.pixels[0] = (0, 0, 0)
+            self.pixels[1] = (0, 0, 0)
+            self.pixels.show()
+            time.sleep(0.05)
+            self.pixels[0] = (255, 255, 255)
+            self.pixels[1] = (255, 255, 255)
+            self.pixels.show()
+            time.sleep(0.08)
+        except Exception:
+            pass
+        self.apply_colors()
 
     def set_sleep_config(self, mode, timeout_sec=None, flash_feedback=True):
         """Update LED sleep mode and optional timeout duration."""
@@ -200,6 +278,8 @@ class DualRgbManager:
 
     def apply_colors(self):
         """Push current colors to physical LEDs in a single atomic transmission."""
+        if getattr(self, "is_booting", False):
+            return
         if not self.pixels:
             if not self._init_hardware():
                 return

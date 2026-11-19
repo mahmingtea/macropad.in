@@ -30,8 +30,13 @@ rgb = DualRgbManager(
     sleep_mode="timeout",
     sleep_timeout_sec=300,
 )
+if rgb:
+    rgb.start_boot_flash()
+
 from settings_manager import HeadlessSettingsManager
 from serial_manager import SerialManager
+if rgb:
+    rgb.boot_step()
 gc.collect()
 
 # -----------------------------------------------------------------------------
@@ -47,6 +52,8 @@ from profiles import (
     build_10_layers,
     build_10_encoder_maps,
 )
+if rgb:
+    rgb.boot_step()
 gc.collect()
 
 saved_os_mode = get_saved_os_mode()
@@ -60,6 +67,7 @@ if rgb:
         saved_led_sleep.get("timeout_sec", 300),
         flash_feedback=False,
     )
+    rgb.boot_step()
 gc.collect()
 
 # -----------------------------------------------------------------------------
@@ -86,6 +94,8 @@ keyboard.modules.append(layers)
 keyboard.modules.append(holdtap)
 keyboard.modules.append(encoder_handler)
 keyboard.modules.append(macros)
+if rgb:
+    rgb.boot_step()
 gc.collect()
 
 # -----------------------------------------------------------------------------
@@ -109,6 +119,8 @@ serial_manager = SerialManager(
     encoder_handler=encoder_handler,
 )
 keyboard.extensions.append(serial_manager)
+if rgb:
+    rgb.boot_step()
 gc.collect()
 
 # -----------------------------------------------------------------------------
@@ -128,11 +140,15 @@ def on_encoder_move(kb, encoder_id, state):
     settings_manager.on_encoder_turn(direction)
 
 encoder_handler.on_move_do = on_encoder_move
+if rgb:
+    rgb.boot_step()
 
 # -----------------------------------------------------------------------------
 # 6. Keymaps from Profiles (10 Hardware Layers: 0..4 Mac, 5..9 Windows)
 # -----------------------------------------------------------------------------
 keyboard.keymap = build_10_layers(PROFILES)
+if rgb:
+    rgb.boot_step()
 gc.collect()
 
 # -----------------------------------------------------------------------------

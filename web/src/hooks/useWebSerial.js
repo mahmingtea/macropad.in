@@ -332,6 +332,21 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                       if (onProfilesReceived) {
                         onProfilesReceived(parsed);
                       }
+                      // Instant zero-delay firmware version verification
+                      if (parsed.fw_version) {
+                        const diff = computeFirmwareDiff({
+                          version: parsed.fw_version,
+                          model: parsed.model || '3x3_mini',
+                          writable: true,
+                        });
+                        setFirmwareDiff(diff);
+                        receivedFwInfoRef.current = true;
+                        if (diff.status === 'up_to_date') {
+                          appendLog('SYS', `Firmware v${diff.deviceVersion} verified: up to date`);
+                        } else {
+                          appendLog('SYS', `Firmware update available: v${diff.deviceVersion} -> v${diff.webVersion}`);
+                        }
+                      }
                     }
                   } catch (e) {
                     appendLog('ERR', `Failed to parse received profiles JSON: ${e.message}`);
@@ -363,12 +378,27 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                     const diff = computeFirmwareDiff(fwParsed);
                     setFirmwareDiff(diff);
                     if (diff.status === 'up_to_date') {
-                      appendLog('SYS', `Firmware v${diff.deviceVersion} verified: all files up to date`);
+                      appendLog('SYS', `Firmware v${diff.deviceVersion} verified: up to date`);
                     } else {
-                      appendLog('SYS', `Firmware update available: ${diff.changedFiles.length} file(s) differ from web bundle v${diff.webVersion}`);
+                      appendLog('SYS', `Firmware update available: v${diff.deviceVersion} -> v${diff.webVersion}`);
                     }
                   } catch (e) {
                     appendLog('ERR', `Failed to parse FW_INFO JSON: ${e.message}`);
+                  }
+                } else if (trimmed.startsWith('FW_VER:')) {
+                  receivedFwInfoRef.current = true;
+                  setIsCheckingFirmware(false);
+                  const ver = trimmed.slice(7).trim();
+                  const diff = computeFirmwareDiff({
+                    version: ver,
+                    model: '3x3_mini',
+                    writable: true,
+                  });
+                  setFirmwareDiff(diff);
+                  if (diff.status === 'up_to_date') {
+                    appendLog('SYS', `Firmware v${diff.deviceVersion} verified: up to date`);
+                  } else {
+                    appendLog('SYS', `Firmware update available: v${diff.deviceVersion} -> v${diff.webVersion}`);
                   }
                 } else if (trimmed === 'UNKNOWN_CMD' && !receivedFwInfoRef.current) {
                   receivedFwInfoRef.current = true;
@@ -438,11 +468,17 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
     try {
       const resp = await sendAndWait(
         'GET_FW_INFO',
-        (line) => line.startsWith('FW_INFO:') || line === 'UNKNOWN_CMD' || line.startsWith('OTA_ERR:'),
-        { timeoutMs: 15000 },
+        (line) => line.startsWith('FW_INFO:') || line.startsWith('FW_VER:') || line === 'UNKNOWN_CMD' || line.startsWith('OTA_ERR:'),
+        { timeoutMs: 5000 },
       );
       if (resp.startsWith('FW_INFO:')) {
         const diff = computeFirmwareDiff(JSON.parse(resp.slice(8)));
+        setFirmwareDiff(diff);
+        return diff;
+      }
+      if (resp.startsWith('FW_VER:')) {
+        const ver = resp.slice(7).trim();
+        const diff = computeFirmwareDiff({ version: ver, model: '3x3_mini', writable: true });
         setFirmwareDiff(diff);
         return diff;
       }

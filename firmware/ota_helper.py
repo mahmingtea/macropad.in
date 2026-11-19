@@ -126,18 +126,10 @@ class OtaManager:
             self._f = None
 
     def get_fw_info_dict(self):
-        import gc
-        gc.collect()
-        files = {}
-        for fn in ALLOWED_FILES:
-            _feed_watchdog()
-            files[fn] = compute_file_crc32(self.root + fn)
-            gc.collect()
         return {
             "version": FW_VERSION,
             "model": FW_MODEL,
             "writable": is_fs_writable(),
-            "files": files,
         }
 
     def start(self):

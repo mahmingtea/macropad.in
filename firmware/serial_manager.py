@@ -16,6 +16,12 @@ import json
 from kmk.extensions import Extension
 from rgb_manager import rgb_to_hex
 
+try:
+    from version import FW_VERSION, FW_MODEL
+except ImportError:
+    FW_VERSION = "0.0.7"
+    FW_MODEL = "3x3_mini"
+
 class SerialManager(Extension):
     def __init__(self, settings_manager, rgb_manager, encoder_handler=None):
         self.settings = settings_manager
@@ -110,6 +116,7 @@ class SerialManager(Extension):
             status = {
                 "status": "ok",
                 "model": "3x3_mini",
+                "fw_version": FW_VERSION,
                 "active_profile": self.settings.active_profile_idx,
                 "total_profiles": len(self.settings.profiles),
                 "os_mode": self.settings.os_mode,
@@ -195,6 +202,10 @@ class SerialManager(Extension):
                 self.reply(f"CLEAR_ERR:{e}\n")
             return
 
+        if cmd_line == "GET_FW_VER":
+            self.reply(f"FW_VER:{FW_VERSION}\n")
+            return
+
         if cmd_line == "GET_FW_INFO":
             try:
                 info = self.ota.get_fw_info_dict()
@@ -241,6 +252,7 @@ class SerialManager(Extension):
         data = {
             "model": "3x3_mini",
             "version": 1,
+            "fw_version": FW_VERSION,
             "max_profiles": 5,
             "os_mode": self.settings.os_mode,
             "os_colors": {"mac": mac_col, "win": win_col},

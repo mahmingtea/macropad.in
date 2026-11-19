@@ -4,9 +4,35 @@
 
 export const FIRMWARE_CHANGELOG = [
   {
-    version: '0.0.6',
+    version: '0.0.7',
     date: 'Latest Release',
     isLatest: true,
+    title: 'Lightweight Version Verification & Zero-Latency Telemetry',
+    changes: [
+      {
+        type: 'perf',
+        category: 'Firmware Check',
+        title: 'Instant In-Memory Version Handshake',
+        description: 'Replaced heavy filesystem CRC scans with instant in-memory version comparison (<1ms), completely eliminating serial freeze and watchdog timeouts.',
+      },
+      {
+        type: 'fix',
+        category: 'Active Profile',
+        title: 'Decoupled Profile Slot from Auto-Sync',
+        description: 'Decoupled transient profile switching from configuration dirty-checks, preventing unwanted full flash writes when changing active profiles.',
+      },
+      {
+        type: 'fix',
+        category: 'Web Serial',
+        title: 'Safe Port Reusability & Recovery',
+        description: 'Safely reuse and close active Web Serial ports to eliminate "The port is already open" exceptions on reconnect.',
+      },
+    ],
+  },
+  {
+    version: '0.0.6',
+    date: 'Prior Release',
+    isLatest: false,
     title: 'LED Driver Resilience & Active Profile Synchronization',
     changes: [
       {

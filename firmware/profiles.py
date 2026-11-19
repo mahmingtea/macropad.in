@@ -649,6 +649,9 @@ def load_nvm_profiles():
         json_str = payload_bytes.decode("utf-8")
         parsed = json.loads(json_str)
         if isinstance(parsed, dict) and "profiles" in parsed:
+            if parsed.get("model") and parsed.get("model") != "3x3_mini":
+                print(f"[NVM] Stored profiles belong to '{parsed.get('model')}', ignoring for 3x3_mini.")
+                return None
             print(f"[NVM] Loaded profiles from NVRAM ({payload_len} bytes)")
             return parsed
     except Exception as e:

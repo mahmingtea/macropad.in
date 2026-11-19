@@ -42,6 +42,9 @@ cp "$FW_DIR/version.py" "$TARGET_DIR/"
 cp "$FW_DIR/code.py" "$TARGET_DIR/"
 [ -f "$FW_DIR/PINOUT.md" ] && cp "$FW_DIR/PINOUT.md" "$TARGET_DIR/" || true
 
+# Remove obsolete 4x4 files if migrating from 4x4
+rm -f "$TARGET_DIR/display_helper.py" "$TARGET_DIR/ui_graphics.py" 2>/dev/null || true
+
 # Copy profiles.json
 if [ ! -f "$TARGET_DIR/profiles.json" ] || [ "$1" == "--force" ]; then
     echo "==> Installing 3x3 default profiles.json..."

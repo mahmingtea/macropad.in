@@ -4,9 +4,29 @@
 
 export const FIRMWARE_CHANGELOG = [
   {
-    version: '0.0.15',
+    version: '0.0.16',
     date: 'Latest Release',
     isLatest: true,
+    title: 'Instant Zero-Delay Bootup',
+    changes: [
+      {
+        type: 'feature',
+        category: 'Boot Performance',
+        title: 'Instant Boot with Zero Delay',
+        description: 'Completely removed artificial blocking sleep delays and ping-pong boot pulses. LEDs stay completely dark during initialization and immediately light up with active OS and profile colors once the KMK engine is ready.',
+      },
+      {
+        type: 'feature',
+        category: 'LED Sleep',
+        title: 'Momentary 3-Second Boot Indication in Always-Off Mode',
+        description: 'When LED sleep mode is configured to Always Off, the LEDs illuminate for 3 seconds on boot to confirm the active OS and profile before cleanly turning off.',
+      },
+    ],
+  },
+  {
+    version: '0.0.15',
+    date: 'Prior Release',
+    isLatest: false,
     title: 'Zero-Drop Web Serial OTA Soft Reboot',
     changes: [
       {

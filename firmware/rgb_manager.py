@@ -121,48 +121,13 @@ class DualRgbManager:
             self.pixels = None
             return False
 
-    def start_boot_flash(self, cycles=3, step_delay=0.18):
-        """Play a smooth alternating ping-pong boot pulse between Left (OS) and Right (Profile) LEDs until ready."""
-        if not self.pixels:
-            if not self._init_hardware():
-                return
-        try:
-            import time
-            # Alternating pulse: Left (OS) ON -> Right (Profile) ON -> repeat
-            for _ in range(cycles):
-                self.pixels[0] = self.current_os_color
-                self.pixels[1] = (0, 0, 0)
-                self.pixels.show()
-                time.sleep(step_delay)
-                self.pixels[0] = (0, 0, 0)
-                self.pixels[1] = self.current_profile_color
-                self.pixels.show()
-                time.sleep(step_delay)
-            # Brief clean pause before ready confirmation
-            self.pixels[0] = (0, 0, 0)
-            self.pixels[1] = (0, 0, 0)
-            self.pixels.show()
-            time.sleep(0.06)
-        except Exception:
-            pass
+    def start_boot_flash(self, *args, **kwargs):
+        """No-op: boot animations removed for instant, zero-delay bootup."""
+        pass
 
     def boot_step(self):
-        """Advance boot loading animation between heavy import/compilation stages."""
-        if not self.pixels or not getattr(self, "is_booting", False):
-            return
-        self.boot_step_count = getattr(self, "boot_step_count", 0) + 1
-        try:
-            if self.boot_step_count % 2 == 1:
-                # Alternating step 1: Left LED (OS) on, Right LED off
-                self.pixels[0] = self.current_os_color
-                self.pixels[1] = (0, 0, 0)
-            else:
-                # Alternating step 2: Left LED off, Right LED (Profile) on
-                self.pixels[0] = (0, 0, 0)
-                self.pixels[1] = self.current_profile_color
-            self.pixels.show()
-        except Exception:
-            pass
+        """No-op: boot loading animation removed for zero-delay bootup."""
+        pass
 
     def boot_ready(self, os_mode=None, profile_color=None, profile_idx=0):
         """Signal that KMK engine is initialized and ready for user input."""
@@ -176,20 +141,12 @@ class DualRgbManager:
 
         if not self.pixels:
             return
-        try:
-            import time
-            # Quick dip then bright confirmation flash before locking solid
-            self.pixels[0] = (0, 0, 0)
-            self.pixels[1] = (0, 0, 0)
-            self.pixels.show()
-            time.sleep(0.05)
-            self.pixels[0] = (255, 255, 255)
-            self.pixels[1] = (255, 255, 255)
-            self.pixels.show()
-            time.sleep(0.12)
-        except Exception:
-            pass
-        self.apply_colors()
+
+        if self.sleep_mode == SLEEP_MODE_ALWAYS_OFF:
+            # In always_off mode, momentarily illuminate for 3 seconds on boot so user sees active state
+            self.trigger_momentary_wake(3000)
+        else:
+            self.apply_colors()
 
     def set_sleep_config(self, mode, timeout_sec=None, flash_feedback=True):
         """Update LED sleep mode and optional timeout duration."""

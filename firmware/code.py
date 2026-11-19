@@ -53,8 +53,6 @@ def main():
             sleep_mode="timeout",
             sleep_timeout_sec=300,
         )
-        if rgb:
-            rgb.start_boot_flash()
 
         # -------------------------------------------------------------------------
         # 4. Instantiate KMK Core Extensions & Modules
@@ -83,7 +81,6 @@ def main():
                 saved_led_sleep.get("timeout_sec", 300),
                 flash_feedback=False,
             )
-            rgb.boot_step()
 
         # -------------------------------------------------------------------------
         # 6. Instantiate OTA Manager, Settings Manager & Serial Manager

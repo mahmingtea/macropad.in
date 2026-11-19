@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Header } from './components/Header';
 import { ProfileTabs } from './components/ProfileTabs';
+import { DeviceToolbar } from './components/DeviceToolbar';
+import { DeviceConnectHero } from './components/DeviceConnectHero';
 import { PhysicalDevice3x3 } from './components/PhysicalDevice3x3';
 import { EncoderControls } from './components/EncoderControls';
 import { KeyEditor } from './components/KeyEditor';
@@ -307,8 +309,9 @@ export default function App() {
   };
 
   // Profile Configuration State
-  const [osMode, setOsMode] = useState(() => {
-    return localStorage.getItem(STORAGE_KEYS.OS_MODE) || 'win';
+  const [osMode, setOsMode] = useState<'mac' | 'win'>(() => {
+    const saved = localStorage.getItem(STORAGE_KEYS.OS_MODE);
+    return saved === 'mac' ? 'mac' : 'win';
   });
 
   const [config, setConfig] = useState(() => {
@@ -353,8 +356,8 @@ export default function App() {
   // AI Preset Generator Modal State
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
 
-  // Dual-Tier View Mode: 'device' (5 slots) or 'pc_library' (unlimited local presets)
-  const [viewMode, setViewMode] = useState('device');
+  // Dual-Tier View Mode: 'device' (3 slots) or 'pc_library' (unlimited local presets)
+  const [viewMode, setViewMode] = useState<'device' | 'pc_library'>('device');
   const [pcLibrary, setPcLibrary] = useState(() => getPcLibrary());
 
   useEffect(() => {
@@ -1259,68 +1262,16 @@ export default function App() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <Header
+        viewMode={viewMode}
+        onChangeViewMode={setViewMode}
+        pcLibraryCount={pcLibrary.length}
+        deviceSlotCount={config.profiles.length}
         isConnected={isConnected}
-        isDirty={isDirty}
-        isSaving={isSaving}
-        onSave={handleSaveChanges}
-        syncStatus={isSaving ? 'syncing' : isDirty ? 'pending' : 'synced'}
         theme={theme}
-        osMode={osMode}
-        onChangeOsMode={handleChangeOsMode}
         onToggleTheme={toggleTheme}
-        onConnect={connect}
-        onDisconnect={disconnect}
-        onSync={handleSaveChanges}
-        onReadFromDevice={requestProfiles}
-        onPing={ping}
-        firmwareDiff={firmwareDiff}
-        isCheckingFirmware={isCheckingFirmware}
-        onOpenFirmwareModal={() => setIsFwModalOpen(true)}
       />
 
       <main className="workbench-container" style={{ flex: 1 }}>
-        {!isSupported && (
-          <div style={{ background: '#cf222e15', border: '1px solid #cf222e', borderRadius: '8px', padding: '12px 16px', color: 'var(--danger)', fontSize: '0.85rem' }}>
-            <strong>Browser Notice:</strong> The Web Serial API is currently supported in Chromium browsers (Chrome, Edge, Brave, Arc, Opera). In other browsers, you can still edit profiles and use <strong>Export</strong>.
-          </div>
-        )}
-
-        {isConnected && firmwareDiff?.status === 'update_available' && !isUpdateBannerDismissed && (
-          <div className="fw-update-banner" role="status">
-            <div className="fw-update-banner-text">
-              <Cpu size={16} />
-              <span>
-                <strong>Firmware Update Available (v{firmwareDiff.webVersion}):</strong>{' '}
-                Your device is currently on v{firmwareDiff.deviceVersion}. Your profiles stay untouched.
-              </span>
-            </div>
-            <div className="fw-update-banner-actions">
-              <button type="button" className="ghost" onClick={() => setIsUpdateBannerDismissed(true)}>
-                Later
-              </button>
-              <button type="button" className="primary" onClick={() => setIsFwModalOpen(true)}>
-                Review &amp; Update
-              </button>
-            </div>
-          </div>
-        )}
-
-        <ProfileTabs
-          profiles={config.profiles}
-          activeIdx={activeProfileIdx}
-          onSelectProfile={handleSelectProfile}
-          onAddProfile={handleAddProfile}
-          onDuplicateProfile={handleDuplicateProfile}
-          onDeleteProfile={handleDeleteProfile}
-          onUpdateProfileField={handleUpdateProfileField}
-          viewMode={viewMode}
-          onChangeViewMode={setViewMode}
-          pcLibraryCount={pcLibrary.length}
-          onSaveCurrentSlotToPc={() => handleSaveCurrentSlotToPc(currentProfile.name)}
-          onOpenRgbModal={() => setIsRgbModalOpen(true)}
-          onOpenAiModal={() => setIsAiModalOpen(true)}
-        />
-
         {viewMode === 'pc_library' ? (
           <PcLibraryView
             pcLibrary={pcLibrary}
@@ -1335,8 +1286,59 @@ export default function App() {
             onExportLibrary={handleExportLibraryJson}
             onOpenAiModal={() => setIsAiModalOpen(true)}
           />
+        ) : !isConnected ? (
+          <DeviceConnectHero
+            onConnect={connect}
+            isSupported={isSupported}
+            onSwitchToLibrary={() => setViewMode('pc_library')}
+          />
         ) : (
-          <div className="studio-grid">
+          <>
+            {firmwareDiff?.status === 'update_available' && !isUpdateBannerDismissed && (
+              <div className="fw-update-banner" role="status">
+                <div className="fw-update-banner-text">
+                  <Cpu size={16} />
+                  <span>
+                    <strong>Firmware Update Available (v{firmwareDiff.webVersion}):</strong>{' '}
+                    Your device is currently on v{firmwareDiff.deviceVersion}. Your profiles stay untouched.
+                  </span>
+                </div>
+                <div className="fw-update-banner-actions">
+                  <button type="button" className="ghost" onClick={() => setIsUpdateBannerDismissed(true)}>
+                    Later
+                  </button>
+                  <button type="button" className="primary" onClick={() => setIsFwModalOpen(true)}>
+                    Review &amp; Update
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <DeviceToolbar
+              osMode={osMode}
+              onChangeOsMode={handleChangeOsMode}
+              firmwareDiff={firmwareDiff}
+              isCheckingFirmware={isCheckingFirmware}
+              onOpenFirmwareModal={() => setIsFwModalOpen(true)}
+              onDisconnect={() => disconnect(true)}
+              onOpenAiModal={() => setIsAiModalOpen(true)}
+              onOpenRgbModal={() => setIsRgbModalOpen(true)}
+              onSaveCurrentSlotToPc={() => handleSaveCurrentSlotToPc(currentProfile.name)}
+              onReadFromDevice={requestProfiles}
+              onPing={ping}
+            />
+
+            <ProfileTabs
+              profiles={config.profiles}
+              activeIdx={activeProfileIdx}
+              onSelectProfile={handleSelectProfile}
+              onAddProfile={handleAddProfile}
+              onDuplicateProfile={handleDuplicateProfile}
+              onDeleteProfile={handleDeleteProfile}
+              onUpdateProfileField={handleUpdateProfileField}
+            />
+
+            <div className="studio-grid">
             {/* Left Column: Physical 3x3 Mini Enclosure */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <PhysicalDevice3x3
@@ -1629,6 +1631,7 @@ export default function App() {
               </div>
             </div>
           </div>
+          </>
         )}
 
         <SerialConsole

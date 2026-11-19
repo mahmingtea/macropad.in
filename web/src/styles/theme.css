@@ -378,6 +378,228 @@ button:disabled {
   color: var(--accent);
 }
 
+/* =============================================================================
+   Device Connection Hero (Disconnected Screen)
+   ============================================================================= */
+.device-connect-hero {
+  max-width: 620px;
+  margin: 56px auto;
+  padding: 0 16px;
+  animation: fadeInHero 0.25s ease-out;
+}
+
+@keyframes fadeInHero {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.device-connect-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 44px 36px 36px 36px;
+  text-align: center;
+  box-shadow: 0 12px 36px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.45));
+  position: relative;
+  overflow: hidden;
+}
+
+.device-connect-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), #a855f7, var(--accent));
+}
+
+.device-connect-icon-glow {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  margin: 0 auto 22px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: light-dark(rgba(9, 105, 218, 0.08), rgba(56, 189, 248, 0.12));
+  border: 1.5px solid light-dark(rgba(9, 105, 218, 0.35), rgba(56, 189, 248, 0.4));
+  color: var(--accent);
+  box-shadow: 0 0 28px var(--accent-glow);
+}
+
+.device-connect-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 10px;
+  letter-spacing: -0.015em;
+}
+
+.device-connect-desc {
+  font-size: 0.94rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+  max-width: 460px;
+  margin: 0 auto 28px auto;
+}
+
+.device-connect-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: left;
+  background: light-dark(rgba(207, 34, 46, 0.08), rgba(248, 81, 73, 0.12));
+  border: 1px solid light-dark(rgba(207, 34, 46, 0.25), rgba(248, 81, 73, 0.35));
+  border-radius: 8px;
+  padding: 12px 16px;
+  color: var(--danger);
+  font-size: 0.85rem;
+  margin-bottom: 24px;
+  line-height: 1.45;
+}
+
+.device-connect-cta-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+
+.device-connect-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 34px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  border-radius: 10px;
+  box-shadow: 0 4px 18px var(--accent-glow);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+.device-connect-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px var(--accent-glow);
+}
+
+.device-connect-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.device-connect-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.device-connect-fallback .fallback-text {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.device-connect-fallback .fallback-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  padding: 6px 14px;
+}
+
+/* =============================================================================
+   Device Toolbar (Connected Top Control Bar)
+   ============================================================================= */
+.device-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 8px 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.device-toolbar-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.device-toolbar-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.device-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.status-dot.connected {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+  animation: pulseStatusDot 2s infinite ease-in-out;
+}
+
+@keyframes pulseStatusDot {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+}
+
+.device-disconnect-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  border-radius: 6px;
+  transition: all 0.15s ease;
+}
+
+.device-disconnect-btn:hover {
+  color: var(--danger);
+  border-color: light-dark(rgba(207, 34, 46, 0.35), rgba(248, 81, 73, 0.45));
+  background-color: light-dark(rgba(207, 34, 46, 0.06), rgba(248, 81, 73, 0.1));
+}
+
 /* Redesigned Profile Switcher Dock */
 .profiles-tabs-container {
   display: flex;

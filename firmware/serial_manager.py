@@ -78,6 +78,8 @@ class SerialManager(Extension):
                     cmd = line.strip()
                     if cmd:
                         self.handle_command(cmd)
+                import gc
+                gc.collect()
         except Exception as e:
             print(f"[Serial] RX error: {e}")
 
@@ -247,46 +249,74 @@ class SerialManager(Extension):
         self.reply("UNKNOWN_CMD\n")
 
     def send_profiles_json(self):
-        """Send profiles JSON bracketed by markers for reliable web parsing."""
-        mac_col = rgb_to_hex(*self.rgb.os_colors.get("mac", (255, 255, 255))) if self.rgb else "#FFFFFF"
-        win_col = rgb_to_hex(*self.rgb.os_colors.get("win", (0, 120, 212))) if self.rgb else "#0078D4"
+        """Send profiles JSON bracketed by markers using streaming chunk output (zero large allocations)."""
+        try:
+            import gc
+            gc.collect()
 
-        data = {
-            "model": "3x3_mini",
-            "version": 1,
-            "fw_version": FW_VERSION,
-            "max_profiles": 5,
-            "os_mode": self.settings.os_mode,
-            "os_colors": {"mac": mac_col, "win": win_col},
-            "active_profile": self.settings.active_profile_idx,
-            "brightness": int(round(self.rgb.brightness * 100)) if self.rgb else 50,
-            "led_sleep": {
-                "mode": self.rgb.sleep_mode if self.rgb else "timeout",
-                "timeout_sec": self.rgb.sleep_timeout_sec if self.rgb else 300,
-            },
-            "profiles": [
-                {
+            mac_col = rgb_to_hex(*self.rgb.os_colors.get("mac", (255, 255, 255))) if self.rgb else "#FFFFFF"
+            win_col = rgb_to_hex(*self.rgb.os_colors.get("win", (0, 120, 212))) if self.rgb else "#0078D4"
+            b_pct = int(round(self.rgb.brightness * 100)) if self.rgb else 50
+            ls_mode = self.rgb.sleep_mode if self.rgb else "timeout"
+            ls_sec = self.rgb.sleep_timeout_sec if self.rgb else 300
+
+            self.reply("JSON_START\n")
+
+            # Stream top-level object header
+            meta = {
+                "model": "3x3_mini",
+                "version": 1,
+                "fw_version": FW_VERSION,
+                "max_profiles": 5,
+                "os_mode": self.settings.os_mode,
+                "os_colors": {"mac": mac_col, "win": win_col},
+                "active_profile": self.settings.active_profile_idx,
+                "brightness": b_pct,
+                "led_sleep": {
+                    "mode": ls_mode,
+                    "timeout_sec": ls_sec,
+                },
+            }
+            meta_str = json.dumps(meta)
+            del meta
+            self.reply(meta_str[:-1] + ',"profiles":[\n')
+            del meta_str
+            gc.collect()
+
+            # Stream profiles individually (~350 bytes each, immediately collected)
+            profiles = self.settings.profiles or []
+            for i, p in enumerate(profiles):
+                km_mac = p.get("raw_keymap_mac", p.get("raw_keymap", ["NO"] * 9))
+                km_win = p.get("raw_keymap_win", p.get("raw_keymap", ["NO"] * 9))
+                enc_mac = p.get("raw_encoder_mac", p.get("raw_encoder", ["VOLD", "VOLU", "MUTE"]))
+                enc_win = p.get("raw_encoder_win", p.get("raw_encoder", ["VOLD", "VOLU", "MUTE"]))
+                is_win = (self.settings.os_mode == "win")
+                p_dict = {
                     "name": p.get("name", f"Profile {i + 1}"),
                     "color": p.get("color", "#FF3366"),
                     "encoder_label": p.get("encoder_label", "System Volume"),
-                    "keymap_mac": p.get("raw_keymap_mac", p.get("raw_keymap", ["NO"] * 9)),
-                    "encoder_mac": p.get("raw_encoder_mac", p.get("raw_encoder", ["VOLD", "VOLU", "MUTE"])),
-                    "keymap_win": p.get("raw_keymap_win", p.get("raw_keymap", ["NO"] * 9)),
-                    "encoder_win": p.get("raw_encoder_win", p.get("raw_encoder", ["VOLD", "VOLU", "MUTE"])),
-                    "encoder": p.get("raw_encoder_win" if self.settings.os_mode == "win" else "raw_encoder_mac", p.get("raw_encoder", ["VOLD", "VOLU", "MUTE"])),
-                    "keymap": p.get("raw_keymap_win" if self.settings.os_mode == "win" else "raw_keymap_mac", p.get("raw_keymap", ["NO"] * 9)),
-                    "key_labels": p.get("key_labels", [f"Key {j + 1}" for j in range(9)])
+                    "keymap_mac": km_mac,
+                    "encoder_mac": enc_mac,
+                    "keymap_win": km_win,
+                    "encoder_win": enc_win,
+                    "encoder": enc_win if is_win else enc_mac,
+                    "keymap": km_win if is_win else km_mac,
+                    "key_labels": p.get("key_labels", [f"Key {j + 1}" for j in range(9)]),
                 }
-                for i, p in enumerate(self.settings.profiles)
-            ]
-        }
+                p_json = json.dumps(p_dict)
+                del p_dict
+                if i > 0:
+                    self.reply(",\n")
+                self.reply(p_json)
+                del p_json
+                gc.collect()
 
-        json_out = json.dumps(data)
-        self.reply("JSON_START\n")
-        self.reply(json_out + "\n")
-        self.reply("JSON_END\n")
-        self.reply(f"OS:{self.settings.os_mode}\n")
-        self.reply(f"ACTIVE:{self.settings.active_profile_idx}\n")
+            self.reply("\n]}\n")
+            self.reply("JSON_END\n")
+            self.reply(f"OS:{self.settings.os_mode}\n")
+            self.reply(f"ACTIVE:{self.settings.active_profile_idx}\n")
+        except Exception as e:
+            print(f"[Serial] Error in send_profiles_json: {e}")
 
     def apply_new_profiles(self, json_payload):
         """Parse incoming JSON profiles payload, apply to KMK layers and NVRAM."""

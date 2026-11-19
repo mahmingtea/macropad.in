@@ -437,12 +437,13 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
 
       setTimeout(() => {
         if (writerRef.current) {
+          writeSerialCommand('GET_FW_VER', false).catch(() => {});
           writeSerialCommand('GET_PROFILES', false).catch((e) => {
             console.warn('Auto GET_PROFILES failed:', e);
           });
           writeSerialCommand('GET_ACTIVE', true).catch(() => {});
         }
-      }, 400);
+      }, 350);
 
       setTimeout(() => {
         if (writerRef.current && !receivedFirstConfigRef.current) {

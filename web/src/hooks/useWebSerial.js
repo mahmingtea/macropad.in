@@ -224,6 +224,7 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
         let rxBuffer = '';
         let isBufferingJson = false;
         let jsonBuffer = '';
+        let jsonBufferTimer = null;
 
         try {
           while (isReadingRef.current) {
@@ -317,6 +318,13 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                   continue;
                 }
 
+                // Cancel JSON buffering immediately if an error occurs
+                if (trimmed.includes('[Serial]') || trimmed.includes('error') || trimmed.includes('MemoryError') || trimmed.includes('PROFILES_ERR')) {
+                  if (jsonBufferTimer) clearTimeout(jsonBufferTimer);
+                  isBufferingJson = false;
+                  jsonBuffer = '';
+                }
+
                 if (!(otaBusyRef.current && trimmed === 'OTA_DATA_OK')) {
                   appendLog('RX', trimmed.length > 80 ? trimmed.slice(0, 80) + '...' : trimmed);
                 }
@@ -324,10 +332,16 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                 if (trimmed.includes('JSON_START')) {
                   isBufferingJson = true;
                   jsonBuffer = '';
+                  if (jsonBufferTimer) clearTimeout(jsonBufferTimer);
+                  jsonBufferTimer = setTimeout(() => {
+                    isBufferingJson = false;
+                    jsonBuffer = '';
+                  }, 3000);
                   continue;
                 }
 
                 if (trimmed.includes('JSON_END')) {
+                  if (jsonBufferTimer) clearTimeout(jsonBufferTimer);
                   isBufferingJson = false;
                   try {
                     const parsed = JSON.parse(jsonBuffer);
@@ -360,19 +374,20 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                   continue;
                 }
 
-                if (isBufferingJson) {
-                  jsonBuffer += line + '\n';
-                  continue;
-                }
-
-                // Resolve waiting command promise if matched
+                // Resolve waiting command promise FIRST before JSON buffering
                 if (pendingWaitersRef.current.length > 0) {
                   const idx = pendingWaitersRef.current.findIndex((w) => w.matcher(trimmed));
                   if (idx !== -1) {
                     const [waiter] = pendingWaitersRef.current.splice(idx, 1);
                     clearTimeout(waiter.timer);
                     waiter.resolve(trimmed);
+                    continue;
                   }
+                }
+
+                if (isBufferingJson) {
+                  jsonBuffer += line + '\n';
+                  continue;
                 }
 
                 if (trimmed.includes('FW_INFO:')) {
@@ -515,13 +530,13 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
       }
       const startResp = await sendAndWait(
         'OTA_START',
-        (line) => line === 'OTA_READY' || line.startsWith('OTA_ERR:'),
-        { timeoutMs: 3000 },
+        (line) => line.includes('OTA_READY') || line.includes('OTA_ERR:'),
+        { timeoutMs: 5000 },
       );
-      if (startResp === 'OTA_ERR:READONLY_FS') {
+      if (startResp.includes('OTA_ERR:READONLY_FS')) {
         throw new Error('Device flash is read-only (USB Edit Mode). Unplug and replug normally without holding the encoder knob, or update via CIRCUITPY Drive.');
       }
-      if (startResp !== 'OTA_READY') {
+      if (!startResp.includes('OTA_READY')) {
         throw new Error(`OTA start failed: ${startResp}`);
       }
 
@@ -539,10 +554,10 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
 
         const beginResp = await sendAndWait(
           `OTA_BEGIN ${file.name} ${file.size}`,
-          (line) => line === 'OTA_BEGIN_OK' || line.startsWith('OTA_ERR:'),
-          { timeoutMs: 3000 },
+          (line) => line.includes('OTA_BEGIN_OK') || line.includes('OTA_ERR:'),
+          { timeoutMs: 4000 },
         );
-        if (beginResp !== 'OTA_BEGIN_OK') {
+        if (!beginResp.includes('OTA_BEGIN_OK')) {
           throw new Error(`Failed opening ${file.name}: ${beginResp}`);
         }
 
@@ -551,10 +566,10 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
           const slice = b64.slice(offset, offset + OTA_CHUNK_B64_CHARS);
           const dataResp = await sendAndWait(
             `OTA_DATA ${slice}`,
-            (line) => line === 'OTA_DATA_OK' || line.startsWith('OTA_ERR:'),
+            (line) => line.includes('OTA_DATA_OK') || line.includes('OTA_ERR:'),
             { timeoutMs: 4000, quiet: true },
           );
-          if (dataResp !== 'OTA_DATA_OK') {
+          if (!dataResp.includes('OTA_DATA_OK')) {
             throw new Error(`Transfer error on ${file.name}: ${dataResp}`);
           }
           const approxBytes = Math.min(file.size, Math.round(((offset + slice.length) / Math.max(b64.length, 1)) * file.size));
@@ -571,10 +586,10 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
 
         const endResp = await sendAndWait(
           `OTA_END ${file.crc32} ${file.size}`,
-          (line) => line.startsWith('OTA_FILE_OK:') || line.startsWith('OTA_ERR:'),
+          (line) => line.includes('OTA_FILE_OK:') || line.includes('OTA_ERR:'),
           { timeoutMs: 10000 },
         );
-        if (!endResp.startsWith('OTA_FILE_OK:')) {
+        if (!endResp.includes('OTA_FILE_OK:')) {
           throw new Error(`Verification failed for ${file.name}: ${endResp}`);
         }
         sentBytesTotal += file.size;
@@ -588,8 +603,8 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
       try {
         await sendAndWait(
           'OTA_REBOOT',
-          (line) => line === 'OTA_REBOOTING' || line.startsWith('OTA_ERR:'),
-          { timeoutMs: 1500 },
+          (line) => line.includes('OTA_REBOOTING') || line.includes('OTA_ERR:'),
+          { timeoutMs: 2000 },
         );
       } catch (rebootErr) {
         const msg = String(rebootErr.message || '');

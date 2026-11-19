@@ -24,7 +24,7 @@ import {
   DEFAULT_OS_COLORS,
   DEFAULT_BRIGHTNESS,
 } from './utils/storage';
-import { Download, Upload as FileUpload, CheckCircle, AlertCircle, Sliders, RotateCw, Sparkles, Sun, Moon, Clock } from 'lucide-react';
+import { Download, Upload as FileUpload, CheckCircle, AlertCircle, Sliders, RotateCw, Sparkles, Cpu, Lightbulb, Sun, Moon, Clock } from 'lucide-react';
 
 const MAX_PROFILES = 5;
 const TOTAL_KEYS = 9;
@@ -1148,10 +1148,10 @@ export default function App() {
         {isConnected && firmwareDiff?.status === 'update_available' && !isUpdateBannerDismissed && (
           <div className="fw-update-banner" role="status">
             <div className="fw-update-banner-text">
-              <Sparkles size={16} />
+              <Cpu size={16} />
               <span>
                 <strong>Firmware Update Available (v{firmwareDiff.webVersion}):</strong>{' '}
-                Your {PRODUCT_CONFIG.name} is currently on v{firmwareDiff.deviceVersion}. Your profiles stay untouched.
+                Your device is currently on v{firmwareDiff.deviceVersion}. Your profiles stay untouched.
               </span>
             </div>
             <div className="fw-update-banner-actions">
@@ -1247,7 +1247,7 @@ export default function App() {
                   className={`inspector-tab-btn ${selectedTarget === 'rgb' ? 'active' : ''}`}
                   onClick={() => setSelectedTarget('rgb')}
                 >
-                  <Sparkles size={14} />
+                  <Lightbulb size={14} />
                   <span>Indicator Lights</span>
                 </button>
               </div>
@@ -1273,7 +1273,7 @@ export default function App() {
                 <div className="studio-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <Sparkles size={18} color="var(--accent)" />
+                      <Lightbulb size={18} color="var(--accent)" />
                       <h3 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 700 }}>Indicator Lights Settings</h3>
                     </div>
                     <button

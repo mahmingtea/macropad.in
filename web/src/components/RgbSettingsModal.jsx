@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { X, Sparkles, Check, RotateCcw, Sun, Moon, Clock } from 'lucide-react';
+import { X, Lightbulb, Check, RotateCcw, Sun, Moon, Clock } from 'lucide-react';
 
 const COLOR_PALETTE = [
   '#FF0000', // Red (General default)
@@ -84,7 +84,7 @@ export function RgbSettingsModal({
         {/* Header */}
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Sparkles size={18} style={{ color: 'var(--accent)' }} />
+            <Lightbulb size={18} style={{ color: 'var(--accent)' }} />
             <h2 id="rgb-dialog-title" className="modal-title">Indicator Light Colors</h2>
           </div>
           <button className="ghost icon-btn" onClick={onClose} aria-label="Close dialog" type="button">

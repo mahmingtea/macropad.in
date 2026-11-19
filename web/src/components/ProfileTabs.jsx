@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Copy, Trash2, Laptop, HardDrive, BookmarkPlus, ArrowRight, Sparkles } from 'lucide-react';
+import { Plus, Copy, Trash2, Laptop, HardDrive, BookmarkPlus, ArrowRight, Lightbulb } from 'lucide-react';
 import { DEFAULT_PROFILE_COLORS } from '../utils/storage';
 
 const MAX_PROFILES = 5;
@@ -63,7 +63,7 @@ export function ProfileTabs({
                 title="Configure indicator light colors"
                 style={{ fontSize: '0.8rem', padding: '6px 10px', color: 'var(--accent)' }}
               >
-                <Sparkles size={14} />
+                <Lightbulb size={14} />
                 <span>Light Colors</span>
               </button>
             )}

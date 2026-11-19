@@ -235,7 +235,12 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
               rxBuffer = lines.pop();
 
               for (const line of lines) {
-                const trimmed = line.trim();
+                // Strip CircuitPython OSC terminal title bars (e.g. ]0;🐍code.py | 10.3.2\) and ANSI escape codes
+                const trimmed = line
+                  .replace(/\x1b\][^\x07\x1b\\]*[\x07\x1b\\]/g, '')
+                  .replace(/\]0;[^\\]*\\/g, '')
+                  .replace(/\x1b\[[0-9;]*[a-zA-Z]/g, '')
+                  .trim();
                 if (!trimmed) continue;
 
                 // Live hardware telemetry
@@ -322,7 +327,7 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                   continue;
                 }
 
-                if (trimmed === 'JSON_END') {
+                if (trimmed.includes('JSON_END')) {
                   isBufferingJson = false;
                   try {
                     const parsed = JSON.parse(jsonBuffer);
@@ -370,11 +375,12 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                   }
                 }
 
-                if (trimmed.startsWith('FW_INFO:')) {
+                if (trimmed.includes('FW_INFO:')) {
                   receivedFwInfoRef.current = true;
                   setIsCheckingFirmware(false);
                   try {
-                    const fwParsed = JSON.parse(trimmed.slice(8));
+                    const jsonPart = trimmed.slice(trimmed.indexOf('FW_INFO:') + 8);
+                    const fwParsed = JSON.parse(jsonPart);
                     const diff = computeFirmwareDiff(fwParsed);
                     setFirmwareDiff(diff);
                     if (diff.status === 'up_to_date') {
@@ -385,10 +391,10 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                   } catch (e) {
                     appendLog('ERR', `Failed to parse FW_INFO JSON: ${e.message}`);
                   }
-                } else if (trimmed.startsWith('FW_VER:')) {
+                } else if (trimmed.includes('FW_VER:')) {
                   receivedFwInfoRef.current = true;
                   setIsCheckingFirmware(false);
-                  const ver = trimmed.slice(7).trim();
+                  const ver = trimmed.slice(trimmed.indexOf('FW_VER:') + 7).trim();
                   const diff = computeFirmwareDiff({
                     version: ver,
                     model: '3x3_mini',
@@ -469,16 +475,16 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
     try {
       const resp = await sendAndWait(
         'GET_FW_INFO',
-        (line) => line.startsWith('FW_INFO:') || line.startsWith('FW_VER:') || line === 'UNKNOWN_CMD' || line.startsWith('OTA_ERR:'),
+        (line) => line.includes('FW_INFO:') || line.includes('FW_VER:') || line.includes('UNKNOWN_CMD') || line.includes('OTA_ERR:'),
         { timeoutMs: 5000 },
       );
-      if (resp.startsWith('FW_INFO:')) {
-        const diff = computeFirmwareDiff(JSON.parse(resp.slice(8)));
+      if (resp.includes('FW_INFO:')) {
+        const diff = computeFirmwareDiff(JSON.parse(resp.slice(resp.indexOf('FW_INFO:') + 8)));
         setFirmwareDiff(diff);
         return diff;
       }
-      if (resp.startsWith('FW_VER:')) {
-        const ver = resp.slice(7).trim();
+      if (resp.includes('FW_VER:')) {
+        const ver = resp.slice(resp.indexOf('FW_VER:') + 7).trim();
         const diff = computeFirmwareDiff({ version: ver, model: '3x3_mini', writable: true });
         setFirmwareDiff(diff);
         return diff;

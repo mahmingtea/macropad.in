@@ -1,9 +1,10 @@
 import React from 'react';
-import { Usb, PowerOff, Upload, Download, Radio, Sun, Moon, Cpu, ArrowUpCircle, CheckCircle2 } from 'lucide-react';
+import { Usb, PowerOff, Upload, Download, Radio, Sun, Moon, Cpu, ArrowUpCircle, CheckCircle2, Loader2, AlertCircle } from 'lucide-react';
 import { PRODUCT_CONFIG } from '../config/product';
 
 export function Header({
   isConnected,
+  syncStatus = 'idle',
   theme,
   osMode,
   onChangeOsMode,
@@ -123,9 +124,46 @@ export function Header({
           </button>
         ) : (
           <>
-            <button className="success" onClick={onSync} title="Save profiles to device">
-              <Upload size={15} />
-              <span>Sync to Device</span>
+            {/* Auto-Sync Status Badge */}
+            <div
+              className={`sync-status-pill ${syncStatus}`}
+              title={
+                syncStatus === 'pending'
+                  ? 'Unsaved edits: saving to pad in ~800ms...'
+                  : syncStatus === 'syncing'
+                  ? 'Writing profiles to device hardware...'
+                  : syncStatus === 'error'
+                  ? 'Auto-save failed. Click Sync Now to retry.'
+                  : 'All changes live & saved on hardware'
+              }
+            >
+              {syncStatus === 'pending' || syncStatus === 'syncing' ? (
+                <>
+                  <Loader2 size={13} className="spin" />
+                  <span>{syncStatus === 'syncing' ? 'Syncing...' : 'Saving...'}</span>
+                </>
+              ) : syncStatus === 'error' ? (
+                <>
+                  <AlertCircle size={13} />
+                  <span>Sync Failed</span>
+                </>
+              ) : (
+                <>
+                  <CheckCircle2 size={13} />
+                  <span>Synced</span>
+                </>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="ghost sync-btn"
+              onClick={onSync}
+              title="Force sync profiles to device now"
+              disabled={syncStatus === 'syncing'}
+            >
+              <Upload size={14} />
+              <span>Sync Now</span>
             </button>
 
             <button onClick={onReadFromDevice} title="Re-fetch profiles from device">

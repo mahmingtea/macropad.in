@@ -2718,6 +2718,48 @@ dialog::backdrop {
   backdrop-filter: blur(4px);
 }
 
+/* =============================================================================
+   Auto-Sync Status Badge & Header Controls
+   ============================================================================= */
+.sync-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  user-select: none;
+  transition: all 0.2s ease;
+}
+
+.sync-status-pill.synced {
+  background: light-dark(rgba(26, 127, 55, 0.1), rgba(63, 185, 80, 0.14));
+  color: light-dark(#1a7f37, #3fb950);
+  border: 1px solid light-dark(rgba(26, 127, 55, 0.25), rgba(63, 185, 80, 0.35));
+}
+
+.sync-status-pill.pending,
+.sync-status-pill.syncing {
+  background: light-dark(rgba(9, 105, 218, 0.1), rgba(88, 166, 255, 0.14));
+  color: light-dark(#0969da, #58a6ff);
+  border: 1px solid light-dark(rgba(9, 105, 218, 0.25), rgba(88, 166, 255, 0.35));
+}
+
+.sync-status-pill.error {
+  background: light-dark(rgba(207, 34, 46, 0.1), rgba(248, 81, 73, 0.14));
+  color: light-dark(#cf222e, #f85149);
+  border: 1px solid light-dark(rgba(207, 34, 46, 0.25), rgba(248, 81, 73, 0.35));
+}
+
+.sync-btn {
+  font-size: 0.78rem;
+  padding: 5px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
 .fw-pill {
   display: inline-flex;
   align-items: center;

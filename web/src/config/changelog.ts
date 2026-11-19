@@ -4,9 +4,23 @@
 
 export const FIRMWARE_CHANGELOG = [
   {
-    version: '0.0.13',
+    version: '0.0.14',
     date: 'Latest Release',
     isLatest: true,
+    title: 'Calm Rhythmic Boot Ping-Pong Pulse',
+    changes: [
+      {
+        type: 'feature',
+        category: 'LED Animation',
+        title: 'Calm & Rhythmic Alternating Boot Pulse',
+        description: 'Slowed down the alternating boot pulse duration from rapid 70ms to a calm, distinct 180ms per side, creating a smooth and rhythmic ping-pong indicator between OS and Profile LEDs.',
+      },
+    ],
+  },
+  {
+    version: '0.0.13',
+    date: 'Prior Release',
+    isLatest: false,
     title: 'Alternating Boot Ping-Pong Flash & Automated OTA Lifecycle',
     changes: [
       {

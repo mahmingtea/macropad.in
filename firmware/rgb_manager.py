@@ -121,8 +121,8 @@ class DualRgbManager:
             self.pixels = None
             return False
 
-    def start_boot_flash(self, cycles=3):
-        """Play an alternating ping-pong boot blink between Left (OS) and Right (Profile) LEDs until ready."""
+    def start_boot_flash(self, cycles=3, step_delay=0.18):
+        """Play a smooth alternating ping-pong boot pulse between Left (OS) and Right (Profile) LEDs until ready."""
         if not self.pixels:
             if not self._init_hardware():
                 return
@@ -133,15 +133,16 @@ class DualRgbManager:
                 self.pixels[0] = self.current_os_color
                 self.pixels[1] = (0, 0, 0)
                 self.pixels.show()
-                time.sleep(0.07)
+                time.sleep(step_delay)
                 self.pixels[0] = (0, 0, 0)
                 self.pixels[1] = self.current_profile_color
                 self.pixels.show()
-                time.sleep(0.07)
-            # Brief dip dark before ready confirmation
+                time.sleep(step_delay)
+            # Brief clean pause before ready confirmation
             self.pixels[0] = (0, 0, 0)
             self.pixels[1] = (0, 0, 0)
             self.pixels.show()
+            time.sleep(0.06)
         except Exception:
             pass
 
@@ -181,11 +182,11 @@ class DualRgbManager:
             self.pixels[0] = (0, 0, 0)
             self.pixels[1] = (0, 0, 0)
             self.pixels.show()
-            time.sleep(0.04)
+            time.sleep(0.05)
             self.pixels[0] = (255, 255, 255)
             self.pixels[1] = (255, 255, 255)
             self.pixels.show()
-            time.sleep(0.08)
+            time.sleep(0.12)
         except Exception:
             pass
         self.apply_colors()

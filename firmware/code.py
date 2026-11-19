@@ -33,29 +33,9 @@ rgb = DualRgbManager(
 gc.collect()
 
 # -----------------------------------------------------------------------------
-# 2. KMK Core Imports & Modules
+# 2. Load Saved State & Profiles
+# Import profiles early while heap is contiguous and unfragmented!
 # -----------------------------------------------------------------------------
-from kmk.keys import KC
-from kmk.modules.layers import Layers
-from kmk.modules.encoder import EncoderHandler
-from kmk.modules.holdtap import HoldTap
-from kmk.modules.macros import Macros
-from kmk.extensions.media_keys import MediaKeys
-
-from settings_manager import HeadlessSettingsManager
-from serial_manager import SerialManager
-gc.collect()
-
-# -----------------------------------------------------------------------------
-# 3. MediaKeys Setup (Must be registered early so VOLU/VOLD/MUTE exist on KC)
-# -----------------------------------------------------------------------------
-media_keys = MediaKeys()
-keyboard.extensions.append(media_keys)
-
-# -----------------------------------------------------------------------------
-# 4. Load Saved State & Profiles
-# -----------------------------------------------------------------------------
-gc.collect()
 from profiles import (
     PROFILES,
     macros,
@@ -65,6 +45,8 @@ from profiles import (
     build_10_layers,
     build_10_encoder_maps,
 )
+gc.collect()
+
 saved_os_mode = get_saved_os_mode()
 saved_active_profile = get_saved_active_profile()
 saved_led_sleep = get_saved_led_sleep()
@@ -79,8 +61,19 @@ if rgb:
 gc.collect()
 
 # -----------------------------------------------------------------------------
-# 5. Extension & Module Setup
+# 3. KMK Core Imports & Modules
 # -----------------------------------------------------------------------------
+from kmk.keys import KC
+from kmk.modules.layers import Layers
+from kmk.modules.encoder import EncoderHandler
+from kmk.modules.holdtap import HoldTap
+from kmk.modules.macros import Macros
+from kmk.extensions.media_keys import MediaKeys
+
+# MediaKeys Setup (Must be registered early so VOLU/VOLD/MUTE exist on KC)
+media_keys = MediaKeys()
+keyboard.extensions.append(media_keys)
+
 layers = Layers()
 holdtap = HoldTap()
 encoder_handler = EncoderHandler()
@@ -91,10 +84,15 @@ keyboard.modules.append(layers)
 keyboard.modules.append(holdtap)
 keyboard.modules.append(encoder_handler)
 keyboard.modules.append(macros)
+gc.collect()
 
 # -----------------------------------------------------------------------------
-# 6. Headless Settings Manager (Top Button, Knob Click, Combos, Profile Layers)
+# 4. Headless Settings Manager & Serial Manager
 # -----------------------------------------------------------------------------
+from settings_manager import HeadlessSettingsManager
+from serial_manager import SerialManager
+gc.collect()
+
 settings_manager = HeadlessSettingsManager(
     profiles=PROFILES,
     rgb_manager=rgb,
@@ -105,18 +103,16 @@ settings_manager = HeadlessSettingsManager(
 )
 keyboard.extensions.append(settings_manager)
 
-# -----------------------------------------------------------------------------
-# 7. Web Serial Communication Manager
-# -----------------------------------------------------------------------------
 serial_manager = SerialManager(
     settings_manager=settings_manager,
     rgb_manager=rgb,
     encoder_handler=encoder_handler,
 )
 keyboard.extensions.append(serial_manager)
+gc.collect()
 
 # -----------------------------------------------------------------------------
-# 8. Rotary Encoder Handler
+# 5. Rotary Encoder Handler
 # -----------------------------------------------------------------------------
 # Pass None for button pin because settings_manager monitors GP9 for combos
 encoder_handler.pins = (
@@ -134,9 +130,10 @@ def on_encoder_move(kb, encoder_id, state):
 encoder_handler.on_move_do = on_encoder_move
 
 # -----------------------------------------------------------------------------
-# 9. Keymaps from Profiles (10 Hardware Layers: 0..4 Mac, 5..9 Windows)
+# 6. Keymaps from Profiles (10 Hardware Layers: 0..4 Mac, 5..9 Windows)
 # -----------------------------------------------------------------------------
 keyboard.keymap = build_10_layers(PROFILES)
+gc.collect()
 
 # -----------------------------------------------------------------------------
 # 10. Start KMK Engine

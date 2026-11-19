@@ -29,8 +29,10 @@ MAX_PROFILES = 5
 
 # -----------------------------------------------------------------------------
 # Factory Default 3x3 Profiles (Dual OS Layers: Mac & Windows)
+# Lazy loaded to preserve 15+ KB of RAM when NVRAM profiles exist!
 # -----------------------------------------------------------------------------
-DEFAULT_3X3_PROFILES = [
+def get_default_3x3_profiles():
+    return [
     {
         "name": "General",
         "color": "#FF0000",  # Pure Red
@@ -660,7 +662,12 @@ def load_nvm_profiles():
             return None
 
         json_str = payload_bytes.decode("utf-8")
+        del payload_bytes
+        import gc
+        gc.collect()
         parsed = json.loads(json_str)
+        del json_str
+        gc.collect()
         if isinstance(parsed, dict) and "profiles" in parsed:
             if parsed.get("model") and parsed.get("model") != "3x3_mini":
                 print(f"[NVM] Stored profiles belong to '{parsed.get('model')}', ignoring for 3x3_mini.")
@@ -771,7 +778,7 @@ def load_profiles_json(filepath="/profiles.json", os_mode=None):
             print(f"[Profiles] Error parsing {filepath}: {e}. Using default profiles.")
 
     if not raw_data or "profiles" not in raw_data or not raw_data["profiles"]:
-        raw_profiles = DEFAULT_3X3_PROFILES
+        raw_profiles = get_default_3x3_profiles()
     else:
         raw_profiles = raw_data.get("profiles", [])
 
@@ -786,7 +793,7 @@ def parse_profiles_list(raw_profiles_list, os_mode="mac"):
     Builds both Mac (Layers 0..4) and Windows (Layers 5..9) keymaps for every profile!
     """
     if not raw_profiles_list or not isinstance(raw_profiles_list, list):
-        raw_profiles_list = DEFAULT_3X3_PROFILES
+        raw_profiles_list = get_default_3x3_profiles()
 
     parsed_profiles = []
     default_colors = ["#FF3366", "#00E676", "#9D4EDD", "#FF9E00", "#00B4D8"]
@@ -868,9 +875,14 @@ def parse_profiles_list(raw_profiles_list, os_mode="mac"):
             "encoder": parsed_enc_win if active_is_win else parsed_enc_mac,
             "key_labels": parsed_labels,
         })
+        try:
+            import gc
+            gc.collect()
+        except Exception:
+            pass
 
     if not parsed_profiles:
-        return parse_profiles_list(DEFAULT_3X3_PROFILES, os_mode)
+        return parse_profiles_list(get_default_3x3_profiles(), os_mode)
 
     try:
         import gc

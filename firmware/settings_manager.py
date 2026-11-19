@@ -18,7 +18,6 @@ import supervisor
 import digitalio
 from kmk.extensions import Extension
 from kmk.keys import KC
-from profiles import save_nvm_settings
 
 COMBO_HOLD_WINDOW_MS = 600
 
@@ -292,6 +291,7 @@ class HeadlessSettingsManager(Extension):
             self.rgb.set_profile_color(cur_p.get("color", "#FF3366"), self.active_profile_idx)
 
         # Save to hardware NVRAM
+        from profiles import save_nvm_settings
         save_nvm_settings(
             self.os_mode,
             self.active_profile_idx,
@@ -315,6 +315,7 @@ class HeadlessSettingsManager(Extension):
                 print(f"[Settings] Error updating OS layer: {e}")
 
         # Save to hardware NVRAM
+        from profiles import save_nvm_settings
         save_nvm_settings(
             self.os_mode,
             self.active_profile_idx,
@@ -336,6 +337,7 @@ class HeadlessSettingsManager(Extension):
             self.rgb.set_sleep_config(mode, timeout_sec, flash_feedback=flash_feedback)
 
         if persist:
+            from profiles import save_nvm_settings
             save_nvm_settings(
                 self.os_mode,
                 self.active_profile_idx,

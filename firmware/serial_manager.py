@@ -14,17 +14,7 @@ import time
 import supervisor
 import json
 from kmk.extensions import Extension
-from profiles import (
-    load_profiles_json,
-    parse_key,
-    save_nvm_profiles,
-    save_nvm_settings,
-    build_10_layers,
-    build_10_encoder_maps,
-    parse_profiles_list,
-)
 from rgb_manager import rgb_to_hex
-from ota_helper import OtaManager
 
 class SerialManager(Extension):
     def __init__(self, settings_manager, rgb_manager, encoder_handler=None):
@@ -34,7 +24,19 @@ class SerialManager(Extension):
         self.keyboard = None
         self.rx_buffer = ""
         self.cached_profiles_data = None
-        self.ota = OtaManager()
+        self._ota = None
+
+    @property
+    def ota(self):
+        if self._ota is None:
+            try:
+                import gc
+                gc.collect()
+                from ota_helper import OtaManager
+                self._ota = OtaManager()
+            except Exception as e:
+                print(f"[Serial] OTA init error: {e}")
+        return self._ota
 
     def during_bootup(self, keyboard):
         self.keyboard = keyboard
@@ -264,6 +266,14 @@ class SerialManager(Extension):
         """Parse incoming JSON profiles payload, apply to KMK layers and NVRAM."""
         try:
             import gc
+            gc.collect()
+            from profiles import (
+                parse_profiles_list,
+                build_10_layers,
+                build_10_encoder_maps,
+                save_nvm_profiles,
+                save_nvm_settings,
+            )
             data = json.loads(json_payload)
             if not isinstance(data, dict) or "profiles" not in data:
                 sys.stdout.write("PROFILES_ERR:Invalid JSON structure\n")

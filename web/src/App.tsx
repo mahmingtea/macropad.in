@@ -167,19 +167,11 @@ function sanitizeProfilesForDevice(rawProfiles, activeOs = 'win') {
       key_labels: labels.slice(0, TOTAL_KEYS),
     };
 
-    // Only serialize explicit OS maps when they differ from the active keymap
-    if (JSON.stringify(keymapMac) !== JSON.stringify(activeKeymap)) {
-      res.keymap_mac = keymapMac;
-    }
-    if (JSON.stringify(keymapWin) !== JSON.stringify(activeKeymap)) {
-      res.keymap_win = keymapWin;
-    }
-    if (JSON.stringify(encMac) !== JSON.stringify(activeEncoder)) {
-      res.encoder_mac = encMac;
-    }
-    if (JSON.stringify(encWin) !== JSON.stringify(activeEncoder)) {
-      res.encoder_win = encWin;
-    }
+    // Always include explicit OS maps and encoder maps for full multi-OS and firmware compatibility
+    res.keymap_mac = keymapMac;
+    res.keymap_win = keymapWin;
+    res.encoder_mac = encMac;
+    res.encoder_win = encWin;
 
     return res;
   });

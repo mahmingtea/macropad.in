@@ -4,9 +4,35 @@
 
 export const FIRMWARE_CHANGELOG = [
   {
-    version: '0.0.9',
+    version: '0.0.10',
     date: 'Latest Release',
     isLatest: true,
+    title: 'Rotary Knob Customization & Live Execution Fix',
+    changes: [
+      {
+        type: 'fix',
+        category: 'Rotary Encoder',
+        title: 'Instant Hardware Execution for Knob Actions',
+        description: 'Fixed SET_ENC in serial_manager so knob turns (left/right) and press (click) update active memory immediately without requiring a reboot.',
+      },
+      {
+        type: 'fix',
+        category: 'Persistence',
+        title: 'Persistent Knob Actions Across Reboots',
+        description: 'Updated parse_profiles_list to decode raw_encoder_mac/win so customized knob actions persist in hardware NVRAM flash across restarts.',
+      },
+      {
+        type: 'fix',
+        category: 'Encoder Direction',
+        title: 'Aligned Turn Left / Turn Right Parameter Order',
+        description: 'Aligned encoder ordering to [0]=CCW (Turn Left), [1]=CW (Turn Right), [2]=Click across web studio and firmware.',
+      },
+    ],
+  },
+  {
+    version: '0.0.9',
+    date: 'Prior Release',
+    isLatest: false,
     title: 'Granular Delta Key Commands & Instant Hardware Save',
     changes: [
       {

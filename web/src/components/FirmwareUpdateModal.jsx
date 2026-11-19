@@ -166,7 +166,7 @@ export function FirmwareUpdateModal({
               <CheckCircle2 size={18} />
               <div>
                 <strong>Firmware Updated! Device is rebooting...</strong>
-                <p>Wait ~2 seconds for your {PRODUCT_CONFIG.name} to restart, then reconnect to confirm.</p>
+                <p>Wait ~2 seconds for your device to restart, then reconnect to confirm.</p>
               </div>
             </div>
           ) : isUpToDate ? (

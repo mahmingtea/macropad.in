@@ -282,6 +282,7 @@ export default function App() {
   const lastSyncedPayloadRef = useRef(null);
   const autoSyncTimerRef = useRef(null);
   const isReceivingDeviceDataRef = useRef(false);
+  const hasLoadedInitialConfigRef = useRef(false);
 
   // Auto-save working draft
   useEffect(() => {
@@ -400,6 +401,7 @@ export default function App() {
         : { mode: 'timeout', timeoutSec: 300 }
     );
     lastSyncedPayloadRef.current = initialSyncedStr;
+    hasLoadedInitialConfigRef.current = true;
     setSyncStatus('synced');
     setTimeout(() => {
       isReceivingDeviceDataRef.current = false;
@@ -519,6 +521,7 @@ export default function App() {
     setIsKnobTwisting(null);
     setIsKnobPressed(false);
     setIsUpdateBannerDismissed(false);
+    hasLoadedInitialConfigRef.current = false;
     setSyncStatus('idle');
     lastSyncedPayloadRef.current = null;
     if (autoSyncTimerRef.current) {
@@ -780,7 +783,7 @@ export default function App() {
 
   // Auto-Sync Debounce Effect (Hybrid Model: 800ms debounce)
   useEffect(() => {
-    if (!isConnected) {
+    if (!isConnected || !hasLoadedInitialConfigRef.current) {
       setSyncStatus('idle');
       if (autoSyncTimerRef.current) {
         clearTimeout(autoSyncTimerRef.current);

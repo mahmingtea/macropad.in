@@ -14,8 +14,9 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
 
   const portRef = useRef(null);
   const readerRef = useRef(null);
-  const readerClosedPromiseRef = useRef(null);
-  const writeQueueRef = useRef(Promise.resolve());
+  const writerRef = useRef(null);
+  const readableStreamClosedRef = useRef(null);
+  const writableStreamClosedRef = useRef(null);
   const isReadingRef = useRef(false);
   const receivedFirstConfigRef = useRef(false);
   const receivedFwInfoRef = useRef(false);
@@ -39,60 +40,39 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
     setLogs((prev) => [...prev.slice(-150), { direction, text, time }]);
   }, []);
 
-  // Serialized non-piping writer: acquires writer on demand, sends chunks, releases lock in finally
-  const writeSerialCommand = useCallback((command, quiet = false) => {
-    const runWrite = async () => {
-      if (!portRef.current || !portRef.current.writable) {
-        if (!quiet) appendLog('ERR', 'Cannot send: Serial port not connected');
-        return false;
+  const writeSerialCommand = useCallback(async (command, quiet = false) => {
+    if (!writerRef.current) {
+      if (!quiet) appendLog('ERR', 'Cannot send: Serial port not connected');
+      return false;
+    }
+    try {
+      if (!quiet) {
+        appendLog('TX', command.length > 80 ? command.slice(0, 80) + '...' : command);
       }
+      const fullCmd = command.endsWith('\n') ? command : (command + '\n');
 
-      let writer;
-      try {
-        writer = portRef.current.writable.getWriter();
-      } catch (err) {
-        if (!quiet) appendLog('ERR', `Cannot acquire writer: ${err.message}`);
-        return false;
-      }
-
-      try {
-        if (!quiet) {
-          appendLog('TX', command.length > 80 ? command.slice(0, 80) + '...' : command);
+      if (fullCmd.length > 64) {
+        const chunkSize = 64;
+        for (let i = 0; i < fullCmd.length; i += chunkSize) {
+          if (!isReadingRef.current || !writerRef.current) break;
+          const slice = fullCmd.slice(i, i + chunkSize);
+          await writerRef.current.write(slice);
+          await new Promise((resolve) => setTimeout(resolve, quiet ? 6 : 8));
         }
-        const fullCmd = command.endsWith('\n') ? command : (command + '\n');
-        const encoder = new TextEncoder();
-
-        if (fullCmd.length > 64) {
-          const chunkSize = 64;
-          for (let i = 0; i < fullCmd.length; i += chunkSize) {
-            if (!isReadingRef.current) break;
-            const slice = fullCmd.slice(i, i + chunkSize);
-            await writer.write(encoder.encode(slice));
-            await new Promise((resolve) => setTimeout(resolve, quiet ? 6 : 8));
-          }
-        } else {
-          await writer.write(encoder.encode(fullCmd));
-        }
-        return true;
-      } catch (err) {
-        appendLog('ERR', `Write failed: ${err.message}`);
-        return false;
-      } finally {
-        try {
-          writer.releaseLock();
-        } catch (_) {}
+      } else {
+        await writerRef.current.write(fullCmd);
       }
-    };
-
-    const nextPromise = writeQueueRef.current.then(runWrite, runWrite);
-    writeQueueRef.current = nextPromise;
-    return nextPromise;
+      return true;
+    } catch (err) {
+      appendLog('ERR', `Write failed: ${err.message}`);
+      return false;
+    }
   }, [appendLog]);
 
   const send = useCallback((command) => writeSerialCommand(command, false), [writeSerialCommand]);
 
   const sendAndWait = useCallback(async (command, matcher, { timeoutMs = 4000, quiet = false } = {}) => {
-    if (!portRef.current || !portRef.current.writable) {
+    if (!writerRef.current) {
       throw new Error('Serial port not connected');
     }
     let waiterObj;
@@ -125,27 +105,36 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
     }
 
     try {
-      // 1. Cancel the reader so any active read unblocks immediately
+      // 1. Cancel the reader so reader.read() resolves { done: true }
       if (readerRef.current) {
         try {
           await readerRef.current.cancel();
         } catch (_) {}
+        readerRef.current = null;
       }
-
-      // 2. Wait for the reader loop to exit and release its lock
-      if (readerClosedPromiseRef.current) {
+      // Await readable pipeTo closure to guarantee port.readable lock is released
+      if (readableStreamClosedRef.current) {
         try {
-          await readerClosedPromiseRef.current;
+          await readableStreamClosedRef.current;
         } catch (_) {}
-        readerClosedPromiseRef.current = null;
+        readableStreamClosedRef.current = null;
       }
 
-      // 3. Wait for any in-flight queued writes to complete and release lock
-      try {
-        await writeQueueRef.current;
-      } catch (_) {}
+      // 2. Close writer and await writable pipeTo closure to guarantee port.writable lock is released
+      if (writerRef.current) {
+        try {
+          await writerRef.current.close();
+        } catch (_) {}
+        writerRef.current = null;
+      }
+      if (writableStreamClosedRef.current) {
+        try {
+          await writableStreamClosedRef.current;
+        } catch (_) {}
+        writableStreamClosedRef.current = null;
+      }
 
-      // 4. Port is now completely unlocked on both readable and writable streams: close safely
+      // 3. Both stream pipes are completely closed & unlocked: close port safely
       if (portRef.current) {
         try {
           await portRef.current.close();
@@ -216,211 +205,198 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
       setStatusMessage('Connected (115200 baud)');
       appendLog('SYS', `Connected: USB PID 0x${(info.usbProductId || 0).toString(16)} VID 0x${(info.usbVendorId || 0).toString(16)}`);
 
+      // Track stream promises to properly await pipeTo closures on disconnect
+      const textEncoder = new TextEncoderStream();
+      writableStreamClosedRef.current = textEncoder.readable.pipeTo(port.writable);
+      writerRef.current = textEncoder.writable.getWriter();
+
+      const textDecoder = new TextDecoderStream();
+      readableStreamClosedRef.current = port.readable.pipeTo(textDecoder.writable);
+      const reader = textDecoder.readable.getReader();
+      readerRef.current = reader;
       isReadingRef.current = true;
 
-      let readerDoneResolve;
-      readerClosedPromiseRef.current = new Promise((resolve) => {
-        readerDoneResolve = resolve;
-      });
-
-      // Direct reader loop without pipeTo
       (async () => {
         let rxBuffer = '';
         let isBufferingJson = false;
         let jsonBuffer = '';
-        const textDecoder = new TextDecoder();
 
         try {
-          while (port.readable && isReadingRef.current) {
-            const reader = port.readable.getReader();
-            readerRef.current = reader;
+          while (isReadingRef.current) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            if (value) {
+              rxBuffer += value;
+              const lines = rxBuffer.split('\n');
+              rxBuffer = lines.pop();
 
-            try {
-              while (isReadingRef.current) {
-                const { value, done } = await reader.read();
-                if (done) break;
-                if (value) {
-                  rxBuffer += textDecoder.decode(value, { stream: true });
-                  const lines = rxBuffer.split('\n');
-                  rxBuffer = lines.pop();
+              for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed) continue;
 
-                  for (const line of lines) {
-                    const trimmed = line.trim();
-                    if (!trimmed) continue;
+                // Live hardware telemetry
+                if (trimmed.startsWith('EV:K:P:')) {
+                  const idx = parseInt(trimmed.slice(7), 10);
+                  if (!isNaN(idx) && onDeviceEvent) {
+                    onDeviceEvent({ type: 'key_press', keyIdx: idx });
+                  }
+                  continue;
+                }
+                if (trimmed.startsWith('EV:K:R:')) {
+                  const idx = parseInt(trimmed.slice(7), 10);
+                  if (!isNaN(idx) && onDeviceEvent) {
+                    onDeviceEvent({ type: 'key_release', keyIdx: idx });
+                  }
+                  continue;
+                }
+                if (trimmed === 'EV:KNOB:CCW' || trimmed === 'EV:ENC:CCW') {
+                  if (onDeviceEvent) onDeviceEvent({ type: 'knob_turn', direction: 'ccw' });
+                  continue;
+                }
+                if (trimmed === 'EV:KNOB:CW' || trimmed === 'EV:ENC:CW') {
+                  if (onDeviceEvent) onDeviceEvent({ type: 'knob_turn', direction: 'cw' });
+                  continue;
+                }
+                if (trimmed === 'EV:KNOB:CLICK') {
+                  if (onDeviceEvent) onDeviceEvent({ type: 'knob_click' });
+                  continue;
+                }
+                if (trimmed === 'EV:KNOB:DOWN') {
+                  if (onDeviceEvent) onDeviceEvent({ type: 'knob_press', pressed: true });
+                  continue;
+                }
+                if (trimmed === 'EV:KNOB:UP') {
+                  if (onDeviceEvent) onDeviceEvent({ type: 'knob_press', pressed: false });
+                  continue;
+                }
+                if (trimmed.startsWith('BRIGHTNESS:')) {
+                  const bVal = parseInt(trimmed.slice(11), 10);
+                  if (!isNaN(bVal) && onDeviceEvent) {
+                    onDeviceEvent({ type: 'brightness', brightness: bVal });
+                  }
+                  continue;
+                }
+                if (trimmed.startsWith('EV:OS:')) {
+                  const mode = trimmed.slice(6).toLowerCase();
+                  if (onOsModeReceived) onOsModeReceived(mode);
+                  if (onDeviceEvent) onDeviceEvent({ type: 'os_mode', mode });
+                  continue;
+                }
+                if (trimmed.startsWith('EV:PROFILE:')) {
+                  const pIdx = parseInt(trimmed.slice(11), 10);
+                  if (!isNaN(pIdx) && onDeviceEvent) {
+                    onDeviceEvent({ type: 'profile_switch', profileIdx: pIdx });
+                  }
+                  continue;
+                }
+                if (trimmed.startsWith('EV:LED_SLEEP:')) {
+                  const parts = trimmed.slice(13).split(':');
+                  const mode = parts[0] || 'timeout';
+                  const timeoutSec = parts[1] ? parseInt(parts[1], 10) : 300;
+                  if (onDeviceEvent) {
+                    onDeviceEvent({ type: 'led_sleep', mode, timeoutSec });
+                  }
+                  continue;
+                }
+                if (trimmed === 'EV:TOP_BTN:DOWN') {
+                  if (onDeviceEvent) onDeviceEvent({ type: 'top_button', pressed: true });
+                  continue;
+                }
+                if (trimmed === 'EV:TOP_BTN:UP') {
+                  if (onDeviceEvent) onDeviceEvent({ type: 'top_button', pressed: false });
+                  continue;
+                }
 
-                    // Live hardware telemetry
-                    if (trimmed.startsWith('EV:K:P:')) {
-                      const idx = parseInt(trimmed.slice(7), 10);
-                      if (!isNaN(idx) && onDeviceEvent) {
-                        onDeviceEvent({ type: 'key_press', keyIdx: idx });
-                      }
-                      continue;
-                    }
-                    if (trimmed.startsWith('EV:K:R:')) {
-                      const idx = parseInt(trimmed.slice(7), 10);
-                      if (!isNaN(idx) && onDeviceEvent) {
-                        onDeviceEvent({ type: 'key_release', keyIdx: idx });
-                      }
-                      continue;
-                    }
-                    if (trimmed === 'EV:KNOB:CCW' || trimmed === 'EV:ENC:CCW') {
-                      if (onDeviceEvent) onDeviceEvent({ type: 'knob_turn', direction: 'ccw' });
-                      continue;
-                    }
-                    if (trimmed === 'EV:KNOB:CW' || trimmed === 'EV:ENC:CW') {
-                      if (onDeviceEvent) onDeviceEvent({ type: 'knob_turn', direction: 'cw' });
-                      continue;
-                    }
-                    if (trimmed === 'EV:KNOB:CLICK') {
-                      if (onDeviceEvent) onDeviceEvent({ type: 'knob_click' });
-                      continue;
-                    }
-                    if (trimmed === 'EV:KNOB:DOWN') {
-                      if (onDeviceEvent) onDeviceEvent({ type: 'knob_press', pressed: true });
-                      continue;
-                    }
-                    if (trimmed === 'EV:KNOB:UP') {
-                      if (onDeviceEvent) onDeviceEvent({ type: 'knob_press', pressed: false });
-                      continue;
-                    }
-                    if (trimmed.startsWith('BRIGHTNESS:')) {
-                      const bVal = parseInt(trimmed.slice(11), 10);
-                      if (!isNaN(bVal) && onDeviceEvent) {
-                        onDeviceEvent({ type: 'brightness', brightness: bVal });
-                      }
-                      continue;
-                    }
-                    if (trimmed.startsWith('EV:OS:')) {
-                      const mode = trimmed.slice(6).toLowerCase();
-                      if (onOsModeReceived) onOsModeReceived(mode);
-                      if (onDeviceEvent) onDeviceEvent({ type: 'os_mode', mode });
-                      continue;
-                    }
-                    if (trimmed.startsWith('EV:PROFILE:')) {
-                      const pIdx = parseInt(trimmed.slice(11), 10);
-                      if (!isNaN(pIdx) && onDeviceEvent) {
-                        onDeviceEvent({ type: 'profile_switch', profileIdx: pIdx });
-                      }
-                      continue;
-                    }
-                    if (trimmed.startsWith('EV:LED_SLEEP:')) {
-                      const parts = trimmed.slice(13).split(':');
-                      const mode = parts[0] || 'timeout';
-                      const timeoutSec = parts[1] ? parseInt(parts[1], 10) : 300;
-                      if (onDeviceEvent) {
-                        onDeviceEvent({ type: 'led_sleep', mode, timeoutSec });
-                      }
-                      continue;
-                    }
-                    if (trimmed === 'EV:TOP_BTN:DOWN') {
-                      if (onDeviceEvent) onDeviceEvent({ type: 'top_button', pressed: true });
-                      continue;
-                    }
-                    if (trimmed === 'EV:TOP_BTN:UP') {
-                      if (onDeviceEvent) onDeviceEvent({ type: 'top_button', pressed: false });
-                      continue;
-                    }
+                if (!(otaBusyRef.current && trimmed === 'OTA_DATA_OK')) {
+                  appendLog('RX', trimmed.length > 80 ? trimmed.slice(0, 80) + '...' : trimmed);
+                }
 
-                    if (!(otaBusyRef.current && trimmed === 'OTA_DATA_OK')) {
-                      appendLog('RX', trimmed.length > 80 ? trimmed.slice(0, 80) + '...' : trimmed);
-                    }
+                if (trimmed === 'JSON_START') {
+                  isBufferingJson = true;
+                  jsonBuffer = '';
+                  continue;
+                }
 
-                    if (trimmed === 'JSON_START') {
-                      isBufferingJson = true;
-                      jsonBuffer = '';
-                      continue;
-                    }
-
-                    if (trimmed === 'JSON_END') {
-                      isBufferingJson = false;
-                      try {
-                        const parsed = JSON.parse(jsonBuffer);
-                        if (parsed.profiles && Array.isArray(parsed.profiles)) {
-                          receivedFirstConfigRef.current = true;
-                          appendLog('SYS', `Successfully received ${parsed.profiles.length} profiles from device (OS: ${parsed.os_mode || 'unknown'})`);
-                          if (onProfilesReceived) {
-                            onProfilesReceived(parsed);
-                          }
-                        }
-                      } catch (e) {
-                        appendLog('ERR', `Failed to parse received profiles JSON: ${e.message}`);
-                      }
-                      jsonBuffer = '';
-                      if (!receivedFwInfoRef.current && isReadingRef.current) {
-                        setIsCheckingFirmware(true);
-                        writeSerialCommand('GET_FW_INFO', false).catch(() => {});
-                      }
-                      continue;
-                    }
-
-                    if (isBufferingJson) {
-                      jsonBuffer += line + '\n';
-                      continue;
-                    }
-
-                    // Resolve waiting command promise if matched
-                    if (pendingWaitersRef.current.length > 0) {
-                      const idx = pendingWaitersRef.current.findIndex((w) => w.matcher(trimmed));
-                      if (idx !== -1) {
-                        const [waiter] = pendingWaitersRef.current.splice(idx, 1);
-                        clearTimeout(waiter.timer);
-                        waiter.resolve(trimmed);
+                if (trimmed === 'JSON_END') {
+                  isBufferingJson = false;
+                  try {
+                    const parsed = JSON.parse(jsonBuffer);
+                    if (parsed.profiles && Array.isArray(parsed.profiles)) {
+                      receivedFirstConfigRef.current = true;
+                      appendLog('SYS', `Successfully received ${parsed.profiles.length} profiles from device (OS: ${parsed.os_mode || 'unknown'})`);
+                      if (onProfilesReceived) {
+                        onProfilesReceived(parsed);
                       }
                     }
+                  } catch (e) {
+                    appendLog('ERR', `Failed to parse received profiles JSON: ${e.message}`);
+                  }
+                  jsonBuffer = '';
+                  if (!receivedFwInfoRef.current && writerRef.current) {
+                    setIsCheckingFirmware(true);
+                    writeSerialCommand('GET_FW_INFO', false).catch(() => {});
+                  }
+                  continue;
+                }
 
-                    if (trimmed.startsWith('FW_INFO:')) {
-                      receivedFwInfoRef.current = true;
-                      setIsCheckingFirmware(false);
-                      try {
-                        const fwParsed = JSON.parse(trimmed.slice(8));
-                        const diff = computeFirmwareDiff(fwParsed);
-                        setFirmwareDiff(diff);
-                        if (diff.status === 'up_to_date') {
-                          appendLog('SYS', `Firmware v${diff.deviceVersion} verified: all files up to date`);
-                        } else {
-                          appendLog('SYS', `Firmware update available: ${diff.changedFiles.length} file(s) differ from web bundle v${diff.webVersion}`);
-                        }
-                      } catch (e) {
-                        appendLog('ERR', `Failed to parse FW_INFO JSON: ${e.message}`);
-                      }
-                    } else if (trimmed === 'UNKNOWN_CMD' && !receivedFwInfoRef.current) {
-                      receivedFwInfoRef.current = true;
-                      setIsCheckingFirmware(false);
-                      setFirmwareDiff(computeFirmwareDiff(null));
-                      appendLog('SYS', 'Legacy firmware detected (pre-OTA); Web Serial OTA requires one-time USB deploy');
-                    } else if (trimmed === 'PONG') {
-                      appendLog('SYS', 'Device Heartbeat: PONG received');
-                    } else if (trimmed.startsWith('OS:')) {
-                      const mode = trimmed.slice(3).toLowerCase();
-                      appendLog('SYS', `Device OS Mode is: ${mode === 'mac' ? 'macOS ' : 'Windows ⊞'}`);
-                      if (onOsModeReceived) {
-                        onOsModeReceived(mode);
-                      }
-                    } else if (trimmed.startsWith('OS_OK:')) {
-                      appendLog('SYS', `Device confirmed OS change: ${trimmed.slice(6)}`);
-                    } else if (trimmed === 'SET_OK') {
-                      appendLog('SYS', 'Device confirmed: Profiles permanently saved to hardware NVRAM & flash');
-                    } else if (trimmed === 'SET_OK_MEM_ONLY') {
-                      appendLog('SYS', 'Device confirmed: Profiles reloaded in memory (NVRAM/flash locked)');
-                    }
+                if (isBufferingJson) {
+                  jsonBuffer += line + '\n';
+                  continue;
+                }
+
+                // Resolve waiting command promise if matched
+                if (pendingWaitersRef.current.length > 0) {
+                  const idx = pendingWaitersRef.current.findIndex((w) => w.matcher(trimmed));
+                  if (idx !== -1) {
+                    const [waiter] = pendingWaitersRef.current.splice(idx, 1);
+                    clearTimeout(waiter.timer);
+                    waiter.resolve(trimmed);
                   }
                 }
+
+                if (trimmed.startsWith('FW_INFO:')) {
+                  receivedFwInfoRef.current = true;
+                  setIsCheckingFirmware(false);
+                  try {
+                    const fwParsed = JSON.parse(trimmed.slice(8));
+                    const diff = computeFirmwareDiff(fwParsed);
+                    setFirmwareDiff(diff);
+                    if (diff.status === 'up_to_date') {
+                      appendLog('SYS', `Firmware v${diff.deviceVersion} verified: all files up to date`);
+                    } else {
+                      appendLog('SYS', `Firmware update available: ${diff.changedFiles.length} file(s) differ from web bundle v${diff.webVersion}`);
+                    }
+                  } catch (e) {
+                    appendLog('ERR', `Failed to parse FW_INFO JSON: ${e.message}`);
+                  }
+                } else if (trimmed === 'UNKNOWN_CMD' && !receivedFwInfoRef.current) {
+                  receivedFwInfoRef.current = true;
+                  setIsCheckingFirmware(false);
+                  setFirmwareDiff(computeFirmwareDiff(null));
+                  appendLog('SYS', 'Legacy firmware detected (pre-OTA); Web Serial OTA requires one-time USB deploy');
+                } else if (trimmed === 'PONG') {
+                  appendLog('SYS', 'Device Heartbeat: PONG received');
+                } else if (trimmed.startsWith('OS:')) {
+                  const mode = trimmed.slice(3).toLowerCase();
+                  appendLog('SYS', `Device OS Mode is: ${mode === 'mac' ? 'macOS ' : 'Windows ⊞'}`);
+                  if (onOsModeReceived) {
+                    onOsModeReceived(mode);
+                  }
+                } else if (trimmed.startsWith('OS_OK:')) {
+                  appendLog('SYS', `Device confirmed OS change: ${trimmed.slice(6)}`);
+                } else if (trimmed === 'SET_OK') {
+                  appendLog('SYS', 'Device confirmed: Profiles permanently saved to hardware NVRAM & flash');
+                } else if (trimmed === 'SET_OK_MEM_ONLY') {
+                  appendLog('SYS', 'Device confirmed: Profiles reloaded in memory (NVRAM/flash locked)');
+                }
               }
-            } catch (readErr) {
-              if (isReadingRef.current) {
-                appendLog('ERR', `Read error (device unplugged): ${readErr.message}`);
-              }
-            } finally {
-              try {
-                reader.releaseLock();
-              } catch (_) {}
-              readerRef.current = null;
             }
           }
-        } finally {
-          if (readerDoneResolve) {
-            readerDoneResolve();
+        } catch (readErr) {
+          if (isReadingRef.current) {
+            appendLog('ERR', `Read error (device unplugged): ${readErr.message}`);
           }
+        } finally {
           if (isReadingRef.current) {
             appendLog('SYS', 'Serial reader stream ended (device disconnected)');
             disconnect(false);
@@ -429,30 +405,28 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
       })();
 
       setTimeout(() => {
-        if (isReadingRef.current) {
-          appendLog('TX', 'GET_PROFILES');
-          writeSerialCommand('GET_PROFILES\n', false).catch((e) => {
+        if (writerRef.current) {
+          writeSerialCommand('GET_PROFILES', false).catch((e) => {
             console.warn('Auto GET_PROFILES failed:', e);
           });
         }
       }, 400);
 
       setTimeout(() => {
-        if (isReadingRef.current && !receivedFirstConfigRef.current) {
-          appendLog('TX', 'GET_PROFILES (auto-retry)');
-          writeSerialCommand('GET_PROFILES\n', false).catch(() => {});
+        if (writerRef.current && !receivedFirstConfigRef.current) {
+          writeSerialCommand('GET_PROFILES', false).catch(() => {});
         }
-      }, 1200);
+      }, 1500);
 
       // Firmware check fallback if GET_PROFILES didn't trigger it
       setTimeout(() => {
-        if (isReadingRef.current && !receivedFwInfoRef.current) {
+        if (writerRef.current && !receivedFwInfoRef.current) {
           setIsCheckingFirmware(true);
           writeSerialCommand('GET_FW_INFO', false).catch(() => {
             setIsCheckingFirmware(false);
           });
         }
-      }, 1900);
+      }, 2200);
 
     } catch (err) {
       if (err.name !== 'NotFoundError') {
@@ -467,7 +441,7 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
   }, [appendLog, onProfilesReceived, onOsModeReceived, disconnect, onDeviceEvent, writeSerialCommand]);
 
   const checkFirmwareStatus = useCallback(async () => {
-    if (!portRef.current) return null;
+    if (!writerRef.current) return null;
     setIsCheckingFirmware(true);
     try {
       const resp = await sendAndWait(
@@ -493,7 +467,7 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
 
   const flashFirmwareOta = useCallback(async (filesToFlash, onProgress) => {
     if (!filesToFlash || filesToFlash.length === 0) return;
-    if (!portRef.current) throw new Error('Device not connected');
+    if (!writerRef.current) throw new Error('Device not connected');
     if (otaBusyRef.current) throw new Error('Firmware update already in progress');
 
     otaBusyRef.current = true;
@@ -600,7 +574,7 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
       const resp = await sendAndWait(
         `SET_PROFILES ${JSON.stringify(configObject)}`,
         (line) => line === 'SET_OK' || line === 'SET_OK_MEM_ONLY' || line.startsWith('PROFILES_ERR:'),
-        { timeoutMs: 5000 }
+        { timeoutMs: 6000 }
       );
       if (resp.startsWith('PROFILES_ERR:')) {
         appendLog('ERR', `Device rejected profiles: ${resp}`);

@@ -25,7 +25,7 @@ try:
 except Exception:
     macros = None
 
-MAX_PROFILES = 5
+MAX_PROFILES = 3
 
 # -----------------------------------------------------------------------------
 # Factory Default 3x3 Profiles (Dual OS Layers: Mac & Windows)
@@ -97,50 +97,6 @@ def get_default_3x3_profiles():
             "Prev", "Play/Pause", "Next",
             "Vol -", "Mute", "Vol +",
             "Mic Toggle", "Cam Toggle", "Push2Talk"
-        ]
-    },
-    {
-        "name": "Timeline",
-        "color": "#FF9E00",  # Warm Amber
-        "encoder_label": "Jog / Scrub",
-        "raw_encoder_mac": ["LEFT", "RIGHT", "SPACE"],
-        "raw_encoder_win": ["LEFT", "RIGHT", "SPACE"],
-        "raw_keymap_mac": [
-            "I", "O", "CMD+K",
-            "V", "B", "CMD+Z",
-            "J", "K", "L"
-        ],
-        "raw_keymap_win": [
-            "I", "O", "CTRL+K",
-            "V", "B", "CTRL+Z",
-            "J", "K", "L"
-        ],
-        "key_labels": [
-            "Mark In", "Mark Out", "Razor Cut",
-            "Select (V)", "Blade (B)", "Undo",
-            "Shuttle Rev", "Pause (K)", "Shuttle Fwd"
-        ]
-    },
-    {
-        "name": "Gaming",
-        "color": "#0000FF",  # Pure Blue
-        "encoder_label": "Game Volume",
-        "raw_encoder_mac": ["VOL-", "VOL+", "MUTE"],
-        "raw_encoder_win": ["VOL-", "VOL+", "MUTE"],
-        "raw_keymap_mac": [
-            "CTRL+SHIFT+M", "CTRL+SHIFT+D", "ALT+Z",
-            "F1", "F2", "F3",
-            "WIN+G", "WIN+D", "ALT+TAB"
-        ],
-        "raw_keymap_win": [
-            "CTRL+SHIFT+M", "CTRL+SHIFT+D", "ALT+Z",
-            "F1", "F2", "F3",
-            "WIN+G", "WIN+D", "ALT+TAB"
-        ],
-        "key_labels": [
-            "Discord Mute", "Discord Deafen", "Overlay",
-            "Quick Ping", "Quick Chat", "Scoreboard",
-            "Game Bar", "Show Desktop", "Alt+Tab"
         ]
     }
 ]
@@ -796,7 +752,7 @@ def parse_profiles_list(raw_profiles_list, os_mode="mac"):
         raw_profiles_list = get_default_3x3_profiles()
 
     parsed_profiles = []
-    default_colors = ["#FF3366", "#00E676", "#9D4EDD", "#FF9E00", "#00B4D8"]
+    default_colors = ["#FF0000", "#00FF00", "#9D4EDD"]
 
     for p_idx, p_data in enumerate(raw_profiles_list[:MAX_PROFILES]):
         name = p_data.get("name", f"Profile {p_idx + 1}")[:12]

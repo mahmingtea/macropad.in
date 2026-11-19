@@ -145,9 +145,10 @@ class SerialManager(Extension):
                         # Update live hardware layers directly
                         k_mac = parse_key(mac_key, "mac")
                         k_win = parse_key(win_key, "win")
-                        if self.keyboard and hasattr(self.keyboard, "keymap") and len(self.keyboard.keymap) >= 10:
+                        num_p = len(self.settings.profiles)
+                        if self.keyboard and hasattr(self.keyboard, "keymap") and len(self.keyboard.keymap) >= (num_p * 2):
                             self.keyboard.keymap[p_idx][k_idx] = k_mac
-                            self.keyboard.keymap[p_idx + 5][k_idx] = k_win
+                            self.keyboard.keymap[p_idx + num_p][k_idx] = k_win
                         self.reply(f"KEY_OK:{p_idx}:{k_idx}\n")
                         return
                 self.reply("KEY_ERR:Invalid arguments\n")
@@ -183,9 +184,10 @@ class SerialManager(Extension):
 
                         if label:
                             prof["encoder_label"] = label
-                        if self.encoder_handler and hasattr(self.encoder_handler, "map") and len(self.encoder_handler.map) >= 10:
+                        num_p = len(self.settings.profiles)
+                        if self.encoder_handler and hasattr(self.encoder_handler, "map") and len(self.encoder_handler.map) >= (num_p * 2):
                             self.encoder_handler.map[p_idx] = ((k_ccw_mac, k_cw_mac, k_pr_mac),)
-                            self.encoder_handler.map[p_idx + 5] = ((k_ccw_win, k_cw_win, k_pr_win),)
+                            self.encoder_handler.map[p_idx + num_p] = ((k_ccw_win, k_cw_win, k_pr_win),)
                         self.reply(f"ENC_OK:{p_idx}\n")
                         return
                 self.reply("ENC_ERR:Invalid arguments\n")
@@ -371,7 +373,37 @@ class SerialManager(Extension):
             return
 
         if cmd_line == "OTA_START":
-            self.reply(self.ota.start() + "\n")
+            # 1. Visual indicator for firmware update mode (Amber)
+            if self.rgb and self.rgb.pixels:
+                try:
+                    self.rgb.pixels[0] = (255, 100, 0)
+                    self.rgb.pixels[1] = (255, 100, 0)
+                    self.rgb.pixels.show()
+                except Exception:
+                    pass
+
+            # 2. Free KMK layers, encoder maps, and profiles to release maximum contiguous RAM
+            try:
+                if self.keyboard:
+                    self.keyboard.keymap = []
+                if self.encoder_handler:
+                    self.encoder_handler.map = []
+                if self.settings:
+                    self.settings.profiles = []
+            except Exception as e:
+                print(f"[OTA] Teardown note: {e}")
+
+            # 3. Aggressive GC pass to defragment the heap
+            import gc
+            gc.collect()
+            gc.collect()
+
+            # 4. Initialize and start OTA manager with clean heap
+            ota_mgr = self.ota
+            if ota_mgr:
+                self.reply(ota_mgr.start() + "\n")
+            else:
+                self.reply("OTA_ERR:Failed to initialize OTA subsystem\n")
             return
 
         if cmd_line.startswith("OTA_BEGIN "):
@@ -419,7 +451,7 @@ class SerialManager(Extension):
                 "model": "3x3_mini",
                 "version": 1,
                 "fw_version": FW_VERSION,
-                "max_profiles": 5,
+                "max_profiles": 3,
                 "os_mode": self.settings.os_mode,
                 "os_colors": {"mac": mac_col, "win": win_col},
                 "active_profile": self.settings.active_profile_idx,

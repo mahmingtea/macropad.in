@@ -7,8 +7,20 @@ export const FIRMWARE_CHANGELOG = [
     version: '0.0.10',
     date: 'Latest Release',
     isLatest: true,
-    title: 'Rotary Knob Customization & Live Execution Fix',
+    title: 'Lean 3-Profile Memory Architecture & Zero-Fragmentation OTA',
     changes: [
+      {
+        type: 'perf',
+        category: 'Memory Optimization',
+        title: 'Lean 3-Profile Architecture (6 Hardware Layers)',
+        description: 'Optimized on-device profile slots from 5 down to 3, reducing KMK hardware layers from 10 to 6 and immediately recovering ~7 KB of active RAM.',
+      },
+      {
+        type: 'fix',
+        category: 'Web OTA Flashing',
+        title: 'Active KMK Teardown & Defragmentation on OTA_START',
+        description: 'Automatically tears down active keymaps, matrix buffers, and runs dual GC defragmentation on OTA_START, giving the web firmware flasher over 30 KB of contiguous heap.',
+      },
       {
         type: 'fix',
         category: 'Rotary Encoder',

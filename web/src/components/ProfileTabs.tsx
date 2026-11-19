@@ -2,7 +2,7 @@ import React from 'react';
 import { Plus, Copy, Trash2, Laptop, HardDrive, BookmarkPlus, ArrowRight, Lightbulb, Sparkles } from 'lucide-react';
 import { DEFAULT_PROFILE_COLORS } from '../utils/storage';
 
-const MAX_PROFILES = 5;
+const MAX_PROFILES = 3;
 
 export function ProfileTabs({
   profiles,
@@ -40,7 +40,7 @@ export function ProfileTabs({
           >
             <HardDrive size={15} />
             <span>Device</span>
-            <span className="view-mode-badge">{profiles.length}/5</span>
+            <span className="view-mode-badge">{profiles.length}/3</span>
           </button>
 
           <button
@@ -144,7 +144,7 @@ export function ProfileTabs({
                   type="button"
                   className="tab-add-btn"
                   onClick={onAddProfile}
-                  title="Add a new hardware profile (up to 5 max)"
+                  title="Add a new hardware profile (up to 3 max)"
                 >
                   <Plus size={14} />
                   <span>New</span>

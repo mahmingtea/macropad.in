@@ -17,8 +17,6 @@ export const DEFAULT_PROFILE_COLORS = [
   '#FF0000', // Slot 1: Red
   '#00FF00', // Slot 2: Green
   '#9D4EDD', // Slot 3: Vibrant Purple
-  '#FF9E00', // Slot 4: Warm Amber
-  '#0000FF', // Slot 5: Blue
 ];
 
 export const DEFAULT_OS_COLORS = {
@@ -541,13 +539,11 @@ export function saveDeviceDraft(config) {
   }
 }
 
-// 5 default device profiles matching firmware_3x3 slots
+// 3 default device profiles matching firmware slots
 const DEFAULT_SLOT_IDS = [
   'starter_3x3_general',
   'starter_3x3_numpad',
   'starter_3x3_media',
-  'starter_3x3_timeline',
-  'starter_3x3_gaming',
 ];
 
 export function createDefaultConfig(os = 'win') {
@@ -559,7 +555,7 @@ export function createDefaultConfig(os = 'win') {
   return {
     model: '3x3_mini',
     version: 1,
-    max_profiles: 5,
+    max_profiles: 3,
     os_mode: os,
     brightness: DEFAULT_BRIGHTNESS,
     os_colors: { ...DEFAULT_OS_COLORS },

@@ -59,8 +59,8 @@ class HeadlessSettingsManager(Extension):
         self.keyboard = None
 
     def get_hardware_layer(self):
-        """Calculate KMK hardware layer (0..4 for Mac, 5..9 for Windows)."""
-        offset = 5 if self.os_mode == "win" else 0
+        """Calculate KMK hardware layer (Mac: 0..N-1, Windows: N..2N-1)."""
+        offset = len(self.profiles) if self.os_mode == "win" else 0
         safe_idx = max(0, min(self.active_profile_idx, len(self.profiles) - 1)) if self.profiles else 0
         return safe_idx + offset
 

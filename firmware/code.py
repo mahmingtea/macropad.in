@@ -9,8 +9,25 @@ import sys
 gc.collect()
 
 # -----------------------------------------------------------------------------
-# 1. ALL Module Imports FIRST on 100% clean, virgin heap!
-# MicroPython compiles all ASTs into bytecode sequentially before any heap fragmentation.
+# 1. Custom Firmware Modules FIRST on 100% clean, virgin heap!
+# Large application modules (profiles, serial_manager, settings_manager, rgb_manager)
+# compile into bytecode on the maximum contiguous free heap before any fragmentation.
+# -----------------------------------------------------------------------------
+from profiles import (
+    load_all_config,
+    build_profile_keymaps,
+    get_saved_os_mode,
+    get_saved_active_profile,
+    get_saved_led_sleep,
+)
+from serial_manager import SerialManager
+from settings_manager import HeadlessSettingsManager
+from rgb_manager import DualRgbManager
+from ota_helper import OtaManager
+gc.collect()
+
+# -----------------------------------------------------------------------------
+# 2. Hardware Abstraction & KMK Core Modules
 # -----------------------------------------------------------------------------
 import board
 from kb import MacroPad3x3
@@ -20,27 +37,13 @@ from kmk.modules.encoder import EncoderHandler
 from kmk.modules.holdtap import HoldTap
 from kmk.modules.macros import Macros
 from kmk.extensions.media_keys import MediaKeys
-
-from rgb_manager import DualRgbManager
-from ota_helper import OtaManager
-from settings_manager import HeadlessSettingsManager
-from serial_manager import SerialManager
-from profiles import (
-    load_all_config,
-    build_profile_keymaps,
-    get_saved_os_mode,
-    get_saved_active_profile,
-    get_saved_led_sleep,
-)
-
-# Free compiler AST buffers and defragment heap
 gc.collect()
 
 def main():
     rgb = None
     try:
         # -------------------------------------------------------------------------
-        # 2. Hardware Abstraction & Early Boot Flash
+        # 3. Hardware Abstraction & Early Boot Flash
         # -------------------------------------------------------------------------
         keyboard = MacroPad3x3()
 
@@ -54,7 +57,7 @@ def main():
             rgb.start_boot_flash()
 
         # -------------------------------------------------------------------------
-        # 3. Instantiate KMK Core Extensions & Modules
+        # 4. Instantiate KMK Core Extensions & Modules
         # -------------------------------------------------------------------------
         media_keys = MediaKeys()
         keyboard.extensions.append(media_keys)
@@ -70,7 +73,7 @@ def main():
         keyboard.modules.append(macros)
 
         # -------------------------------------------------------------------------
-        # 4. Load Saved Configuration (Single efficient load from NVRAM / profiles.json)
+        # 5. Load Saved Configuration (Single efficient load from NVRAM / profiles.json)
         # -------------------------------------------------------------------------
         profiles, saved_os_mode, saved_active_profile, saved_led_sleep = load_all_config()
 
@@ -82,7 +85,7 @@ def main():
             )
 
         # -------------------------------------------------------------------------
-        # 5. Instantiate OTA Manager, Settings Manager & Serial Manager
+        # 6. Instantiate OTA Manager, Settings Manager & Serial Manager
         # -------------------------------------------------------------------------
         ota_manager = OtaManager()
 
@@ -105,7 +108,7 @@ def main():
         keyboard.extensions.append(serial_manager)
 
         # -------------------------------------------------------------------------
-        # 6. Rotary Encoder Hardware & Action Routing
+        # 7. Rotary Encoder Hardware & Action Routing
         # -------------------------------------------------------------------------
         encoder_handler.pins = (
             (keyboard.encoder_a, keyboard.encoder_b, None, False),
@@ -119,14 +122,14 @@ def main():
         encoder_handler.on_move_do = on_encoder_move
 
         # -------------------------------------------------------------------------
-        # 7. Keymaps from Profiles (Single-OS lean architecture: only 3 layers in RAM)
+        # 8. Keymaps from Profiles (Single-OS lean architecture: only 3 layers in RAM)
         # -------------------------------------------------------------------------
         keyboard.keymap = build_profile_keymaps(profiles, saved_os_mode)
 
         gc.collect()
 
         # -------------------------------------------------------------------------
-        # 8. Start KMK Engine (calls during_bootup which executes rgb.boot_ready())
+        # 9. Start KMK Engine (calls during_bootup which executes rgb.boot_ready())
         # -------------------------------------------------------------------------
         try:
             from version import PRODUCT_NAME

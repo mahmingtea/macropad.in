@@ -56,17 +56,29 @@ def crc32_update(data, crc=0):
         c = t[(c ^ b) & 0xFF] ^ (c >> 8)
     return (c ^ 0xFFFFFFFF) & 0xFFFFFFFF
 
+def _feed_watchdog():
+    try:
+        if microcontroller and hasattr(microcontroller, "watchdog") and microcontroller.watchdog:
+            microcontroller.watchdog.feed()
+    except Exception:
+        pass
+
 def compute_file_crc32(path):
     try:
         c = 0
+        use_native = hasattr(binascii, "crc32")
         with open(path, "rb") as f:
             while True:
-                buf = f.read(256)
+                _feed_watchdog()
+                buf = f.read(512)
                 if not buf:
                     break
-                c = crc32_update(buf, c)
+                if use_native:
+                    c = binascii.crc32(buf, c)
+                else:
+                    c = crc32_update(buf, c)
         return "%08x" % (c & 0xFFFFFFFF)
-    except OSError:
+    except (OSError, Exception):
         return None
 
 def is_fs_writable():
@@ -118,6 +130,7 @@ class OtaManager:
         gc.collect()
         files = {}
         for fn in ALLOWED_FILES:
+            _feed_watchdog()
             files[fn] = compute_file_crc32(self.root + fn)
             gc.collect()
         return {

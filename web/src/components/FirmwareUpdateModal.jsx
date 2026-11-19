@@ -45,10 +45,13 @@ export function FirmwareUpdateModal({
       if (!dialog.open) {
         dialog.showModal();
       }
+      if (isConnected && !firmwareDiff && !isCheckingFirmware && onCheckFirmware) {
+        onCheckFirmware();
+      }
     } else if (dialog.open) {
       dialog.close();
     }
-  }, [isOpen]);
+  }, [isOpen, isConnected, firmwareDiff, isCheckingFirmware, onCheckFirmware]);
 
   useEffect(() => {
     if (isConnected && hasRebooted) {

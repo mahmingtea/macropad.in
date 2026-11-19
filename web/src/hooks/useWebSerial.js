@@ -195,8 +195,12 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
         } catch (_) {}
       }
 
-      appendLog('SYS', 'Opening COM port at 115200 baud...');
-      await port.open({ baudRate: 115200 });
+      if (!port.readable && !port.writable) {
+        appendLog('SYS', 'Opening COM port at 115200 baud...');
+        await port.open({ baudRate: 115200 });
+      } else {
+        appendLog('SYS', 'Reusing already-open COM port (115200 baud)...');
+      }
       portRef.current = port;
 
       const info = port.getInfo();
@@ -333,10 +337,6 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                     appendLog('ERR', `Failed to parse received profiles JSON: ${e.message}`);
                   }
                   jsonBuffer = '';
-                  if (!receivedFwInfoRef.current && writerRef.current) {
-                    setIsCheckingFirmware(true);
-                    writeSerialCommand('GET_FW_INFO', false).catch(() => {});
-                  }
                   continue;
                 }
 
@@ -420,16 +420,6 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
         }
       }, 1500);
 
-      // Firmware check fallback if GET_PROFILES didn't trigger it
-      setTimeout(() => {
-        if (writerRef.current && !receivedFwInfoRef.current) {
-          setIsCheckingFirmware(true);
-          writeSerialCommand('GET_FW_INFO', false).catch(() => {
-            setIsCheckingFirmware(false);
-          });
-        }
-      }, 2200);
-
     } catch (err) {
       if (err.name !== 'NotFoundError') {
         console.error(err);
@@ -449,7 +439,7 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
       const resp = await sendAndWait(
         'GET_FW_INFO',
         (line) => line.startsWith('FW_INFO:') || line === 'UNKNOWN_CMD' || line.startsWith('OTA_ERR:'),
-        { timeoutMs: 2500 },
+        { timeoutMs: 15000 },
       );
       if (resp.startsWith('FW_INFO:')) {
         const diff = computeFirmwareDiff(JSON.parse(resp.slice(8)));

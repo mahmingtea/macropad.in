@@ -171,7 +171,7 @@ function sanitizeProfilesForDevice(rawProfiles, activeOs = 'win') {
   });
 }
 
-function serializeConfigForSync(cfg, osMode, activeProfileIdx, brightness, ledSleep) {
+function serializeConfigForSync(cfg, osMode, brightness, ledSleep) {
   if (!cfg || !cfg.profiles) return '';
   const sanitized = sanitizeProfilesForDevice(cfg.profiles, osMode);
   return JSON.stringify({
@@ -179,7 +179,6 @@ function serializeConfigForSync(cfg, osMode, activeProfileIdx, brightness, ledSl
     profiles: sanitized,
     os_mode: osMode,
     os_colors: cfg.os_colors || DEFAULT_OS_COLORS,
-    active_profile: activeProfileIdx,
     brightness: brightness,
     led_sleep: {
       mode: ledSleep?.mode || 'timeout',
@@ -399,7 +398,6 @@ export default function App() {
     const initialSyncedStr = serializeConfigForSync(
       receivedConfig,
       devOsMode,
-      targetActive,
       typeof receivedConfig.brightness === 'number' ? receivedConfig.brightness : 50,
       receivedConfig.led_sleep && typeof receivedConfig.led_sleep === 'object'
         ? { mode: receivedConfig.led_sleep.mode || 'timeout', timeoutSec: Number(receivedConfig.led_sleep.timeout_sec) || 300 }
@@ -426,7 +424,7 @@ export default function App() {
           os_mode: mode,
           profiles: switchProfilesOs(prev.profiles, mode),
         };
-        lastSyncedPayloadRef.current = serializeConfigForSync(next, mode, activeProfileIdx, brightness, ledSleep);
+        lastSyncedPayloadRef.current = serializeConfigForSync(next, mode, brightness, ledSleep);
         return next;
       });
       setSyncStatus('synced');
@@ -435,7 +433,7 @@ export default function App() {
       }, 150);
       showToast(`Device OS set to ${mode === 'mac' ? 'macOS ' : 'Windows ⊞'}`);
     }
-  }, [switchProfilesOs, activeProfileIdx, brightness, ledSleep]);
+  }, [switchProfilesOs, brightness, ledSleep]);
 
   // Live Physical Hardware Telemetry State
   const [pressedKeys, setPressedKeys] = useState(new Set());
@@ -800,7 +798,7 @@ export default function App() {
       return;
     }
 
-    const currentPayloadStr = serializeConfigForSync(config, osMode, activeProfileIdx, brightness, ledSleep);
+    const currentPayloadStr = serializeConfigForSync(config, osMode, brightness, ledSleep);
     if (!currentPayloadStr) return;
 
     if (lastSyncedPayloadRef.current === currentPayloadStr) {
@@ -816,7 +814,10 @@ export default function App() {
     autoSyncTimerRef.current = setTimeout(async () => {
       try {
         setSyncStatus('syncing');
-        const payloadObj = JSON.parse(currentPayloadStr);
+        const payloadObj = {
+          ...JSON.parse(currentPayloadStr),
+          active_profile: activeProfileIdx,
+        };
         const ok = await syncProfiles(payloadObj);
         if (ok) {
           lastSyncedPayloadRef.current = currentPayloadStr;
@@ -835,7 +836,7 @@ export default function App() {
         clearTimeout(autoSyncTimerRef.current);
       }
     };
-  }, [config, osMode, activeProfileIdx, brightness, ledSleep, isConnected, syncProfiles]);
+  }, [config, osMode, brightness, ledSleep, isConnected, syncProfiles, activeProfileIdx]);
 
   const handleSyncToDevice = async () => {
     if (!isConnected) {
@@ -862,7 +863,7 @@ export default function App() {
     };
     const ok = await syncProfiles(payload);
     if (ok) {
-      lastSyncedPayloadRef.current = serializeConfigForSync(config, osMode, activeProfileIdx, brightness, ledSleep);
+      lastSyncedPayloadRef.current = serializeConfigForSync(config, osMode, brightness, ledSleep);
       setSyncStatus('synced');
       showToast('Saved profiles to device!');
     } else {

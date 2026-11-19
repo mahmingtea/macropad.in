@@ -288,7 +288,7 @@ class SerialManager(Extension):
             )
             data = json.loads(json_payload)
             if not isinstance(data, dict) or "profiles" not in data:
-                sys.stdout.write("PROFILES_ERR:Invalid JSON structure\n")
+                self.reply("PROFILES_ERR:Invalid JSON structure\n")
                 return
 
             new_os_mode = data.get("os_mode", self.settings.os_mode).lower()
@@ -326,7 +326,7 @@ class SerialManager(Extension):
             # Parse new profiles
             parsed = parse_profiles_list(data["profiles"], self.settings.os_mode)
             if not parsed:
-                sys.stdout.write("PROFILES_ERR:Parsed profiles empty\n")
+                self.reply("PROFILES_ERR:Parsed profiles empty\n")
                 return
 
             self.settings.profiles = parsed

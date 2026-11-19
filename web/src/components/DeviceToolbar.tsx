@@ -152,7 +152,7 @@ export function DeviceToolbar({
             type="button"
             className="ghost ai-action-btn"
             onClick={onOpenAiModal}
-            title="Create a custom preset with AI (ChatGPT / Claude)"
+            title="Create a custom preset with AI (Gemini / ChatGPT / Claude)"
             style={{
               fontSize: '0.8rem',
               padding: '6px 12px',

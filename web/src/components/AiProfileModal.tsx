@@ -122,7 +122,7 @@ export function AiProfileModal({
                 AI Preset Studio
               </h2>
               <p className="fw-modal-subtitle">
-                Generate tailored shortcuts for any application with ChatGPT or Claude
+                Generate tailored shortcuts for any application with Gemini, ChatGPT, or Claude
               </p>
             </div>
           </div>
@@ -191,6 +191,16 @@ export function AiProfileModal({
               </button>
 
               <div className="ai-external-links">
+                <a
+                  href="https://gemini.google.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ai-ext-link"
+                  title="Open Google Gemini in a new tab"
+                >
+                  <span>Gemini</span>
+                  <ExternalLink size={12} />
+                </a>
                 <a
                   href="https://chatgpt.com"
                   target="_blank"

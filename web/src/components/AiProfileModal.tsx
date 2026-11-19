@@ -122,7 +122,7 @@ export function AiProfileModal({
                 AI Preset Studio
               </h2>
               <p className="fw-modal-subtitle">
-                Generate tailored 3x3 shortcuts for any application with ChatGPT or Claude
+                Generate tailored shortcuts for any application with ChatGPT or Claude
               </p>
             </div>
           </div>

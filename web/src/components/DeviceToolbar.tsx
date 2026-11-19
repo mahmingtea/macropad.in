@@ -108,7 +108,7 @@ export function DeviceToolbar({
         {/* Connection status badge */}
         <div className="device-status-badge" title="Physical device connected via Web Serial">
           <span className="status-dot connected" />
-          <span>{PRODUCT_CONFIG.name}</span>
+          <span>Device Connected</span>
         </div>
 
         {/* OS Mode Switcher */}

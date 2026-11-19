@@ -522,7 +522,7 @@ export default function App() {
       isReceivingDeviceDataRef.current = false;
     }, 150);
 
-    showToast(`Connected to ${PRODUCT_CONFIG.name} (${devOsMode === 'mac' ? 'macOS ' : 'Windows ⊞'})`);
+    showToast(`Connected to device (${devOsMode === 'mac' ? 'macOS ' : 'Windows ⊞'})`);
   }, []);
 
   const handleOsModeFromDevice = useCallback((mode) => {
@@ -1432,7 +1432,7 @@ export default function App() {
                   </div>
 
                   <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.4 }}>
-                    The {PRODUCT_CONFIG.name} indicates active states through two small lights directly under the Mode button:
+                    The device indicates active states through two small lights directly under the Mode button:
                   </p>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>

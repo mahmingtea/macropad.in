@@ -1,14 +1,10 @@
-import { FIRMWARE_BUNDLE } from 'virtual:firmware-bundle';
-
-const BASE_NAME = FIRMWARE_BUNDLE.productName || 'hmehkhep-mini';
-const FILE_PREFIX = BASE_NAME.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-
-// Central product branding configuration (inherits PRODUCT_NAME from firmware/version.py)
+// Central product and brand configuration
 export const PRODUCT_CONFIG = {
-  name: BASE_NAME,
+  name: 'Macro Pad',
+  brand: 'HMEHKHEP',
   title: 'HMEHKHEP Studio',
   pageTitle: 'HMEHKHEP Studio',
-  connectTitle: `Connect ${BASE_NAME} via Web Serial`,
-  connectedStatus: `${BASE_NAME} Active`,
-  defaultExportPrefix: FILE_PREFIX,
+  connectTitle: 'Connect device via Web Serial',
+  connectedStatus: 'Device Connected',
+  defaultExportPrefix: 'hmehkhep',
 };

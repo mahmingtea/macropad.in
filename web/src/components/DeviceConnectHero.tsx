@@ -22,9 +22,9 @@ export function DeviceConnectHero({
         </div>
 
         {/* Title & Context */}
-        <h2 className="device-connect-title">Connect {PRODUCT_CONFIG.name}</h2>
+        <h2 className="device-connect-title">Connect Your Device</h2>
         <p className="device-connect-desc">
-          Plug in your 3x3 Macro Pad via USB-C and connect via Web Serial to customize
+          Plug in your device via USB-C and connect via Web Serial to customize
           your key bindings, rotary knob controls, indicator colors, and firmware.
         </p>
 

@@ -300,7 +300,7 @@ export function PhysicalDevice3x3({
 
         {/* Case Bottom Footnote Badge */}
         <div className="device-case-footer">
-          <span className="device-badge-text">{PRODUCT_CONFIG.name.toUpperCase()}</span>
+          <span className="device-badge-text">{PRODUCT_CONFIG.brand}</span>
           <span
             className="device-badge-profile"
             style={{

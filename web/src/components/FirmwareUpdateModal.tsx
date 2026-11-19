@@ -14,7 +14,6 @@ import {
   HardDrive,
 } from 'lucide-react';
 import { FIRMWARE_BUNDLE, flashViaFileSystemAccess } from '../utils/firmwareOta';
-import { PRODUCT_CONFIG } from '../config/product';
 import { FIRMWARE_CHANGELOG } from '../config/changelog';
 
 export function FirmwareUpdateModal({
@@ -174,7 +173,7 @@ export function FirmwareUpdateModal({
               <ShieldCheck size={18} />
               <div>
                 <strong>Up to Date (v{firmwareDiff.deviceVersion})</strong>
-                <p>Your {PRODUCT_CONFIG.name} is already on the latest firmware. No update needed.</p>
+                <p>Your device is already on the latest firmware. No update needed.</p>
               </div>
             </div>
           ) : hasUpdate ? (
@@ -193,7 +192,7 @@ export function FirmwareUpdateModal({
               <div>
                 <strong>Older Firmware Detected</strong>
                 <p>
-                  This {PRODUCT_CONFIG.name} is running an earlier firmware version that does not report version telemetry. You can update directly via <strong>Install Firmware</strong> over Web Serial below, or hold the knob while plugging in USB to mount CIRCUITPY and click <strong>Flash via CIRCUITPY Drive</strong>.
+                  This device is running an earlier firmware version that does not report version telemetry. You can update directly via <strong>Install Firmware</strong> over Web Serial below, or hold the knob while plugging in USB to mount CIRCUITPY and click <strong>Flash via CIRCUITPY Drive</strong>.
                 </p>
               </div>
             </div>
@@ -205,7 +204,7 @@ export function FirmwareUpdateModal({
                 <p>
                   {isConnected
                     ? 'Click Check Now if the automatic check did not complete.'
-                    : `Connect your ${PRODUCT_CONFIG.name} via Web Serial to check for firmware updates.`}
+                    : 'Connect your device via Web Serial to check for firmware updates.'}
                 </p>
               </div>
             </div>
@@ -217,7 +216,7 @@ export function FirmwareUpdateModal({
               <div>
                 <strong>Device Flash is Read-Only (USB Edit Mode)</strong>
                 <p>
-                  Unplug and replug your {PRODUCT_CONFIG.name} normally without holding the rotary knob, then reconnect to install updates from the web.
+                  Unplug and replug your device normally without holding the rotary knob, then reconnect to install updates from the web.
                 </p>
               </div>
             </div>

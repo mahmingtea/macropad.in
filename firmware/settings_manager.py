@@ -323,7 +323,7 @@ class HeadlessSettingsManager(Extension):
             self.rgb.sleep_timeout_sec if self.rgb else 300,
         )
 
-    def set_led_sleep_mode(self, mode, timeout_sec=None, persist=True, flash_feedback=True):
+    def set_led_sleep_mode(self, mode, timeout_sec=None, persist=True, flash_feedback=True, broadcast=True):
         """Configure LED sleep mode ('timeout', 'always_on', 'always_off') and timeout duration."""
         mode = str(mode).lower()
         if mode not in ("timeout", "always_on", "always_off"):
@@ -345,10 +345,11 @@ class HeadlessSettingsManager(Extension):
                 timeout_sec,
             )
 
-        try:
-            sys.stdout.write(f"EV:LED_SLEEP:{mode}:{timeout_sec}\n")
-        except Exception:
-            pass
+        if broadcast:
+            try:
+                sys.stdout.write(f"EV:LED_SLEEP:{mode}:{timeout_sec}\n")
+            except Exception:
+                pass
         print(f"[RGB] LED sleep mode set to: {mode} ({timeout_sec}s)")
 
     def trigger_knob_click(self):

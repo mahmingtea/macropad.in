@@ -295,6 +295,10 @@ export default function App() {
   const autoSyncTimerRef = useRef(null);
   const isReceivingDeviceDataRef = useRef(false);
   const hasLoadedInitialConfigRef = useRef(false);
+  const ledSleepRef = useRef(ledSleep);
+  useEffect(() => {
+    ledSleepRef.current = ledSleep;
+  }, [ledSleep]);
 
   // Auto-save working draft
   useEffect(() => {
@@ -391,6 +395,7 @@ export default function App() {
       const mode = receivedConfig.led_sleep.mode || 'timeout';
       const sec = Number(receivedConfig.led_sleep.timeout_sec) || 300;
       const lsObj = { mode, timeoutSec: sec };
+      ledSleepRef.current = lsObj;
       setLedSleep(lsObj);
       localStorage.setItem(STORAGE_KEYS.LED_SLEEP, JSON.stringify(lsObj));
     }
@@ -508,15 +513,21 @@ export default function App() {
     } else if (event.type === 'led_sleep') {
       const mode = event.mode || 'timeout';
       const sec = Number(event.timeoutSec) || 300;
+      const prev = ledSleepRef.current;
+      const hasChanged = !prev || prev.mode !== mode || prev.timeoutSec !== sec;
       const lsObj = { mode, timeoutSec: sec };
+      ledSleepRef.current = lsObj;
       setLedSleep(lsObj);
       localStorage.setItem(STORAGE_KEYS.LED_SLEEP, JSON.stringify(lsObj));
-      const modeLabels = {
-        timeout: `Idle Timeout (${Math.round(sec / 60)} min)`,
-        always_on: 'Always On (Never sleep)',
-        always_off: 'Always Off (Wake on change)',
-      };
-      showToast(`LED Sleep: ${modeLabels[mode] || mode}`);
+      // Only display toast if triggered externally (e.g. physical Mode+Key combo on pad) and actually changed
+      if (hasChanged) {
+        const modeLabels = {
+          timeout: `Idle Timeout (${Math.round(sec / 60)} min)`,
+          always_on: 'Always On (Never sleep)',
+          always_off: 'Always Off (Wake on change)',
+        };
+        showToast(`LED Sleep: ${modeLabels[mode] || mode}`);
+      }
     } else if (event.type === 'brightness' && typeof event.brightness === 'number') {
       setBrightness(event.brightness);
       localStorage.setItem(STORAGE_KEYS.BRIGHTNESS, String(event.brightness));
@@ -600,6 +611,7 @@ export default function App() {
       mode: newMode || ledSleep.mode,
       timeoutSec: newTimeoutSec !== undefined ? Number(newTimeoutSec) : (ledSleep.timeoutSec || 300),
     };
+    ledSleepRef.current = updated;
     setLedSleep(updated);
     localStorage.setItem(STORAGE_KEYS.LED_SLEEP, JSON.stringify(updated));
     if (isConnected) {

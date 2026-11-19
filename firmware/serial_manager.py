@@ -19,7 +19,7 @@ from rgb_manager import rgb_to_hex
 try:
     from version import FW_VERSION, FW_MODEL
 except ImportError:
-    FW_VERSION = "0.0.7"
+    FW_VERSION = "0.0.8"
     FW_MODEL = "3x3_mini"
 
 class SerialManager(Extension):
@@ -145,7 +145,7 @@ class SerialManager(Extension):
             parts = cmd_line[len("SET_LED_SLEEP "):].strip().split()
             mode = parts[0].lower()
             sec = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else (self.rgb.sleep_timeout_sec if self.rgb else 300)
-            self.settings.set_led_sleep_mode(mode, sec)
+            self.settings.set_led_sleep_mode(mode, sec, broadcast=False)
             self.reply(f"LED_SLEEP_OK:{mode}:{sec}\n")
             return
 
@@ -330,12 +330,12 @@ class SerialManager(Extension):
                 win_c = data["os_colors"].get("win")
                 self.rgb.set_custom_os_colors(mac_c, win_c)
 
-            # Update LED sleep config if present (silent update without visual flash)
+            # Update LED sleep config if present (silent update without visual flash or serial echo)
             if "led_sleep" in data and isinstance(data["led_sleep"], dict):
                 ls = data["led_sleep"]
                 ls_mode = ls.get("mode", "timeout")
                 ls_sec = int(ls.get("timeout_sec", 300))
-                self.settings.set_led_sleep_mode(ls_mode, ls_sec, persist=False, flash_feedback=False)
+                self.settings.set_led_sleep_mode(ls_mode, ls_sec, persist=False, flash_feedback=False, broadcast=False)
 
             # Parse new profiles
             parsed = parse_profiles_list(data["profiles"], self.settings.os_mode)

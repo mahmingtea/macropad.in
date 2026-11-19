@@ -1325,8 +1325,6 @@ export default function App() {
               onOpenAiModal={() => setIsAiModalOpen(true)}
               onOpenRgbModal={() => setIsRgbModalOpen(true)}
               onSaveCurrentSlotToPc={() => handleSaveCurrentSlotToPc(currentProfile.name)}
-              onReadFromDevice={requestProfiles}
-              onPing={ping}
             />
 
             <ProfileTabs

@@ -7,8 +7,6 @@ import {
   Sparkles,
   Lightbulb,
   BookmarkPlus,
-  Radio,
-  Download,
 } from 'lucide-react';
 import { PRODUCT_CONFIG } from '../config/product';
 
@@ -26,8 +24,6 @@ export interface DeviceToolbarProps {
   onOpenAiModal?: () => void;
   onOpenRgbModal?: () => void;
   onSaveCurrentSlotToPc?: () => void;
-  onReadFromDevice?: () => void;
-  onPing?: () => void;
 }
 
 export function DeviceToolbar({
@@ -40,8 +36,6 @@ export function DeviceToolbar({
   onOpenAiModal,
   onOpenRgbModal,
   onSaveCurrentSlotToPc,
-  onReadFromDevice,
-  onPing,
 }: DeviceToolbarProps) {
   const fwStatus = firmwareDiff?.status;
 
@@ -138,33 +132,6 @@ export function DeviceToolbar({
 
         {/* Firmware Version / Update Button */}
         {renderFwButton()}
-
-        {/* Optional Diagnostics (Ping / Read) */}
-        {onReadFromDevice && (
-          <button
-            type="button"
-            className="ghost"
-            onClick={onReadFromDevice}
-            title="Re-read current profiles from device"
-            style={{ padding: '5px 9px', fontSize: '0.8rem' }}
-          >
-            <Download size={13} />
-            <span>Read</span>
-          </button>
-        )}
-
-        {onPing && (
-          <button
-            type="button"
-            className="ghost"
-            onClick={onPing}
-            title="Ping device over serial"
-            style={{ padding: '5px 9px', fontSize: '0.8rem' }}
-          >
-            <Radio size={13} />
-            <span>Ping</span>
-          </button>
-        )}
 
         {/* Disconnect Button */}
         <button

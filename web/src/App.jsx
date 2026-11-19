@@ -509,8 +509,12 @@ export default function App() {
   const [isFwModalOpen, setIsFwModalOpen] = useState(false);
   const [isUpdateBannerDismissed, setIsUpdateBannerDismissed] = useState(false);
 
-  const handleDeviceDisconnect = useCallback(() => {
-    showToast('Device unplugged (Disconnected)', true);
+  const handleDeviceDisconnect = useCallback((isManual = false) => {
+    if (isManual) {
+      showToast('Disconnected from device');
+    } else {
+      showToast('Device unplugged (Disconnected)', true);
+    }
     setPressedKeys(new Set());
     setIsKnobTwisting(null);
     setIsKnobPressed(false);

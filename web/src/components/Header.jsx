@@ -176,7 +176,7 @@ export function Header({
               <span>Ping</span>
             </button>
 
-            <button className="ghost" onClick={onDisconnect} title="Disconnect serial port">
+            <button className="ghost" onClick={() => onDisconnect(true)} title="Disconnect serial port">
               <PowerOff size={15} />
               <span>Disconnect</span>
             </button>

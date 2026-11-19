@@ -84,10 +84,17 @@ class SerialManager(Extension):
     def after_hid_send(self, sandbox):
         return sandbox
 
+    def reply(self, msg):
+        sys.stdout.write(msg)
+        try:
+            sys.stdout.flush()
+        except Exception:
+            pass
+
     def handle_command(self, cmd_line):
         """Process incoming Web Serial command."""
         if cmd_line == "PING":
-            sys.stdout.write("PONG\n")
+            self.reply("PONG\n")
             return
 
         if cmd_line == "GET_PROFILES":
@@ -116,13 +123,13 @@ class SerialManager(Extension):
                     "timeout_sec": self.rgb.sleep_timeout_sec if self.rgb else 300,
                 }
             }
-            sys.stdout.write("STATUS:" + json.dumps(status) + "\n")
+            self.reply("STATUS:" + json.dumps(status) + "\n")
             return
 
         if cmd_line == "GET_LED_SLEEP":
             mode = self.rgb.sleep_mode if self.rgb else "timeout"
             sec = self.rgb.sleep_timeout_sec if self.rgb else 300
-            sys.stdout.write(f"LED_SLEEP:{mode}:{sec}\n")
+            self.reply(f"LED_SLEEP:{mode}:{sec}\n")
             return
 
         if cmd_line.startswith("SET_LED_SLEEP "):
@@ -130,12 +137,12 @@ class SerialManager(Extension):
             mode = parts[0].lower()
             sec = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else (self.rgb.sleep_timeout_sec if self.rgb else 300)
             self.settings.set_led_sleep_mode(mode, sec)
-            sys.stdout.write(f"LED_SLEEP_OK:{mode}:{sec}\n")
+            self.reply(f"LED_SLEEP_OK:{mode}:{sec}\n")
             return
 
         if cmd_line == "GET_BRIGHTNESS":
             pct = int(round(self.rgb.brightness * 100)) if self.rgb else 50
-            sys.stdout.write(f"BRIGHTNESS:{pct}\n")
+            self.reply(f"BRIGHTNESS:{pct}\n")
             return
 
         if cmd_line.startswith("SET_BRIGHTNESS "):
@@ -144,34 +151,34 @@ class SerialManager(Extension):
                 pct = max(10, min(100, int(float(val_str))))
                 if self.rgb:
                     self.rgb.set_brightness(pct / 100.0)
-                sys.stdout.write(f"BRIGHTNESS_OK:{pct}\n")
+                self.reply(f"BRIGHTNESS_OK:{pct}\n")
             except Exception as e:
-                sys.stdout.write(f"BRIGHTNESS_ERR:{e}\n")
+                self.reply(f"BRIGHTNESS_ERR:{e}\n")
             return
 
         if cmd_line == "GET_OS":
-            sys.stdout.write(f"OS:{self.settings.os_mode}\n")
+            self.reply(f"OS:{self.settings.os_mode}\n")
             return
 
         if cmd_line == "GET_PINS":
             top_val = int(self.settings.top_io.value) if self.settings.top_io else -1
             knob_val = int(self.settings.knob_io.value) if self.settings.knob_io else -1
-            sys.stdout.write(f"PINS:TOP={top_val}:KNOB={knob_val}\n")
+            self.reply(f"PINS:TOP={top_val}:KNOB={knob_val}\n")
             return
 
         if cmd_line.startswith("SET_OS "):
             mode = cmd_line[len("SET_OS "):].strip().lower()
             self.settings.set_os_mode(mode)
-            sys.stdout.write(f"OS_OK:{self.settings.os_mode}\n")
+            self.reply(f"OS_OK:{self.settings.os_mode}\n")
             return
 
         if cmd_line.startswith("SET_ACTIVE "):
             try:
                 idx = int(cmd_line[len("SET_ACTIVE "):].strip())
                 self.settings.set_active_profile(idx)
-                sys.stdout.write("ACTIVE_OK\n")
+                self.reply("ACTIVE_OK\n")
             except Exception as e:
-                sys.stdout.write(f"ACTIVE_ERR:{e}\n")
+                self.reply(f"ACTIVE_ERR:{e}\n")
             return
 
         if cmd_line in ("CLEAR_NVM", "RESET_PROFILES"):
@@ -179,33 +186,33 @@ class SerialManager(Extension):
                 from profiles import clear_nvm_profiles
                 clear_nvm_profiles()
                 self.cached_profiles_data = None
-                sys.stdout.write("CLEAR_OK\n")
+                self.reply("CLEAR_OK\n")
             except Exception as e:
-                sys.stdout.write(f"CLEAR_ERR:{e}\n")
+                self.reply(f"CLEAR_ERR:{e}\n")
             return
 
         if cmd_line == "GET_FW_INFO":
             try:
                 info = self.ota.get_fw_info_dict()
-                sys.stdout.write(f"FW_INFO:{json.dumps(info)}\n")
+                self.reply(f"FW_INFO:{json.dumps(info)}\n")
             except Exception as e:
-                sys.stdout.write(f"OTA_ERR:{e}\n")
+                self.reply(f"OTA_ERR:{e}\n")
             return
 
         if cmd_line == "OTA_START":
-            sys.stdout.write(self.ota.start() + "\n")
+            self.reply(self.ota.start() + "\n")
             return
 
         if cmd_line.startswith("OTA_BEGIN "):
-            sys.stdout.write(self.ota.begin_file(cmd_line[10:]) + "\n")
+            self.reply(self.ota.begin_file(cmd_line[10:]) + "\n")
             return
 
         if cmd_line.startswith("OTA_DATA "):
-            sys.stdout.write(self.ota.write_data(cmd_line[9:]) + "\n")
+            self.reply(self.ota.write_data(cmd_line[9:]) + "\n")
             return
 
         if cmd_line.startswith("OTA_END "):
-            sys.stdout.write(self.ota.end_file(cmd_line[8:]) + "\n")
+            self.reply(self.ota.end_file(cmd_line[8:]) + "\n")
             return
 
         if cmd_line == "OTA_REBOOT":
@@ -215,12 +222,12 @@ class SerialManager(Extension):
                     self.rgb.pixels[1] = (0, 230, 118)
             except Exception:
                 pass
-            sys.stdout.write("OTA_REBOOTING\n")
+            self.reply("OTA_REBOOTING\n")
             time.sleep(0.15)
             self.ota.reboot()
             return
 
-        sys.stdout.write("UNKNOWN_CMD\n")
+        self.reply("UNKNOWN_CMD\n")
 
     def send_profiles_json(self):
         """Send profiles JSON bracketed by markers for reliable web parsing."""
@@ -257,10 +264,10 @@ class SerialManager(Extension):
         }
 
         json_out = json.dumps(data)
-        sys.stdout.write("JSON_START\n")
-        sys.stdout.write(json_out + "\n")
-        sys.stdout.write("JSON_END\n")
-        sys.stdout.write(f"OS:{self.settings.os_mode}\n")
+        self.reply("JSON_START\n")
+        self.reply(json_out + "\n")
+        self.reply("JSON_END\n")
+        self.reply(f"OS:{self.settings.os_mode}\n")
 
     def apply_new_profiles(self, json_payload):
         """Parse incoming JSON profiles payload, apply to KMK layers and NVRAM."""
@@ -347,7 +354,7 @@ class SerialManager(Extension):
             )
             gc.collect()
 
-            sys.stdout.write("SET_OK\n")
-            sys.stdout.write("PROFILES_OK\n")
+            self.reply("SET_OK\n")
+            self.reply("PROFILES_OK\n")
         except Exception as e:
-            sys.stdout.write(f"PROFILES_ERR:{e}\n")
+            self.reply(f"PROFILES_ERR:{e}\n")

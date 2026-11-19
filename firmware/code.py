@@ -12,6 +12,9 @@ Features:
 - Full Web Serial customizer support with live physical state reflection.
 """
 
+import gc
+gc.collect()
+
 from kb import MacroPad3x3
 from kmk.keys import KC
 from kmk.modules.layers import Layers
@@ -23,6 +26,7 @@ from kmk.extensions.media_keys import MediaKeys
 from rgb_manager import DualRgbManager
 from settings_manager import HeadlessSettingsManager
 from serial_manager import SerialManager
+gc.collect()
 
 # -----------------------------------------------------------------------------
 # 1. Hardware Abstraction
@@ -44,7 +48,8 @@ from profiles import (
     get_saved_os_mode,
     get_saved_active_profile,
     get_saved_led_sleep,
-    build_profile_keymaps,
+    build_10_layers,
+    build_10_encoder_maps,
 )
 saved_os_mode = get_saved_os_mode()
 saved_active_profile = get_saved_active_profile()
@@ -93,6 +98,7 @@ keyboard.extensions.append(settings_manager)
 serial_manager = SerialManager(
     settings_manager=settings_manager,
     rgb_manager=rgb,
+    encoder_handler=encoder_handler,
 )
 keyboard.extensions.append(serial_manager)
 
@@ -104,10 +110,8 @@ encoder_handler.pins = (
     (keyboard.encoder_a, keyboard.encoder_b, None, False),
 )
 
-# Dummy maps to satisfy EncoderHandler internal structure
-encoder_handler.map = [
-    ((KC.NO, KC.NO, KC.NO),)
-] * len(PROFILES)
+# 10-layer encoder map: Layers 0..4 Mac, Layers 5..9 Windows
+encoder_handler.map = build_10_encoder_maps(PROFILES)
 
 # Route rotary motion through settings_manager
 def on_encoder_move(kb, encoder_id, state):
@@ -117,9 +121,9 @@ def on_encoder_move(kb, encoder_id, state):
 encoder_handler.on_move_do = on_encoder_move
 
 # -----------------------------------------------------------------------------
-# 9. Keymaps from Profiles (Synchronized with saved OS mode)
+# 9. Keymaps from Profiles (10 Hardware Layers: 0..4 Mac, 5..9 Windows)
 # -----------------------------------------------------------------------------
-keyboard.keymap = build_profile_keymaps(PROFILES, saved_os_mode)
+keyboard.keymap = build_10_layers(PROFILES)
 
 # -----------------------------------------------------------------------------
 # 10. Start KMK Engine

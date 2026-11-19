@@ -19,16 +19,18 @@ from profiles import (
     parse_key,
     save_nvm_profiles,
     save_nvm_settings,
-    build_profile_keymaps,
+    build_10_layers,
+    build_10_encoder_maps,
     parse_profiles_list,
 )
 from rgb_manager import rgb_to_hex
 from ota_helper import OtaManager
 
 class SerialManager(Extension):
-    def __init__(self, settings_manager, rgb_manager):
+    def __init__(self, settings_manager, rgb_manager, encoder_handler=None):
         self.settings = settings_manager
         self.rgb = rgb_manager
+        self.encoder_handler = encoder_handler
         self.keyboard = None
         self.rx_buffer = ""
         self.cached_profiles_data = None
@@ -36,6 +38,11 @@ class SerialManager(Extension):
 
     def during_bootup(self, keyboard):
         self.keyboard = keyboard
+        if self.encoder_handler is None and hasattr(keyboard, "modules"):
+            for m in keyboard.modules:
+                if hasattr(m, "map") and hasattr(m, "pins"):
+                    self.encoder_handler = m
+                    break
 
     def on_runtime_enable(self, sandbox):
         return
@@ -215,61 +222,37 @@ class SerialManager(Extension):
 
     def send_profiles_json(self):
         """Send profiles JSON bracketed by markers for reliable web parsing."""
-        data = None
-        if self.cached_profiles_data and isinstance(self.cached_profiles_data, dict):
-            data = dict(self.cached_profiles_data)
-        else:
-            try:
-                from profiles import load_nvm_profiles
-                data = load_nvm_profiles()
-            except Exception:
-                pass
+        mac_col = rgb_to_hex(*self.rgb.os_colors.get("mac", (255, 255, 255))) if self.rgb else "#FFFFFF"
+        win_col = rgb_to_hex(*self.rgb.os_colors.get("win", (0, 120, 212))) if self.rgb else "#0078D4"
 
-        if not data:
-            try:
-                with open("/profiles.json", "r") as f:
-                    data = json.load(f)
-            except Exception:
-                pass
-
-        if not data or not isinstance(data, dict):
-            # Fallback serialize from live in-memory profiles
-            mac_col = rgb_to_hex(*self.rgb.os_colors.get("mac", (255, 255, 255))) if self.rgb else "#FFFFFF"
-            win_col = rgb_to_hex(*self.rgb.os_colors.get("win", (0, 120, 212))) if self.rgb else "#0078D4"
-            data = {
-                "model": "3x3_mini",
-                "version": 1,
-                "max_profiles": 5,
-                "os_mode": self.settings.os_mode,
-                "os_colors": {"mac": mac_col, "win": win_col},
-                "active_profile": self.settings.active_profile_idx,
-                "profiles": [
-                    {
-                        "name": p.get("name", f"Profile {i + 1}"),
-                        "color": p.get("color", "#FF3366"),
-                        "encoder_label": p.get("encoder_label", "System Volume"),
-                        "encoder": p.get("raw_encoder", ["VOLD", "VOLU", "MUTE"]),
-                        "keymap": p.get("raw_keymap", ["NO"] * 9),
-                        "key_labels": p.get("key_labels", [f"Key {j + 1}" for j in range(9)])
-                    }
-                    for i, p in enumerate(self.settings.profiles)
-                ]
-            }
-
-        data["model"] = "3x3_mini"
-        data["os_mode"] = self.settings.os_mode
-        data["active_profile"] = self.settings.active_profile_idx
-        data["brightness"] = int(round(self.rgb.brightness * 100)) if self.rgb else 50
-        data["led_sleep"] = {
-            "mode": self.rgb.sleep_mode if self.rgb else "timeout",
-            "timeout_sec": self.rgb.sleep_timeout_sec if self.rgb else 300,
+        data = {
+            "model": "3x3_mini",
+            "version": 1,
+            "max_profiles": 5,
+            "os_mode": self.settings.os_mode,
+            "os_colors": {"mac": mac_col, "win": win_col},
+            "active_profile": self.settings.active_profile_idx,
+            "brightness": int(round(self.rgb.brightness * 100)) if self.rgb else 50,
+            "led_sleep": {
+                "mode": self.rgb.sleep_mode if self.rgb else "timeout",
+                "timeout_sec": self.rgb.sleep_timeout_sec if self.rgb else 300,
+            },
+            "profiles": [
+                {
+                    "name": p.get("name", f"Profile {i + 1}"),
+                    "color": p.get("color", "#FF3366"),
+                    "encoder_label": p.get("encoder_label", "System Volume"),
+                    "keymap_mac": p.get("raw_keymap_mac", p.get("raw_keymap", ["NO"] * 9)),
+                    "encoder_mac": p.get("raw_encoder_mac", p.get("raw_encoder", ["VOLD", "VOLU", "MUTE"])),
+                    "keymap_win": p.get("raw_keymap_win", p.get("raw_keymap", ["NO"] * 9)),
+                    "encoder_win": p.get("raw_encoder_win", p.get("raw_encoder", ["VOLD", "VOLU", "MUTE"])),
+                    "encoder": p.get("raw_encoder_win" if self.settings.os_mode == "win" else "raw_encoder_mac", p.get("raw_encoder", ["VOLD", "VOLU", "MUTE"])),
+                    "keymap": p.get("raw_keymap_win" if self.settings.os_mode == "win" else "raw_keymap_mac", p.get("raw_keymap", ["NO"] * 9)),
+                    "key_labels": p.get("key_labels", [f"Key {j + 1}" for j in range(9)])
+                }
+                for i, p in enumerate(self.settings.profiles)
+            ]
         }
-
-        # Ensure os_colors exists
-        if "os_colors" not in data or not isinstance(data["os_colors"], dict):
-            mac_col = rgb_to_hex(*self.rgb.os_colors.get("mac", (255, 255, 255))) if self.rgb else "#FFFFFF"
-            win_col = rgb_to_hex(*self.rgb.os_colors.get("win", (0, 120, 212))) if self.rgb else "#0078D4"
-            data["os_colors"] = {"mac": mac_col, "win": win_col}
 
         json_out = json.dumps(data)
         sys.stdout.write("JSON_START\n")
@@ -316,13 +299,15 @@ class SerialManager(Extension):
                 return
 
             self.settings.profiles = parsed
-            new_keymaps = build_profile_keymaps(self.settings.profiles, self.settings.os_mode)
 
+            # Update 10-layer keymaps & encoder maps
             if self.keyboard:
-                self.keyboard.keymap = new_keymaps
+                self.keyboard.keymap = build_10_layers(self.settings.profiles)
+                if self.encoder_handler:
+                    self.encoder_handler.map = build_10_encoder_maps(self.settings.profiles)
                 safe_active = max(0, min(self.settings.active_profile_idx, len(self.settings.profiles) - 1))
                 self.settings.active_profile_idx = safe_active
-                self.keyboard.active_layers = [safe_active]
+                self.keyboard.active_layers = [self.settings.get_hardware_layer()]
 
             # Update RGB colors
             if self.rgb:

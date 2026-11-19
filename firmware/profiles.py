@@ -28,52 +28,46 @@ except Exception:
 MAX_PROFILES = 5
 
 # -----------------------------------------------------------------------------
-# Factory Default 3x3 Profiles
+# Factory Default 3x3 Profiles (Dual OS Layers: Mac & Windows)
 # -----------------------------------------------------------------------------
 DEFAULT_3X3_PROFILES = [
     {
         "name": "General",
         "color": "#FF0000",  # Pure Red
         "encoder_label": "System Volume",
-        "encoder": (KC.VOLD, KC.VOLU, KC.MUTE),
-        "raw_encoder": ["VOL-", "VOL+", "MUTE"],
-        "raw_keymap": [
+        "raw_encoder_mac": ["VOL-", "VOL+", "MUTE"],
+        "raw_encoder_win": ["VOL-", "VOL+", "MUTE"],
+        "raw_keymap_mac": [
             "CMD+C", "CMD+V", "CMD+A",
             "CMD+Z", "CMD+SHIFT+Z", "CMD+TAB",
             "CMD+SHIFT+4", "CMD+SPACE", "CTRL+CMD+Q"
         ],
-        "keymap": [
-            KC.LGUI(KC.C),
-            KC.LGUI(KC.V),
-            KC.LGUI(KC.A),
-            KC.LGUI(KC.Z),
-            KC.LSHIFT(KC.LGUI(KC.Z)),
-            KC.LGUI(KC.TAB),
-            KC.LSHIFT(KC.LGUI(KC.N4)),
-            KC.LGUI(KC.SPC),
-            KC.LCTRL(KC.LGUI(KC.Q)),
+        "raw_keymap_win": [
+            "CTRL+C", "CTRL+V", "CTRL+A",
+            "CTRL+Z", "CTRL+Y", "ALT+TAB",
+            "WIN+SHIFT+S", "CTRL+SPACE", "WIN+L"
         ],
         "key_labels": [
             "Copy", "Paste", "Select All",
             "Undo", "Redo", "App Switch",
-            "Snip / Screen", "Search", "Lock Screen"
+            "Snip / Screen", "Search", "Lock Mac"
         ]
     },
     {
         "name": "Numpad",
         "color": "#00FF00",  # Pure Green
         "encoder_label": "Back / Enter",
-        "encoder": (KC.BSPC, KC.ENT, KC.N0),
-        "raw_encoder": ["BACKSPACE", "ENTER", "0"],
-        "raw_keymap": [
+        "raw_encoder_mac": ["BACKSPACE", "ENTER", "0"],
+        "raw_encoder_win": ["BACKSPACE", "ENTER", "0"],
+        "raw_keymap_mac": [
             "7", "8", "9",
             "4", "5", "6",
             "1", "2", "3"
         ],
-        "keymap": [
-            KC.N7, KC.N8, KC.N9,
-            KC.N4, KC.N5, KC.N6,
-            KC.N1, KC.N2, KC.N3,
+        "raw_keymap_win": [
+            "7", "8", "9",
+            "4", "5", "6",
+            "1", "2", "3"
         ],
         "key_labels": [
             "7", "8", "9",
@@ -85,23 +79,17 @@ DEFAULT_3X3_PROFILES = [
         "name": "Media",
         "color": "#9D4EDD",  # Vibrant Purple
         "encoder_label": "Master Volume",
-        "encoder": (KC.VOLD, KC.VOLU, KC.MUTE),
-        "raw_encoder": ["VOL-", "VOL+", "MUTE"],
-        "raw_keymap": [
+        "raw_encoder_mac": ["VOL-", "VOL+", "MUTE"],
+        "raw_encoder_win": ["VOL-", "VOL+", "MUTE"],
+        "raw_keymap_mac": [
             "MPRV", "MPLY", "MNXT",
             "VOLD", "MUTE", "VOLU",
             "CMD+SHIFT+A", "CMD+SHIFT+V", "SPACE"
         ],
-        "keymap": [
-            getattr(KC, "MPRV", KC.NO),
-            getattr(KC, "MPLY", KC.NO),
-            getattr(KC, "MNXT", KC.NO),
-            getattr(KC, "VOLD", KC.NO),
-            getattr(KC, "MUTE", KC.NO),
-            getattr(KC, "VOLU", KC.NO),
-            KC.LSHIFT(KC.LGUI(KC.A)),
-            KC.LSHIFT(KC.LGUI(KC.V)),
-            KC.SPACE,
+        "raw_keymap_win": [
+            "MPRV", "MPLY", "MNXT",
+            "VOLD", "MUTE", "VOLU",
+            "CTRL+SHIFT+A", "CTRL+SHIFT+V", "SPACE"
         ],
         "key_labels": [
             "Prev", "Play/Pause", "Next",
@@ -113,17 +101,17 @@ DEFAULT_3X3_PROFILES = [
         "name": "Timeline",
         "color": "#FF9E00",  # Warm Amber
         "encoder_label": "Jog / Scrub",
-        "encoder": (KC.LEFT, KC.RIGHT, KC.SPACE),
-        "raw_encoder": ["LEFT", "RIGHT", "SPACE"],
-        "raw_keymap": [
+        "raw_encoder_mac": ["LEFT", "RIGHT", "SPACE"],
+        "raw_encoder_win": ["LEFT", "RIGHT", "SPACE"],
+        "raw_keymap_mac": [
             "I", "O", "CMD+K",
             "V", "B", "CMD+Z",
             "J", "K", "L"
         ],
-        "keymap": [
-            KC.I, KC.O, KC.LGUI(KC.K),
-            KC.V, KC.B, KC.LGUI(KC.Z),
-            KC.J, KC.K, KC.L,
+        "raw_keymap_win": [
+            "I", "O", "CTRL+K",
+            "V", "B", "CTRL+Z",
+            "J", "K", "L"
         ],
         "key_labels": [
             "Mark In", "Mark Out", "Razor Cut",
@@ -135,21 +123,17 @@ DEFAULT_3X3_PROFILES = [
         "name": "Gaming",
         "color": "#0000FF",  # Pure Blue
         "encoder_label": "Game Volume",
-        "encoder": (KC.VOLD, KC.VOLU, KC.MUTE),
-        "raw_encoder": ["VOL-", "VOL+", "MUTE"],
-        "raw_keymap": [
+        "raw_encoder_mac": ["VOL-", "VOL+", "MUTE"],
+        "raw_encoder_win": ["VOL-", "VOL+", "MUTE"],
+        "raw_keymap_mac": [
             "CTRL+SHIFT+M", "CTRL+SHIFT+D", "ALT+Z",
             "F1", "F2", "F3",
             "WIN+G", "WIN+D", "ALT+TAB"
         ],
-        "keymap": [
-            KC.LSHIFT(KC.LCTRL(KC.M)),
-            KC.LSHIFT(KC.LCTRL(KC.D)),
-            KC.LALT(KC.Z),
-            KC.F1, KC.F2, KC.F3,
-            KC.LGUI(KC.G),
-            KC.LGUI(KC.D),
-            KC.LALT(KC.TAB),
+        "raw_keymap_win": [
+            "CTRL+SHIFT+M", "CTRL+SHIFT+D", "ALT+Z",
+            "F1", "F2", "F3",
+            "WIN+G", "WIN+D", "ALT+TAB"
         ],
         "key_labels": [
             "Discord Mute", "Discord Deafen", "Overlay",
@@ -504,27 +488,35 @@ def translate_key_str(key_str, os_mode="win"):
 
     return key_str
 
-def build_profile_keymaps(profiles, os_mode="win"):
+def build_10_layers(profiles):
+    """
+    Build KMK 10-layer list for keyboard.keymap:
+    Layers 0..4: Mac layers for Profiles 0..4
+    Layers 5..9: Windows layers for Profiles 0..4
+    """
+    layers_mac = [p.get("keymap_mac", p.get("keymap", [])) for p in profiles]
+    layers_win = [p.get("keymap_win", p.get("keymap", [])) for p in profiles]
+    return layers_mac + layers_win
+
+def build_10_encoder_maps(profiles):
+    """
+    Build 10-layer tuple list for encoder_handler.map:
+    Layers 0..4: Mac encoder actions
+    Layers 5..9: Windows encoder actions
+    """
+    enc_mac = [((p.get("encoder_mac", p.get("encoder"))[0], p.get("encoder_mac", p.get("encoder"))[1], p.get("encoder_mac", p.get("encoder"))[2]),) for p in profiles]
+    enc_win = [((p.get("encoder_win", p.get("encoder"))[0], p.get("encoder_win", p.get("encoder"))[1], p.get("encoder_win", p.get("encoder"))[2]),) for p in profiles]
+    return enc_mac + enc_win
+
+def build_profile_keymaps(profiles, os_mode="mac"):
     """Regenerate KMK 3x3 keymaps and encoder bindings for all profiles according to active OS mode."""
+    active_is_win = str(os_mode).lower().startswith("w")
     all_keymaps = []
     for p in profiles:
-        raw_keys = p.get("raw_keymap", [])
-        km = []
-        for i in range(9):
-            if i < len(raw_keys):
-                translated = translate_key_str(raw_keys[i], os_mode)
-                km.append(parse_key(translated, os_mode))
-            else:
-                km.append(KC.NO)
+        km = p.get("keymap_win" if active_is_win else "keymap_mac", p.get("keymap", []))
         p["keymap"] = km
-
-        raw_enc = p.get("raw_encoder", [])
-        if raw_enc and len(raw_enc) >= 3:
-            p["encoder"] = tuple(
-                parse_key(translate_key_str(raw_enc[j], os_mode), os_mode)
-                for j in range(3)
-            )
-
+        enc = p.get("encoder_win" if active_is_win else "encoder_mac", p.get("encoder"))
+        p["encoder"] = enc
         all_keymaps.append(km)
     return all_keymaps
 
@@ -776,17 +768,22 @@ def load_profiles_json(filepath="/profiles.json", os_mode=None):
             print(f"[Profiles] Error parsing {filepath}: {e}. Using default profiles.")
 
     if not raw_data or "profiles" not in raw_data or not raw_data["profiles"]:
-        return list(DEFAULT_3X3_PROFILES)
+        raw_profiles = DEFAULT_3X3_PROFILES
+    else:
+        raw_profiles = raw_data.get("profiles", [])
 
     if os_mode is None:
         os_mode = get_saved_os_mode(filepath)
 
-    return parse_profiles_list(raw_data.get("profiles", []), os_mode)
+    return parse_profiles_list(raw_profiles, os_mode)
 
-def parse_profiles_list(raw_profiles_list, os_mode="win"):
-    """Parse list of raw profile dicts into KMK keymaps and 3x3 metadata."""
+def parse_profiles_list(raw_profiles_list, os_mode="mac"):
+    """
+    Parse list of raw profile dicts into KMK keymaps and 3x3 metadata.
+    Builds both Mac (Layers 0..4) and Windows (Layers 5..9) keymaps for every profile!
+    """
     if not raw_profiles_list or not isinstance(raw_profiles_list, list):
-        return list(DEFAULT_3X3_PROFILES)
+        raw_profiles_list = DEFAULT_3X3_PROFILES
 
     parsed_profiles = []
     default_colors = ["#FF3366", "#00E676", "#9D4EDD", "#FF9E00", "#00B4D8"]
@@ -796,25 +793,50 @@ def parse_profiles_list(raw_profiles_list, os_mode="win"):
         color = p_data.get("color", default_colors[p_idx % len(default_colors)])
         encoder_label = p_data.get("encoder_label", "System Volume")[:16]
 
-        raw_encoder = p_data.get("encoder", ["VOLD", "VOLU", "MUTE"])
-        while len(raw_encoder) < 3:
-            raw_encoder.append("NO")
-        encoder_keys = (
-            parse_key(translate_key_str(raw_encoder[0], os_mode), os_mode),
-            parse_key(translate_key_str(raw_encoder[1], os_mode), os_mode),
-            parse_key(translate_key_str(raw_encoder[2], os_mode), os_mode),
+        # 1. Keymap Resolution: Explicit Mac & Win maps with fallback translation
+        if "keymap_mac" in p_data and isinstance(p_data["keymap_mac"], list):
+            raw_km_mac = list(p_data["keymap_mac"])
+        elif "keymap" in p_data and str(p_data.get("os_mode", os_mode)).lower() == "win":
+            raw_km_mac = [translate_key_str(k, "mac") for k in p_data.get("keymap", [])]
+        else:
+            raw_km_mac = list(p_data.get("keymap", []))
+
+        if "keymap_win" in p_data and isinstance(p_data["keymap_win"], list):
+            raw_km_win = list(p_data["keymap_win"])
+        else:
+            raw_km_win = [translate_key_str(k, "win") for k in raw_km_mac]
+
+        while len(raw_km_mac) < 9: raw_km_mac.append("NO")
+        while len(raw_km_win) < 9: raw_km_win.append("NO")
+
+        parsed_km_mac = [parse_key(raw_km_mac[i], "mac") for i in range(9)]
+        parsed_km_win = [parse_key(raw_km_win[i], "win") for i in range(9)]
+
+        # 2. Rotary Encoder Resolution: [ccw, cw, click]
+        if "encoder_mac" in p_data and isinstance(p_data["encoder_mac"], list):
+            raw_enc_mac = list(p_data["encoder_mac"])
+        else:
+            raw_enc_mac = list(p_data.get("encoder", ["VOLD", "VOLU", "MUTE"]))
+        while len(raw_enc_mac) < 3: raw_enc_mac.append("NO")
+
+        if "encoder_win" in p_data and isinstance(p_data["encoder_win"], list):
+            raw_enc_win = list(p_data["encoder_win"])
+        else:
+            raw_enc_win = [translate_key_str(k, "win") for k in raw_enc_mac]
+        while len(raw_enc_win) < 3: raw_enc_win.append("NO")
+
+        parsed_enc_mac = (
+            parse_key(raw_enc_mac[0], "mac"),
+            parse_key(raw_enc_mac[1], "mac"),
+            parse_key(raw_enc_mac[2], "mac"),
+        )
+        parsed_enc_win = (
+            parse_key(raw_enc_win[0], "win"),
+            parse_key(raw_enc_win[1], "win"),
+            parse_key(raw_enc_win[2], "win"),
         )
 
-        # 3x3 Switch Matrix: 9 keys
-        raw_keymap = p_data.get("keymap", [])
-        parsed_keymap = []
-        for i in range(9):
-            if i < len(raw_keymap):
-                key_token = translate_key_str(raw_keymap[i], os_mode)
-                parsed_keymap.append(parse_key(key_token, os_mode))
-            else:
-                parsed_keymap.append(KC.NO)
-
+        # 3. Key Labels
         raw_labels = p_data.get("key_labels", [])
         parsed_labels = []
         for i in range(9):
@@ -823,19 +845,35 @@ def parse_profiles_list(raw_profiles_list, os_mode="win"):
             else:
                 parsed_labels.append(f"Key {i + 1}")
 
+        active_is_win = str(os_mode).lower().startswith("w")
         parsed_profiles.append({
             "name": name,
             "color": color,
             "encoder_label": encoder_label,
-            "raw_encoder": raw_encoder,
-            "encoder": encoder_keys,
-            "raw_keymap": raw_keymap,
-            "keymap": parsed_keymap,
+            "raw_keymap_mac": raw_km_mac,
+            "keymap_mac": parsed_km_mac,
+            "raw_encoder_mac": raw_enc_mac,
+            "encoder_mac": parsed_enc_mac,
+            "raw_keymap_win": raw_km_win,
+            "keymap_win": parsed_km_win,
+            "raw_encoder_win": raw_enc_win,
+            "encoder_win": parsed_enc_win,
+            # Active OS aliases for backward compatibility
+            "raw_keymap": raw_km_win if active_is_win else raw_km_mac,
+            "keymap": parsed_km_win if active_is_win else parsed_km_mac,
+            "raw_encoder": raw_enc_win if active_is_win else raw_enc_mac,
+            "encoder": parsed_enc_win if active_is_win else parsed_enc_mac,
             "key_labels": parsed_labels,
         })
 
     if not parsed_profiles:
-        return list(DEFAULT_3X3_PROFILES)
+        return parse_profiles_list(DEFAULT_3X3_PROFILES, os_mode)
+
+    try:
+        import gc
+        gc.collect()
+    except Exception:
+        pass
 
     return parsed_profiles
 

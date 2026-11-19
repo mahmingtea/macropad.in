@@ -42,7 +42,19 @@ export const STARTER_PRESETS = [
     color: '#FF0000',
     icon: 'work',
     encoder_label: 'System Volume',
-    encoder: ['VOLD', 'VOLU', 'MUTE'],
+    encoder_mac: ['VOL-', 'VOL+', 'MUTE'],
+    encoder_win: ['VOL-', 'VOL+', 'MUTE'],
+    encoder: ['VOL-', 'VOL+', 'MUTE'],
+    keymap_mac: [
+      'CMD+C', 'CMD+V', 'CMD+A',
+      'CMD+Z', 'CMD+SHIFT+Z', 'CMD+TAB',
+      'CMD+SHIFT+4', 'CMD+SPACE', 'CTRL+CMD+Q'
+    ],
+    keymap_win: [
+      'CTRL+C', 'CTRL+V', 'CTRL+A',
+      'CTRL+Z', 'CTRL+Y', 'ALT+TAB',
+      'WIN+SHIFT+S', 'CTRL+SPACE', 'WIN+L'
+    ],
     keymap: [
       'CMD+C', 'CMD+V', 'CMD+A',
       'CMD+Z', 'CMD+SHIFT+Z', 'CMD+TAB',
@@ -63,7 +75,19 @@ export const STARTER_PRESETS = [
     color: '#00FF00',
     icon: 'numpad',
     encoder_label: 'Back / Enter',
+    encoder_mac: ['BACKSPACE', 'ENTER', '0'],
+    encoder_win: ['BACKSPACE', 'ENTER', '0'],
     encoder: ['BACKSPACE', 'ENTER', '0'],
+    keymap_mac: [
+      '7', '8', '9',
+      '4', '5', '6',
+      '1', '2', '3'
+    ],
+    keymap_win: [
+      '7', '8', '9',
+      '4', '5', '6',
+      '1', '2', '3'
+    ],
     keymap: [
       '7', '8', '9',
       '4', '5', '6',
@@ -84,7 +108,19 @@ export const STARTER_PRESETS = [
     color: '#9D4EDD',
     icon: 'work',
     encoder_label: 'Master Volume',
+    encoder_mac: ['VOL-', 'VOL+', 'MUTE'],
+    encoder_win: ['VOL-', 'VOL+', 'MUTE'],
     encoder: ['VOL-', 'VOL+', 'MUTE'],
+    keymap_mac: [
+      'MPRV', 'MPLY', 'MNXT',
+      'VOLD', 'MUTE', 'VOLU',
+      'CMD+SHIFT+A', 'CMD+SHIFT+V', 'SPACE'
+    ],
+    keymap_win: [
+      'MPRV', 'MPLY', 'MNXT',
+      'VOLD', 'MUTE', 'VOLU',
+      'CTRL+SHIFT+A', 'CTRL+SHIFT+V', 'SPACE'
+    ],
     keymap: [
       'MPRV', 'MPLY', 'MNXT',
       'VOLD', 'MUTE', 'VOLU',
@@ -105,7 +141,19 @@ export const STARTER_PRESETS = [
     color: '#FF9E00',
     icon: 'editing',
     encoder_label: 'Jog / Scrub',
+    encoder_mac: ['LEFT', 'RIGHT', 'SPACE'],
+    encoder_win: ['LEFT', 'RIGHT', 'SPACE'],
     encoder: ['LEFT', 'RIGHT', 'SPACE'],
+    keymap_mac: [
+      'I', 'O', 'CMD+K',
+      'V', 'B', 'CMD+Z',
+      'J', 'K', 'L'
+    ],
+    keymap_win: [
+      'I', 'O', 'CTRL+K',
+      'V', 'B', 'CTRL+Z',
+      'J', 'K', 'L'
+    ],
     keymap: [
       'I', 'O', 'CMD+K',
       'V', 'B', 'CMD+Z',
@@ -126,7 +174,19 @@ export const STARTER_PRESETS = [
     color: '#14B8A6',
     icon: 'editing',
     encoder_label: 'Master Vol',
+    encoder_mac: ['VOL-', 'VOL+', 'SPACE'],
+    encoder_win: ['VOL-', 'VOL+', 'SPACE'],
     encoder: ['VOL-', 'VOL+', 'SPACE'],
+    keymap_mac: [
+      'R', 'SPACE', 'CMD+T',
+      'M', 'S', 'CMD+D',
+      'CMD+[', 'CMD+]', 'CMD+S'
+    ],
+    keymap_win: [
+      'R', 'SPACE', 'CTRL+T',
+      'M', 'S', 'CTRL+D',
+      'CTRL+[', 'CTRL+]', 'CTRL+S'
+    ],
     keymap: [
       'R', 'SPACE', 'CMD+T',
       'M', 'S', 'CMD+D',
@@ -147,7 +207,19 @@ export const STARTER_PRESETS = [
     color: '#EC4899',
     icon: 'streaming',
     encoder_label: 'Broadcast Vol',
+    encoder_mac: ['VOL-', 'VOL+', 'F13'],
+    encoder_win: ['VOL-', 'VOL+', 'F13'],
     encoder: ['VOL-', 'VOL+', 'F13'],
+    keymap_mac: [
+      'F13', 'F14', 'F15',
+      'CMD+SHIFT+M', 'CMD+SHIFT+D', 'F16',
+      'CMD+F9', 'CMD+F10', 'F17'
+    ],
+    keymap_win: [
+      'F13', 'F14', 'F15',
+      'CTRL+SHIFT+M', 'CTRL+SHIFT+D', 'F16',
+      'CTRL+F9', 'CTRL+F10', 'F17'
+    ],
     keymap: [
       'F13', 'F14', 'F15',
       'CTRL+SHIFT+M', 'CTRL+SHIFT+D', 'F16',
@@ -168,7 +240,19 @@ export const STARTER_PRESETS = [
     color: '#0000FF',
     icon: 'gaming',
     encoder_label: 'Game Volume',
+    encoder_mac: ['VOL-', 'VOL+', 'MUTE'],
+    encoder_win: ['VOL-', 'VOL+', 'MUTE'],
     encoder: ['VOL-', 'VOL+', 'MUTE'],
+    keymap_mac: [
+      'CTRL+SHIFT+M', 'CTRL+SHIFT+D', 'ALT+Z',
+      'F1', 'F2', 'F3',
+      'WIN+G', 'WIN+D', 'ALT+TAB'
+    ],
+    keymap_win: [
+      'CTRL+SHIFT+M', 'CTRL+SHIFT+D', 'ALT+Z',
+      'F1', 'F2', 'F3',
+      'WIN+G', 'WIN+D', 'ALT+TAB'
+    ],
     keymap: [
       'CTRL+SHIFT+M', 'CTRL+SHIFT+D', 'ALT+Z',
       'F1', 'F2', 'F3',
@@ -467,6 +551,7 @@ const DEFAULT_SLOT_IDS = [
 ];
 
 export function createDefaultConfig(os = 'win') {
+  const isMac = os === 'mac';
   const defaultSlots = DEFAULT_SLOT_IDS
     .map((id) => STARTER_PRESETS.find((p) => p.id === id))
     .filter(Boolean);
@@ -478,14 +563,24 @@ export function createDefaultConfig(os = 'win') {
     os_mode: os,
     brightness: DEFAULT_BRIGHTNESS,
     os_colors: { ...DEFAULT_OS_COLORS },
-    profiles: defaultSlots.map((p) => ({
-      name: p.name.slice(0, 12),
-      color: p.color,
-      icon: p.icon,
-      encoder_label: p.encoder_label,
-      encoder: [...p.encoder],
-      keymap: [...p.keymap],
-      key_labels: [...p.key_labels],
-    })),
+    profiles: defaultSlots.map((p) => {
+      const keymapMac = p.keymap_mac ? [...p.keymap_mac] : [...p.keymap];
+      const keymapWin = p.keymap_win ? [...p.keymap_win] : [...p.keymap];
+      const encoderMac = p.encoder_mac ? [...p.encoder_mac] : [...p.encoder];
+      const encoderWin = p.encoder_win ? [...p.encoder_win] : [...p.encoder];
+      return {
+        name: p.name.slice(0, 12),
+        color: p.color,
+        icon: p.icon,
+        encoder_label: p.encoder_label,
+        keymap_mac: keymapMac,
+        keymap_win: keymapWin,
+        encoder_mac: encoderMac,
+        encoder_win: encoderWin,
+        encoder: isMac ? [...encoderMac] : [...encoderWin],
+        keymap: isMac ? [...keymapMac] : [...keymapWin],
+        key_labels: [...p.key_labels],
+      };
+    }),
   };
 }

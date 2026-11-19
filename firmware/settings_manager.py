@@ -64,6 +64,12 @@ class HeadlessSettingsManager(Extension):
 
         self.keyboard = None
 
+    def get_hardware_layer(self):
+        """Calculate KMK hardware layer (0..4 for Mac, 5..9 for Windows)."""
+        offset = 5 if self.os_mode == "win" else 0
+        safe_idx = max(0, min(self.active_profile_idx, len(self.profiles) - 1)) if self.profiles else 0
+        return safe_idx + offset
+
     def during_bootup(self, keyboard):
         self.keyboard = keyboard
 
@@ -83,14 +89,12 @@ class HeadlessSettingsManager(Extension):
         except Exception as e:
             print(f"[Settings] Error configuring knob button pin GP9: {e}")
 
-        # Restore active layer on KMK engine and synchronize keymaps with active OS mode
-        if self.keyboard and self.profiles:
+        # Activate initial KMK hardware layer (0..4 Mac, 5..9 Windows)
+        if self.keyboard:
             try:
-                new_keymaps = build_profile_keymaps(self.profiles, self.os_mode)
-                self.keyboard.keymap = new_keymaps
-                self.keyboard.active_layers = [self.active_profile_idx]
+                self.keyboard.active_layers = [self.get_hardware_layer()]
             except Exception as e:
-                print(f"[Settings] Boot keymap sync note: {e}")
+                print(f"[Settings] Boot active layer note: {e}")
 
         # Synchronize dual-RGB LEDs on boot
         if self.rgb:
@@ -283,7 +287,7 @@ class HeadlessSettingsManager(Extension):
 
         if self.keyboard:
             try:
-                self.keyboard.active_layers = [self.active_profile_idx]
+                self.keyboard.active_layers = [self.get_hardware_layer()]
             except Exception as e:
                 print(f"[Settings] Error setting active layer: {e}")
 
@@ -301,21 +305,19 @@ class HeadlessSettingsManager(Extension):
         )
 
     def set_os_mode(self, new_mode):
-        """Switch OS mode ('mac' or 'win') and rebuild keymaps."""
+        """Switch OS mode ('mac' or 'win') and activate corresponding hardware layer (0..4 Mac, 5..9 Win)."""
         self.os_mode = "mac" if str(new_mode).lower().startswith("m") else "win"
 
         # Update OS LED color
         if self.rgb:
             self.rgb.set_os_mode(self.os_mode)
 
-        # Rebuild keymaps with new OS shortcuts
-        if self.keyboard and self.profiles:
+        # Instantaneous hardware layer switch (zero recompile overhead)
+        if self.keyboard:
             try:
-                new_keymaps = build_profile_keymaps(self.profiles, self.os_mode)
-                self.keyboard.keymap = new_keymaps
-                self.keyboard.active_layers = [self.active_profile_idx]
+                self.keyboard.active_layers = [self.get_hardware_layer()]
             except Exception as e:
-                print(f"[Settings] Keymap rebuild note: {e}")
+                print(f"[Settings] Error updating OS layer: {e}")
 
         # Save to hardware NVRAM
         save_nvm_settings(
@@ -353,11 +355,12 @@ class HeadlessSettingsManager(Extension):
         print(f"[RGB] LED sleep mode set to: {mode} ({timeout_sec}s)")
 
     def trigger_knob_click(self):
-        """Execute active profile's encoder click action."""
+        """Execute active profile's encoder click action for current OS."""
         if not self.profiles:
             return
         cur_p = self.profiles[self.active_profile_idx]
-        encoder_keys = cur_p.get("encoder")
+        is_win = (self.os_mode == "win")
+        encoder_keys = cur_p.get("encoder_win" if is_win else "encoder_mac") or cur_p.get("encoder")
         if encoder_keys and len(encoder_keys) >= 3:
             click_key = encoder_keys[2]
             if click_key and click_key != KC.NO and self.keyboard:
@@ -371,7 +374,7 @@ class HeadlessSettingsManager(Extension):
             pass
 
     def on_encoder_turn(self, direction):
-        """Execute active profile's encoder turn action (direction: -1 CCW, 1 CW)."""
+        """Execute active profile's encoder turn action for current OS (direction: -1 CCW, 1 CW)."""
         # Wake LED on knob activity
         if self.rgb:
             self.rgb.wake()
@@ -395,7 +398,8 @@ class HeadlessSettingsManager(Extension):
         if not self.profiles:
             return
         cur_p = self.profiles[self.active_profile_idx]
-        encoder_keys = cur_p.get("encoder")
+        is_win = (self.os_mode == "win")
+        encoder_keys = cur_p.get("encoder_win" if is_win else "encoder_mac") or cur_p.get("encoder")
         if not encoder_keys or len(encoder_keys) < 2 or not self.keyboard:
             return
 

@@ -119,16 +119,34 @@ function translateKeyStrForUi(keyStr, targetOs = 'mac') {
   return s;
 }
 
-function sanitizeProfilesForDevice(rawProfiles) {
+function sanitizeProfilesForDevice(rawProfiles, activeOs = 'win') {
   return (rawProfiles || []).map((prof, pIdx) => {
+    const isMac = activeOs === 'mac';
+    const sanitizeList = (list) => {
+      const clean = (list || []).map((k) => {
+        if (!k || typeof k !== 'string' || !k.trim() || k.trim() === 'TEXT()' || k.trim() === 'MACRO()') {
+          return 'NO';
+        }
+        return k.trim();
+      });
+      while (clean.length < TOTAL_KEYS) clean.push('NO');
+      return clean.slice(0, TOTAL_KEYS);
+    };
+
     const rawKeymap = prof.keymap || [];
-    const keymap = rawKeymap.map((k) => {
-      if (!k || typeof k !== 'string' || !k.trim() || k.trim() === 'TEXT()' || k.trim() === 'MACRO()') {
-        return 'NO';
-      }
-      return k.trim();
-    });
-    while (keymap.length < TOTAL_KEYS) keymap.push('NO');
+    const keymapMac = sanitizeList(prof.keymap_mac || (isMac ? rawKeymap : rawKeymap.map(k => translateKeyStrForUi(k, 'mac'))));
+    const keymapWin = sanitizeList(prof.keymap_win || (!isMac ? rawKeymap : rawKeymap.map(k => translateKeyStrForUi(k, 'win'))));
+    const activeKeymap = isMac ? keymapMac : keymapWin;
+
+    const rawEncoder = prof.encoder || ['VOL-', 'VOL+', 'MUTE'];
+    const sanitizeEncoder = (encList) => {
+      const clean = (encList || []).map((k) => (k && typeof k === 'string' && k.trim()) ? k.trim() : 'NO');
+      while (clean.length < 3) clean.push('NO');
+      return clean.slice(0, 3);
+    };
+    const encMac = sanitizeEncoder(prof.encoder_mac || (isMac ? rawEncoder : rawEncoder.map(k => translateKeyStrForUi(k, 'mac'))));
+    const encWin = sanitizeEncoder(prof.encoder_win || (!isMac ? rawEncoder : rawEncoder.map(k => translateKeyStrForUi(k, 'win'))));
+    const activeEncoder = isMac ? encMac : encWin;
 
     const rawLabels = prof.key_labels || [];
     const labels = rawLabels.map((l, i) => {
@@ -142,7 +160,12 @@ function sanitizeProfilesForDevice(rawProfiles) {
     return {
       ...prof,
       color: prof.color || DEFAULT_PROFILE_COLORS[pIdx % DEFAULT_PROFILE_COLORS.length],
-      keymap: keymap.slice(0, TOTAL_KEYS),
+      keymap: activeKeymap,
+      keymap_mac: keymapMac,
+      keymap_win: keymapWin,
+      encoder: activeEncoder,
+      encoder_mac: encMac,
+      encoder_win: encWin,
       key_labels: labels.slice(0, TOTAL_KEYS),
     };
   });
@@ -257,6 +280,33 @@ export default function App() {
     document.title = PRODUCT_CONFIG.pageTitle;
   }, []);
 
+  const switchProfilesOs = useCallback((profiles, targetMode) => {
+    const isMac = targetMode === 'mac';
+    return (profiles || []).map(p => {
+      const curKm = p.keymap || [];
+      const kmMac = (p.keymap_mac || (isMac ? curKm : curKm.map(k => translateKeyStrForUi(k, 'mac')))).slice(0, TOTAL_KEYS);
+      while (kmMac.length < TOTAL_KEYS) kmMac.push('NO');
+      const kmWin = (p.keymap_win || (!isMac ? curKm : curKm.map(k => translateKeyStrForUi(k, 'win')))).slice(0, TOTAL_KEYS);
+      while (kmWin.length < TOTAL_KEYS) kmWin.push('NO');
+
+      const curEnc = p.encoder || ['VOL-', 'VOL+', 'MUTE'];
+      const encMac = (p.encoder_mac || (isMac ? curEnc : curEnc.map(k => translateKeyStrForUi(k, 'mac')))).slice(0, 3);
+      while (encMac.length < 3) encMac.push('NO');
+      const encWin = (p.encoder_win || (!isMac ? curEnc : curEnc.map(k => translateKeyStrForUi(k, 'win')))).slice(0, 3);
+      while (encWin.length < 3) encWin.push('NO');
+
+      return {
+        ...p,
+        keymap_mac: kmMac,
+        keymap_win: kmWin,
+        encoder_mac: encMac,
+        encoder_win: encWin,
+        keymap: isMac ? kmMac : kmWin,
+        encoder: isMac ? encMac : encWin,
+      };
+    });
+  }, []);
+
   const handleProfilesFromDevice = useCallback((receivedConfig) => {
     const devOsMode = (receivedConfig.os_mode === 'mac' || receivedConfig.os_mode === 'win')
       ? receivedConfig.os_mode
@@ -266,12 +316,33 @@ export default function App() {
     localStorage.setItem(STORAGE_KEYS.OS_MODE, devOsMode);
 
     if (receivedConfig.profiles && Array.isArray(receivedConfig.profiles)) {
-      receivedConfig.profiles = receivedConfig.profiles.map((p, idx) => ({
-        ...p,
-        color: p.color || DEFAULT_PROFILE_COLORS[idx % DEFAULT_PROFILE_COLORS.length],
-        keymap: (p.keymap || []).slice(0, TOTAL_KEYS).map(k => translateKeyStrForUi(k, devOsMode)),
-        encoder: (p.encoder || ['VOL-', 'VOL+', 'MUTE']).map(k => translateKeyStrForUi(k, devOsMode)),
-      }));
+      const isMac = devOsMode === 'mac';
+      receivedConfig.profiles = receivedConfig.profiles.map((p, idx) => {
+        const curKm = p.keymap || [];
+        const kmMac = (p.keymap_mac || (isMac ? curKm : curKm.map(k => translateKeyStrForUi(k, 'mac')))).slice(0, TOTAL_KEYS);
+        while (kmMac.length < TOTAL_KEYS) kmMac.push('NO');
+
+        const kmWin = (p.keymap_win || (!isMac ? curKm : curKm.map(k => translateKeyStrForUi(k, 'win')))).slice(0, TOTAL_KEYS);
+        while (kmWin.length < TOTAL_KEYS) kmWin.push('NO');
+
+        const curEnc = p.encoder || ['VOL-', 'VOL+', 'MUTE'];
+        const encMac = (p.encoder_mac || (isMac ? curEnc : curEnc.map(k => translateKeyStrForUi(k, 'mac')))).slice(0, 3);
+        while (encMac.length < 3) encMac.push('NO');
+
+        const encWin = (p.encoder_win || (!isMac ? curEnc : curEnc.map(k => translateKeyStrForUi(k, 'win')))).slice(0, 3);
+        while (encWin.length < 3) encWin.push('NO');
+
+        return {
+          ...p,
+          color: p.color || DEFAULT_PROFILE_COLORS[idx % DEFAULT_PROFILE_COLORS.length],
+          keymap_mac: kmMac,
+          keymap_win: kmWin,
+          encoder_mac: encMac,
+          encoder_win: encWin,
+          keymap: isMac ? kmMac : kmWin,
+          encoder: isMac ? encMac : encWin,
+        };
+      });
     }
 
     if (typeof receivedConfig.brightness === 'number') {
@@ -301,17 +372,14 @@ export default function App() {
     if (mode === 'mac' || mode === 'win') {
       setOsMode(mode);
       localStorage.setItem(STORAGE_KEYS.OS_MODE, mode);
-      setConfig(prev => {
-        const nextProfiles = prev.profiles.map(p => ({
-          ...p,
-          keymap: (p.keymap || []).map(k => translateKeyStrForUi(k, mode)),
-          encoder: (p.encoder || ['VOL-', 'VOL+', 'MUTE']).map(k => translateKeyStrForUi(k, mode)),
-        }));
-        return { ...prev, os_mode: mode, profiles: nextProfiles };
-      });
+      setConfig(prev => ({
+        ...prev,
+        os_mode: mode,
+        profiles: switchProfilesOs(prev.profiles, mode),
+      }));
       showToast(`Device OS set to ${mode === 'mac' ? 'macOS ' : 'Windows ⊞'}`);
     }
-  }, []);
+  }, [switchProfilesOs]);
 
   // Live Physical Hardware Telemetry State
   const [pressedKeys, setPressedKeys] = useState(new Set());
@@ -428,14 +496,11 @@ export default function App() {
     if (isConnected) {
       setOsModeOnDevice(mode);
     }
-    setConfig(prev => {
-      const nextProfiles = prev.profiles.map(p => ({
-        ...p,
-        keymap: (p.keymap || []).map(k => translateKeyStrForUi(k, mode)),
-        encoder: (p.encoder || ['VOL-', 'VOL+', 'MUTE']).map(k => translateKeyStrForUi(k, mode)),
-      }));
-      return { ...prev, os_mode: mode, profiles: nextProfiles };
-    });
+    setConfig(prev => ({
+      ...prev,
+      os_mode: mode,
+      profiles: switchProfilesOs(prev.profiles, mode),
+    }));
     showToast(`OS Mode set to ${mode === 'mac' ? 'macOS  (CMD shortcuts)' : 'Windows ⊞ (CTRL shortcuts)'}`);
   };
 
@@ -498,13 +563,19 @@ export default function App() {
     }
     const newIdx = config.profiles.length + 1;
     const newColor = DEFAULT_PROFILE_COLORS[(newIdx - 1) % DEFAULT_PROFILE_COLORS.length];
+    const emptyKm = new Array(TOTAL_KEYS).fill('NO');
+    const emptyEnc = ['VOL-', 'VOL+', 'MUTE'];
     const newProfile = {
       name: `Profile ${newIdx}`,
       color: newColor,
       icon: 'custom',
       encoder_label: 'System Volume',
-      encoder: ['VOL-', 'VOL+', 'MUTE'],
-      keymap: new Array(TOTAL_KEYS).fill('NO'),
+      encoder: [...emptyEnc],
+      encoder_mac: [...emptyEnc],
+      encoder_win: [...emptyEnc],
+      keymap: [...emptyKm],
+      keymap_mac: [...emptyKm],
+      keymap_win: [...emptyKm],
       key_labels: Array.from({ length: TOTAL_KEYS }, (_, i) => `Key ${i + 1}`)
     };
 
@@ -583,10 +654,33 @@ export default function App() {
   const handleUpdateEncoder = (newEncoder) => {
     setConfig(prev => {
       const nextProfiles = [...prev.profiles];
-      nextProfiles[activeProfileIdx] = {
-        ...nextProfiles[activeProfileIdx],
-        encoder: newEncoder
-      };
+      const cur = { ...nextProfiles[activeProfileIdx] };
+      const isMac = osMode === 'mac';
+
+      const encMac = [...(cur.encoder_mac || cur.encoder || ['VOL-', 'VOL+', 'MUTE'])];
+      const encWin = [...(cur.encoder_win || cur.encoder || ['VOL-', 'VOL+', 'MUTE'])];
+
+      if (isMac) {
+        encMac[0] = newEncoder[0];
+        encMac[1] = newEncoder[1];
+        encMac[2] = newEncoder[2];
+        encWin[0] = translateKeyStrForUi(newEncoder[0], 'win');
+        encWin[1] = translateKeyStrForUi(newEncoder[1], 'win');
+        encWin[2] = translateKeyStrForUi(newEncoder[2], 'win');
+      } else {
+        encWin[0] = newEncoder[0];
+        encWin[1] = newEncoder[1];
+        encWin[2] = newEncoder[2];
+        encMac[0] = translateKeyStrForUi(newEncoder[0], 'mac');
+        encMac[1] = translateKeyStrForUi(newEncoder[1], 'mac');
+        encMac[2] = translateKeyStrForUi(newEncoder[2], 'mac');
+      }
+
+      cur.encoder = newEncoder;
+      cur.encoder_mac = encMac;
+      cur.encoder_win = encWin;
+      nextProfiles[activeProfileIdx] = cur;
+
       return { ...prev, profiles: nextProfiles };
     });
   };
@@ -595,14 +689,31 @@ export default function App() {
     setConfig(prev => {
       const nextProfiles = [...prev.profiles];
       const cur = { ...nextProfiles[activeProfileIdx] };
-      const nextKeymap = [...(cur.keymap || new Array(TOTAL_KEYS).fill(''))];
-      const nextLabels = [...(cur.key_labels || new Array(TOTAL_KEYS).fill(''))];
+      const isMac = osMode === 'mac';
 
-      nextKeymap[selectedKeyIdx] = newCode !== undefined ? newCode : '';
-      nextLabels[selectedKeyIdx] = newLabel !== undefined ? newLabel : '';
+      const nextKeymap = [...(cur.keymap || new Array(TOTAL_KEYS).fill('NO'))];
+      const nextLabels = [...(cur.key_labels || new Array(TOTAL_KEYS).fill(''))];
+      const nextKeymapMac = [...(cur.keymap_mac || nextKeymap)];
+      const nextKeymapWin = [...(cur.keymap_win || nextKeymap)];
+
+      const codeVal = newCode !== undefined ? newCode : 'NO';
+      const labelVal = newLabel !== undefined ? newLabel : '';
+
+      nextKeymap[selectedKeyIdx] = codeVal;
+      nextLabels[selectedKeyIdx] = labelVal;
+
+      if (isMac) {
+        nextKeymapMac[selectedKeyIdx] = codeVal;
+        nextKeymapWin[selectedKeyIdx] = translateKeyStrForUi(codeVal, 'win');
+      } else {
+        nextKeymapWin[selectedKeyIdx] = codeVal;
+        nextKeymapMac[selectedKeyIdx] = translateKeyStrForUi(codeVal, 'mac');
+      }
 
       cur.keymap = nextKeymap;
       cur.key_labels = nextLabels;
+      cur.keymap_mac = nextKeymapMac;
+      cur.keymap_win = nextKeymapWin;
       nextProfiles[activeProfileIdx] = cur;
 
       return { ...prev, profiles: nextProfiles };
@@ -614,7 +725,7 @@ export default function App() {
       showToast('Connect Device first to sync.', true);
       return;
     }
-    const sanitizedProfiles = sanitizeProfilesForDevice(config.profiles);
+    const sanitizedProfiles = sanitizeProfilesForDevice(config.profiles, osMode);
     const payload = {
       ...config,
       model: '3x3_mini',
@@ -638,7 +749,7 @@ export default function App() {
     const exportData = {
       ...config,
       model: '3x3_mini',
-      profiles: sanitizeProfilesForDevice(config.profiles),
+      profiles: sanitizeProfilesForDevice(config.profiles, osMode),
       os_mode: osMode,
       os_colors: config.os_colors || DEFAULT_OS_COLORS,
       active_profile: activeProfileIdx,
@@ -693,35 +804,54 @@ export default function App() {
 
     setConfig((prev) => {
       const next = [...prev.profiles];
+      const emptyKm = new Array(TOTAL_KEYS).fill('NO');
+      const emptyEnc = ['VOL-', 'VOL+', 'MUTE'];
       while (next.length <= safeSlot) {
         next.push({
           name: `Profile ${next.length + 1}`,
           color: DEFAULT_PROFILE_COLORS[next.length % DEFAULT_PROFILE_COLORS.length],
           icon: 'work',
           encoder_label: 'System Volume',
-          encoder: ['VOL-', 'VOL+', 'MUTE'],
-          keymap: new Array(TOTAL_KEYS).fill('NO'),
+          encoder: [...emptyEnc],
+          encoder_mac: [...emptyEnc],
+          encoder_win: [...emptyEnc],
+          keymap: [...emptyKm],
+          keymap_mac: [...emptyKm],
+          keymap_win: [...emptyKm],
           key_labels: Array.from({ length: TOTAL_KEYS }, (_, i) => `Key ${i + 1}`),
         });
       }
 
+      const isMac = osMode === 'mac';
       const rawKeymap = pcProfile.keymap || [];
-      const translatedKeymap = rawKeymap.map((k) => translateKeyStrForUi(k, osMode));
-      while (translatedKeymap.length < TOTAL_KEYS) translatedKeymap.push('NO');
+      const keymapMac = (pcProfile.keymap_mac || rawKeymap.map(k => translateKeyStrForUi(k, 'mac'))).slice(0, TOTAL_KEYS);
+      while (keymapMac.length < TOTAL_KEYS) keymapMac.push('NO');
+
+      const keymapWin = (pcProfile.keymap_win || rawKeymap.map(k => translateKeyStrForUi(k, 'win'))).slice(0, TOTAL_KEYS);
+      while (keymapWin.length < TOTAL_KEYS) keymapWin.push('NO');
 
       const rawLabels = pcProfile.key_labels || [];
       const cleanLabels = [...rawLabels];
       while (cleanLabels.length < TOTAL_KEYS) cleanLabels.push(`Key ${cleanLabels.length + 1}`);
 
-      const translatedEncoder = (pcProfile.encoder || ['VOL-', 'VOL+', 'MUTE']).map((k) => translateKeyStrForUi(k, osMode));
+      const curEnc = pcProfile.encoder || ['VOL-', 'VOL+', 'MUTE'];
+      const encoderMac = (pcProfile.encoder_mac || curEnc.map(k => translateKeyStrForUi(k, 'mac'))).slice(0, 3);
+      while (encoderMac.length < 3) encoderMac.push('NO');
+
+      const encoderWin = (pcProfile.encoder_win || curEnc.map(k => translateKeyStrForUi(k, 'win'))).slice(0, 3);
+      while (encoderWin.length < 3) encoderWin.push('NO');
 
       next[safeSlot] = {
         name: (pcProfile.name || `Profile ${safeSlot + 1}`).slice(0, 12),
         color: pcProfile.color || DEFAULT_PROFILE_COLORS[safeSlot % DEFAULT_PROFILE_COLORS.length],
         icon: pcProfile.icon || 'custom',
         encoder_label: pcProfile.encoder_label || 'System Volume',
-        encoder: translatedEncoder,
-        keymap: translatedKeymap.slice(0, TOTAL_KEYS),
+        encoder_mac: encoderMac,
+        encoder_win: encoderWin,
+        keymap_mac: keymapMac,
+        keymap_win: keymapWin,
+        encoder: isMac ? encoderMac : encoderWin,
+        keymap: isMac ? keymapMac : keymapWin,
         key_labels: cleanLabels.slice(0, TOTAL_KEYS),
       };
 

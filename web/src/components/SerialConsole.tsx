@@ -1,21 +1,32 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Terminal, ChevronUp, ChevronDown, Trash2, Send } from 'lucide-react';
 
+export interface SerialConsoleProps {
+  logs: Array<{ direction: string; text: string; time: string }>;
+  onClear: () => void;
+  onSendCommand: (cmd: string) => void;
+  isConnected: boolean;
+}
+
 export function SerialConsole({
   logs,
   onClear,
   onSendCommand,
   isConnected,
-}) {
+}: SerialConsoleProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [inputCmd, setInputCmd] = useState('');
-  const logEndRef = useRef(null);
+  const logEndRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (isOpen && logEndRef.current) {
       logEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
   }, [logs, isOpen]);
+
+  if (!isConnected) {
+    return null;
+  }
 
   const handleSubmit = (e) => {
     e.preventDefault();

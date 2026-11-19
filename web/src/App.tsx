@@ -1634,12 +1634,14 @@ export default function App() {
           </>
         )}
 
-        <SerialConsole
-          logs={logs}
-          onClear={clearLogs}
-          onSendCommand={send}
-          isConnected={isConnected}
-        />
+        {isConnected && (
+          <SerialConsole
+            logs={logs}
+            onClear={clearLogs}
+            onSendCommand={send}
+            isConnected={isConnected}
+          />
+        )}
       </main>
 
       <RgbSettingsModal

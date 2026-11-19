@@ -38,7 +38,14 @@ keyboard.extensions.append(media_keys)
 # -----------------------------------------------------------------------------
 # 3. Load Saved State & Profiles
 # -----------------------------------------------------------------------------
-from profiles import PROFILES, macros, get_saved_os_mode, get_saved_active_profile, get_saved_led_sleep
+from profiles import (
+    PROFILES,
+    macros,
+    get_saved_os_mode,
+    get_saved_active_profile,
+    get_saved_led_sleep,
+    build_profile_keymaps,
+)
 saved_os_mode = get_saved_os_mode()
 saved_active_profile = get_saved_active_profile()
 saved_led_sleep = get_saved_led_sleep()
@@ -110,9 +117,9 @@ def on_encoder_move(kb, encoder_id, state):
 encoder_handler.on_move_do = on_encoder_move
 
 # -----------------------------------------------------------------------------
-# 9. Keymaps from Profiles (Each profile becomes a KMK layer)
+# 9. Keymaps from Profiles (Synchronized with saved OS mode)
 # -----------------------------------------------------------------------------
-keyboard.keymap = [profile["keymap"] for profile in PROFILES]
+keyboard.keymap = build_profile_keymaps(PROFILES, saved_os_mode)
 
 # -----------------------------------------------------------------------------
 # 10. Start KMK Engine

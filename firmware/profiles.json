@@ -2,7 +2,7 @@
   "model": "3x3_mini",
   "version": 1,
   "max_profiles": 5,
-  "os_mode": "win",
+  "os_mode": "mac",
   "brightness": 10,
   "led_sleep": {
     "mode": "timeout",

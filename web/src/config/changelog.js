@@ -4,9 +4,29 @@
 
 export const FIRMWARE_CHANGELOG = [
   {
-    version: '0.0.3',
+    version: '0.0.4',
     date: 'Latest Release',
     isLatest: true,
+    title: 'Bidirectional OS Translation & Boot Keymap Sync',
+    changes: [
+      {
+        type: 'fix',
+        category: 'macOS',
+        title: 'Spotlight & Mac Hotkey Preservation',
+        description: 'Fixed CMD+SPACE (Spotlight / Search) registering as CTRL+SPACE after fresh installs or OS switching. Added bidirectional mapping for CMD+K, CMD+B, CMD+D, CMD+R, CMD+N, CMD+T, and multi-key combinations.',
+      },
+      {
+        type: 'fix',
+        category: 'Engine',
+        title: 'Bootup Keymap OS Synchronization',
+        description: 'Fixed bootup engine keymap initialization to directly synchronize with the persisted NVRAM OS mode instead of defaulting to Windows keymaps on power cycle.',
+      },
+    ],
+  },
+  {
+    version: '0.0.3',
+    date: 'Prior Release',
+    isLatest: false,
     title: 'LED Sleep Modes & Hardware Combos',
     changes: [
       {

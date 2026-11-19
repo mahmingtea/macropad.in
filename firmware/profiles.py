@@ -418,6 +418,15 @@ MAC_HOTKEYS_MAP = {
     "CTRL+P": "CMD+P",
     "CTRL+W": "CMD+W",
     "CTRL+/": "CMD+/",
+    "CTRL+B": "CMD+B",
+    "CTRL+K": "CMD+K",
+    "CTRL+D": "CMD+D",
+    "CTRL+R": "CMD+R",
+    "CTRL+N": "CMD+N",
+    "CTRL+T": "CMD+T",
+    "CTRL+SPACE": "CMD+SPACE",
+    "CTRL+SHIFT+A": "CMD+SHIFT+A",
+    "CTRL+SHIFT+V": "CMD+SHIFT+V",
     "ALT+TAB": "CMD+TAB",
     "WIN+D": "F11",
     "WIN+SHIFT+S": "CMD+SHIFT+4",
@@ -445,6 +454,15 @@ WIN_HOTKEYS_MAP = {
     "CMD+P": "CTRL+P",
     "CMD+W": "CTRL+W",
     "CMD+/": "CTRL+/",
+    "CMD+B": "CTRL+B",
+    "CMD+K": "CTRL+K",
+    "CMD+D": "CTRL+D",
+    "CMD+R": "CTRL+R",
+    "CMD+N": "CTRL+N",
+    "CMD+T": "CTRL+T",
+    "CMD+SPACE": "CTRL+SPACE",
+    "CMD+SHIFT+A": "CTRL+SHIFT+A",
+    "CMD+SHIFT+V": "CTRL+SHIFT+V",
     "CMD+TAB": "ALT+TAB",
     "CMD+SHIFT+4": "WIN+SHIFT+S",
     "WIN+SHIFT+S": "WIN+SHIFT+S",
@@ -761,7 +779,7 @@ def load_profiles_json(filepath="/profiles.json", os_mode=None):
         return list(DEFAULT_3X3_PROFILES)
 
     if os_mode is None:
-        os_mode = raw_data.get("os_mode", "win").lower()
+        os_mode = get_saved_os_mode(filepath)
 
     return parse_profiles_list(raw_data.get("profiles", []), os_mode)
 

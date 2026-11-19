@@ -83,12 +83,14 @@ class HeadlessSettingsManager(Extension):
         except Exception as e:
             print(f"[Settings] Error configuring knob button pin GP9: {e}")
 
-        # Restore active layer on KMK engine
-        if self.keyboard and self.active_profile_idx > 0:
+        # Restore active layer on KMK engine and synchronize keymaps with active OS mode
+        if self.keyboard and self.profiles:
             try:
+                new_keymaps = build_profile_keymaps(self.profiles, self.os_mode)
+                self.keyboard.keymap = new_keymaps
                 self.keyboard.active_layers = [self.active_profile_idx]
             except Exception as e:
-                print(f"[Settings] Boot active layer note: {e}")
+                print(f"[Settings] Boot keymap sync note: {e}")
 
         # Synchronize dual-RGB LEDs on boot
         if self.rgb:

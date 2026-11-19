@@ -282,8 +282,9 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                   if (onDeviceEvent) onDeviceEvent({ type: 'os_mode', mode });
                   continue;
                 }
-                if (trimmed.startsWith('EV:PROFILE:')) {
-                  const pIdx = parseInt(trimmed.slice(11), 10);
+                if (trimmed.startsWith('ACTIVE:') || trimmed.startsWith('EV:PROFILE:')) {
+                  const prefixLen = trimmed.startsWith('ACTIVE:') ? 7 : 11;
+                  const pIdx = parseInt(trimmed.slice(prefixLen), 10);
                   if (!isNaN(pIdx) && onDeviceEvent) {
                     onDeviceEvent({ type: 'profile_switch', profileIdx: pIdx });
                   }
@@ -409,6 +410,7 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
           writeSerialCommand('GET_PROFILES', false).catch((e) => {
             console.warn('Auto GET_PROFILES failed:', e);
           });
+          writeSerialCommand('GET_ACTIVE', true).catch(() => {});
         }
       }, 400);
 
@@ -589,6 +591,7 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
 
   const ping = useCallback(() => send('PING'), [send]);
   const setActiveProfileOnDevice = useCallback((index) => send(`SET_ACTIVE ${index}`), [send]);
+  const requestActiveProfile = useCallback(() => send('GET_ACTIVE'), [send]);
   const setOsModeOnDevice = useCallback((mode) => send(`SET_OS ${mode}`), [send]);
   const requestOsMode = useCallback(() => send('GET_OS'), [send]);
   const setBrightnessOnDevice = useCallback((pct) => send(`SET_BRIGHTNESS ${Math.round(pct)}`), [send]);
@@ -610,6 +613,7 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
     syncProfiles,
     ping,
     setActiveProfileOnDevice,
+    requestActiveProfile,
     setOsModeOnDevice,
     requestOsMode,
     setBrightnessOnDevice,

@@ -172,6 +172,10 @@ class SerialManager(Extension):
             self.reply(f"OS_OK:{self.settings.os_mode}\n")
             return
 
+        if cmd_line == "GET_ACTIVE":
+            self.reply(f"ACTIVE:{self.settings.active_profile_idx}\n")
+            return
+
         if cmd_line.startswith("SET_ACTIVE "):
             try:
                 idx = int(cmd_line[len("SET_ACTIVE "):].strip())
@@ -268,6 +272,7 @@ class SerialManager(Extension):
         self.reply(json_out + "\n")
         self.reply("JSON_END\n")
         self.reply(f"OS:{self.settings.os_mode}\n")
+        self.reply(f"ACTIVE:{self.settings.active_profile_idx}\n")
 
     def apply_new_profiles(self, json_payload):
         """Parse incoming JSON profiles payload, apply to KMK layers and NVRAM."""

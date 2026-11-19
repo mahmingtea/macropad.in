@@ -384,9 +384,14 @@ export default function App() {
     }
 
     setConfig({ ...receivedConfig, model: '3x3_mini' });
-    const targetActive = typeof receivedConfig.active_profile === 'number'
-      ? Math.max(0, Math.min(receivedConfig.active_profile, (receivedConfig.profiles || []).length - 1))
-      : 0;
+    let targetActive = 0;
+    if (typeof receivedConfig.active_profile === 'number') {
+      targetActive = receivedConfig.active_profile;
+    } else if (receivedConfig.active_profile !== undefined && !isNaN(parseInt(receivedConfig.active_profile, 10))) {
+      targetActive = parseInt(receivedConfig.active_profile, 10);
+    }
+    const maxIdx = Math.max(0, (receivedConfig.profiles || []).length - 1);
+    targetActive = Math.max(0, Math.min(targetActive, maxIdx));
     setActiveProfileIdx(targetActive);
     setSelectedKeyIdx(0);
 

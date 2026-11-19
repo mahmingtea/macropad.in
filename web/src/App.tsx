@@ -268,11 +268,11 @@ function computeConfigDiff(current, baseline) {
     if (encMacDiff || encWinDiff || encLblDiff) {
       changedEncoders.push({
         pIdx,
-        cwMac: cEncMac[0] || 'VOL-',
-        ccwMac: cEncMac[1] || 'VOL+',
+        ccwMac: cEncMac[0] || 'VOL-',
+        cwMac: cEncMac[1] || 'VOL+',
         prMac: cEncMac[2] || 'MUTE',
-        cwWin: cEncWin[0] || 'VOL-',
-        ccwWin: cEncWin[1] || 'VOL+',
+        ccwWin: cEncWin[0] || 'VOL-',
+        cwWin: cEncWin[1] || 'VOL+',
         prWin: cEncWin[2] || 'MUTE',
         label: cEncLbl,
       });
@@ -945,11 +945,11 @@ export default function App() {
         for (const item of configDiff.changedEncoders) {
           const resp = await saveEncoderOnDevice(
             item.pIdx,
-            item.cwMac,
             item.ccwMac,
+            item.cwMac,
             item.prMac,
-            item.cwWin,
             item.ccwWin,
+            item.cwWin,
             item.prWin,
             item.label
           );

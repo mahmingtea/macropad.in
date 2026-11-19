@@ -5,20 +5,20 @@
  */
 
 export const SUGGESTED_APPS = [
-  { name: 'Blender', desc: '3D modeling, sculpting, and viewport navigation', color: '#F5792A' },
+  { name: 'Excel / Sheets', desc: 'Formulas, paste values, insert rows, format', color: '#107C41' },
   { name: 'Photoshop', desc: 'Digital painting, photo retouching, brush adjustments', color: '#31A8FF' },
+  { name: 'Blender', desc: '3D modeling, sculpting, and viewport navigation', color: '#F5792A' },
   { name: 'Figma', desc: 'UI/UX design, frame creation, alignment, and zoom', color: '#A259FF' },
   { name: 'VS Code', desc: 'Development, debugging, multi-cursor, and terminal', color: '#007ACC' },
   { name: 'Final Cut Pro', desc: 'Timeline scrub, blade tool, ripple edit, playback', color: '#00E5FF' },
   { name: 'DaVinci Resolve', desc: 'Color grading, timeline zoom, mark in/out, cut', color: '#FF5722' },
   { name: 'Discord & Streaming', desc: 'Mic mute, deafen, scene toggle, push-to-talk', color: '#5865F2' },
-  { name: 'Excel / Sheets', desc: 'Formulas, paste values, insert rows, format', color: '#107C41' },
 ];
 
 /**
  * Generate a strict, self-contained AI prompt for any app or workflow.
  */
-export function generateAiProfilePrompt(appName = 'Photoshop', details = '') {
+export function generateAiProfilePrompt(appName = 'Excel / Sheets', details = '') {
   const targetDesc = details ? `${appName} (${details})` : appName;
 
   return `You are an expert keyboard shortcut designer for the "3x3 Mini MacroPad".
@@ -34,14 +34,17 @@ Please design an ergonomic, productive preset profile for: "${targetDesc}".
 
 ### Rules & Formatting:
 1. "name": App or workflow name (max 12 chars).
-2. "color": Hex color string (e.g. "#31A8FF" for Photoshop, "#F5792A" for Blender).
-3. "encoder_label": Friendly description of the knob's job (max 16 chars, e.g. "Brush Size", "Timeline Scrub").
+2. "color": Hex color string (e.g. "#107C41" for Excel, "#31A8FF" for Photoshop, "#F5792A" for Blender).
+3. "encoder_label": Friendly description of the knob's job (max 16 chars, e.g. "Zoom", "Timeline Scrub").
 4. "encoder_mac": [CCW_key, CW_key, Press_key] for macOS.
-5. "encoder_win": [CCW_key, CW_key, Press_key] for Windows.
-6. "keymap_mac": Exactly 9 KMK keycodes for macOS (use "CMD+", "OPT+", "SHIFT+", "CTRL+", "NO").
+   CRITICAL: On macOS, use "OPT", "CMD", "SHIFT", "CTRL". NEVER output "ALT" for macOS!
+5. "encoder_win": [CCW_key, CW_key, Press_key] for Windows (use "CTRL", "ALT", "SHIFT", "WIN").
+6. "keymap_mac": Exactly 9 KMK keycodes for macOS.
+   CRITICAL FOR MACOS: Apple keyboards DO NOT have an "ALT" key! ALWAYS use "OPT" (Option) instead of "ALT", and "CMD" (Command) instead of "CTRL" or "WIN" for standard Mac shortcuts (e.g., use "OPT+ENTER" NOT "ALT+ENTER", "CMD+C" NOT "CTRL+C", "CMD+OPT+V" NOT "CTRL+ALT+V"). NEVER output "ALT" for macOS!
 7. "keymap_win": Exactly 9 KMK keycodes for Windows (use "CTRL+", "ALT+", "SHIFT+", "WIN+", "NO").
 8. "key_labels": Exactly 9 human-friendly action labels for each button (max 16 chars each).
-9. Supported Keycodes: Standard alphanumeric ("A", "1"), modifiers ("CMD+C", "CTRL+Z"), arrows ("UP", "DOWN", "LEFT", "RIGHT"), media ("VOL+", "VOL-", "MUTE", "MPLY", "MNXT", "MPRV"), navigation ("PAGEUP", "PAGEDOWN", "HOME", "END", "SPACE", "ENTER", "ESCAPE", "TAB").
+   On macOS, always write "Opt" or "Option" (NEVER "Alt").
+9. Supported Keycodes: Standard alphanumeric ("A", "1"), modifiers (macOS: "CMD+", "OPT+", "CTRL+", "SHIFT+"; Windows: "CTRL+", "ALT+", "SHIFT+", "WIN+"), arrows ("UP", "DOWN", "LEFT", "RIGHT"), media ("VOL+", "VOL-", "MUTE", "MPLY", "MNXT", "MPRV"), navigation ("PAGEUP", "PAGEDOWN", "HOME", "END", "SPACE", "ENTER", "ESCAPE", "TAB").
 
 Return ONLY valid JSON matching this exact structure (no surrounding conversational text, no markdown prose):
 {
@@ -70,8 +73,9 @@ Return ONLY valid JSON matching this exact structure (no surrounding conversatio
 
 /**
  * Normalizes a single keycode string (e.g. "Cmd+c" -> "CMD+C", "Ctrl-Alt-Del" -> "CTRL+ALT+DEL").
+ * Correctly distinguishes macOS (Option/OPT, Command/CMD) vs Windows (Alt/ALT, Windows/WIN).
  */
-function normalizeKeycode(raw) {
+export function normalizeKeycode(raw: string, targetOs: 'mac' | 'win' = 'mac'): string {
   if (!raw || typeof raw !== 'string') return 'NO';
   let s = raw.trim();
   if (!s || s === 'none' || s === 'null') return 'NO';
@@ -82,11 +86,17 @@ function normalizeKeycode(raw) {
   // Common aliases
   const parts = s.split('+').map((p) => {
     const up = p.trim().toUpperCase();
-    if (up === 'COMMAND' || up === 'CMD' || up === 'SUPER' || up === 'GUI') return 'CMD';
+    if (up === 'COMMAND' || up === 'CMD' || up === 'SUPER' || up === 'GUI') {
+      return targetOs === 'win' ? 'WIN' : 'CMD';
+    }
     if (up === 'CONTROL' || up === 'CTRL') return 'CTRL';
-    if (up === 'OPTION' || up === 'OPT' || up === 'ALT') return 'ALT';
-    if (up === 'SHIFT') return 'SHIFT';
-    if (up === 'WINDOWS' || up === 'WIN') return 'WIN';
+    if (up === 'OPTION' || up === 'OPT' || up === 'ALT' || up === 'LALT' || up === 'RALT') {
+      return targetOs === 'mac' ? 'OPT' : 'ALT';
+    }
+    if (up === 'SHIFT' || up === 'LSHIFT' || up === 'RSHIFT') return 'SHIFT';
+    if (up === 'WINDOWS' || up === 'WIN') {
+      return targetOs === 'mac' ? 'CMD' : 'WIN';
+    }
     if (up === 'RETURN') return 'ENTER';
     if (up === 'ESC') return 'ESCAPE';
     if (up === 'DEL') return 'DELETE';
@@ -104,7 +114,7 @@ function normalizeKeycode(raw) {
  * Extracts and robustly parses a JSON profile from raw AI text.
  * Tolerates surrounding markdown, conversational remarks, and missing fields.
  */
-export function parseAiProfile(rawText, currentOsMode = 'mac') {
+export function parseAiProfile(rawText: string, currentOsMode: 'mac' | 'win' | string = 'mac') {
   if (!rawText || typeof rawText !== 'string') {
     throw new Error('Please paste the AI response text.');
   }
@@ -125,10 +135,10 @@ export function parseAiProfile(rawText, currentOsMode = 'mac') {
 
   const jsonSnippet = cleanText.substring(firstBrace, lastBrace + 1);
 
-  let parsed;
+  let parsed: any;
   try {
     parsed = JSON.parse(jsonSnippet);
-  } catch (err) {
+  } catch (err: any) {
     // Try minor JSON cleanup (trailing commas)
     try {
       const fixed = jsonSnippet.replace(/,\s*([}\]])/g, '$1');
@@ -164,8 +174,8 @@ export function parseAiProfile(rawText, currentOsMode = 'mac') {
     ? parsed.keymap
     : rawKmMac;
 
-  const keymapMac = Array.from({ length: 9 }, (_, i) => normalizeKeycode(rawKmMac[i] || 'NO'));
-  const keymapWin = Array.from({ length: 9 }, (_, i) => normalizeKeycode(rawKmWin[i] || keymapMac[i] || 'NO'));
+  const keymapMac = Array.from({ length: 9 }, (_, i) => normalizeKeycode(rawKmMac[i] || 'NO', 'mac'));
+  const keymapWin = Array.from({ length: 9 }, (_, i) => normalizeKeycode(rawKmWin[i] || keymapMac[i] || 'NO', 'win'));
 
   // 5. Resolve 9 key labels
   const rawLabels = Array.isArray(parsed.key_labels)
@@ -177,9 +187,14 @@ export function parseAiProfile(rawText, currentOsMode = 'mac') {
   const keyLabels = Array.from({ length: 9 }, (_, i) => {
     const l = rawLabels[i];
     if (l && typeof l === 'string' && l.trim()) {
-      return l.trim().slice(0, 16);
+      let cleaned = l.trim().slice(0, 16);
+      if (currentOsMode === 'mac') {
+        cleaned = cleaned.replace(/\bAlt\b/gi, 'Opt');
+      }
+      return cleaned;
     }
-    return keymapMac[i] !== 'NO' ? keymapMac[i] : `Key ${i + 1}`;
+    const fallbackCode = currentOsMode === 'mac' ? keymapMac[i] : keymapWin[i];
+    return fallbackCode !== 'NO' ? fallbackCode : `Key ${i + 1}`;
   });
 
   // 6. Resolve Rotary Encoder [CCW, CW, Press]
@@ -196,15 +211,15 @@ export function parseAiProfile(rawText, currentOsMode = 'mac') {
     : rawEncMac;
 
   const encoderMac = [
-    normalizeKeycode(rawEncMac[0] || 'VOL-'),
-    normalizeKeycode(rawEncMac[1] || 'VOL+'),
-    normalizeKeycode(rawEncMac[2] || 'MUTE'),
+    normalizeKeycode(rawEncMac[0] || 'VOL-', 'mac'),
+    normalizeKeycode(rawEncMac[1] || 'VOL+', 'mac'),
+    normalizeKeycode(rawEncMac[2] || 'MUTE', 'mac'),
   ];
 
   const encoderWin = [
-    normalizeKeycode(rawEncWin[0] || encoderMac[0]),
-    normalizeKeycode(rawEncWin[1] || encoderMac[1]),
-    normalizeKeycode(rawEncWin[2] || encoderMac[2]),
+    normalizeKeycode(rawEncWin[0] || encoderMac[0], 'win'),
+    normalizeKeycode(rawEncWin[1] || encoderMac[1], 'win'),
+    normalizeKeycode(rawEncWin[2] || encoderMac[2], 'win'),
   ];
 
   const isWin = currentOsMode === 'win';

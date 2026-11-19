@@ -54,9 +54,8 @@ function formatKeyDisplay(code, osMode = 'win') {
       'CTRL+CMD+SPACE': 'CTRL+CMD+SPACE',
       'CMD+SHIFT+4': 'CMD+SHIFT+4',
     };
-    if (macMap[upper]) return macMap[upper];
-    if (upper.startsWith('MOD+')) return 'CMD+' + trimmed.slice(4);
-    return trimmed;
+    let res = macMap[upper] || (upper.startsWith('MOD+') ? 'CMD+' + trimmed.slice(4) : trimmed);
+    return res.replace(/\bALT\b/g, 'OPT').replace(/\bLALT\b/g, 'OPT').replace(/\bRALT\b/g, 'OPT');
   } else if (osMode === 'win') {
     const winMap = {
       'CMD+C': 'CTRL+C',
@@ -81,11 +80,8 @@ function formatKeyDisplay(code, osMode = 'win') {
       'CTRL+CMD+SPACE': 'WIN+.',
       'WIN+.': 'WIN+.',
     };
-    if (winMap[upper]) return winMap[upper];
-    if (upper.startsWith('MOD+')) return 'CTRL+' + trimmed.slice(4);
-    if (upper.startsWith('CMD+')) {
-      return 'CTRL+' + trimmed.slice(4);
-    }
+    let res = winMap[upper] || (upper.startsWith('MOD+') ? 'CTRL+' + trimmed.slice(4) : upper.startsWith('CMD+') ? 'CTRL+' + trimmed.slice(4) : trimmed);
+    return res.replace(/\bOPT\b/g, 'ALT').replace(/\bOPTION\b/g, 'ALT').replace(/\bLOPT\b/g, 'ALT').replace(/\bROPT\b/g, 'ALT');
   }
   return trimmed;
 }

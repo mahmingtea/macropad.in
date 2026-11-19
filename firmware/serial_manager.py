@@ -160,19 +160,32 @@ class SerialManager(Extension):
                 parts = cmd_line[len("SET_ENC "):].strip().split()
                 if len(parts) >= 7:
                     p_idx = int(parts[0])
-                    cw_mac, ccw_mac, pr_mac = parts[1], parts[2], parts[3]
-                    cw_win, ccw_win, pr_win = parts[4], parts[5], parts[6]
+                    ccw_mac, cw_mac, pr_mac = parts[1], parts[2], parts[3]
+                    ccw_win, cw_win, pr_win = parts[4], parts[5], parts[6]
                     label = " ".join(parts[7:]) if len(parts) > 7 else None
                     if 0 <= p_idx < len(self.settings.profiles):
                         from profiles import parse_key
                         prof = self.settings.profiles[p_idx]
-                        prof["raw_encoder_mac"] = [cw_mac, ccw_mac, pr_mac]
-                        prof["raw_encoder_win"] = [cw_win, ccw_win, pr_win]
+                        k_ccw_mac = parse_key(ccw_mac, "mac")
+                        k_cw_mac = parse_key(cw_mac, "mac")
+                        k_pr_mac = parse_key(pr_mac, "mac")
+                        k_ccw_win = parse_key(ccw_win, "win")
+                        k_cw_win = parse_key(cw_win, "win")
+                        k_pr_win = parse_key(pr_win, "win")
+
+                        prof["raw_encoder_mac"] = [ccw_mac, cw_mac, pr_mac]
+                        prof["raw_encoder_win"] = [ccw_win, cw_win, pr_win]
+                        prof["encoder_mac"] = (k_ccw_mac, k_cw_mac, k_pr_mac)
+                        prof["encoder_win"] = (k_ccw_win, k_cw_win, k_pr_win)
+                        is_win = (self.settings.os_mode == "win")
+                        prof["encoder"] = prof["encoder_win"] if is_win else prof["encoder_mac"]
+                        prof["raw_encoder"] = prof["raw_encoder_win"] if is_win else prof["raw_encoder_mac"]
+
                         if label:
                             prof["encoder_label"] = label
                         if self.encoder_handler and hasattr(self.encoder_handler, "map") and len(self.encoder_handler.map) >= 10:
-                            self.encoder_handler.map[p_idx] = ((parse_key(cw_mac, "mac"), parse_key(ccw_mac, "mac"), parse_key(pr_mac, "mac")),)
-                            self.encoder_handler.map[p_idx + 5] = ((parse_key(cw_win, "win"), parse_key(ccw_win, "win"), parse_key(pr_win, "win")),)
+                            self.encoder_handler.map[p_idx] = ((k_ccw_mac, k_cw_mac, k_pr_mac),)
+                            self.encoder_handler.map[p_idx + 5] = ((k_ccw_win, k_cw_win, k_pr_win),)
                         self.reply(f"ENC_OK:{p_idx}\n")
                         return
                 self.reply("ENC_ERR:Invalid arguments\n")
@@ -219,14 +232,18 @@ class SerialManager(Extension):
                 from profiles import save_nvm_profiles, save_nvm_settings
                 compact_profiles = []
                 for i, p in enumerate(self.settings.profiles):
+                    raw_em = p.get("raw_encoder_mac", ["VOL-", "VOL+", "MUTE"])
+                    raw_ew = p.get("raw_encoder_win", ["VOL-", "VOL+", "MUTE"])
                     compact_profiles.append({
                         "name": p.get("name", f"Profile {i + 1}"),
                         "color": p.get("color", "#FF3366"),
                         "encoder_label": p.get("encoder_label", "System Volume"),
                         "raw_keymap_mac": p.get("raw_keymap_mac", ["NO"] * 9),
                         "raw_keymap_win": p.get("raw_keymap_win", ["NO"] * 9),
-                        "raw_encoder_mac": p.get("raw_encoder_mac", ["VOLD", "VOLU", "MUTE"]),
-                        "raw_encoder_win": p.get("raw_encoder_win", ["VOLD", "VOLU", "MUTE"]),
+                        "raw_encoder_mac": raw_em,
+                        "raw_encoder_win": raw_ew,
+                        "encoder_mac": raw_em,
+                        "encoder_win": raw_ew,
                         "key_labels": p.get("key_labels", [f"Key {j + 1}" for j in range(9)]),
                     })
                 save_data = {

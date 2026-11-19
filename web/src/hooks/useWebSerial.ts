@@ -691,9 +691,9 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
     );
   }, [sendAndWait]);
 
-  const saveEncoderOnDevice = useCallback(async (pIdx, cwMac, ccwMac, prMac, cwWin, ccwWin, prWin, label = '') => {
+  const saveEncoderOnDevice = useCallback(async (pIdx, ccwMac, cwMac, prMac, ccwWin, cwWin, prWin, label = '') => {
     return sendAndWait(
-      `SET_ENC ${pIdx} ${cwMac} ${ccwMac} ${prMac} ${cwWin} ${ccwWin} ${prWin} ${label || ''}`,
+      `SET_ENC ${pIdx} ${ccwMac} ${cwMac} ${prMac} ${ccwWin} ${cwWin} ${prWin} ${label || ''}`,
       (line) => line.includes('ENC_OK:') || line.includes('ENC_ERR:') || line.includes('UNKNOWN_CMD'),
       { timeoutMs: 3000 }
     );

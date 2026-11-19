@@ -825,12 +825,16 @@ def parse_profiles_list(raw_profiles_list, os_mode="mac"):
         # 2. Rotary Encoder Resolution: [ccw, cw, click]
         if "encoder_mac" in p_data and isinstance(p_data["encoder_mac"], list):
             raw_enc_mac = list(p_data["encoder_mac"])
+        elif "raw_encoder_mac" in p_data and isinstance(p_data["raw_encoder_mac"], list):
+            raw_enc_mac = list(p_data["raw_encoder_mac"])
         else:
-            raw_enc_mac = list(p_data.get("encoder", ["VOLD", "VOLU", "MUTE"]))
+            raw_enc_mac = list(p_data.get("encoder", ["VOL-", "VOL+", "MUTE"]))
         while len(raw_enc_mac) < 3: raw_enc_mac.append("NO")
 
         if "encoder_win" in p_data and isinstance(p_data["encoder_win"], list):
             raw_enc_win = list(p_data["encoder_win"])
+        elif "raw_encoder_win" in p_data and isinstance(p_data["raw_encoder_win"], list):
+            raw_enc_win = list(p_data["raw_encoder_win"])
         else:
             raw_enc_win = [translate_key_str(k, "win") for k in raw_enc_mac]
         while len(raw_enc_win) < 3: raw_enc_win.append("NO")

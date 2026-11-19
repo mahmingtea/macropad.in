@@ -24,7 +24,7 @@ import {
   DEFAULT_OS_COLORS,
   DEFAULT_BRIGHTNESS,
 } from './utils/storage';
-import { Download, Upload as FileUpload, CheckCircle, AlertCircle, Sliders, RotateCw, Sparkles, Cpu, Lightbulb, Sun, Moon, Clock } from 'lucide-react';
+import { Download, Upload as FileUpload, CheckCircle, AlertCircle, Sliders, RotateCw, Sparkles, Cpu, Lightbulb, Sun, Moon, Clock, Undo2, Check, Loader2 } from 'lucide-react';
 
 const MAX_PROFILES = 5;
 const TOTAL_KEYS = 9;
@@ -200,6 +200,95 @@ function serializeConfigForSync(cfg, osMode, brightness, ledSleep) {
   });
 }
 
+function computeConfigDiff(current, baseline) {
+  if (!current || !baseline || !current.profiles || !baseline.profiles) {
+    return { hasChanges: false, count: 0, changedKeys: [], changedEncoders: [], changedColors: [], changedNames: [] };
+  }
+
+  const changedKeys = [];
+  const changedEncoders = [];
+  const changedColors = [];
+  const changedNames = [];
+
+  const curProfs = current.profiles;
+  const baseProfs = baseline.profiles;
+
+  for (let pIdx = 0; pIdx < Math.min(curProfs.length, baseProfs.length); pIdx++) {
+    const cp = curProfs[pIdx];
+    const bp = baseProfs[pIdx];
+    if (!cp || !bp) continue;
+
+    // Check color
+    if (cp.color && bp.color && cp.color !== bp.color) {
+      changedColors.push({ pIdx, color: cp.color });
+    }
+
+    // Check name
+    if (cp.name && bp.name && cp.name !== bp.name) {
+      changedNames.push({ pIdx, name: cp.name });
+    }
+
+    // Check keys (both OS layers & labels)
+    const cKmMac = cp.keymap_mac || cp.keymap || [];
+    const bKmMac = bp.keymap_mac || bp.keymap || [];
+    const cKmWin = cp.keymap_win || cp.keymap || [];
+    const bKmWin = bp.keymap_win || bp.keymap || [];
+    const cLabels = cp.key_labels || [];
+    const bLabels = bp.key_labels || [];
+
+    for (let kIdx = 0; kIdx < 9; kIdx++) {
+      const macDiff = (cKmMac[kIdx] || 'NO') !== (bKmMac[kIdx] || 'NO');
+      const winDiff = (cKmWin[kIdx] || 'NO') !== (bKmWin[kIdx] || 'NO');
+      const labelDiff = (cLabels[kIdx] || `Key ${kIdx + 1}`) !== (bLabels[kIdx] || `Key ${kIdx + 1}`);
+
+      if (macDiff || winDiff || labelDiff) {
+        changedKeys.push({
+          pIdx,
+          kIdx,
+          macKey: cKmMac[kIdx] || 'NO',
+          winKey: cKmWin[kIdx] || 'NO',
+          label: cLabels[kIdx] || `Key ${kIdx + 1}`,
+        });
+      }
+    }
+
+    // Check encoder
+    const cEncMac = cp.encoder_mac || cp.encoder || ['VOL-', 'VOL+', 'MUTE'];
+    const bEncMac = bp.encoder_mac || bp.encoder || ['VOL-', 'VOL+', 'MUTE'];
+    const cEncWin = cp.encoder_win || cp.encoder || ['VOL-', 'VOL+', 'MUTE'];
+    const bEncWin = bp.encoder_win || bp.encoder || ['VOL-', 'VOL+', 'MUTE'];
+    const cEncLbl = cp.encoder_label || 'System Volume';
+    const bEncLbl = bp.encoder_label || 'System Volume';
+
+    const encMacDiff = JSON.stringify(cEncMac) !== JSON.stringify(bEncMac);
+    const encWinDiff = JSON.stringify(cEncWin) !== JSON.stringify(bEncWin);
+    const encLblDiff = cEncLbl !== bEncLbl;
+
+    if (encMacDiff || encWinDiff || encLblDiff) {
+      changedEncoders.push({
+        pIdx,
+        cwMac: cEncMac[0] || 'VOL-',
+        ccwMac: cEncMac[1] || 'VOL+',
+        prMac: cEncMac[2] || 'MUTE',
+        cwWin: cEncWin[0] || 'VOL-',
+        ccwWin: cEncWin[1] || 'VOL+',
+        prWin: cEncWin[2] || 'MUTE',
+        label: cEncLbl,
+      });
+    }
+  }
+
+  const count = changedKeys.length + changedEncoders.length + changedColors.length + changedNames.length;
+  return {
+    hasChanges: count > 0,
+    count,
+    changedKeys,
+    changedEncoders,
+    changedColors,
+    changedNames,
+  };
+}
+
 export default function App() {
   // Theme State (Defaults to Light Mode)
   const [theme, setTheme] = useState(() => {
@@ -237,6 +326,10 @@ export default function App() {
     const initialOs = localStorage.getItem(STORAGE_KEYS.OS_MODE) || 'win';
     return createDefaultConfig(initialOs);
   });
+
+  // Saved baseline on device (used to compute diffs & enable discard/save)
+  const [savedConfig, setSavedConfig] = useState(() => config);
+  const [isSaving, setIsSaving] = useState(false);
 
   const [brightness, setBrightness] = useState(() => {
     const draft = getDeviceDraft();
@@ -400,7 +493,9 @@ export default function App() {
       localStorage.setItem(STORAGE_KEYS.LED_SLEEP, JSON.stringify(lsObj));
     }
 
-    setConfig({ ...receivedConfig, model: '3x3_mini' });
+    const loadedConfig = { ...receivedConfig, model: '3x3_mini' };
+    setConfig(loadedConfig);
+    setSavedConfig(JSON.parse(JSON.stringify(loadedConfig)));
     let targetActive = 0;
     if (typeof receivedConfig.active_profile === 'number') {
       targetActive = receivedConfig.active_profile;
@@ -567,6 +662,11 @@ export default function App() {
     disconnect,
     requestProfiles,
     syncProfiles,
+    saveKeyOnDevice,
+    saveEncoderOnDevice,
+    saveColorOnDevice,
+    saveNameOnDevice,
+    commitNvmOnDevice,
     ping,
     setActiveProfileOnDevice,
     setOsModeOnDevice,
@@ -809,92 +909,119 @@ export default function App() {
     });
   };
 
-  // Auto-Sync Debounce Effect (Hybrid Model: 800ms debounce)
-  useEffect(() => {
-    if (!isConnected || !hasLoadedInitialConfigRef.current) {
-      setSyncStatus('idle');
-      if (autoSyncTimerRef.current) {
-        clearTimeout(autoSyncTimerRef.current);
-      }
-      return;
-    }
+  // Diff computation between working draft and saved baseline
+  const configDiff = computeConfigDiff(config, savedConfig);
+  const isDirty = configDiff.hasChanges;
 
-    if (isReceivingDeviceDataRef.current) {
-      return;
-    }
-
-    const currentPayloadStr = serializeConfigForSync(config, osMode, brightness, ledSleep);
-    if (!currentPayloadStr) return;
-
-    if (lastSyncedPayloadRef.current === currentPayloadStr) {
-      return;
-    }
-
-    setSyncStatus('pending');
-
-    if (autoSyncTimerRef.current) {
-      clearTimeout(autoSyncTimerRef.current);
-    }
-
-    autoSyncTimerRef.current = setTimeout(async () => {
-      try {
-        setSyncStatus('syncing');
-        const payloadObj = {
-          ...JSON.parse(currentPayloadStr),
-          active_profile: activeProfileIdx,
-        };
-        const ok = await syncProfiles(payloadObj);
-        if (ok) {
-          lastSyncedPayloadRef.current = currentPayloadStr;
-          setSyncStatus('synced');
-        } else {
-          setSyncStatus('error');
-        }
-      } catch (err) {
-        console.error('Auto-sync failed:', err);
-        setSyncStatus('error');
-      }
-    }, 800);
-
-    return () => {
-      if (autoSyncTimerRef.current) {
-        clearTimeout(autoSyncTimerRef.current);
-      }
-    };
-  }, [config, osMode, brightness, ledSleep, isConnected, syncProfiles, activeProfileIdx]);
-
-  const handleSyncToDevice = async () => {
+  const handleSaveChanges = async () => {
     if (!isConnected) {
-      showToast('Connect Device first to sync.', true);
+      showToast('Connect device first to save.', true);
       return;
     }
-    if (autoSyncTimerRef.current) {
-      clearTimeout(autoSyncTimerRef.current);
+    if (!isDirty) {
+      showToast('No unsaved changes to save.');
+      return;
     }
-    setSyncStatus('syncing');
-    const sanitizedProfiles = sanitizeProfilesForDevice(config.profiles, osMode);
-    const payload = {
-      ...config,
-      model: '3x3_mini',
-      profiles: sanitizedProfiles,
-      os_mode: osMode,
-      os_colors: config.os_colors || DEFAULT_OS_COLORS,
-      active_profile: activeProfileIdx,
-      brightness: brightness,
-      led_sleep: {
-        mode: ledSleep.mode,
-        timeout_sec: ledSleep.timeoutSec,
-      },
-    };
-    const ok = await syncProfiles(payload);
-    if (ok) {
-      lastSyncedPayloadRef.current = serializeConfigForSync(config, osMode, brightness, ledSleep);
-      setSyncStatus('synced');
-      showToast('Saved profiles to device!');
-    } else {
-      setSyncStatus('error');
-      showToast('Failed to save profiles to device.', true);
+
+    setIsSaving(true);
+    try {
+      let allGranularOk = true;
+
+      // 1. Send changed keys (~30 bytes each)
+      for (const item of configDiff.changedKeys) {
+        const resp = await saveKeyOnDevice(item.pIdx, item.kIdx, item.macKey, item.winKey, item.label);
+        if (resp && resp.includes('UNKNOWN_CMD')) {
+          allGranularOk = false;
+          break;
+        }
+      }
+
+      // 2. Send changed encoders (~35 bytes each)
+      if (allGranularOk) {
+        for (const item of configDiff.changedEncoders) {
+          const resp = await saveEncoderOnDevice(
+            item.pIdx,
+            item.cwMac,
+            item.ccwMac,
+            item.prMac,
+            item.cwWin,
+            item.ccwWin,
+            item.prWin,
+            item.label
+          );
+          if (resp && resp.includes('UNKNOWN_CMD')) {
+            allGranularOk = false;
+            break;
+          }
+        }
+      }
+
+      // 3. Send changed colors (~20 bytes each)
+      if (allGranularOk) {
+        for (const item of configDiff.changedColors) {
+          const resp = await saveColorOnDevice(item.pIdx, item.color);
+          if (resp && resp.includes('UNKNOWN_CMD')) {
+            allGranularOk = false;
+            break;
+          }
+        }
+      }
+
+      // 4. Send changed names (~25 bytes each)
+      if (allGranularOk) {
+        for (const item of configDiff.changedNames) {
+          const resp = await saveNameOnDevice(item.pIdx, item.name);
+          if (resp && resp.includes('UNKNOWN_CMD')) {
+            allGranularOk = false;
+            break;
+          }
+        }
+      }
+
+      // 5. Commit to hardware NVRAM
+      if (allGranularOk) {
+        const commitResp = await commitNvmOnDevice();
+        if (commitResp && commitResp.includes('SAVE_OK')) {
+          setSavedConfig(JSON.parse(JSON.stringify(config)));
+          showToast('Saved changes to device!');
+          setIsSaving(false);
+          return;
+        }
+      }
+
+      // Backward-compatible fallback for legacy firmware without granular commands
+      const sanitizedProfiles = sanitizeProfilesForDevice(config.profiles, osMode);
+      const payload = {
+        model: '3x3_mini',
+        version: 1,
+        profiles: sanitizedProfiles,
+        os_mode: osMode,
+        active_profile: activeProfileIdx,
+        brightness: brightness,
+        led_sleep: {
+          mode: ledSleep.mode,
+          timeout_sec: ledSleep.timeoutSec,
+        },
+      };
+      const ok = await syncProfiles(payload);
+      if (ok) {
+        setSavedConfig(JSON.parse(JSON.stringify(config)));
+        showToast('Saved changes to device!');
+      } else {
+        showToast('Failed to save profiles to device.', true);
+      }
+    } catch (err) {
+      console.error('Save error:', err);
+      showToast(`Save error: ${err.message}`, true);
+    } finally {
+      setIsSaving(false);
     }
+  };
+
+  const handleDiscardChanges = () => {
+    if (!savedConfig) return;
+    setConfig(JSON.parse(JSON.stringify(savedConfig)));
+    showToast('Discarded unsaved changes');
   };
 
   const handleExportJson = () => {
@@ -1123,14 +1250,17 @@ export default function App() {
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <Header
         isConnected={isConnected}
-        syncStatus={syncStatus}
+        isDirty={isDirty}
+        isSaving={isSaving}
+        onSave={handleSaveChanges}
+        syncStatus={isSaving ? 'syncing' : isDirty ? 'pending' : 'synced'}
         theme={theme}
         osMode={osMode}
         onChangeOsMode={handleChangeOsMode}
         onToggleTheme={toggleTheme}
         onConnect={connect}
         onDisconnect={disconnect}
-        onSync={handleSyncToDevice}
+        onSync={handleSaveChanges}
         onReadFromDevice={requestProfiles}
         onPing={ping}
         firmwareDiff={firmwareDiff}
@@ -1523,6 +1653,49 @@ export default function App() {
         onInstallOta={flashFirmwareOta}
         onReconnect={connect}
       />
+
+      {/* Floating Unsaved Changes Action Dock */}
+      {isDirty && (
+        <div className="floating-save-dock" role="region" aria-label="Unsaved changes">
+          <div className="floating-save-dock-info">
+            <span className="floating-save-dock-dot" />
+            <span className="floating-save-dock-text">
+              {configDiff.count === 1 ? '1 unsaved change' : `${configDiff.count} unsaved changes`}
+            </span>
+          </div>
+          <div className="floating-save-dock-actions">
+            <button
+              type="button"
+              className="floating-save-dock-btn ghost"
+              onClick={handleDiscardChanges}
+              disabled={isSaving}
+              title="Discard all unsaved edits and restore device configuration"
+            >
+              <Undo2 size={14} />
+              <span>Discard Changes</span>
+            </button>
+            <button
+              type="button"
+              className="floating-save-dock-btn primary"
+              onClick={handleSaveChanges}
+              disabled={isSaving}
+              title={isConnected ? 'Save changes to device' : 'Connect device to save'}
+            >
+              {isSaving ? (
+                <>
+                  <Loader2 size={14} className="spin" />
+                  <span>Saving...</span>
+                </>
+              ) : (
+                <>
+                  <Check size={14} />
+                  <span>Save to Device</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      )}
 
       {toast && (
         <div style={{

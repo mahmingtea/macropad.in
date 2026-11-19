@@ -637,6 +637,46 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
     }
   }, [sendAndWait, appendLog]);
 
+  const saveKeyOnDevice = useCallback(async (pIdx, kIdx, macKey, winKey, label = '') => {
+    return sendAndWait(
+      `SET_KEY ${pIdx} ${kIdx} ${macKey} ${winKey} ${label || ''}`,
+      (line) => line.includes('KEY_OK:') || line.includes('KEY_ERR:') || line.includes('UNKNOWN_CMD'),
+      { timeoutMs: 3000 }
+    );
+  }, [sendAndWait]);
+
+  const saveEncoderOnDevice = useCallback(async (pIdx, cwMac, ccwMac, prMac, cwWin, ccwWin, prWin, label = '') => {
+    return sendAndWait(
+      `SET_ENC ${pIdx} ${cwMac} ${ccwMac} ${prMac} ${cwWin} ${ccwWin} ${prWin} ${label || ''}`,
+      (line) => line.includes('ENC_OK:') || line.includes('ENC_ERR:') || line.includes('UNKNOWN_CMD'),
+      { timeoutMs: 3000 }
+    );
+  }, [sendAndWait]);
+
+  const saveColorOnDevice = useCallback(async (pIdx, hexColor) => {
+    return sendAndWait(
+      `SET_COLOR ${pIdx} ${hexColor}`,
+      (line) => line.includes('COLOR_OK:') || line.includes('COLOR_ERR:') || line.includes('UNKNOWN_CMD'),
+      { timeoutMs: 3000 }
+    );
+  }, [sendAndWait]);
+
+  const saveNameOnDevice = useCallback(async (pIdx, name) => {
+    return sendAndWait(
+      `SET_NAME ${pIdx} ${name}`,
+      (line) => line.includes('NAME_OK:') || line.includes('NAME_ERR:') || line.includes('UNKNOWN_CMD'),
+      { timeoutMs: 3000 }
+    );
+  }, [sendAndWait]);
+
+  const commitNvmOnDevice = useCallback(async () => {
+    return sendAndWait(
+      'SAVE_NVM',
+      (line) => line.includes('SAVE_OK') || line.includes('SAVE_ERR:') || line.includes('UNKNOWN_CMD'),
+      { timeoutMs: 6000 }
+    );
+  }, [sendAndWait]);
+
   const ping = useCallback(() => send('PING'), [send]);
   const setActiveProfileOnDevice = useCallback((index) => send(`SET_ACTIVE ${index}`), [send]);
   const requestActiveProfile = useCallback(() => send('GET_ACTIVE'), [send]);
@@ -659,6 +699,11 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
     disconnect,
     requestProfiles,
     syncProfiles,
+    saveKeyOnDevice,
+    saveEncoderOnDevice,
+    saveColorOnDevice,
+    saveNameOnDevice,
+    commitNvmOnDevice,
     ping,
     setActiveProfileOnDevice,
     requestActiveProfile,

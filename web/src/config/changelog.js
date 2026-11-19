@@ -4,9 +4,35 @@
 
 export const FIRMWARE_CHANGELOG = [
   {
-    version: '0.0.8',
+    version: '0.0.9',
     date: 'Latest Release',
     isLatest: true,
+    title: 'Granular Delta Key Commands & Instant Hardware Save',
+    changes: [
+      {
+        type: 'perf',
+        category: 'Memory & Speed',
+        title: 'Granular Delta Serial Commands',
+        description: 'Introduced lightweight SET_KEY, SET_ENC, SET_COLOR, and SAVE_NVM commands (~30 bytes each). Eliminates monolithic 2KB JSON allocations and instantaneous in-place layer updates.',
+      },
+      {
+        type: 'fix',
+        category: 'Serial Receiver',
+        title: 'Zero-Loop RX Buffer Flush & Defrag',
+        description: 'Enforced immediate buffer popping and active garbage collection on serial frame detection, eliminating infinite MemoryError loops on RP2040.',
+      },
+      {
+        type: 'feat',
+        category: 'UX & Workflow',
+        title: 'Floating Save & Discard Action Dock',
+        description: 'Replaced continuous auto-syncing with an intuitive floating save dock, showing dirty-state indicators and allowing instant saves or reverts.',
+      },
+    ],
+  },
+  {
+    version: '0.0.8',
+    date: 'Prior Release',
+    isLatest: false,
     title: 'Streaming JSON Delivery & Silent Profile Sync',
     changes: [
       {

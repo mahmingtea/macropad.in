@@ -19,7 +19,7 @@ from rgb_manager import rgb_to_hex
 try:
     from version import FW_VERSION, FW_MODEL
 except ImportError:
-    FW_VERSION = "0.0.8"
+    FW_VERSION = "0.0.9"
     FW_MODEL = "3x3_mini"
 
 class SerialManager(Extension):
@@ -69,19 +69,24 @@ class SerialManager(Extension):
                     self.rx_chunks.append(chunk)
 
             if self.rx_chunks and "\n" in self.rx_chunks[-1]:
-                full_str = "".join(self.rx_chunks)
+                chunks = self.rx_chunks
                 self.rx_chunks = []
-                lines = full_str.split("\n")
-                if lines[-1]:
-                    self.rx_chunks.append(lines[-1])
-                for line in lines[:-1]:
-                    cmd = line.strip()
-                    if cmd:
-                        self.handle_command(cmd)
-                import gc
-                gc.collect()
-        except Exception as e:
-            print(f"[Serial] RX error: {e}")
+                try:
+                    import gc
+                    gc.collect()
+                    full_str = "".join(chunks)
+                    del chunks
+                    lines = full_str.split("\n")
+                    del full_str
+                    if lines[-1]:
+                        self.rx_chunks.append(lines[-1])
+                    for line in lines[:-1]:
+                        cmd = line.strip()
+                        if cmd:
+                            self.handle_command(cmd)
+                    gc.collect()
+                except Exception as e:
+                    print(f"[Serial] RX error: {e}")
 
         return sandbox
 
@@ -114,6 +119,134 @@ class SerialManager(Extension):
         if cmd_line.startswith("SET_PROFILES "):
             json_payload = cmd_line[len("SET_PROFILES "):].strip()
             self.apply_new_profiles(json_payload)
+            return
+
+        if cmd_line.startswith("SET_KEY "):
+            try:
+                parts = cmd_line[len("SET_KEY "):].strip().split()
+                if len(parts) >= 4:
+                    p_idx = int(parts[0])
+                    k_idx = int(parts[1])
+                    mac_key = parts[2]
+                    win_key = parts[3]
+                    label = " ".join(parts[4:]) if len(parts) > 4 else None
+                    if 0 <= p_idx < len(self.settings.profiles) and 0 <= k_idx < 9:
+                        from profiles import parse_key
+                        prof = self.settings.profiles[p_idx]
+                        prof.setdefault("raw_keymap_mac", ["NO"] * 9)
+                        prof.setdefault("raw_keymap_win", ["NO"] * 9)
+                        prof.setdefault("key_labels", [f"Key {i+1}" for i in range(9)])
+                        prof["raw_keymap_mac"][k_idx] = mac_key
+                        prof["raw_keymap_win"][k_idx] = win_key
+                        if label:
+                            prof["key_labels"][k_idx] = label
+                        # Update live hardware layers directly
+                        k_mac = parse_key(mac_key, "mac")
+                        k_win = parse_key(win_key, "win")
+                        if self.keyboard and hasattr(self.keyboard, "keymap") and len(self.keyboard.keymap) >= 10:
+                            self.keyboard.keymap[p_idx][k_idx] = k_mac
+                            self.keyboard.keymap[p_idx + 5][k_idx] = k_win
+                        self.reply(f"KEY_OK:{p_idx}:{k_idx}\n")
+                        return
+                self.reply("KEY_ERR:Invalid arguments\n")
+            except Exception as e:
+                self.reply(f"KEY_ERR:{e}\n")
+            return
+
+        if cmd_line.startswith("SET_ENC "):
+            try:
+                parts = cmd_line[len("SET_ENC "):].strip().split()
+                if len(parts) >= 7:
+                    p_idx = int(parts[0])
+                    cw_mac, ccw_mac, pr_mac = parts[1], parts[2], parts[3]
+                    cw_win, ccw_win, pr_win = parts[4], parts[5], parts[6]
+                    label = " ".join(parts[7:]) if len(parts) > 7 else None
+                    if 0 <= p_idx < len(self.settings.profiles):
+                        from profiles import parse_key
+                        prof = self.settings.profiles[p_idx]
+                        prof["raw_encoder_mac"] = [cw_mac, ccw_mac, pr_mac]
+                        prof["raw_encoder_win"] = [cw_win, ccw_win, pr_win]
+                        if label:
+                            prof["encoder_label"] = label
+                        if self.encoder_handler and hasattr(self.encoder_handler, "map") and len(self.encoder_handler.map) >= 10:
+                            self.encoder_handler.map[p_idx] = ((parse_key(cw_mac, "mac"), parse_key(ccw_mac, "mac"), parse_key(pr_mac, "mac")),)
+                            self.encoder_handler.map[p_idx + 5] = ((parse_key(cw_win, "win"), parse_key(ccw_win, "win"), parse_key(pr_win, "win")),)
+                        self.reply(f"ENC_OK:{p_idx}\n")
+                        return
+                self.reply("ENC_ERR:Invalid arguments\n")
+            except Exception as e:
+                self.reply(f"ENC_ERR:{e}\n")
+            return
+
+        if cmd_line.startswith("SET_COLOR "):
+            try:
+                parts = cmd_line[len("SET_COLOR "):].strip().split()
+                if len(parts) >= 2:
+                    p_idx = int(parts[0])
+                    hex_col = parts[1]
+                    if 0 <= p_idx < len(self.settings.profiles):
+                        self.settings.profiles[p_idx]["color"] = hex_col
+                        if self.rgb and p_idx == self.settings.active_profile_idx:
+                            self.rgb.set_profile_color(hex_col, p_idx)
+                        self.reply(f"COLOR_OK:{p_idx}\n")
+                        return
+                self.reply("COLOR_ERR:Invalid arguments\n")
+            except Exception as e:
+                self.reply(f"COLOR_ERR:{e}\n")
+            return
+
+        if cmd_line.startswith("SET_NAME "):
+            try:
+                parts = cmd_line[len("SET_NAME "):].strip().split(None, 1)
+                if len(parts) >= 2:
+                    p_idx = int(parts[0])
+                    name = parts[1].strip()
+                    if 0 <= p_idx < len(self.settings.profiles):
+                        self.settings.profiles[p_idx]["name"] = name
+                        self.reply(f"NAME_OK:{p_idx}\n")
+                        return
+                self.reply("NAME_ERR:Invalid arguments\n")
+            except Exception as e:
+                self.reply(f"NAME_ERR:{e}\n")
+            return
+
+        if cmd_line in ("SAVE_NVM", "COMMIT"):
+            try:
+                import gc
+                gc.collect()
+                from profiles import save_nvm_profiles, save_nvm_settings
+                compact_profiles = []
+                for i, p in enumerate(self.settings.profiles):
+                    compact_profiles.append({
+                        "name": p.get("name", f"Profile {i + 1}"),
+                        "color": p.get("color", "#FF3366"),
+                        "encoder_label": p.get("encoder_label", "System Volume"),
+                        "raw_keymap_mac": p.get("raw_keymap_mac", ["NO"] * 9),
+                        "raw_keymap_win": p.get("raw_keymap_win", ["NO"] * 9),
+                        "raw_encoder_mac": p.get("raw_encoder_mac", ["VOLD", "VOLU", "MUTE"]),
+                        "raw_encoder_win": p.get("raw_encoder_win", ["VOLD", "VOLU", "MUTE"]),
+                        "key_labels": p.get("key_labels", [f"Key {j + 1}" for j in range(9)]),
+                    })
+                save_data = {
+                    "model": "3x3_mini",
+                    "version": 1,
+                    "profiles": compact_profiles,
+                }
+                save_nvm_profiles(save_data)
+                del compact_profiles
+                del save_data
+                save_nvm_settings(
+                    self.settings.os_mode,
+                    self.settings.active_profile_idx,
+                    self.rgb.sleep_mode if self.rgb else "timeout",
+                    self.rgb.sleep_timeout_sec if self.rgb else 300,
+                )
+                gc.collect()
+                if self.rgb:
+                    self.rgb.flash_feedback(1, (255, 255, 255), 250)
+                self.reply("SAVE_OK\n")
+            except Exception as e:
+                self.reply(f"SAVE_ERR:{e}\n")
             return
 
         if cmd_line == "GET_STATUS":

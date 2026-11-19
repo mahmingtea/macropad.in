@@ -4,6 +4,9 @@ import { PRODUCT_CONFIG } from '../config/product';
 
 export function Header({
   isConnected,
+  isDirty = false,
+  isSaving = false,
+  onSave,
   syncStatus = 'idle',
   theme,
   osMode,
@@ -124,47 +127,57 @@ export function Header({
           </button>
         ) : (
           <>
-            {/* Auto-Sync Status Badge */}
+            {/* Hardware Save Status Badge */}
             <div
-              className={`sync-status-pill ${syncStatus}`}
+              className={`sync-status-pill ${isSaving ? 'syncing' : isDirty ? 'pending' : 'synced'}`}
               title={
-                syncStatus === 'pending'
-                  ? 'Unsaved edits: saving to pad in ~800ms...'
-                  : syncStatus === 'syncing'
-                  ? 'Writing profiles to device hardware...'
-                  : syncStatus === 'error'
-                  ? 'Auto-save failed. Click Sync Now to retry.'
-                  : 'All changes live & saved on hardware'
+                isSaving
+                  ? 'Saving changes to device...'
+                  : isDirty
+                  ? 'You have unsaved changes'
+                  : 'All profiles saved on device'
               }
             >
-              {syncStatus === 'pending' || syncStatus === 'syncing' ? (
+              {isSaving ? (
                 <>
                   <Loader2 size={13} className="spin" />
-                  <span>{syncStatus === 'syncing' ? 'Syncing...' : 'Saving...'}</span>
+                  <span>Saving...</span>
                 </>
-              ) : syncStatus === 'error' ? (
+              ) : isDirty ? (
                 <>
-                  <AlertCircle size={13} />
-                  <span>Sync Failed</span>
+                  <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#f59e0b', display: 'inline-block' }} />
+                  <span>Unsaved</span>
                 </>
               ) : (
                 <>
                   <CheckCircle2 size={13} />
-                  <span>Synced</span>
+                  <span>Saved</span>
                 </>
               )}
             </div>
 
-            <button
-              type="button"
-              className="ghost sync-btn"
-              onClick={onSync}
-              title="Force sync profiles to device now"
-              disabled={syncStatus === 'syncing'}
-            >
-              <Upload size={14} />
-              <span>Sync Now</span>
-            </button>
+            {isDirty && (
+              <button
+                type="button"
+                className="primary sync-btn"
+                onClick={onSave}
+                title="Save changes to device"
+                disabled={isSaving}
+                style={{ padding: '6px 14px', fontSize: '0.82rem', fontWeight: 600 }}
+              >
+                {isSaving ? (
+                  <>
+                    <Loader2 size={14} className="spin" />
+                    <span>Saving...</span>
+                  </>
+                ) : (
+                  <>
+                    <Upload size={14} />
+                    <span>Save</span>
+                  </>
+                )}
+              </button>
+            )}
 
             <button onClick={onReadFromDevice} title="Re-fetch profiles from device">
               <Download size={15} />

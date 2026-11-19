@@ -159,9 +159,16 @@ class DualRgbManager:
         except Exception:
             pass
 
-    def boot_ready(self):
+    def boot_ready(self, os_mode=None, profile_color=None, profile_idx=0):
         """Signal that KMK engine is initialized and ready for user input."""
         self.is_booting = False
+        if os_mode is not None:
+            self.os_mode = str(os_mode).lower()
+            self.current_os_color = self.os_colors.get(self.os_mode, self.os_colors["win"])
+        if profile_color is not None:
+            default_color = DEFAULT_PROFILE_COLORS[profile_idx % len(DEFAULT_PROFILE_COLORS)]
+            self.current_profile_color = hex_to_rgb(profile_color, default_color)
+
         if not self.pixels:
             return
         try:
@@ -170,7 +177,7 @@ class DualRgbManager:
             self.pixels[0] = (0, 0, 0)
             self.pixels[1] = (0, 0, 0)
             self.pixels.show()
-            time.sleep(0.05)
+            time.sleep(0.04)
             self.pixels[0] = (255, 255, 255)
             self.pixels[1] = (255, 255, 255)
             self.pixels.show()

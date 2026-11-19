@@ -4,9 +4,41 @@
 
 export const FIRMWARE_CHANGELOG = [
   {
-    version: '0.0.11',
+    version: '0.0.12',
     date: 'Latest Release',
     isLatest: true,
+    title: 'Virgin Heap Import Architecture & Single-Pass Loader',
+    changes: [
+      {
+        type: 'perf',
+        category: 'RAM Optimization',
+        title: 'Single-Pass Top-Level Import Architecture',
+        description: 'Moves all module imports to lines 1–25 so the MicroPython bytecode compiler compiles every module sequentially on a clean 180 KB heap with zero heap fragmentation, permanently preventing 1280-byte MemoryErrors.',
+      },
+      {
+        type: 'perf',
+        category: 'Boot Speed',
+        title: 'Single-Pass Unified Configuration Loader',
+        description: 'Replaces 4 redundant disk reads and JSON parses during boot with a single-pass load_all_config() function that parses only the active OS profile set.',
+      },
+      {
+        type: 'fix',
+        category: 'Web OTA Flashing',
+        title: 'Zero-Allocation Pre-Instantiated OTA Manager',
+        description: 'Pre-instantiates OtaManager at startup and passes it directly to SerialManager, preventing runtime compiler memory allocations during Web Serial OTA updates.',
+      },
+      {
+        type: 'feature',
+        category: 'Safety & Diagnostics',
+        title: 'LED Error Signals & Crash Logging',
+        description: 'Catches unhandled boot exceptions, outputs traceback to /crash.log, and flashes both LEDs in bright red 5 times to visually indicate startup errors.',
+      },
+    ],
+  },
+  {
+    version: '0.0.11',
+    date: 'Prior Release',
+    isLatest: false,
     title: 'Dynamic Boot Flashing Indicator & Pre-Boot NVRAM Detection',
     changes: [
       {

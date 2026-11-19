@@ -146,9 +146,12 @@ class SerialManager(Extension):
                         k_mac = parse_key(mac_key, "mac")
                         k_win = parse_key(win_key, "win")
                         num_p = len(self.settings.profiles)
-                        if self.keyboard and hasattr(self.keyboard, "keymap") and len(self.keyboard.keymap) >= (num_p * 2):
-                            self.keyboard.keymap[p_idx][k_idx] = k_mac
-                            self.keyboard.keymap[p_idx + num_p][k_idx] = k_win
+                        if self.keyboard and hasattr(self.keyboard, "keymap"):
+                            if len(self.keyboard.keymap) >= (num_p * 2):
+                                self.keyboard.keymap[p_idx][k_idx] = k_mac
+                                self.keyboard.keymap[p_idx + num_p][k_idx] = k_win
+                            elif p_idx < len(self.keyboard.keymap):
+                                self.keyboard.keymap[p_idx][k_idx] = k_win if self.settings.os_mode == "win" else k_mac
                         self.reply(f"KEY_OK:{p_idx}:{k_idx}\n")
                         return
                 self.reply("KEY_ERR:Invalid arguments\n")
@@ -509,8 +512,7 @@ class SerialManager(Extension):
             gc.collect()
             from profiles import (
                 parse_profiles_list,
-                build_10_layers,
-                build_10_encoder_maps,
+                build_profile_keymaps,
                 save_nvm_profiles,
                 save_nvm_settings,
             )
@@ -559,11 +561,11 @@ class SerialManager(Extension):
 
             self.settings.profiles = parsed
 
-            # Update 10-layer keymaps & encoder maps
+            # Update active single-OS keymaps & dummy encoder maps
             if self.keyboard:
-                self.keyboard.keymap = build_10_layers(self.settings.profiles)
+                self.keyboard.keymap = build_profile_keymaps(self.settings.profiles, self.settings.os_mode)
                 if self.encoder_handler:
-                    self.encoder_handler.map = build_10_encoder_maps(self.settings.profiles)
+                    self.encoder_handler.map = [((KC.NO, KC.NO, KC.NO),)] * len(self.settings.profiles)
                 safe_active = max(0, min(self.settings.active_profile_idx, len(self.settings.profiles) - 1))
                 self.settings.active_profile_idx = safe_active
                 self.keyboard.active_layers = [self.settings.get_hardware_layer()]

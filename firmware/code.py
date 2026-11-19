@@ -4,28 +4,16 @@ Waveshare RP2040-Zero + 3x3 Switch Matrix + Dedicated Mode Key + Rotary Encoder 
 """
 
 import gc
+import sys
+
 gc.collect()
 
+# -----------------------------------------------------------------------------
+# 1. ALL Module Imports FIRST on 100% clean, virgin heap!
+# MicroPython compiles all ASTs into bytecode sequentially before any heap fragmentation.
+# -----------------------------------------------------------------------------
 import board
 from kb import MacroPad3x3
-from rgb_manager import DualRgbManager
-
-# -----------------------------------------------------------------------------
-# 1. Hardware Abstraction & Early Boot Flash
-# -----------------------------------------------------------------------------
-keyboard = MacroPad3x3()
-rgb = DualRgbManager(
-    rgb_pin=keyboard.rgb_pin,
-    brightness=0.10,
-    sleep_mode="timeout",
-    sleep_timeout_sec=300,
-)
-if rgb:
-    rgb.start_boot_flash()
-
-# -----------------------------------------------------------------------------
-# 2. KMK Core Imports & Modules
-# -----------------------------------------------------------------------------
 from kmk.keys import KC
 from kmk.modules.layers import Layers
 from kmk.modules.encoder import EncoderHandler
@@ -33,101 +21,148 @@ from kmk.modules.holdtap import HoldTap
 from kmk.modules.macros import Macros
 from kmk.extensions.media_keys import MediaKeys
 
-media_keys = MediaKeys()
-keyboard.extensions.append(media_keys)
-
-layers = Layers()
-holdtap = HoldTap()
-encoder_handler = EncoderHandler()
-macros = Macros()
-
-keyboard.modules.append(layers)
-keyboard.modules.append(holdtap)
-keyboard.modules.append(encoder_handler)
-keyboard.modules.append(macros)
-
-if rgb:
-    rgb.boot_step()
-gc.collect()
-
-# -----------------------------------------------------------------------------
-# 3. Load Saved State & Profiles (Single-OS lean architecture)
-# -----------------------------------------------------------------------------
+from rgb_manager import DualRgbManager
+from ota_helper import OtaManager
+from settings_manager import HeadlessSettingsManager
+from serial_manager import SerialManager
 from profiles import (
-    PROFILES,
+    load_all_config,
+    build_profile_keymaps,
     get_saved_os_mode,
     get_saved_active_profile,
     get_saved_led_sleep,
-    build_profile_keymaps,
 )
-saved_os_mode = get_saved_os_mode()
-saved_active_profile = get_saved_active_profile()
-saved_led_sleep = get_saved_led_sleep()
 
-if rgb:
-    rgb.set_sleep_config(
-        saved_led_sleep.get("mode", "timeout"),
-        saved_led_sleep.get("timeout_sec", 300),
-        flash_feedback=False,
-    )
-    rgb.boot_step()
+# Free compiler AST buffers and defragment heap
 gc.collect()
 
-# -----------------------------------------------------------------------------
-# 4. Settings Manager & Serial Manager
-# -----------------------------------------------------------------------------
-from settings_manager import HeadlessSettingsManager
-from serial_manager import SerialManager
-
-settings_manager = HeadlessSettingsManager(
-    profiles=PROFILES,
-    rgb_manager=rgb,
-    top_button_pin=keyboard.top_btn_pin,
-    encoder_button_pin=keyboard.encoder_btn,
-    initial_os_mode=saved_os_mode,
-    initial_active_profile=saved_active_profile,
-)
-keyboard.extensions.append(settings_manager)
-
-serial_manager = SerialManager(
-    settings_manager=settings_manager,
-    rgb_manager=rgb,
-    encoder_handler=encoder_handler,
-)
-keyboard.extensions.append(serial_manager)
-if rgb:
-    rgb.boot_step()
-gc.collect()
-
-# -----------------------------------------------------------------------------
-# 5. Rotary Encoder Handler
-# -----------------------------------------------------------------------------
-encoder_handler.pins = (
-    (keyboard.encoder_a, keyboard.encoder_b, None, False),
-)
-encoder_handler.map = [((KC.NO, KC.NO, KC.NO),)] * len(PROFILES)
-
-def on_encoder_move(kb, encoder_id, state):
-    direction = state["direction"]  # -1 for CCW, 1 for CW
-    settings_manager.on_encoder_turn(direction)
-
-encoder_handler.on_move_do = on_encoder_move
-
-# -----------------------------------------------------------------------------
-# 6. Keymaps from Profiles (Synchronized with saved OS mode)
-# -----------------------------------------------------------------------------
-keyboard.keymap = build_profile_keymaps(PROFILES, saved_os_mode)
-if rgb:
-    rgb.boot_step()
-gc.collect()
-
-# -----------------------------------------------------------------------------
-# 7. Start KMK Engine
-# -----------------------------------------------------------------------------
-if __name__ == '__main__':
+def main():
+    rgb = None
     try:
-        from version import PRODUCT_NAME
-        print(f"[{PRODUCT_NAME}] Starting KMK Engine...")
-    except ImportError:
-        print("[hmehkhep-mini] Starting KMK Engine...")
-    keyboard.go()
+        # -------------------------------------------------------------------------
+        # 2. Hardware Abstraction & Early Boot Flash
+        # -------------------------------------------------------------------------
+        keyboard = MacroPad3x3()
+
+        rgb = DualRgbManager(
+            rgb_pin=keyboard.rgb_pin,
+            brightness=0.10,
+            sleep_mode="timeout",
+            sleep_timeout_sec=300,
+        )
+        if rgb:
+            rgb.start_boot_flash()
+
+        # -------------------------------------------------------------------------
+        # 3. Instantiate KMK Core Extensions & Modules
+        # -------------------------------------------------------------------------
+        media_keys = MediaKeys()
+        keyboard.extensions.append(media_keys)
+
+        layers = Layers()
+        holdtap = HoldTap()
+        encoder_handler = EncoderHandler()
+        macros = Macros()
+
+        keyboard.modules.append(layers)
+        keyboard.modules.append(holdtap)
+        keyboard.modules.append(encoder_handler)
+        keyboard.modules.append(macros)
+
+        # -------------------------------------------------------------------------
+        # 4. Load Saved Configuration (Single efficient load from NVRAM / profiles.json)
+        # -------------------------------------------------------------------------
+        profiles, saved_os_mode, saved_active_profile, saved_led_sleep = load_all_config()
+
+        if rgb:
+            rgb.set_sleep_config(
+                saved_led_sleep.get("mode", "timeout"),
+                saved_led_sleep.get("timeout_sec", 300),
+                flash_feedback=False,
+            )
+
+        # -------------------------------------------------------------------------
+        # 5. Instantiate OTA Manager, Settings Manager & Serial Manager
+        # -------------------------------------------------------------------------
+        ota_manager = OtaManager()
+
+        settings_manager = HeadlessSettingsManager(
+            profiles=profiles,
+            rgb_manager=rgb,
+            top_button_pin=keyboard.top_btn_pin,
+            encoder_button_pin=keyboard.encoder_btn,
+            initial_os_mode=saved_os_mode,
+            initial_active_profile=saved_active_profile,
+        )
+        keyboard.extensions.append(settings_manager)
+
+        serial_manager = SerialManager(
+            settings_manager=settings_manager,
+            rgb_manager=rgb,
+            encoder_handler=encoder_handler,
+            ota_manager=ota_manager,
+        )
+        keyboard.extensions.append(serial_manager)
+
+        # -------------------------------------------------------------------------
+        # 6. Rotary Encoder Hardware & Action Routing
+        # -------------------------------------------------------------------------
+        encoder_handler.pins = (
+            (keyboard.encoder_a, keyboard.encoder_b, None, False),
+        )
+        encoder_handler.map = [((KC.NO, KC.NO, KC.NO),)] * len(profiles)
+
+        def on_encoder_move(kb, encoder_id, state):
+            direction = state["direction"]  # -1 for CCW, 1 for CW
+            settings_manager.on_encoder_turn(direction)
+
+        encoder_handler.on_move_do = on_encoder_move
+
+        # -------------------------------------------------------------------------
+        # 7. Keymaps from Profiles (Single-OS lean architecture: only 3 layers in RAM)
+        # -------------------------------------------------------------------------
+        keyboard.keymap = build_profile_keymaps(profiles, saved_os_mode)
+
+        gc.collect()
+
+        # -------------------------------------------------------------------------
+        # 8. Start KMK Engine (calls during_bootup which executes rgb.boot_ready())
+        # -------------------------------------------------------------------------
+        try:
+            from version import PRODUCT_NAME
+            print(f"[{PRODUCT_NAME}] Starting KMK Engine...")
+        except ImportError:
+            print("[hmehkhep-mini] Starting KMK Engine...")
+
+        keyboard.go()
+
+    except Exception as e:
+        print(f"[FATAL] Boot exception: {e}")
+        try:
+            sys.print_exception(e)
+        except Exception:
+            pass
+        try:
+            with open("/crash.log", "w") as f:
+                sys.print_exception(e, f)
+        except Exception:
+            pass
+        # Flash both LEDs in RED 5 times to visibly signal crash
+        try:
+            if rgb and rgb.pixels:
+                import time
+                for _ in range(5):
+                    rgb.pixels[0] = (255, 0, 0)
+                    rgb.pixels[1] = (255, 0, 0)
+                    rgb.pixels.show()
+                    time.sleep(0.12)
+                    rgb.pixels[0] = (0, 0, 0)
+                    rgb.pixels[1] = (0, 0, 0)
+                    rgb.pixels.show()
+                    time.sleep(0.10)
+        except Exception:
+            pass
+        raise e
+
+if __name__ == '__main__':
+    main()

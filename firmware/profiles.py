@@ -12,18 +12,11 @@ Features:
 import json
 from kmk.keys import KC
 
-# Register Consumer/Media keys (VOLU, VOLD, MUTE, MPLY, etc.) and Macros onto KC immediately
+# Import Macro action primitives
 try:
-    from kmk.extensions.media_keys import MediaKeys
-    MediaKeys()
+    from kmk.modules.macros import Press, Release, Tap
 except Exception:
-    pass
-
-try:
-    from kmk.modules.macros import Macros, Press, Release, Tap
-    macros = Macros()
-except Exception:
-    macros = None
+    Press = Release = Tap = None
 
 MAX_PROFILES = 3
 
@@ -721,12 +714,15 @@ def get_saved_led_sleep(filepath="/profiles.json"):
         pass
     return {"mode": "timeout", "timeout_sec": 300}
 
-def load_profiles_json(filepath="/profiles.json", os_mode=None):
+def load_all_config(filepath="/profiles.json"):
     """
-    Load 3x3 profiles configuration.
-    Priority: Force Reset Check -> NVM -> /profiles.json -> DEFAULT_3X3_PROFILES.
+    Load all configuration (profiles, os_mode, active_profile, led_sleep) in a single pass.
+    Priority: Hardware NVRAM -> /profiles.json -> Default fallback.
     """
-    # Check if deploy.sh --force requested a factory reset via /.force_reset token
+    import gc
+    gc.collect()
+
+    # Check for force reset token
     try:
         with open("/.force_reset", "r") as f:
             token = f.read().strip()
@@ -743,32 +739,78 @@ def load_profiles_json(filepath="/profiles.json", os_mode=None):
                         for i in range(4):
                             nvm[6 + i] = int(token_clean[i * 2 : (i + 1) * 2], 16)
                     except Exception as e:
-                        print(f"[Profiles] Token save note: {e}")
+                        pass
     except Exception:
         pass
 
+    # 1. Load preferences from NVM settings (fastest, 8 bytes)
+    nvm_settings = load_nvm_settings()
+    saved_os = nvm_settings.get("os_mode") if nvm_settings else None
+    saved_active = nvm_settings.get("active_profile") if nvm_settings else None
+    saved_sleep = {
+        "mode": nvm_settings.get("led_sleep_mode", "timeout"),
+        "timeout_sec": nvm_settings.get("sleep_timeout_sec", 300),
+    } if nvm_settings else None
+
+    # 2. Load profiles data (NVRAM first, then /profiles.json)
     raw_data = load_nvm_profiles()
     if raw_data:
-        print("[Profiles] Successfully loaded configuration from hardware NVRAM.")
+        print("[Profiles] Loaded configuration from hardware NVRAM.")
     else:
         try:
             with open(filepath, "r") as f:
                 raw_data = json.load(f)
-            print(f"[Profiles] Successfully loaded configuration from {filepath}")
-        except OSError:
-            print(f"[Profiles] {filepath} not found. Using default 3x3 profiles.")
+            print(f"[Profiles] Loaded configuration from {filepath}")
         except Exception as e:
-            print(f"[Profiles] Error parsing {filepath}: {e}. Using default profiles.")
+            print(f"[Profiles] File load note ({filepath}): {e}. Using defaults.")
+            raw_data = None
 
-    if not raw_data or "profiles" not in raw_data or not raw_data["profiles"]:
+    if not raw_data or not isinstance(raw_data, dict):
+        raw_data = {}
+
+    # Resolve OS mode
+    if not saved_os:
+        saved_os = str(raw_data.get("os_mode", "win")).lower()
+    if saved_os not in ("mac", "win"):
+        saved_os = "win"
+
+    # Resolve active profile
+    if saved_active is None:
+        try:
+            saved_active = int(raw_data.get("active_profile", 0))
+        except Exception:
+            saved_active = 0
+    saved_active = max(0, min(saved_active, MAX_PROFILES - 1))
+
+    # Resolve LED sleep settings
+    if not saved_sleep:
+        ls = raw_data.get("led_sleep")
+        if isinstance(ls, dict):
+            s_mode = ls.get("mode", "timeout")
+            s_sec = int(ls.get("timeout_sec", 300))
+            saved_sleep = {
+                "mode": s_mode if s_mode in ("timeout", "always_on", "always_off") else "timeout",
+                "timeout_sec": max(10, min(86400, s_sec)),
+            }
+        else:
+            saved_sleep = {"mode": "timeout", "timeout_sec": 300}
+
+    # Parse profiles for active OS mode
+    raw_profiles = raw_data.get("profiles", [])
+    if not raw_profiles:
         raw_profiles = get_default_3x3_profiles()
-    else:
-        raw_profiles = raw_data.get("profiles", [])
 
-    if os_mode is None:
-        os_mode = get_saved_os_mode(filepath)
+    profiles = parse_profiles_list(raw_profiles, saved_os)
+    gc.collect()
 
-    return parse_profiles_list(raw_profiles, os_mode)
+    return profiles, saved_os, saved_active, saved_sleep
+
+def load_profiles_json(filepath="/profiles.json", os_mode=None):
+    """Load profiles list directly, using load_all_config to avoid multi-file reads."""
+    profiles, saved_os, _, _ = load_all_config(filepath)
+    if os_mode and os_mode != saved_os:
+        return build_profile_keymaps(profiles, os_mode)
+    return profiles
 
 def parse_profiles_list(raw_profiles_list, os_mode="mac"):
     """
@@ -841,4 +883,21 @@ def parse_profiles_list(raw_profiles_list, os_mode="mac"):
 
     return parsed_profiles
 
-PROFILES = load_profiles_json()
+# Lazy singleton to prevent module-level memory allocation & fragmentation on import
+_CACHED_PROFILES = None
+
+def get_profiles():
+    global _CACHED_PROFILES
+    if _CACHED_PROFILES is None:
+        _CACHED_PROFILES, _, _, _ = load_all_config()
+    return _CACHED_PROFILES
+
+class _LazyProfiles:
+    def __iter__(self):
+        return iter(get_profiles())
+    def __len__(self):
+        return len(get_profiles())
+    def __getitem__(self, idx):
+        return get_profiles()[idx]
+
+PROFILES = _LazyProfiles()

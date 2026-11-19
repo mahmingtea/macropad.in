@@ -20,8 +20,8 @@ from kb import MacroPad3x3
 from rgb_manager import DualRgbManager
 
 # -----------------------------------------------------------------------------
-# 1. Hardware Abstraction & Early WS2812B NeoPixel Setup
-# MUST initialize NeoPixel on a fresh, unfragmented heap before KMK modules!
+# 1. Hardware Abstraction & Early Setup
+# MUST initialize NeoPixel and Extension classes on fresh, unfragmented heap!
 # -----------------------------------------------------------------------------
 keyboard = MacroPad3x3()
 rgb = DualRgbManager(
@@ -30,6 +30,8 @@ rgb = DualRgbManager(
     sleep_mode="timeout",
     sleep_timeout_sec=300,
 )
+from settings_manager import HeadlessSettingsManager
+from serial_manager import SerialManager
 gc.collect()
 
 # -----------------------------------------------------------------------------
@@ -89,8 +91,6 @@ gc.collect()
 # -----------------------------------------------------------------------------
 # 4. Headless Settings Manager & Serial Manager
 # -----------------------------------------------------------------------------
-from settings_manager import HeadlessSettingsManager
-from serial_manager import SerialManager
 gc.collect()
 
 settings_manager = HeadlessSettingsManager(

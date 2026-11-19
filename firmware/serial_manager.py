@@ -64,7 +64,7 @@ class SerialManager(Extension):
         try:
             available = supervisor.runtime.serial_bytes_available
             if available > 0:
-                chunk = sys.stdin.read(available)
+                chunk = sys.stdin.read(min(available, 64))
                 if chunk:
                     self.rx_chunks.append(chunk)
 

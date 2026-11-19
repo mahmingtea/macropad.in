@@ -8,6 +8,7 @@ import { RgbSettingsModal } from './components/RgbSettingsModal';
 import { SerialConsole } from './components/SerialConsole';
 import { PcLibraryView } from './components/PcLibraryView';
 import { FirmwareUpdateModal } from './components/FirmwareUpdateModal';
+import { AiProfileModal } from './components/AiProfileModal';
 import { useWebSerial } from './hooks/useWebSerial';
 import { PRODUCT_CONFIG } from './config/product';
 import {
@@ -356,6 +357,9 @@ export default function App() {
 
   // Indicator Light Settings Modal State
   const [isRgbModalOpen, setIsRgbModalOpen] = useState(false);
+
+  // AI Preset Generator Modal State
+  const [isAiModalOpen, setIsAiModalOpen] = useState(false);
 
   // Dual-Tier View Mode: 'device' (5 slots) or 'pc_library' (unlimited local presets)
   const [viewMode, setViewMode] = useState('device');
@@ -1142,6 +1146,20 @@ export default function App() {
     showToast(`Loaded "${pcProfile.name}" into #${safeSlot + 1}!`);
   };
 
+  const handleSaveAiProfileToPc = (aiProfile) => {
+    if (!aiProfile) return;
+    const toSave = {
+      ...aiProfile,
+      id: generateId(),
+      os_mode: osMode,
+    };
+    const saved = savePcProfile(toSave);
+    if (saved) {
+      setPcLibrary(getPcLibrary());
+      showToast(`Saved AI preset "${saved.name}" to Local Library!`);
+    }
+  };
+
   const handleDeletePcProfile = (id) => {
     if (deletePcProfile(id)) {
       setPcLibrary(getPcLibrary());
@@ -1308,6 +1326,7 @@ export default function App() {
           pcLibraryCount={pcLibrary.length}
           onSaveCurrentSlotToPc={() => handleSaveCurrentSlotToPc(currentProfile.name)}
           onOpenRgbModal={() => setIsRgbModalOpen(true)}
+          onOpenAiModal={() => setIsAiModalOpen(true)}
         />
 
         {viewMode === 'pc_library' ? (
@@ -1322,6 +1341,7 @@ export default function App() {
             onDuplicatePcProfile={handleDuplicatePcProfile}
             onImportLibrary={handleImportLibraryJson}
             onExportLibrary={handleExportLibraryJson}
+            onOpenAiModal={() => setIsAiModalOpen(true)}
           />
         ) : (
           <div className="studio-grid">
@@ -1652,6 +1672,15 @@ export default function App() {
         onCheckFirmware={checkFirmwareStatus}
         onInstallOta={flashFirmwareOta}
         onReconnect={connect}
+      />
+
+      <AiProfileModal
+        isOpen={isAiModalOpen}
+        onClose={() => setIsAiModalOpen(false)}
+        activeSlotIdx={activeProfileIdx}
+        osMode={osMode}
+        onApplyToSlot={handleLoadProfileToSlot}
+        onSaveToLibrary={handleSaveAiProfileToPc}
       />
 
       {/* Floating Unsaved Changes Action Dock */}

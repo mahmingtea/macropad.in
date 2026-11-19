@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Copy, Trash2, Laptop, HardDrive, BookmarkPlus, ArrowRight, Lightbulb } from 'lucide-react';
+import { Plus, Copy, Trash2, Laptop, HardDrive, BookmarkPlus, ArrowRight, Lightbulb, Sparkles } from 'lucide-react';
 import { DEFAULT_PROFILE_COLORS } from '../utils/storage';
 
 const MAX_PROFILES = 5;
@@ -17,6 +17,7 @@ export function ProfileTabs({
   pcLibraryCount = 0,
   onSaveCurrentSlotToPc,
   onOpenRgbModal,
+  onOpenAiModal,
 }) {
   const currentProfile = profiles[activeIdx] || {};
   const currentColor = currentProfile.color || DEFAULT_PROFILE_COLORS[activeIdx % DEFAULT_PROFILE_COLORS.length];
@@ -55,6 +56,19 @@ export function ProfileTabs({
 
         {viewMode === 'device' && (
           <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            {onOpenAiModal && (
+              <button
+                type="button"
+                className="ghost"
+                onClick={onOpenAiModal}
+                title="Create a custom preset with AI (ChatGPT / Claude)"
+                style={{ fontSize: '0.8rem', padding: '6px 12px', color: '#a855f7', borderColor: 'rgba(168, 85, 247, 0.3)' }}
+              >
+                <Sparkles size={14} />
+                <span>AI Preset</span>
+              </button>
+            )}
+
             {onOpenRgbModal && (
               <button
                 type="button"

@@ -10,6 +10,7 @@ import {
   RotateCw,
   FolderDown,
   Save,
+  Sparkles,
 } from 'lucide-react';
 
 export function PcLibraryView({
@@ -23,6 +24,7 @@ export function PcLibraryView({
   onDuplicatePcProfile,
   onImportLibrary,
   onExportLibrary,
+  onOpenAiModal,
 }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -101,6 +103,19 @@ export function PcLibraryView({
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+            {onOpenAiModal && (
+              <button
+                type="button"
+                className="ghost"
+                onClick={onOpenAiModal}
+                title="Create a new preset with AI"
+                style={{ fontSize: '0.8rem', padding: '6px 11px', color: '#a855f7', borderColor: 'rgba(168, 85, 247, 0.35)' }}
+              >
+                <Sparkles size={13} />
+                <span>AI Preset</span>
+              </button>
+            )}
+
             <button
               className="primary"
               onClick={handleOpenSaveModal}

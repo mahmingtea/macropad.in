@@ -668,23 +668,6 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
         }
       }
 
-      // Trailing reload pulses to guarantee reboot across all firmware versions (including legacy 0.0.13/0.0.14)
-      setTimeout(() => {
-        if (writerRef.current) {
-          writerRef.current.write('RELOAD\n').catch(() => {});
-        }
-      }, 60);
-      setTimeout(() => {
-        if (writerRef.current) {
-          writerRef.current.write('REBOOT\n').catch(() => {});
-        }
-      }, 120);
-      setTimeout(() => {
-        if (writerRef.current) {
-          writerRef.current.write('\r\x04').catch(() => {});
-        }
-      }, 180);
-
       appendLog('SYS', 'OTA firmware update complete! Device is rebooting...');
       setTimeout(() => {
         if (writerRef.current) {
@@ -768,20 +751,8 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
   const softReboot = useCallback(() => {
     if (writerRef.current) {
       appendLog('SYS', 'Sending reboot signal to device...');
-      // 1. Send clean serial REBOOT command first (as string to TextEncoderStream)
       writerRef.current.write('REBOOT\n').catch(() => {});
-      // 2. Also send Ctrl+C (interrupt running loop) then Ctrl+D (soft reload) for raw CircuitPython supervisor
-      setTimeout(() => {
-        if (writerRef.current) {
-          writerRef.current.write('\r\x03\r\x03').catch(() => {});
-        }
-      }, 60);
-      setTimeout(() => {
-        if (writerRef.current) {
-          writerRef.current.write('\r\x04').catch(() => {});
-        }
-      }, 150);
-      // 3. Auto-refresh firmware status after reboot completes
+      // Auto-refresh firmware status after reboot completes
       setTimeout(() => {
         if (writerRef.current) {
           checkFirmwareStatus().catch(() => {});

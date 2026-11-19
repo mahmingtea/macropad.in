@@ -472,15 +472,28 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
         }
       })();
 
-      // 1. First handshake: Query ONLY firmware version (<1ms, 0 byte heap allocation)
-      // This protects older devices (e.g. v0.0.7) from heap exhaustion crashes before they can update!
+      // 1. Initial handshake: send GET_FW_VER at 350ms
       setTimeout(() => {
-        if (writerRef.current) {
+        if (writerRef.current && !receivedFwInfoRef.current) {
           writeSerialCommand('GET_FW_VER', false).catch(() => {});
         }
-      }, 250);
+      }, 350);
 
-      // 2. Fallback for legacy devices: if no firmware response after 1200ms, mark as legacy pre-OTA
+      // 2. Retry GET_FW_VER at 1200ms in case KMK modules are still loading from flash
+      setTimeout(() => {
+        if (writerRef.current && !receivedFwInfoRef.current) {
+          writeSerialCommand('GET_FW_VER', true).catch(() => {});
+        }
+      }, 1200);
+
+      // 3. Second retry at 2200ms
+      setTimeout(() => {
+        if (writerRef.current && !receivedFwInfoRef.current) {
+          writeSerialCommand('GET_FW_VER', true).catch(() => {});
+        }
+      }, 2200);
+
+      // 4. Graceful legacy fallback after 3500ms
       setTimeout(() => {
         if (writerRef.current && !receivedFwInfoRef.current) {
           receivedFwInfoRef.current = true;
@@ -488,7 +501,7 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
           setFirmwareDiff(diff);
           appendLog('SYS', 'Legacy device detected (pre-OTA); Web firmware update ready');
         }
-      }, 1200);
+      }, 3500);
 
     } catch (err) {
       if (err.name !== 'NotFoundError') {

@@ -121,23 +121,27 @@ class DualRgbManager:
             self.pixels = None
             return False
 
-    def start_boot_flash(self):
-        """Play an immediate rapid flash sequence upon power-on/reset."""
+    def start_boot_flash(self, cycles=3):
+        """Play an alternating ping-pong boot blink between Left (OS) and Right (Profile) LEDs until ready."""
         if not self.pixels:
             if not self._init_hardware():
                 return
         try:
             import time
-            # 3 rapid blinks showing the device is powering on and booting
-            for _ in range(3):
+            # Alternating pulse: Left (OS) ON -> Right (Profile) ON -> repeat
+            for _ in range(cycles):
                 self.pixels[0] = self.current_os_color
-                self.pixels[1] = self.current_profile_color
-                self.pixels.show()
-                time.sleep(0.06)
-                self.pixels[0] = (0, 0, 0)
                 self.pixels[1] = (0, 0, 0)
                 self.pixels.show()
-                time.sleep(0.05)
+                time.sleep(0.07)
+                self.pixels[0] = (0, 0, 0)
+                self.pixels[1] = self.current_profile_color
+                self.pixels.show()
+                time.sleep(0.07)
+            # Brief dip dark before ready confirmation
+            self.pixels[0] = (0, 0, 0)
+            self.pixels[1] = (0, 0, 0)
+            self.pixels.show()
         except Exception:
             pass
 

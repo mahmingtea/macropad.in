@@ -4,9 +4,35 @@
 
 export const FIRMWARE_CHANGELOG = [
   {
-    version: '0.0.12',
+    version: '0.0.13',
     date: 'Latest Release',
     isLatest: true,
+    title: 'Alternating Boot Ping-Pong Flash & Automated OTA Lifecycle',
+    changes: [
+      {
+        type: 'feature',
+        category: 'LED Animation',
+        title: 'Alternating Boot Ping-Pong Flash Indicator',
+        description: 'LEDs now pulse alternatively between Left (active OS indicator) and Right (active profile indicator) while booting, followed by a crisp confirmation flash and solid lock once KMK is ready.',
+      },
+      {
+        type: 'feature',
+        category: 'Web OTA Flashing',
+        title: 'Seamless Web Serial OTA Updates',
+        description: 'Streamlined firmware delivery over Web Serial with zero runtime heap allocation, automatic teardown, and instant post-update verification.',
+      },
+      {
+        type: 'fix',
+        category: 'Web Studio',
+        title: 'Auto-Reboot & Live UI Refresh',
+        description: 'Automatically issues device reboot signals and re-queries firmware version upon reboot, immediately transitioning the Web Studio to Up to Date without requiring manual reconnections.',
+      },
+    ],
+  },
+  {
+    version: '0.0.12',
+    date: 'Prior Release',
+    isLatest: false,
     title: 'Virgin Heap Import Architecture & Single-Pass Loader',
     changes: [
       {

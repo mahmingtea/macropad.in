@@ -83,6 +83,7 @@ def main():
                 saved_led_sleep.get("timeout_sec", 300),
                 flash_feedback=False,
             )
+            rgb.boot_step()
 
         # -------------------------------------------------------------------------
         # 6. Instantiate OTA Manager, Settings Manager & Serial Manager

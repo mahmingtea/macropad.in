@@ -8,9 +8,13 @@ import {
   Cpu,
   Usb,
   ShieldCheck,
+  History,
+  ChevronDown,
+  ChevronUp,
 } from 'lucide-react';
 import { FIRMWARE_BUNDLE } from '../utils/firmwareOta';
 import { PRODUCT_CONFIG } from '../config/product';
+import { FIRMWARE_CHANGELOG } from '../config/changelog';
 
 export function FirmwareUpdateModal({
   isOpen,
@@ -25,6 +29,7 @@ export function FirmwareUpdateModal({
   const dialogRef = useRef(null);
   const [progress, setProgress] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
+  const [showAllVersions, setShowAllVersions] = useState(false);
 
   const isBusy =
     progress?.phase === 'starting' ||
@@ -216,6 +221,51 @@ export function FirmwareUpdateModal({
               </div>
             </div>
           )}
+
+          {/* Changelog Section */}
+          <div className="fw-changelog-section">
+            <div className="fw-changelog-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <History size={16} style={{ color: 'var(--accent)' }} />
+                <span style={{ fontSize: '0.85rem', fontWeight: 700 }}>Firmware Changelog</span>
+              </div>
+              <button
+                type="button"
+                className="ghost"
+                onClick={() => setShowAllVersions((prev) => !prev)}
+                style={{ fontSize: '0.74rem', padding: '3px 8px', display: 'flex', alignItems: 'center', gap: '4px' }}
+              >
+                <span>{showAllVersions ? 'Show Latest Only' : 'All Versions'}</span>
+                {showAllVersions ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+              </button>
+            </div>
+
+            {(showAllVersions ? FIRMWARE_CHANGELOG : FIRMWARE_CHANGELOG.slice(0, 1)).map((entry) => (
+              <div key={entry.version} className="fw-changelog-card">
+                <div className="fw-changelog-version-bar">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span className="fw-changelog-badge-v">v{entry.version}</span>
+                    {entry.isLatest && <span className="fw-changelog-badge-latest">Latest</span>}
+                    <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>{entry.title}</span>
+                  </div>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>{entry.date}</span>
+                </div>
+
+                <ul className="fw-changelog-list">
+                  {entry.changes.map((item, idx) => (
+                    <li key={idx} className="fw-changelog-item">
+                      <span className={`fw-changelog-tag tag-${item.type}`}>
+                        {item.type === 'feat' ? 'Feature' : item.type === 'fix' ? 'Fix' : 'Note'}
+                      </span>
+                      <div className="fw-changelog-item-content">
+                        <strong>{item.title}</strong>: <span>{item.description}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="fw-modal-footer">

@@ -1,0 +1,102 @@
+/**
+ * Firmware Version Changelog for MacroPad 3x3 Mini
+ */
+
+export const FIRMWARE_CHANGELOG = [
+  {
+    version: '0.0.3',
+    date: 'Latest Release',
+    isLatest: true,
+    title: 'LED Sleep Modes & Hardware Combos',
+    changes: [
+      {
+        type: 'feat',
+        category: 'LED Sleep',
+        title: 'Three LED Sleep Modes',
+        description: 'Added Idle Timeout (configurable 1m-30m, default 5m), Always On (never sleep), and Always Off (dark by default with 2.5s momentary wake on profile or OS switch).',
+      },
+      {
+        type: 'feat',
+        category: 'Combos',
+        title: 'Hardware Sleep Shortcuts',
+        description: 'Hold Mode Button + K1 (Idle Timeout), K2 (Always On), or K3 (Always Off). Swallows matrix keystrokes and provides instant LED color confirmation.',
+      },
+      {
+        type: 'feat',
+        category: 'Storage',
+        title: 'NVRAM Sleep State Persistence',
+        description: 'Sleep mode and timeout seconds are permanently stored in RP2040 hardware NVM and restored across power cycles.',
+      },
+      {
+        type: 'fix',
+        category: 'Macros',
+        title: 'Precision Macro Delays',
+        description: 'Full parser support for sequential delays (DELAY(ms)) and sub-millisecond precision with no input dropping.',
+      },
+      {
+        type: 'fix',
+        category: 'macOS',
+        title: 'Mac Lock Screen Shortcut Preservation',
+        description: 'Preserved CTRL key modifier so CTRL+CMD+Q lock screen shortcut is not incorrectly rewritten as CMD+CMD+Q.',
+      },
+      {
+        type: 'fix',
+        category: 'UI',
+        title: 'Clean Sync Notification',
+        description: 'Simplified sync toast to "Saved profiles to device!".',
+      },
+    ],
+  },
+  {
+    version: '0.0.2',
+    date: 'November 2026',
+    isLatest: false,
+    title: 'Macro Engine & Voltage Stabilization',
+    changes: [
+      {
+        type: 'feat',
+        category: 'Macros',
+        title: 'Keystroke Recorder & Timeline Playback',
+        description: 'Record custom keystrokes and play back complex key combinations with delays directly on physical hardware.',
+      },
+      {
+        type: 'fix',
+        category: 'Power',
+        title: 'Low-Brightness Brownout Prevention',
+        description: 'Clamped brightness floor to 10% and added atomic single-frame show to eliminate RP2040 voltage brownout resets.',
+      },
+      {
+        type: 'feat',
+        category: 'Controls',
+        title: 'Live Brightness & OS Gestures',
+        description: 'Hold Mode Button and rotate knob to adjust brightness; hold Mode and click knob repeatedly to cycle OS mode.',
+      },
+    ],
+  },
+  {
+    version: '0.0.1',
+    date: 'November 2026',
+    isLatest: false,
+    title: 'Initial Firmware Release',
+    changes: [
+      {
+        type: 'feat',
+        category: 'Hardware',
+        title: 'RP2040-Zero Core Firmware',
+        description: 'High-speed 3x3 mechanical key matrix scanning, rotary encoder handler, and dedicated Mode switch.',
+      },
+      {
+        type: 'feat',
+        category: 'RGB',
+        title: 'Dual WS2812B Indicators',
+        description: 'Dedicated OS indicator (Mac/Win) and slot-customizable profile indicator lights.',
+      },
+      {
+        type: 'feat',
+        category: 'Storage',
+        title: 'Web Serial Sync & NVRAM Storage',
+        description: '4KB hardware NVRAM persistence for profiles and real-time Web Serial customization.',
+      },
+    ],
+  },
+];

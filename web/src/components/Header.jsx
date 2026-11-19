@@ -21,7 +21,17 @@ export function Header({
 
   const renderFwButton = () => {
     if (!isConnected) {
-      return null;
+      return (
+        <button
+          type="button"
+          className="ghost fw-pill"
+          onClick={onOpenFirmwareModal}
+          title="Firmware info & changelog"
+        >
+          <Cpu size={14} />
+          <span>Firmware</span>
+        </button>
+      );
     }
 
     if (fwStatus === 'update_available') {

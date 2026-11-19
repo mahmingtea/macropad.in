@@ -2920,6 +2920,114 @@ dialog.fw-modal-dialog {
 }
 
 /* =============================================================================
+   Firmware Changelog Section in Update Modal
+   ============================================================================= */
+.fw-changelog-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.fw-changelog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 2px;
+}
+
+.fw-changelog-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg-subtle, rgba(0, 0, 0, 0.03));
+  border: 1px solid var(--border-color);
+}
+
+.fw-changelog-version-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.fw-changelog-badge-v {
+  font-family: var(--font-mono, monospace);
+  font-weight: 700;
+  font-size: 0.78rem;
+  color: var(--accent);
+}
+
+.fw-changelog-badge-latest {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--accent);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.fw-changelog-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.fw-changelog-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.fw-changelog-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-top: 1px;
+}
+
+.fw-changelog-tag.tag-feat {
+  background: light-dark(rgba(26, 127, 55, 0.12), rgba(63, 185, 80, 0.16));
+  color: light-dark(#1a7f37, #3fb950);
+  border: 1px solid light-dark(rgba(26, 127, 55, 0.3), rgba(63, 185, 80, 0.35));
+}
+
+.fw-changelog-tag.tag-fix {
+  background: light-dark(rgba(191, 135, 0, 0.12), rgba(210, 153, 34, 0.18));
+  color: light-dark(#9a6700, #f0b429);
+  border: 1px solid light-dark(rgba(191, 135, 0, 0.35), rgba(210, 153, 34, 0.4));
+}
+
+.fw-changelog-tag.tag-perf {
+  background: light-dark(rgba(139, 92, 246, 0.12), rgba(167, 139, 250, 0.18));
+  color: light-dark(#6d28d9, #c4b5fd);
+  border: 1px solid light-dark(rgba(139, 92, 246, 0.3), rgba(167, 139, 250, 0.35));
+}
+
+.fw-changelog-item-content {
+  color: var(--text-muted);
+}
+
+.fw-changelog-item-content strong {
+  color: var(--text-main);
+}
+
+/* =============================================================================
    Indicator LED Brightness Control (modern-web-guidance compliant)
    ============================================================================= */
 .brightness-card {

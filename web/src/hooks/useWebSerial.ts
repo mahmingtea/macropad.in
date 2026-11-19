@@ -743,6 +743,14 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
   const setLedSleepOnDevice = useCallback((mode, timeoutSec = 300) => send(`SET_LED_SLEEP ${mode} ${Math.round(timeoutSec)}`), [send]);
   const requestLedSleep = useCallback(() => send('GET_LED_SLEEP'), [send]);
 
+  const softReboot = useCallback(() => {
+    if (writerRef.current) {
+      appendLog('SYS', 'Sending soft-reboot (CTRL-D) to device...');
+      const encoder = new TextEncoder();
+      writerRef.current.write(encoder.encode('\r\x04')).catch(() => {});
+    }
+  }, [appendLog]);
+
   return {
     isConnected,
     isSupported,
@@ -771,6 +779,7 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
     requestLedSleep,
     checkFirmwareStatus,
     flashFirmwareOta,
+    softReboot,
     send,
     clearLogs: () => setLogs([]),
   };

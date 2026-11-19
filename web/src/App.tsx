@@ -671,6 +671,7 @@ export default function App() {
     clearLogs,
     checkFirmwareStatus,
     flashFirmwareOta,
+    softReboot,
     send,
   } = useWebSerial(handleProfilesFromDevice, handleOsModeFromDevice, handleDeviceEvent, handleDeviceDisconnect);
 
@@ -1662,6 +1663,7 @@ export default function App() {
         onCheckFirmware={checkFirmwareStatus}
         onInstallOta={flashFirmwareOta}
         onReconnect={connect}
+        onSoftReboot={softReboot}
       />
 
       <AiProfileModal

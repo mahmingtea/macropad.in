@@ -1285,6 +1285,7 @@ export default function App() {
             onImportLibrary={handleImportLibraryJson}
             onExportLibrary={handleExportLibraryJson}
             onOpenAiModal={() => setIsAiModalOpen(true)}
+            isConnected={isConnected}
           />
         ) : !isConnected ? (
           <DeviceConnectHero

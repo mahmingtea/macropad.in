@@ -25,7 +25,8 @@ export function PcLibraryView({
   onImportLibrary,
   onExportLibrary,
   onOpenAiModal,
-}) {
+  isConnected = false,
+}: any) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [slotDropdownOpenId, setSlotDropdownOpenId] = useState(null);
@@ -116,25 +117,29 @@ export function PcLibraryView({
               </button>
             )}
 
-            <button
-              className="primary"
-              onClick={handleOpenSaveModal}
-              title="Save active device profile into local library"
-              style={{ fontSize: '0.8rem', padding: '6px 11px' }}
-            >
-              <Save size={13} />
-              <span>Save #{activeSlotIdx + 1} to Local</span>
-            </button>
+            {isConnected && (
+              <>
+                <button
+                  className="primary"
+                  onClick={handleOpenSaveModal}
+                  title="Save active device profile into local library"
+                  style={{ fontSize: '0.8rem', padding: '6px 11px' }}
+                >
+                  <Save size={13} />
+                  <span>Save #{(activeSlotIdx ?? 0) + 1} to Local</span>
+                </button>
 
-            <button
-              className="ghost"
-              onClick={onSaveAllSlotsToPc}
-              title="Backup all active slots to local library"
-              style={{ fontSize: '0.8rem', padding: '6px 10px' }}
-            >
-              <FolderDown size={13} />
-              <span>Snapshot All</span>
-            </button>
+                <button
+                  className="ghost"
+                  onClick={onSaveAllSlotsToPc}
+                  title="Backup all active slots to local library"
+                  style={{ fontSize: '0.8rem', padding: '6px 10px' }}
+                >
+                  <FolderDown size={13} />
+                  <span>Snapshot All</span>
+                </button>
+              </>
+            )}
 
             <button
               className="ghost"
@@ -356,65 +361,67 @@ export function PcLibraryView({
                   <span>Knob: {preset.encoder_label || 'Volume'}</span>
                 </div>
 
-                {/* Action: Load into Device Slot */}
-                <div style={{ position: 'relative' }}>
-                  <button
-                    className="primary"
-                    onClick={() => setSlotDropdownOpenId(isDropdownOpen ? null : preset.id)}
-                    style={{
-                      width: '100%',
-                      justifyContent: 'center',
-                      fontSize: '0.78rem',
-                      padding: '6px 10px',
-                    }}
-                  >
-                    <span>Load into Device Slot...</span>
-                    <ArrowRight size={12} />
-                  </button>
+                {/* Action: Load into Device Slot (only when hardware is connected) */}
+                {isConnected && (
+                  <div style={{ position: 'relative' }}>
+                    <button
+                      className="primary"
+                      onClick={() => setSlotDropdownOpenId(isDropdownOpen ? null : preset.id)}
+                      style={{
+                        width: '100%',
+                        justifyContent: 'center',
+                        fontSize: '0.78rem',
+                        padding: '6px 10px',
+                      }}
+                    >
+                      <span>Load into Device Slot...</span>
+                      <ArrowRight size={12} />
+                    </button>
 
-                  {isDropdownOpen && (
-                    <div style={{
-                      position: 'absolute',
-                      bottom: '105%',
-                      left: 0,
-                      right: 0,
-                      backgroundColor: 'var(--bg-panel)',
-                      border: '1px solid var(--border-color)',
-                      borderRadius: '8px',
-                      padding: '5px',
-                      boxShadow: '0 8px 24px rgba(0,0,0,0.25)',
-                      zIndex: 100,
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '3px',
-                    }}>
-                      <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', padding: '3px 6px' }}>
-                        Choose Target Profile (#1–#3):
+                    {isDropdownOpen && (
+                      <div style={{
+                        position: 'absolute',
+                        bottom: '105%',
+                        left: 0,
+                        right: 0,
+                        backgroundColor: 'var(--bg-panel)',
+                        border: '1px solid var(--border-color)',
+                        borderRadius: '8px',
+                        padding: '5px',
+                        boxShadow: '0 8px 24px rgba(0,0,0,0.25)',
+                        zIndex: 100,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '3px',
+                      }}>
+                        <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', padding: '3px 6px' }}>
+                          Choose Target Profile (#1–#3):
+                        </div>
+                        {[0, 1, 2].map((slotIdx) => (
+                          <button
+                            key={slotIdx}
+                            type="button"
+                            className="ghost"
+                            onClick={() => {
+                              if (onLoadProfileToSlot) onLoadProfileToSlot(preset, slotIdx);
+                              setSlotDropdownOpenId(null);
+                            }}
+                            style={{
+                              justifyContent: 'flex-start',
+                              fontSize: '0.76rem',
+                              padding: '5px 8px',
+                              textAlign: 'left',
+                              borderRadius: '4px',
+                            }}
+                          >
+                            <span style={{ fontWeight: 700, width: '32px', fontFamily: 'var(--font-mono)' }}>#{slotIdx + 1}</span>
+                            <span>{slotIdx === activeSlotIdx ? 'Active Profile' : `Device #${slotIdx + 1}`}</span>
+                          </button>
+                        ))}
                       </div>
-                      {[0, 1, 2].map((slotIdx) => (
-                        <button
-                          key={slotIdx}
-                          type="button"
-                          className="ghost"
-                          onClick={() => {
-                            onLoadProfileToSlot(preset, slotIdx);
-                            setSlotDropdownOpenId(null);
-                          }}
-                          style={{
-                            justifyContent: 'flex-start',
-                            fontSize: '0.76rem',
-                            padding: '5px 8px',
-                            textAlign: 'left',
-                            borderRadius: '4px',
-                          }}
-                        >
-                          <span style={{ fontWeight: 700, width: '32px', fontFamily: 'var(--font-mono)' }}>#{slotIdx + 1}</span>
-                          <span>{slotIdx === activeSlotIdx ? 'Active Profile' : `Device #${slotIdx + 1}`}</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })}

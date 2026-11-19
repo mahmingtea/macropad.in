@@ -108,6 +108,9 @@ The design places two WS2812B LEDs directly beneath **two small round holes in a
 | **Cycle Profile** | Quick tap on Top-Left Mode Button (`GP6` < 600ms) | Cycles to next profile (1..5). LED #1 changes to matching profile color. |
 | **Toggle OS Mode** | **Hold Top Mode Button (`GP6`) + Click Rotary Knob (`GP9`)** | Toggles between Mac  and Windows ⊞. LED #0 blinks and switches color (Mac White / Win Blue). |
 | **Adjust LED Brightness** | **Hold Top Mode Button (`GP6`) + Rotate Knob CW / CCW** | Steps indicator LED brightness up (+5%) or down (-5%). |
+| **LED Sleep: Idle Timeout** | **Hold Top Mode Button (`GP6`) + Press Key 1 (`GP0`+`GP3`)** | Switches LED sleep to Idle Timeout (default 5 min). Wakes on any activity. |
+| **LED Sleep: Always On** | **Hold Top Mode Button (`GP6`) + Press Key 2 (`GP0`+`GP4`)** | Switches LED sleep to Always On (never sleep). |
+| **LED Sleep: Always Off** | **Hold Top Mode Button (`GP6`) + Press Key 3 (`GP0`+`GP5`)** | Switches LED sleep to Always Off (normally dark; lights up 2.5s on profile/OS change). |
 | **Rotary Turn** | Rotate EC11 Knob CCW / CW | Triggers Volume Up/Down, Jog/Scrub, or custom shortcut. |
 | **Knob Push** | Push Rotary Knob down (alone) | Triggers active profile encoder click (Mute, Play/Pause, 0). |
 | **Firmware Update Mount** | Hold Knob down while plugging in USB cable | Mounts `CIRCUITPY` mass-storage drive on host computer. |

@@ -24,7 +24,7 @@ import {
   DEFAULT_OS_COLORS,
   DEFAULT_BRIGHTNESS,
 } from './utils/storage';
-import { Download, Upload as FileUpload, CheckCircle, AlertCircle, Sliders, RotateCw, Sparkles, Sun } from 'lucide-react';
+import { Download, Upload as FileUpload, CheckCircle, AlertCircle, Sliders, RotateCw, Sparkles, Sun, Moon, Clock } from 'lucide-react';
 
 const MAX_PROFILES = 5;
 const TOTAL_KEYS = 9;
@@ -180,6 +180,20 @@ export default function App() {
     return saved ? parseInt(saved, 10) : DEFAULT_BRIGHTNESS;
   });
 
+  // Indicator LED Sleep State (Default: 5 min / 300s idle timeout)
+  const [ledSleep, setLedSleep] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.LED_SLEEP);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.mode) {
+          return { mode: parsed.mode, timeoutSec: parsed.timeoutSec || 300 };
+        }
+      }
+    } catch (_) {}
+    return { mode: 'timeout', timeoutSec: 300 };
+  });
+
   // Indicator Light Settings Modal State
   const [isRgbModalOpen, setIsRgbModalOpen] = useState(false);
 
@@ -248,6 +262,14 @@ export default function App() {
     if (typeof receivedConfig.brightness === 'number') {
       setBrightness(receivedConfig.brightness);
       localStorage.setItem(STORAGE_KEYS.BRIGHTNESS, String(receivedConfig.brightness));
+    }
+
+    if (receivedConfig.led_sleep && typeof receivedConfig.led_sleep === 'object') {
+      const mode = receivedConfig.led_sleep.mode || 'timeout';
+      const sec = Number(receivedConfig.led_sleep.timeout_sec) || 300;
+      const lsObj = { mode, timeoutSec: sec };
+      setLedSleep(lsObj);
+      localStorage.setItem(STORAGE_KEYS.LED_SLEEP, JSON.stringify(lsObj));
     }
 
     setConfig({ ...receivedConfig, model: '3x3_mini' });
@@ -333,6 +355,18 @@ export default function App() {
       }, 200);
     } else if (event.type === 'profile_switch') {
       setActiveProfileIdx(event.profileIdx);
+    } else if (event.type === 'led_sleep') {
+      const mode = event.mode || 'timeout';
+      const sec = Number(event.timeoutSec) || 300;
+      const lsObj = { mode, timeoutSec: sec };
+      setLedSleep(lsObj);
+      localStorage.setItem(STORAGE_KEYS.LED_SLEEP, JSON.stringify(lsObj));
+      const modeLabels = {
+        timeout: `Idle Timeout (${Math.round(sec / 60)} min)`,
+        always_on: 'Always On (Never sleep)',
+        always_off: 'Always Off (Wake on change)',
+      };
+      showToast(`LED Sleep: ${modeLabels[mode] || mode}`);
     } else if (event.type === 'brightness' && typeof event.brightness === 'number') {
       setBrightness(event.brightness);
       localStorage.setItem(STORAGE_KEYS.BRIGHTNESS, String(event.brightness));
@@ -366,6 +400,7 @@ export default function App() {
     setActiveProfileOnDevice,
     setOsModeOnDevice,
     setBrightnessOnDevice,
+    setLedSleepOnDevice,
     clearLogs,
     checkFirmwareStatus,
     flashFirmwareOta,
@@ -402,6 +437,24 @@ export default function App() {
       setBrightnessOnDevice(val);
     }
   }, [isConnected, setBrightnessOnDevice]);
+
+  const handleChangeLedSleep = useCallback((newMode, newTimeoutSec) => {
+    const updated = {
+      mode: newMode || ledSleep.mode,
+      timeoutSec: newTimeoutSec !== undefined ? Number(newTimeoutSec) : (ledSleep.timeoutSec || 300),
+    };
+    setLedSleep(updated);
+    localStorage.setItem(STORAGE_KEYS.LED_SLEEP, JSON.stringify(updated));
+    if (isConnected) {
+      setLedSleepOnDevice(updated.mode, updated.timeoutSec);
+    }
+    const modeLabels = {
+      timeout: `Idle Timeout (${Math.round(updated.timeoutSec / 60)} min)`,
+      always_on: 'Always On (Never sleep)',
+      always_off: 'Always Off (Wake on change)',
+    };
+    showToast(`LED Sleep: ${modeLabels[updated.mode] || updated.mode}`);
+  }, [isConnected, ledSleep, setLedSleepOnDevice]);
 
   // Profile CRUD Actions
   const handleSelectProfile = (idx) => {
@@ -554,6 +607,11 @@ export default function App() {
       os_mode: osMode,
       os_colors: config.os_colors || DEFAULT_OS_COLORS,
       active_profile: activeProfileIdx,
+      brightness: brightness,
+      led_sleep: {
+        mode: ledSleep.mode,
+        timeout_sec: ledSleep.timeoutSec,
+      },
     };
     const ok = await syncProfiles(payload);
     if (ok) {
@@ -569,6 +627,11 @@ export default function App() {
       os_mode: osMode,
       os_colors: config.os_colors || DEFAULT_OS_COLORS,
       active_profile: activeProfileIdx,
+      brightness: brightness,
+      led_sleep: {
+        mode: ledSleep.mode,
+        timeout_sec: ledSleep.timeoutSec,
+      },
     };
     const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(exportData, null, 2));
     const dlAnchor = document.createElement('a');
@@ -1042,6 +1105,65 @@ export default function App() {
                         ))}
                       </div>
                     </div>
+
+                    {/* LED Sleep & Power Saving Card */}
+                    <div className="brightness-card" style={{ gridColumn: 'span 2' }}>
+                      <div className="brightness-header">
+                        <div className="brightness-title-row">
+                          <Moon size={15} style={{ color: 'var(--accent)' }} />
+                          <span style={{ fontSize: '0.82rem', fontWeight: 700 }}>
+                            LED Sleep &amp; Power Saving
+                          </span>
+                        </div>
+                        <span className="brightness-pill">
+                          {ledSleep.mode === 'timeout'
+                            ? `${Math.round(ledSleep.timeoutSec / 60)}m Timeout`
+                            : ledSleep.mode === 'always_on'
+                            ? 'Always On'
+                            : 'Always Off'}
+                        </span>
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px', marginTop: '4px', marginBottom: '8px' }}>
+                        {[
+                          { id: 'timeout', label: '⏱ Idle Timeout' },
+                          { id: 'always_on', label: '☀️ Always On' },
+                          { id: 'always_off', label: '🌙 Always Off' },
+                        ].map((m) => (
+                          <button
+                            key={m.id}
+                            type="button"
+                            className={`brightness-preset-btn ${ledSleep.mode === m.id ? 'active' : ''}`}
+                            onClick={() => handleChangeLedSleep(m.id, ledSleep.timeoutSec || 300)}
+                            style={{ padding: '6px 4px', fontSize: '0.74rem' }}
+                          >
+                            {m.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      {ledSleep.mode === 'timeout' && (
+                        <div className="brightness-presets" style={{ marginTop: '4px' }}>
+                          {[
+                            { label: '1m', sec: 60 },
+                            { label: '2m', sec: 120 },
+                            { label: '5m', sec: 300 },
+                            { label: '10m', sec: 600 },
+                            { label: '15m', sec: 900 },
+                            { label: '30m', sec: 1800 },
+                          ].map((p) => (
+                            <button
+                              key={p.sec}
+                              type="button"
+                              className={`brightness-preset-btn ${ledSleep.timeoutSec === p.sec ? 'active' : ''}`}
+                              onClick={() => handleChangeLedSleep('timeout', p.sec)}
+                            >
+                              {p.label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               )}
@@ -1089,6 +1211,8 @@ export default function App() {
         brightness={brightness}
         onChangeBrightness={handleChangeBrightness}
         onResetColors={handleResetColors}
+        ledSleep={ledSleep}
+        onChangeLedSleep={handleChangeLedSleep}
       />
 
       <FirmwareUpdateModal

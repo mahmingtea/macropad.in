@@ -8,6 +8,7 @@ export const STORAGE_KEYS = {
   OS_MODE: 'macropad_os_mode',
   THEME: 'macropad_theme',
   BRIGHTNESS: 'macropad_3x3_brightness',
+  LED_SLEEP: 'macropad_3x3_led_sleep',
 };
 
 export const DEFAULT_BRIGHTNESS = 10;

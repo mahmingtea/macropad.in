@@ -101,9 +101,27 @@ class SerialManager(Extension):
                 "os_colors": {
                     "mac": rgb_to_hex(*self.rgb.os_colors.get("mac", (255, 255, 255))) if self.rgb else "#FFFFFF",
                     "win": rgb_to_hex(*self.rgb.os_colors.get("win", (0, 120, 212))) if self.rgb else "#0078D4",
+                },
+                "led_sleep": {
+                    "mode": self.rgb.sleep_mode if self.rgb else "timeout",
+                    "timeout_sec": self.rgb.sleep_timeout_sec if self.rgb else 300,
                 }
             }
             sys.stdout.write("STATUS:" + json.dumps(status) + "\n")
+            return
+
+        if cmd_line == "GET_LED_SLEEP":
+            mode = self.rgb.sleep_mode if self.rgb else "timeout"
+            sec = self.rgb.sleep_timeout_sec if self.rgb else 300
+            sys.stdout.write(f"LED_SLEEP:{mode}:{sec}\n")
+            return
+
+        if cmd_line.startswith("SET_LED_SLEEP "):
+            parts = cmd_line[len("SET_LED_SLEEP "):].strip().split()
+            mode = parts[0].lower()
+            sec = int(parts[1]) if len(parts) > 1 and parts[1].isdigit() else (self.rgb.sleep_timeout_sec if self.rgb else 300)
+            self.settings.set_led_sleep_mode(mode, sec)
+            sys.stdout.write(f"LED_SLEEP_OK:{mode}:{sec}\n")
             return
 
         if cmd_line == "GET_BRIGHTNESS":
@@ -242,6 +260,10 @@ class SerialManager(Extension):
         data["os_mode"] = self.settings.os_mode
         data["active_profile"] = self.settings.active_profile_idx
         data["brightness"] = int(round(self.rgb.brightness * 100)) if self.rgb else 50
+        data["led_sleep"] = {
+            "mode": self.rgb.sleep_mode if self.rgb else "timeout",
+            "timeout_sec": self.rgb.sleep_timeout_sec if self.rgb else 300,
+        }
 
         # Ensure os_colors exists
         if "os_colors" not in data or not isinstance(data["os_colors"], dict):
@@ -280,6 +302,13 @@ class SerialManager(Extension):
                 win_c = data["os_colors"].get("win")
                 self.rgb.set_custom_os_colors(mac_c, win_c)
 
+            # Update LED sleep config if present
+            if "led_sleep" in data and isinstance(data["led_sleep"], dict):
+                ls = data["led_sleep"]
+                ls_mode = ls.get("mode", "timeout")
+                ls_sec = int(ls.get("timeout_sec", 300))
+                self.settings.set_led_sleep_mode(ls_mode, ls_sec, persist=False)
+
             # Parse new profiles
             parsed = parse_profiles_list(data["profiles"], self.settings.os_mode)
             if not parsed:
@@ -305,7 +334,12 @@ class SerialManager(Extension):
             # Persist to Hardware NVRAM
             self.cached_profiles_data = data
             save_nvm_profiles(data)
-            save_nvm_settings(self.settings.os_mode, self.settings.active_profile_idx)
+            save_nvm_settings(
+                self.settings.os_mode,
+                self.settings.active_profile_idx,
+                self.rgb.sleep_mode if self.rgb else "timeout",
+                self.rgb.sleep_timeout_sec if self.rgb else 300,
+            )
 
             sys.stdout.write("SET_OK\n")
             sys.stdout.write("PROFILES_OK\n")

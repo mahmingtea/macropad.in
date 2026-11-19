@@ -4,6 +4,10 @@
   "max_profiles": 5,
   "os_mode": "win",
   "brightness": 10,
+  "led_sleep": {
+    "mode": "timeout",
+    "timeout_sec": 300
+  },
   "os_colors": {
     "mac": "#FFFFFF",
     "win": "#0078D4"

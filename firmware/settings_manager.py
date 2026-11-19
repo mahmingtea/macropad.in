@@ -59,6 +59,9 @@ class HeadlessSettingsManager(Extension):
         self.knob_press_start = 0
         self.last_knob_time = -1000
 
+        # Swallowed matrix keys (for holding Mode + K1/K2/K3 combos)
+        self.swallowed_keys = set()
+
         self.keyboard = None
 
     def during_bootup(self, keyboard):
@@ -120,6 +123,8 @@ class HeadlessSettingsManager(Extension):
                     self.top_press_start = now
                     self.last_top_time = now
                     self.combo_fired = False
+                    if self.rgb:
+                        self.rgb.wake(now)
                     try:
                         sys.stdout.write("EV:TOP_BTN:DOWN\n")
                     except Exception:
@@ -147,6 +152,8 @@ class HeadlessSettingsManager(Extension):
                     self.knob_down = True
                     self.knob_press_start = now
                     self.last_knob_time = now
+                    if self.rgb:
+                        self.rgb.wake(now)
                     try:
                         sys.stdout.write("EV:KNOB:DOWN\n")
                     except Exception:
@@ -172,10 +179,50 @@ class HeadlessSettingsManager(Extension):
         return sandbox
 
     def after_matrix_scan(self, sandbox):
-        # Stream 3x3 matrix key events to Web Serial for real-time canvas animation
+        # Activity detected on 3x3 matrix
         if sandbox.matrix_update:
+            if self.rgb:
+                self.rgb.wake()
+
             key_num = sandbox.matrix_update.key_number
             is_pressed = sandbox.matrix_update.pressed
+
+            # -----------------------------------------------------------------
+            # Hardware Combos: Mode Button (GP6) Held Down + Matrix Keys:
+            # - Mode + K1 (Key 0): Idle Timeout (5 min / 300s default)
+            # - Mode + K2 (Key 1): Always On (never sleep)
+            # - Mode + K3 (Key 2): Always Off (momentary 2.5s wake on OS/mode change)
+            # -----------------------------------------------------------------
+            if self.top_down and key_num in (0, 1, 2):
+                if is_pressed:
+                    self.combo_fired = True
+                    self.swallowed_keys.add(key_num)
+                    if key_num == 0:
+                        self.set_led_sleep_mode("timeout", 300)
+                    elif key_num == 1:
+                        self.set_led_sleep_mode("always_on")
+                    elif key_num == 2:
+                        self.set_led_sleep_mode("always_off")
+
+                if key_num in self.swallowed_keys:
+                    if not is_pressed:
+                        self.swallowed_keys.discard(key_num)
+                    # Swallow matrix event completely to prevent sending HID keystroke
+                    if self.keyboard:
+                        self.keyboard.matrix_update = None
+                    sandbox.matrix_update = None
+                    return sandbox
+
+            # Swallow key release of any combo key if released after mode button
+            if key_num in self.swallowed_keys:
+                if not is_pressed:
+                    self.swallowed_keys.discard(key_num)
+                if self.keyboard:
+                    self.keyboard.matrix_update = None
+                sandbox.matrix_update = None
+                return sandbox
+
+            # Stream normal key events to Web Serial for real-time canvas animation
             try:
                 if is_pressed:
                     sys.stdout.write(f"EV:K:P:{key_num}\n")
@@ -183,6 +230,7 @@ class HeadlessSettingsManager(Extension):
                     sys.stdout.write(f"EV:K:R:{key_num}\n")
             except Exception:
                 pass
+
         return sandbox
 
     def before_hid_send(self, sandbox):
@@ -243,7 +291,12 @@ class HeadlessSettingsManager(Extension):
             self.rgb.set_profile_color(cur_p.get("color", "#FF3366"), self.active_profile_idx)
 
         # Save to hardware NVRAM
-        save_nvm_settings(self.os_mode, self.active_profile_idx)
+        save_nvm_settings(
+            self.os_mode,
+            self.active_profile_idx,
+            self.rgb.sleep_mode if self.rgb else "timeout",
+            self.rgb.sleep_timeout_sec if self.rgb else 300,
+        )
 
     def set_os_mode(self, new_mode):
         """Switch OS mode ('mac' or 'win') and rebuild keymaps."""
@@ -263,7 +316,39 @@ class HeadlessSettingsManager(Extension):
                 print(f"[Settings] Keymap rebuild note: {e}")
 
         # Save to hardware NVRAM
-        save_nvm_settings(self.os_mode, self.active_profile_idx)
+        save_nvm_settings(
+            self.os_mode,
+            self.active_profile_idx,
+            self.rgb.sleep_mode if self.rgb else "timeout",
+            self.rgb.sleep_timeout_sec if self.rgb else 300,
+        )
+
+    def set_led_sleep_mode(self, mode, timeout_sec=None, persist=True):
+        """Configure LED sleep mode ('timeout', 'always_on', 'always_off') and timeout duration."""
+        mode = str(mode).lower()
+        if mode not in ("timeout", "always_on", "always_off"):
+            mode = "timeout"
+        if timeout_sec is None:
+            timeout_sec = self.rgb.sleep_timeout_sec if self.rgb else 300
+        else:
+            timeout_sec = max(10, min(86400, int(timeout_sec)))
+
+        if self.rgb:
+            self.rgb.set_sleep_config(mode, timeout_sec)
+
+        if persist:
+            save_nvm_settings(
+                self.os_mode,
+                self.active_profile_idx,
+                mode,
+                timeout_sec,
+            )
+
+        try:
+            sys.stdout.write(f"EV:LED_SLEEP:{mode}:{timeout_sec}\n")
+        except Exception:
+            pass
+        print(f"[RGB] LED sleep mode set to: {mode} ({timeout_sec}s)")
 
     def trigger_knob_click(self):
         """Execute active profile's encoder click action."""
@@ -285,6 +370,10 @@ class HeadlessSettingsManager(Extension):
 
     def on_encoder_turn(self, direction):
         """Execute active profile's encoder turn action (direction: -1 CCW, 1 CW)."""
+        # Wake LED on knob activity
+        if self.rgb:
+            self.rgb.wake()
+
         # Mode button held down + knob turn -> Adjust LED Brightness live!
         if self.top_down:
             self.combo_fired = True

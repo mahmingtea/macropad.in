@@ -38,14 +38,20 @@ keyboard.extensions.append(media_keys)
 # -----------------------------------------------------------------------------
 # 3. Load Saved State & Profiles
 # -----------------------------------------------------------------------------
-from profiles import PROFILES, macros, get_saved_os_mode, get_saved_active_profile
+from profiles import PROFILES, macros, get_saved_os_mode, get_saved_active_profile, get_saved_led_sleep
 saved_os_mode = get_saved_os_mode()
 saved_active_profile = get_saved_active_profile()
+saved_led_sleep = get_saved_led_sleep()
 
 # -----------------------------------------------------------------------------
 # 4. Dual WS2812B NeoPixel RGB Setup (GP10)
 # -----------------------------------------------------------------------------
-rgb = DualRgbManager(rgb_pin=keyboard.rgb_pin, brightness=0.10)
+rgb = DualRgbManager(
+    rgb_pin=keyboard.rgb_pin,
+    brightness=0.10,
+    sleep_mode=saved_led_sleep.get("mode", "timeout"),
+    sleep_timeout_sec=saved_led_sleep.get("timeout_sec", 300),
+)
 
 # -----------------------------------------------------------------------------
 # 5. Extension & Module Setup

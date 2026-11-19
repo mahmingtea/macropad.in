@@ -257,6 +257,15 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
                   }
                   continue;
                 }
+                if (trimmed.startsWith('EV:LED_SLEEP:')) {
+                  const parts = trimmed.slice(13).split(':');
+                  const mode = parts[0] || 'timeout';
+                  const timeoutSec = parts[1] ? parseInt(parts[1], 10) : 300;
+                  if (onDeviceEvent) {
+                    onDeviceEvent({ type: 'led_sleep', mode, timeoutSec });
+                  }
+                  continue;
+                }
                 if (trimmed === 'EV:TOP_BTN:DOWN') {
                   if (onDeviceEvent) onDeviceEvent({ type: 'top_button', pressed: true });
                   continue;
@@ -543,6 +552,8 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
   const requestOsMode = useCallback(() => send('GET_OS'), [send]);
   const setBrightnessOnDevice = useCallback((pct) => send(`SET_BRIGHTNESS ${Math.round(pct)}`), [send]);
   const requestBrightness = useCallback(() => send('GET_BRIGHTNESS'), [send]);
+  const setLedSleepOnDevice = useCallback((mode, timeoutSec = 300) => send(`SET_LED_SLEEP ${mode} ${Math.round(timeoutSec)}`), [send]);
+  const requestLedSleep = useCallback(() => send('GET_LED_SLEEP'), [send]);
 
   return {
     isConnected,
@@ -562,6 +573,8 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
     requestOsMode,
     setBrightnessOnDevice,
     requestBrightness,
+    setLedSleepOnDevice,
+    requestLedSleep,
     checkFirmwareStatus,
     flashFirmwareOta,
     send,

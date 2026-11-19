@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { X, Sparkles, Check, RotateCcw, Sun } from 'lucide-react';
+import { X, Sparkles, Check, RotateCcw, Sun, Moon, Clock } from 'lucide-react';
 
 const COLOR_PALETTE = [
   '#FF0000', // Red (General default)
@@ -31,6 +31,8 @@ export function RgbSettingsModal({
   brightness = 50,
   onChangeBrightness,
   onResetColors,
+  ledSleep = { mode: 'timeout', timeoutSec: 300 },
+  onChangeLedSleep,
 }) {
   const dialogRef = useRef(null);
 
@@ -312,6 +314,157 @@ export function RgbSettingsModal({
                   {preset}%
                 </button>
               ))}
+            </div>
+          </div>
+
+          {/* Section 4: LED Sleep & Power Saving */}
+          <div className="rgb-section">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Moon size={16} style={{ color: 'var(--accent)' }} />
+                <label className="form-label" style={{ margin: 0 }}>
+                  LED Sleep & Power Saving
+                </label>
+              </div>
+              <span className="brightness-pill">
+                {ledSleep.mode === 'timeout'
+                  ? `${Math.round(ledSleep.timeoutSec / 60)}m Timeout`
+                  : ledSleep.mode === 'always_on'
+                  ? 'Always On'
+                  : 'Always Off'}
+              </span>
+            </div>
+
+            {/* Mode Selection Grid */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', marginBottom: '12px' }}>
+              <button
+                type="button"
+                className={`sleep-mode-btn ${ledSleep.mode === 'timeout' ? 'active' : ''}`}
+                onClick={() => onChangeLedSleep && onChangeLedSleep('timeout', ledSleep.timeoutSec || 300)}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '10px 8px',
+                  borderRadius: '8px',
+                  border: ledSleep.mode === 'timeout' ? '2px solid var(--accent)' : '1px solid var(--border-color)',
+                  background: ledSleep.mode === 'timeout' ? 'rgba(56, 189, 248, 0.12)' : 'var(--bg-subtle, rgba(125, 125, 125, 0.05))',
+                  color: ledSleep.mode === 'timeout' ? 'var(--accent)' : 'var(--text-main)',
+                  cursor: 'pointer',
+                  fontWeight: 600,
+                  fontSize: '0.8rem',
+                }}
+              >
+                <Clock size={18} />
+                <span>Idle Timeout</span>
+              </button>
+
+              <button
+                type="button"
+                className={`sleep-mode-btn ${ledSleep.mode === 'always_on' ? 'active' : ''}`}
+                onClick={() => onChangeLedSleep && onChangeLedSleep('always_on', ledSleep.timeoutSec || 300)}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '10px 8px',
+                  borderRadius: '8px',
+                  border: ledSleep.mode === 'always_on' ? '2px solid var(--accent)' : '1px solid var(--border-color)',
+                  background: ledSleep.mode === 'always_on' ? 'rgba(56, 189, 248, 0.12)' : 'var(--bg-subtle, rgba(125, 125, 125, 0.05))',
+                  color: ledSleep.mode === 'always_on' ? 'var(--accent)' : 'var(--text-main)',
+                  cursor: 'pointer',
+                  fontWeight: 600,
+                  fontSize: '0.8rem',
+                }}
+              >
+                <Sun size={18} />
+                <span>Always On</span>
+              </button>
+
+              <button
+                type="button"
+                className={`sleep-mode-btn ${ledSleep.mode === 'always_off' ? 'active' : ''}`}
+                onClick={() => onChangeLedSleep && onChangeLedSleep('always_off', ledSleep.timeoutSec || 300)}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '10px 8px',
+                  borderRadius: '8px',
+                  border: ledSleep.mode === 'always_off' ? '2px solid var(--accent)' : '1px solid var(--border-color)',
+                  background: ledSleep.mode === 'always_off' ? 'rgba(56, 189, 248, 0.12)' : 'var(--bg-subtle, rgba(125, 125, 125, 0.05))',
+                  color: ledSleep.mode === 'always_off' ? 'var(--accent)' : 'var(--text-main)',
+                  cursor: 'pointer',
+                  fontWeight: 600,
+                  fontSize: '0.8rem',
+                }}
+              >
+                <Moon size={18} />
+                <span>Always Off</span>
+              </button>
+            </div>
+
+            {/* Mode Description */}
+            <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: '0 0 10px 0', lineHeight: 1.4 }}>
+              {ledSleep.mode === 'timeout' &&
+                'LEDs automatically shut off after the selected idle duration (default 5 min). Pressing any key, rotating the knob, or pressing mode wakes them immediately.'}
+              {ledSleep.mode === 'always_on' &&
+                'LEDs remain illuminated continuously without sleeping.'}
+              {ledSleep.mode === 'always_off' &&
+                'LEDs remain completely OFF. When mode or OS is switched, LEDs illuminate for 2.5 seconds to show the new state, then turn off.'}
+            </p>
+
+            {/* Idle Timeout duration selector (only visible when in timeout mode) */}
+            {ledSleep.mode === 'timeout' && (
+              <div style={{ marginTop: '8px', marginBottom: '12px' }}>
+                <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', display: 'block', marginBottom: '6px' }}>
+                  Idle Sleep Delay:
+                </span>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                  {[
+                    { label: '1 min', sec: 60 },
+                    { label: '2 min', sec: 120 },
+                    { label: '5 min', sec: 300 },
+                    { label: '10 min', sec: 600 },
+                    { label: '15 min', sec: 900 },
+                    { label: '30 min', sec: 1800 },
+                  ].map((preset) => (
+                    <button
+                      key={preset.sec}
+                      type="button"
+                      className={`brightness-preset-btn ${ledSleep.timeoutSec === preset.sec ? 'active' : ''}`}
+                      onClick={() => onChangeLedSleep && onChangeLedSleep('timeout', preset.sec)}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Hardware Combos Info Card */}
+            <div
+              style={{
+                marginTop: '10px',
+                padding: '10px 12px',
+                background: 'var(--bg-subtle, rgba(125, 125, 125, 0.08))',
+                borderRadius: '8px',
+                border: '1px solid var(--border-color)',
+                fontSize: '0.76rem',
+                color: 'var(--text-main)',
+              }}
+            >
+              <div style={{ fontWeight: 700, marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <span>💡 Hardware Quick Shortcuts (on the pad):</span>
+              </div>
+              <ul style={{ margin: 0, paddingLeft: '18px', lineHeight: 1.6, color: 'var(--text-muted)' }}>
+                <li><strong style={{ color: 'var(--accent)' }}>Hold Mode + K1</strong>: Switch to 5 min Idle Timeout</li>
+                <li><strong style={{ color: 'var(--accent)' }}>Hold Mode + K2</strong>: Switch to Always On (never sleep)</li>
+                <li><strong style={{ color: 'var(--accent)' }}>Hold Mode + K3</strong>: Switch to Always Off (momentary wake on change)</li>
+              </ul>
             </div>
           </div>
         </div>

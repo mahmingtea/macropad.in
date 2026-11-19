@@ -532,15 +532,32 @@ def load_nvm_settings():
         if nvm and len(nvm) >= 8 and nvm[0] == NVM_MAGIC:
             os_mode = "win" if nvm[1] == 1 else "mac"
             active_profile = int(nvm[2])
+
+            # nvm[3]: Sleep Mode (0 = timeout, 1 = always_on, 2 = always_off)
+            raw_sleep_mode = int(nvm[3]) if len(nvm) > 3 else 0
+            if raw_sleep_mode == 1:
+                sleep_mode = "always_on"
+            elif raw_sleep_mode == 2:
+                sleep_mode = "always_off"
+            else:
+                sleep_mode = "timeout"
+
+            # nvm[4..5]: Timeout duration in seconds (big-endian 16-bit uint)
+            timeout_sec = ((int(nvm[4]) << 8) | int(nvm[5])) if len(nvm) > 5 else 300
+            if timeout_sec <= 0 or timeout_sec > 86400:
+                timeout_sec = 300
+
             return {
                 "os_mode": os_mode,
                 "active_profile": active_profile,
+                "led_sleep_mode": sleep_mode,
+                "sleep_timeout_sec": timeout_sec,
             }
     except Exception:
         pass
     return None
 
-def save_nvm_settings(os_mode, active_profile):
+def save_nvm_settings(os_mode, active_profile, led_sleep_mode="timeout", sleep_timeout_sec=300):
     """Write persisted preferences to microcontroller.nvm."""
     try:
         import microcontroller
@@ -549,6 +566,18 @@ def save_nvm_settings(os_mode, active_profile):
             nvm[0] = NVM_MAGIC
             nvm[1] = 1 if str(os_mode).lower() in ("win", "windows", "1") else 0
             nvm[2] = max(0, min(int(active_profile), MAX_PROFILES - 1))
+
+            mode_val = str(led_sleep_mode).lower()
+            if mode_val == "always_on":
+                nvm[3] = 1
+            elif mode_val == "always_off":
+                nvm[3] = 2
+            else:
+                nvm[3] = 0
+
+            sec = max(10, min(86400, int(sleep_timeout_sec)))
+            nvm[4] = (sec >> 8) & 0xFF
+            nvm[5] = sec & 0xFF
     except Exception as e:
         print(f"[NVM] Save settings error: {e}")
 
@@ -674,6 +703,38 @@ def get_saved_active_profile(filepath="/profiles.json"):
     except Exception:
         pass
     return 0
+
+def get_saved_led_sleep(filepath="/profiles.json"):
+    """Read persisted LED sleep settings: {'mode': 'timeout', 'timeout_sec': 300}."""
+    nvm = load_nvm_settings()
+    if nvm and "led_sleep_mode" in nvm and "sleep_timeout_sec" in nvm:
+        return {
+            "mode": nvm["led_sleep_mode"],
+            "timeout_sec": nvm["sleep_timeout_sec"],
+        }
+    nvm_prof = load_nvm_profiles()
+    if nvm_prof and "led_sleep" in nvm_prof and isinstance(nvm_prof["led_sleep"], dict):
+        ls = nvm_prof["led_sleep"]
+        mode = ls.get("mode", "timeout")
+        sec = int(ls.get("timeout_sec", 300))
+        return {
+            "mode": mode if mode in ("timeout", "always_on", "always_off") else "timeout",
+            "timeout_sec": max(10, min(86400, sec)),
+        }
+    try:
+        with open(filepath, "r") as f:
+            data = json.load(f)
+            if "led_sleep" in data and isinstance(data["led_sleep"], dict):
+                ls = data["led_sleep"]
+                mode = ls.get("mode", "timeout")
+                sec = int(ls.get("timeout_sec", 300))
+                return {
+                    "mode": mode if mode in ("timeout", "always_on", "always_off") else "timeout",
+                    "timeout_sec": max(10, min(86400, sec)),
+                }
+    except Exception:
+        pass
+    return {"mode": "timeout", "timeout_sec": 300}
 
 def load_profiles_json(filepath="/profiles.json", os_mode=None):
     """

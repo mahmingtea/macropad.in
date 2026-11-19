@@ -15,6 +15,11 @@ Features:
 
 import supervisor
 
+# Sleep Mode Constants
+SLEEP_MODE_TIMEOUT = "timeout"       # Turn off after idle timeout (default: 5 min)
+SLEEP_MODE_ALWAYS_ON = "always_on"   # Never sleep
+SLEEP_MODE_ALWAYS_OFF = "always_off" # Always off; lights up momentarily on mode/OS change
+
 def hex_to_rgb(hex_str, default=(0, 0, 0)):
     """Convert hex color string ('#FF3366' or 'FF3366') to (R, G, B) tuple."""
     if not hex_str or not isinstance(hex_str, str):
@@ -51,7 +56,7 @@ DEFAULT_PROFILE_COLORS = [
 ]
 
 class DualRgbManager:
-    def __init__(self, rgb_pin, brightness=0.10):
+    def __init__(self, rgb_pin, brightness=0.10, sleep_mode=SLEEP_MODE_TIMEOUT, sleep_timeout_sec=300):
         self.pin = rgb_pin
         self.brightness = brightness
         self.pixels = None
@@ -59,6 +64,14 @@ class DualRgbManager:
         self.os_colors = dict(DEFAULT_OS_COLORS)
         self.current_os_color = self.os_colors["win"]
         self.current_profile_color = DEFAULT_PROFILE_COLORS[0]
+
+        # Sleep state management
+        valid_modes = (SLEEP_MODE_TIMEOUT, SLEEP_MODE_ALWAYS_ON, SLEEP_MODE_ALWAYS_OFF)
+        self.sleep_mode = sleep_mode if sleep_mode in valid_modes else SLEEP_MODE_TIMEOUT
+        self.sleep_timeout_sec = max(10, min(86400, int(sleep_timeout_sec)))
+        self.is_asleep = False
+        self.last_activity_ms = supervisor.ticks_ms()
+        self.momentary_wake_end_ms = 0
 
         # Flash animation state: (target_led, flash_color, restore_color, end_ms)
         self.active_flash = None
@@ -77,10 +90,54 @@ class DualRgbManager:
                 pixel_order=neopixel.GRB,
             )
             self.apply_colors()
-            print("[RGB] WS2812B dual-LED driver initialized on GP10 (atomic write mode).")
+            print(f"[RGB] WS2812B dual-LED driver initialized on GP10 (sleep_mode={self.sleep_mode}, timeout={self.sleep_timeout_sec}s).")
         except Exception as e:
             print(f"[RGB] NeoPixel hardware init note: {e}")
             self.pixels = None
+
+    def set_sleep_config(self, mode, timeout_sec=None):
+        """Update LED sleep mode and optional timeout duration."""
+        mode = str(mode).lower()
+        if mode in (SLEEP_MODE_TIMEOUT, SLEEP_MODE_ALWAYS_ON, SLEEP_MODE_ALWAYS_OFF):
+            self.sleep_mode = mode
+        if timeout_sec is not None:
+            self.sleep_timeout_sec = max(10, min(86400, int(timeout_sec)))
+
+        now = supervisor.ticks_ms()
+        self.last_activity_ms = now
+
+        if self.sleep_mode == SLEEP_MODE_ALWAYS_OFF:
+            # Orange/Amber double-flash feedback, then stay off
+            self.flash_both((255, 120, 0), duration_ms=250)
+            self.momentary_wake_end_ms = now + 1500
+        elif self.sleep_mode == SLEEP_MODE_ALWAYS_ON:
+            # Green feedback flash, stay awake
+            self.is_asleep = False
+            self.flash_both((0, 255, 120), duration_ms=250)
+        else: # SLEEP_MODE_TIMEOUT
+            # Azure/Cyan feedback flash, awake with timeout
+            self.is_asleep = False
+            self.flash_both((0, 160, 255), duration_ms=250)
+
+    def wake(self, now_ms=None):
+        """User activity detected (matrix key, knob turn/click, mode tap). Reset idle timer."""
+        if now_ms is None:
+            now_ms = supervisor.ticks_ms()
+        self.last_activity_ms = now_ms
+
+        # In timeout mode, wake up the LEDs if currently asleep
+        if self.sleep_mode == SLEEP_MODE_TIMEOUT and self.is_asleep:
+            self.is_asleep = False
+            self.apply_colors()
+
+    def trigger_momentary_wake(self, duration_ms=2500, now_ms=None):
+        """Temporarily light up LEDs (e.g. when mode or OS changes in always_off mode)."""
+        if now_ms is None:
+            now_ms = supervisor.ticks_ms()
+        self.last_activity_ms = now_ms
+        self.momentary_wake_end_ms = now_ms + duration_ms
+        self.is_asleep = False
+        self.apply_colors()
 
     def set_os_mode(self, mode, custom_color_hex=None):
         """Update active OS mode and set LED #0 color."""
@@ -88,13 +145,23 @@ class DualRgbManager:
         if custom_color_hex:
             self.os_colors[self.os_mode] = hex_to_rgb(custom_color_hex, DEFAULT_OS_COLORS.get(self.os_mode, (0, 120, 212)))
         self.current_os_color = self.os_colors.get(self.os_mode, (0, 120, 212))
-        self.apply_colors()
+
+        if self.sleep_mode == SLEEP_MODE_ALWAYS_OFF:
+            self.trigger_momentary_wake(2500)
+        else:
+            self.wake()
+            self.apply_colors()
 
     def set_profile_color(self, color_hex, slot_idx=0):
         """Update active profile color for LED #1."""
         default_color = DEFAULT_PROFILE_COLORS[slot_idx % len(DEFAULT_PROFILE_COLORS)]
         self.current_profile_color = hex_to_rgb(color_hex, default_color)
-        self.apply_colors()
+
+        if self.sleep_mode == SLEEP_MODE_ALWAYS_OFF:
+            self.trigger_momentary_wake(2500)
+        else:
+            self.wake()
+            self.apply_colors()
 
     def set_custom_os_colors(self, mac_hex=None, win_hex=None):
         """Configure custom hex colors for Mac and Windows."""
@@ -113,7 +180,8 @@ class DualRgbManager:
             self.brightness = b
             if self.pixels:
                 self.pixels.brightness = b
-                self.pixels.show()
+                if not self.is_asleep:
+                    self.pixels.show()
         except Exception as e:
             pass
 
@@ -122,10 +190,22 @@ class DualRgbManager:
         if not self.pixels:
             return
         try:
-            # LED 0: Power & OS
-            self.pixels[0] = self.current_os_color
-            # LED 1: Active Profile
-            self.pixels[1] = self.current_profile_color
+            now = supervisor.ticks_ms()
+            if self.sleep_mode == SLEEP_MODE_ALWAYS_OFF:
+                if now < self.momentary_wake_end_ms:
+                    self.pixels[0] = self.current_os_color
+                    self.pixels[1] = self.current_profile_color
+                else:
+                    self.pixels[0] = (0, 0, 0)
+                    self.pixels[1] = (0, 0, 0)
+            elif self.is_asleep and self.sleep_mode == SLEEP_MODE_TIMEOUT:
+                self.pixels[0] = (0, 0, 0)
+                self.pixels[1] = (0, 0, 0)
+            else:
+                # LED 0: Power & OS
+                self.pixels[0] = self.current_os_color
+                # LED 1: Active Profile
+                self.pixels[1] = self.current_profile_color
             self.pixels.show()
         except Exception:
             pass
@@ -147,17 +227,71 @@ class DualRgbManager:
             "end_ms": now + duration_ms,
         }
 
+    def flash_both(self, flash_color=(255, 255, 255), duration_ms=250):
+        """Trigger an instant visual flash on BOTH LEDs simultaneously for mode confirmations."""
+        if not self.pixels:
+            return
+        try:
+            self.pixels[0] = flash_color
+            self.pixels[1] = flash_color
+            self.pixels.show()
+        except Exception:
+            pass
+        now = supervisor.ticks_ms()
+        self.active_flash = {
+            "led": "both",
+            "end_ms": now + duration_ms,
+        }
+
     def tick(self, now_ms=None):
-        """Non-blocking tick to restore colors after flash duration expires."""
-        if not self.active_flash or not self.pixels:
+        """Non-blocking tick to manage flash restores and sleep blanking/wake transitions."""
+        if not self.pixels:
             return
         if now_ms is None:
             now_ms = supervisor.ticks_ms()
-        if now_ms >= self.active_flash["end_ms"]:
-            led = self.active_flash["led"]
-            try:
-                self.pixels[led] = self.active_flash["restore"]
-                self.pixels.show()
-            except Exception:
-                pass
-            self.active_flash = None
+
+        # Handle active flash expiration
+        if self.active_flash:
+            if now_ms >= self.active_flash["end_ms"]:
+                self.active_flash = None
+                self.apply_colors()
+            return
+
+        # Sleep state machine
+        if self.sleep_mode == SLEEP_MODE_ALWAYS_OFF:
+            if now_ms < self.momentary_wake_end_ms:
+                if self.is_asleep:
+                    self.is_asleep = False
+                    self.apply_colors()
+            else:
+                if not self.is_asleep:
+                    self.is_asleep = True
+                    try:
+                        self.pixels[0] = (0, 0, 0)
+                        self.pixels[1] = (0, 0, 0)
+                        self.pixels.show()
+                    except Exception:
+                        pass
+        elif self.sleep_mode == SLEEP_MODE_TIMEOUT:
+            timeout_ms = self.sleep_timeout_sec * 1000
+            elapsed = now_ms - self.last_activity_ms
+            if elapsed < 0:
+                self.last_activity_ms = now_ms
+                elapsed = 0
+            if elapsed >= timeout_ms:
+                if not self.is_asleep:
+                    self.is_asleep = True
+                    try:
+                        self.pixels[0] = (0, 0, 0)
+                        self.pixels[1] = (0, 0, 0)
+                        self.pixels.show()
+                    except Exception:
+                        pass
+            else:
+                if self.is_asleep:
+                    self.is_asleep = False
+                    self.apply_colors()
+        elif self.sleep_mode == SLEEP_MODE_ALWAYS_ON:
+            if self.is_asleep:
+                self.is_asleep = False
+                self.apply_colors()

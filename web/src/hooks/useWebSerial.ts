@@ -667,6 +667,24 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
           throw rebootErr;
         }
       }
+
+      // Trailing reload pulses to guarantee reboot across all firmware versions (including legacy 0.0.13/0.0.14)
+      setTimeout(() => {
+        if (writerRef.current) {
+          writerRef.current.write('RELOAD\n').catch(() => {});
+        }
+      }, 60);
+      setTimeout(() => {
+        if (writerRef.current) {
+          writerRef.current.write('REBOOT\n').catch(() => {});
+        }
+      }, 120);
+      setTimeout(() => {
+        if (writerRef.current) {
+          writerRef.current.write('\r\x04').catch(() => {});
+        }
+      }, 180);
+
       appendLog('SYS', 'OTA firmware update complete! Device is rebooting...');
       setTimeout(() => {
         if (writerRef.current) {

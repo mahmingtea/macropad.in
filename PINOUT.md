@@ -45,7 +45,7 @@ The 3x3 Mini is designed for an ultra-compact desktop footprint without an OLED 
 | **GP3** | Col 0 | Matrix Col 0 (Keys 1, 4, 7) | Output (Active High scan) |
 | **GP4** | Col 1 | Matrix Col 1 (Keys 2, 5, 8) | Output (Active High scan) |
 | **GP5** | Col 2 | Matrix Col 2 (Keys 3, 6, 9) | Output (Active High scan) |
-| **GP6** | Mode Switch | Top-Left Push Button | Active LOW (Internal Pull-Up enabled) |
+| **GP6** | Mode Switch | Top-Left Mechanical Switch | Active LOW (Internal Pull-Up enabled) |
 | **GP7** | Encoder A | EC11 Rotary Encoder Pin A / CLK | Quadrature Input A |
 | **GP8** | Encoder B | EC11 Rotary Encoder Pin B / DT | Quadrature Input B |
 | **GP9** | Encoder Push | EC11 Rotary Push Switch | Active LOW (Internal Pull-Up enabled) |

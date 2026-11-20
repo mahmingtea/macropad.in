@@ -6,7 +6,7 @@ A compact, display-free [KMK Firmware](http://kmkfw.io/) implementation for a 9-
 
 ## 🌟 Features
 
-* **3×3 Mechanical Matrix (9 Keys) + Top Mode Switch:** Ultra-compact layout with 5 hardware profile slots stored cleanly in flash / NVRAM.
+* **3×3 Mechanical Matrix (9 Keys) + Top Mechanical Mode Key (10 Switches Total):** Ultra-compact layout with 4 hardware profile slots stored cleanly in flash / NVRAM.
 * **Dual Indicator LEDs:**
   * **OS Indicator (Left hole):** Lights white (`#FFFFFF`) on macOS or blue (`#0078D4`) on Windows (fully customizable via Web Studio).
   * **Profile Indicator (Right hole):** Shows each profile's assigned color (Coral, Mint, Purple, Amber, Blue, or custom hex).

@@ -42,7 +42,7 @@ export const CASE_PARTS: PartDefinition[] = [
     colorType: 'case',
     explodeDir: [0, 0, -24],
     baseOffset: [0, 0, 0],
-    description: 'Switch mounting plate with cutouts for 9 mechanical switches, Mode key, and dual LED window.',
+    description: 'Switch mounting plate with cutouts for 10 mechanical switches (9 in matrix + 1 Mode key) and dual LED window.',
   },
   {
     id: 'led',

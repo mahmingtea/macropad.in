@@ -12,6 +12,8 @@ import { PcLibraryView } from './components/PcLibraryView';
 import { FirmwareUpdateModal } from './components/FirmwareUpdateModal';
 import { AiProfileModal } from './components/AiProfileModal';
 import { useWebSerial } from './hooks/useWebSerial';
+
+const CaseGuideView = React.lazy(() => import('./components/CaseGuideView'));
 import { PRODUCT_CONFIG } from './config/product';
 import {
   getPcLibrary,
@@ -353,9 +355,37 @@ export default function App() {
   // AI Preset Generator Modal State
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
 
-  // Dual-Tier View Mode: 'device' (3 slots) or 'pc_library' (unlimited local presets)
-  const [viewMode, setViewMode] = useState<'device' | 'pc_library'>('device');
+  // Tri-Tier View Mode: 'device', 'pc_library', or 'guide' (3D case & assembly guide)
+  const [viewMode, setViewMode] = useState<'device' | 'pc_library' | 'guide'>('device');
   const [pcLibrary, setPcLibrary] = useState(() => getPcLibrary());
+
+  // URL Hash Sync for shareable view routes (#/guide, #/library, #/device)
+  useEffect(() => {
+    const handleHash = () => {
+      const hash = window.location.hash.toLowerCase();
+      if (hash === '#/guide' || hash === '#guide') {
+        setViewMode('guide');
+      } else if (hash === '#/library' || hash === '#library') {
+        setViewMode('pc_library');
+      } else if (hash === '#/device' || hash === '#/studio' || hash === '#device') {
+        setViewMode('device');
+      }
+    };
+    handleHash();
+    window.addEventListener('hashchange', handleHash);
+    return () => window.removeEventListener('hashchange', handleHash);
+  }, []);
+
+  const handleViewModeChange = useCallback((mode: 'device' | 'pc_library' | 'guide') => {
+    setViewMode(mode);
+    if (mode === 'guide') {
+      window.location.hash = '#/guide';
+    } else if (mode === 'pc_library') {
+      window.location.hash = '#/library';
+    } else {
+      window.location.hash = '#/device';
+    }
+  }, []);
 
   useEffect(() => {
     if (viewMode === 'pc_library') {
@@ -1269,7 +1299,7 @@ export default function App() {
     <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <Header
         viewMode={viewMode}
-        onChangeViewMode={setViewMode}
+        onChangeViewMode={handleViewModeChange}
         pcLibraryCount={pcLibrary.length}
         deviceSlotCount={config.profiles.length}
         isConnected={isConnected}
@@ -1278,7 +1308,18 @@ export default function App() {
       />
 
       <main className="workbench-container" style={{ flex: 1 }}>
-        {viewMode === 'pc_library' ? (
+        {viewMode === 'guide' ? (
+          <React.Suspense
+            fallback={
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '440px', gap: '12px' }}>
+                <Loader2 size={32} className="spin" style={{ color: 'var(--accent)' }} />
+                <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Loading 3D Hardware Viewport...</span>
+              </div>
+            }
+          >
+            <CaseGuideView onBackToStudio={() => handleViewModeChange('device')} />
+          </React.Suspense>
+        ) : viewMode === 'pc_library' ? (
           <PcLibraryView
             pcLibrary={pcLibrary}
             activeDeviceProfile={currentProfile}
@@ -1297,7 +1338,8 @@ export default function App() {
           <DeviceConnectHero
             onConnect={connect}
             isSupported={isSupported}
-            onSwitchToLibrary={() => setViewMode('pc_library')}
+            onSwitchToLibrary={() => handleViewModeChange('pc_library')}
+            onSwitchToGuide={() => handleViewModeChange('guide')}
           />
         ) : (
           <>

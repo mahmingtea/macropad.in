@@ -1,17 +1,19 @@
 import React from 'react';
-import { Usb, Laptop, ArrowRight, AlertTriangle, ShieldCheck, Sparkles } from 'lucide-react';
+import { Usb, Laptop, Box, ArrowRight, AlertTriangle, ShieldCheck, Sparkles } from 'lucide-react';
 import { PRODUCT_CONFIG } from '../config/product';
 
 export interface DeviceConnectHeroProps {
   onConnect: () => void;
   isSupported?: boolean;
   onSwitchToLibrary: () => void;
+  onSwitchToGuide?: () => void;
 }
 
 export function DeviceConnectHero({
   onConnect,
   isSupported = true,
   onSwitchToLibrary,
+  onSwitchToGuide,
 }: DeviceConnectHeroProps) {
   return (
     <div className="device-connect-hero">
@@ -53,21 +55,35 @@ export function DeviceConnectHero({
           </button>
         </div>
 
-        {/* Offline Fallback / Local Library Hint */}
-        <div className="device-connect-fallback">
+        {/* Offline Fallback / Local Library & 3D Guide Hints */}
+        <div className="device-connect-fallback" style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'center' }}>
           <span className="fallback-text">
-            No hardware plugged in right now?
+            Building your macropad or working offline?
           </span>
-          <button
-            type="button"
-            className="ghost fallback-btn"
-            onClick={onSwitchToLibrary}
-            title="Design and organize presets in the Local Library without hardware"
-          >
-            <Laptop size={14} />
-            <span>Browse Local Library Offline</span>
-            <ArrowRight size={13} />
-          </button>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
+            <button
+              type="button"
+              className="ghost fallback-btn"
+              onClick={onSwitchToLibrary}
+              title="Design and organize presets in the Local Library without hardware"
+            >
+              <Laptop size={14} />
+              <span>Browse Local Library</span>
+              <ArrowRight size={13} />
+            </button>
+            {onSwitchToGuide && (
+              <button
+                type="button"
+                className="ghost fallback-btn"
+                onClick={onSwitchToGuide}
+                title="Explore the 3D case model and step-by-step assembly guide"
+              >
+                <Box size={14} />
+                <span>3D Case &amp; Assembly Guide</span>
+                <ArrowRight size={13} />
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

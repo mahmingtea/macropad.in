@@ -1,10 +1,10 @@
 import React from 'react';
-import { HardDrive, Laptop, Sun, Moon } from 'lucide-react';
+import { HardDrive, Laptop, Box, Sun, Moon } from 'lucide-react';
 import { PRODUCT_CONFIG } from '../config/product';
 
 export interface HeaderProps {
-  viewMode: 'device' | 'pc_library';
-  onChangeViewMode: (mode: 'device' | 'pc_library') => void;
+  viewMode: 'device' | 'pc_library' | 'guide';
+  onChangeViewMode: (mode: 'device' | 'pc_library' | 'guide') => void;
   pcLibraryCount: number;
   deviceSlotCount: number;
   isConnected: boolean;
@@ -57,6 +57,21 @@ export function Header({
           <span>Local Library</span>
           <span className="view-mode-badge" title={`${pcLibraryCount} presets saved`}>
             {pcLibraryCount}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={viewMode === 'guide'}
+          className={`view-mode-btn ${viewMode === 'guide' ? 'active' : ''}`}
+          onClick={() => onChangeViewMode('guide')}
+          title="3D Case Showcase & Assembly Guide"
+        >
+          <Box size={15} />
+          <span>3D Case &amp; Guide</span>
+          <span className="view-mode-badge" style={{ background: 'rgba(56, 189, 248, 0.15)', color: 'var(--accent)' }}>
+            3D
           </span>
         </button>
       </div>

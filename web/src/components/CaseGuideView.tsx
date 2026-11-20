@@ -56,12 +56,12 @@ const ASSEMBLY_STEPS = [
     title: 'M2 Heat-Set Brass Inserts Installation',
     focusPartId: 'base',
     highlight: 'Threaded Hardware Fasteners',
-    summary: 'Melt M2 brass threaded heat-set inserts into the mounting bosses of base.stl using a soldering iron.',
+    summary: 'Melt M2 brass threaded heat-set inserts into the mounting bosses of base.stl (and cover.stl if using the compact encoder) using a soldering iron.',
     details: [
       'Heat your soldering iron to ~220°C–250°C (slightly above your filament printing temperature).',
-      'Place an M2 threaded brass insert (M2 × 3mm or M2 × 4mm) squarely over each of the 4 corner standoffs in base.stl.',
-      'Gently press the iron tip into the insert bore until it sinks flush with the top rim of the standoff. Do not overheat.',
-      'If using the internal M2 encoder mount variant, melt 2 additional M2 inserts into the mounting bosses under cover.stl.',
+      'Case Mounting: Place an M2 threaded brass insert (M2 × 3mm or 4mm) squarely over each of the 2 mounting standoffs in base.stl.',
+      'Gently press the iron tip into the insert bore until it sinks flush with the standoff rim. Do not overheat.',
+      'Compact Encoder Mounting: If using the compact encoder module (without nut), melt 2 additional M2 inserts into the mounting bosses under cover.stl (2 inserts for case + 2 for encoder = 4 total; or only 2 if using the external nut encoder).',
     ],
     proTip: 'Let the brass insert cool completely for 60 seconds before testing screw threading so the molten plastic fully hardens.',
   },
@@ -102,7 +102,7 @@ const ASSEMBLY_STEPS = [
     details: [
       'Snap all 10 MX mechanical switches firmly into cover.stl (9 for 3x3 matrix + 1 for Mode key).',
       'For External Nut Module: insert the encoder bushing through the cover hole and tighten the included washer and hex nut from outside.',
-      'For Internal M2 Module: screw the encoder breakout PCB to the brass heat-set inserts under cover.stl using M2 screws.',
+      'For Internal M2 Module (without nut): screw the encoder breakout PCB to the 2 brass heat-set inserts under cover.stl using 2× M2 6mm screws.',
       'Wire the encoder module: CLK/A to GP7, DT/B to GP8, SW (knob press) to GP9, + to 3.3V, and GND to common Ground.',
     ],
     proTip: 'Test all 10 keys, encoder rotation, and knob click in Web Studio before screwing the casing together.',
@@ -112,10 +112,10 @@ const ASSEMBLY_STEPS = [
     title: 'Enclosure Fastening & Keycap Assembly',
     focusPartId: 'knob',
     highlight: 'M2 Screws & Knob-Long Finalization',
-    summary: 'Fasten cover.stl to base.stl with 4× M2 machine screws, press on the knob, and install your keycaps.',
+    summary: 'Fasten cover.stl to base.stl with 2× M2 machine screws (6–10mm), press on the knob, and install your keycaps.',
     details: [
       'Seat the RP2040-Zero in the base.stl rear tray with its USB-C port aligned with the casing cutout.',
-      'Wrap side.stl accent rails around the perimeter, then secure cover.stl to base.stl using 4× M2 socket head cap screws.',
+      'Wrap side.stl accent rails around the perimeter, then secure cover.stl to base.stl using 2× M2 screws (6–10mm length) into the 2 base heat-set inserts.',
       'Press your chosen knob (knob-long.stl or knob.stl) firmly onto the EC11 D-shaft, leaving a 1mm gap above the faceplate.',
       'Install keycaps across all 10 mechanical switches and plug into Web Studio to configure your shortcuts!',
     ],
@@ -129,8 +129,10 @@ const BOM_ITEMS = [
   { item: 'Rotary Encoder Module', spec: 'EC11 with Breakout PCB', qty: '1', purpose: 'Volume/Scrub + Mode toggle' },
   { item: 'Switching Diodes', spec: '1N4148 (Fast Switching)', qty: '9', purpose: 'Anti-ghosting COL2ROW on 3x3 matrix' },
   { item: 'ARGB LED Strip', spec: 'WS2812B 5V/3.3V (2-LED Cut)', qty: '1 segment', purpose: 'OS & Profile status with adhesive tape' },
-  { item: 'Threaded Brass Inserts', spec: 'M2 × 3mm (OD ~3.5mm)', qty: '4 to 6', purpose: 'Heat-set into base standoffs (and M2 encoder)' },
-  { item: 'Machine Screws', spec: 'M2 × 6mm Socket Head Cap', qty: '4 to 6', purpose: 'Fasten cover plate into brass inserts' },
+  { item: 'M2 Case Screws', spec: 'M2 × 6mm to 10mm (Socket Head Cap)', qty: '2 pieces', purpose: 'Fasten cover faceplate to base enclosure' },
+  { item: 'M2 Case Brass Inserts', spec: 'M2 × 3mm / 4mm (OD ~3.5mm)', qty: '2 pieces', purpose: 'Heat-set into the 2 base standoffs for case fastening' },
+  { item: 'M2 Encoder Screws', spec: 'M2 × 6mm (Socket Head Cap)', qty: '2 pieces (Alt)', purpose: 'For smaller rotary encoder module (without nut)' },
+  { item: 'M2 Encoder Brass Inserts', spec: 'M2 × 3mm / 4mm (OD ~3.5mm)', qty: '2 pieces (Alt)', purpose: 'Heat-set under cover for smaller rotary encoder module' },
   { item: 'Case Base Enclosure', spec: '3D Printed (base.stl)', qty: '1', purpose: 'Bottom housing with M2 insert bosses' },
   { item: 'Top Faceplate Plate', spec: '3D Printed (cover.stl)', qty: '1', purpose: 'Mounts 10 MX switches, encoder & LED window' },
   { item: 'LED Diffuser Window', spec: '3D Printed (led.stl, Translucent)', qty: '1', purpose: 'Optical status window (Clear/Translucent filament)' },
@@ -645,12 +647,12 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio }) 
                           <h4>6. M2 Heat-Set Brass Inserts &amp; Fasteners</h4>
                         </div>
                         <p>
-                          The top faceplate (<code>cover.stl</code>) is fastened to <code>base.stl</code> using 4× M2 machine screws into brass heat-set inserts:
+                          M2 brass heat-set inserts and machine screws provide durable, strip-free metal threads:
                         </p>
                         <ul>
-                          <li>Set your soldering iron to <strong>220°C–250°C</strong>.</li>
-                          <li>Place an M2 threaded insert (M2 × 3mm / 4mm) on the standoff hole and gently press with the iron tip until flush.</li>
-                          <li>Fasten with <strong>M2 × 6mm socket head cap screws</strong>.</li>
+                          <li><strong>Case Enclosure (Cover to Base):</strong> Melt <strong>2× M2 brass inserts</strong> into the base standoffs. Fasten with <strong>2× M2 machine screws (6mm to 10mm length)</strong>.</li>
+                          <li><strong>Compact Rotary Encoder Module:</strong> If using the smaller encoder module (without nut), melt <strong>2× M2 brass inserts</strong> under cover.stl and secure the PCB with <strong>2× M2 6mm screws</strong>. (The external nut module does not require extra screws/inserts).</li>
+                          <li><strong>Soldering Iron Temp:</strong> Set your iron to <strong>220°C–250°C</strong> and press inserts gently until flush with the plastic rim.</li>
                         </ul>
                       </div>
                     </div>

@@ -248,12 +248,16 @@ class SerialManager(Extension):
                 for i, p in enumerate(self.settings.profiles):
                     raw_em = p.get("raw_encoder_mac", ["VOL-", "VOL+", "MUTE"])
                     raw_ew = p.get("raw_encoder_win", ["VOL-", "VOL+", "MUTE"])
+                    raw_km = p.get("raw_keymap_mac", ["NO"] * 9)
+                    raw_kw = p.get("raw_keymap_win", ["NO"] * 9)
                     compact_profiles.append({
                         "name": p.get("name", f"Profile {i + 1}"),
                         "color": p.get("color", "#FF3366"),
                         "encoder_label": p.get("encoder_label", "System Volume"),
-                        "raw_keymap_mac": p.get("raw_keymap_mac", ["NO"] * 9),
-                        "raw_keymap_win": p.get("raw_keymap_win", ["NO"] * 9),
+                        "raw_keymap_mac": raw_km,
+                        "raw_keymap_win": raw_kw,
+                        "keymap_mac": raw_km,
+                        "keymap_win": raw_kw,
                         "raw_encoder_mac": raw_em,
                         "raw_encoder_win": raw_ew,
                         "encoder_mac": raw_em,

@@ -4,9 +4,29 @@
 
 export const FIRMWARE_CHANGELOG = [
   {
-    version: '0.0.17',
+    version: '0.0.18',
     date: 'Latest Release',
     isLatest: true,
+    title: 'NVRAM Keymap Compatibility & Custom Profile Recovery',
+    changes: [
+      {
+        type: 'fix',
+        category: 'Profiles & NVRAM',
+        title: 'Universal Keymap Resolution',
+        description: 'Fixed profile loader to seamlessly support raw_keymap_mac/win and keymap_mac/win keys, ensuring customized profiles persisted in hardware NVRAM retain all 9 key mappings upon firmware updates instead of falling back to NO.',
+      },
+      {
+        type: 'fix',
+        category: 'Persistence & Serialization',
+        title: 'Dual Keymap Serialization',
+        description: 'Hardware SAVE_NVM and JSON streaming now serialize both keymap_mac/win and raw_keymap_mac/win for full forward and backward compatibility across firmware versions.',
+      },
+    ],
+  },
+  {
+    version: '0.0.17',
+    date: 'Prior Release',
+    isLatest: false,
     title: '4-Profile Hardware Architecture',
     changes: [
       {

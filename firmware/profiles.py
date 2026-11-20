@@ -751,11 +751,11 @@ def parse_profiles_list(raw_profiles_list, os_mode="mac"):
         color = p_data.get("color", default_colors[p_idx % len(default_colors)])
         encoder_label = p_data.get("encoder_label", "System Volume")[:16]
 
-        # 1. Keymaps
-        raw_km_mac = list(p_data.get("keymap_mac") or p_data.get("keymap", []))
+        # 1. Keymaps (support keymap_mac/win, raw_keymap_mac/win, and legacy keymap)
+        raw_km_mac = list(p_data.get("keymap_mac") or p_data.get("raw_keymap_mac") or p_data.get("keymap", []))
         while len(raw_km_mac) < 9: raw_km_mac.append("NO")
 
-        raw_km_win = list(p_data.get("keymap_win") or p_data.get("keymap", []))
+        raw_km_win = list(p_data.get("keymap_win") or p_data.get("raw_keymap_win") or p_data.get("keymap", []))
         while len(raw_km_win) < 9: raw_km_win.append("NO")
 
         # Parse only active OS keys on boot!

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ThreeCaseViewer } from './ThreeCaseViewer';
-import { CASE_PARTS } from '../config/caseModels';
+import { CASE_PARTS, ALL_DOWNLOADABLE_STLS } from '../config/caseModels';
 import '../styles/case-guide.css';
 import {
   ArrowLeft,
@@ -21,6 +21,8 @@ import {
   ExternalLink,
   RotateCw,
   Box,
+  Flame,
+  Zap,
 } from 'lucide-react';
 
 interface CaseGuideViewProps {
@@ -28,9 +30,9 @@ interface CaseGuideViewProps {
 }
 
 const COLOR_PRESETS = [
+  { name: 'Space Gray', case: '#334155', knob: '#475569', accent: '#38bdf8' },
   { name: 'Stealth Black', case: '#1c1f24', knob: '#2a2f38', accent: '#3b4252' },
   { name: 'Chalk White', case: '#f1f5f9', knob: '#cbd5e1', accent: '#94a3b8' },
-  { name: 'Space Gray', case: '#334155', knob: '#475569', accent: '#0284c7' },
   { name: 'Cyberpunk Coral', case: '#18181b', knob: '#ff3366', accent: '#ff3366' },
   { name: 'Neon Mint', case: '#0f172a', knob: '#00e676', accent: '#00e676' },
 ];
@@ -41,101 +43,110 @@ const ASSEMBLY_STEPS = [
     title: '3D Printing & Filament Prep',
     focusPartId: 'cover',
     highlight: 'Slicer & Filament Selection',
-    summary: 'Print all 5 case components using recommended 0.20mm layer height and 20% gyroid infill.',
+    summary: 'Print the case parts at 0.20mm layer height with 20% gyroid infill. Note the specific filament requirements for the diffuser and knob.',
     details: [
-      'Print base.stl, cover.stl, and side.stl in your preferred opaque filament (PLA, PETG, or ABS).',
-      'CRITICAL: Print led.stl in white translucent or natural clear filament so status light diffuses cleanly without harsh hotspots.',
-      'Print knob-long.stl upright with 3 perimeters and 30% infill for a rigid, tactile encoder grip.',
+      'Print base.stl, cover.stl, and side.stl in your preferred opaque filament (PETG, PLA, or ABS) — Space Gray or Matte Black recommended.',
+      'CRITICAL: Print led.stl in WHITE TRANSLUCENT or NATURAL CLEAR filament. This optical window diffuses status lighting through the faceplate without harsh pinpoint glare.',
+      'Select your knob variant: print knob-long.stl if using an EC11 module with an external tightening nut, or knob.stl if using an internal M2 heat-set module.',
     ],
-    proTip: 'For the LED diffuser (led.stl), set 100% infill with concentric top/bottom pattern to maximize internal light refraction.',
+    proTip: 'For led.stl, slice with 100% concentric infill to create a solid, crystalline refraction block.',
   },
   {
     step: 2,
-    title: 'RP2040-Zero & Diode Matrix Wiring',
+    title: 'M2 Heat-Set Brass Inserts Installation',
     focusPartId: 'base',
-    highlight: 'Diode Orientation (COL2ROW)',
-    summary: 'Prepare the Waveshare RP2040-Zero controller and solder the 9 switching diodes across the 3x3 key matrix.',
+    highlight: 'Threaded Hardware Fasteners',
+    summary: 'Melt M2 brass threaded heat-set inserts into the mounting bosses of base.stl using a soldering iron.',
     details: [
-      'Connect Rows 0-2 (Keys 1-3, 4-6, 7-9) to GP0, GP1, and GP2.',
-      'Connect Columns 0-2 to GP3, GP4, and GP5.',
-      'Solder 9× 1N4148 diodes with the black cathode band pointing toward the Row pins (COL2ROW orientation).',
-      'Connect top-left Mode mechanical switch to GP6 with common GND (no diode needed).',
+      'Heat your soldering iron to ~220°C–250°C (slightly above your filament printing temperature).',
+      'Place an M2 threaded brass insert (M2 × 3mm or M2 × 4mm) squarely over each of the 4 corner standoffs in base.stl.',
+      'Gently press the iron tip into the insert bore until it sinks flush with the top rim of the standoff. Do not overheat.',
+      'If using the internal M2 encoder mount variant, melt 2 additional M2 inserts into the mounting bosses under cover.stl.',
     ],
-    proTip: 'Keep diode leads flush against switch pins to ensure low profile clearance inside base.stl.',
+    proTip: 'Let the brass insert cool completely for 60 seconds before testing screw threading so the molten plastic fully hardens.',
   },
   {
     step: 3,
-    title: 'Dual Status LEDs & Diffuser Insertion',
-    focusPartId: 'led',
-    highlight: 'Translucent Light-Pipe Assembly',
-    summary: 'Install the dual WS2812B RGB LEDs and press the translucent diffuser window into the faceplate.',
+    title: 'Diode Matrix & Mode Switch Wiring',
+    focusPartId: 'base',
+    highlight: 'COL2ROW Matrix & GP6 Mode Key',
+    summary: 'Solder the 9 anti-ghosting switching diodes across the 3x3 key matrix and wire the dedicated Mode mechanical switch.',
     details: [
-      'Connect LED DIN to RP2040 GP10, VCC to 3.3V, and GND to common Ground.',
-      'Align LED #0 directly under the left hole (OS indicator) and LED #1 under the right hole (Profile indicator).',
-      'Gently press the 3D-printed led.stl diffuser into the rectangular window of cover.stl until flush with the top surface.',
+      'Solder 9× 1N4148 diodes across the switch pins. The black cathode stripe MUST point toward Row wires (GP0, GP1, GP2).',
+      'Bridge the cathode ends into 3 horizontal Row lines: Row 0 (Keys 1-3), Row 1 (Keys 4-6), Row 2 (Keys 7-9).',
+      'Solder 3 vertical Column lines across the other switch pins: Col 0 (GP3), Col 1 (GP4), Col 2 (GP5).',
+      'Wire the top-left Mode mechanical switch: connect one terminal to RP2040 GP6, and the other to common GND (no diode needed).',
     ],
-    proTip: 'If your cover.stl is printed in dark filament, painting the interior rim of the LED cavity white with an acrylic pen significantly increases light output.',
+    proTip: 'Use silicone-coated 30 AWG wire for flexible, snag-free routing inside the compact base enclosure.',
   },
   {
     step: 4,
-    title: 'Mechanical Switches & Top Faceplate',
-    focusPartId: 'cover',
-    highlight: 'Plate Snapping & Soldering',
-    summary: 'Snap all 10 mechanical switches (9 for 3x3 matrix + 1 for Mode key) into the faceplate.',
+    title: 'ARGB LED Strip & Optical Diffuser',
+    focusPartId: 'led',
+    highlight: 'Adhesive Strip Mounting & GP10 DIN',
+    summary: 'Cut a 2-LED segment from a WS2812B/ARGB strip and mount it beneath the translucent led.stl window.',
     details: [
-      'Snap standard MX-style mechanical switches into the 10 14×14mm cutouts in cover.stl (9 matrix keys + 1 Mode key).',
-      'Verify all 10 switches are firmly seated and level before soldering matrix rows, columns, and the GP6 Mode switch.',
-      'Ensure the EC11 rotary encoder fits cleanly into the upper-right mount cutout.',
+      'Cut 2 LEDs cleanly along the copper cut pads of your WS2812B/ARGB LED strip.',
+      'Peel the pre-applied 3M adhesive backing tape on the back of the strip (or apply thin double-sided tape) and press it firmly into the casing cavity directly under the status holes.',
+      'Wire the LED segment: VCC to 3.3V (or 5V), GND to common Ground, and DIN to RP2040 GP10.',
+      'Press the 3D-printed translucent led.stl diffuser window into the rectangular faceplate cutout until flush.',
     ],
-    proTip: 'Test each switch using the Web Studio key recorder before permanently closing the enclosure.',
+    proTip: 'LED #0 is the left hole (OS Mode indicator: Mac White / Win Blue), and LED #1 is the right hole (Active Profile color).',
   },
   {
     step: 5,
-    title: 'Base Enclosure & Side Rails',
-    focusPartId: 'side',
-    highlight: 'Final Housing Assembly',
-    summary: 'Route the USB-C port into the base tray, mount the side accent rails, and fasten the enclosure.',
+    title: 'EC11 Rotary Encoder Module & Faceplate',
+    focusPartId: 'cover',
+    highlight: 'Dual-Mounting Options & Matrix Seating',
+    summary: 'Snap all 10 mechanical switches into cover.stl and secure your rotary encoder module variant.',
     details: [
-      'Seat the RP2040-Zero into the base.stl rear tray so the USB-C port aligns with the rear cutout.',
-      'Wrap the side.stl accent rails around the perimeter of the casing.',
-      'Fasten cover.stl to base.stl using M2 or M2.5 socket head cap screws.',
+      'Snap all 10 MX mechanical switches firmly into cover.stl (9 for 3x3 matrix + 1 for Mode key).',
+      'For External Nut Module: insert the encoder bushing through the cover hole and tighten the included washer and hex nut from outside.',
+      'For Internal M2 Module: screw the encoder breakout PCB to the brass heat-set inserts under cover.stl using M2 screws.',
+      'Wire the encoder module: CLK/A to GP7, DT/B to GP8, SW (knob press) to GP9, + to 3.3V, and GND to common Ground.',
     ],
-    proTip: 'Apply small adhesive rubber pads to the four recessed corners of base.stl for non-slip desk stability.',
+    proTip: 'Test all 10 keys, encoder rotation, and knob click in Web Studio before screwing the casing together.',
   },
   {
     step: 6,
-    title: 'Knob-Long & Keycaps',
+    title: 'Enclosure Fastening & Keycap Assembly',
     focusPartId: 'knob',
-    highlight: 'Hardware Completion',
-    summary: 'Press the fluted knob onto the rotary encoder D-shaft and install keycaps on all 10 switches.',
+    highlight: 'M2 Screws & Knob-Long Finalization',
+    summary: 'Fasten cover.stl to base.stl with 4× M2 machine screws, press on the knob, and install your keycaps.',
     details: [
-      'Align the flat of knob-long.stl with the EC11 D-shaft and press firmly into place.',
-      'Ensure a 1mm gap between the bottom of the knob and the cover plate so knob press (GP9) moves freely.',
-      'Install your favorite DSA or Cherry MX profile keycaps across the 9 matrix keys and the top Mode key.',
-      'Connect to Web Studio via USB and enjoy your custom MacroPad 3x3!',
+      'Seat the RP2040-Zero in the base.stl rear tray with its USB-C port aligned with the casing cutout.',
+      'Wrap side.stl accent rails around the perimeter, then secure cover.stl to base.stl using 4× M2 socket head cap screws.',
+      'Press your chosen knob (knob-long.stl or knob.stl) firmly onto the EC11 D-shaft, leaving a 1mm gap above the faceplate.',
+      'Install keycaps across all 10 mechanical switches and plug into Web Studio to configure your shortcuts!',
     ],
-    proTip: 'Holding the rotary knob down while plugging in USB enters CIRCUITPY edit drive mode whenever needed.',
+    proTip: 'Hold down the rotary encoder knob while plugging in USB to enter CIRCUITPY edit mode whenever you want to inspect files.',
   },
 ];
 
 const BOM_ITEMS = [
   { item: 'Microcontroller', spec: 'Waveshare RP2040-Zero', qty: '1', purpose: 'KMK Firmware Engine & Web Serial' },
-  { item: 'Mechanical Switches', spec: 'Cherry MX / Gateron / Kailh', qty: '10', purpose: '9 Matrix Keys + 1 Top Mode Switch' },
-  { item: 'Rotary Encoder', spec: 'EC11 with Push Switch', qty: '1', purpose: 'Volume / Scrub & Mode Toggle' },
-  { item: 'Switching Diodes', spec: '1N4148', qty: '9', purpose: 'Anti-ghosting COL2ROW (Matrix keys)' },
-  { item: 'RGB LEDs', spec: 'WS2812B (NeoPixel) 5050 / Strip', qty: '2', purpose: 'OS Mode & Active Profile Lights' },
-  { item: 'Case Base', spec: '3D Printed (base.stl)', qty: '1', purpose: 'Bottom housing & RP2040 tray' },
-  { item: 'Top Faceplate', spec: '3D Printed (cover.stl)', qty: '1', purpose: 'Switch plate (10 MX cutouts) & LED window' },
-  { item: 'LED Diffuser Window', spec: '3D Printed (led.stl, Translucent)', qty: '1', purpose: 'Dual LED light-pipe cover' },
-  { item: 'Side Frame', spec: '3D Printed (side.stl)', qty: '1', purpose: 'Perimeter accent bumper' },
-  { item: 'Rotary Knob', spec: '3D Printed (knob-long.stl)', qty: '1', purpose: 'Fluted encoder grip' },
+  { item: 'Mechanical Switches', spec: 'Cherry MX / Gateron / Kailh', qty: '10', purpose: '9 Matrix Keys + 1 Top Mode Key' },
+  { item: 'Rotary Encoder Module', spec: 'EC11 with Breakout PCB', qty: '1', purpose: 'Volume/Scrub + Mode toggle' },
+  { item: 'Switching Diodes', spec: '1N4148 (Fast Switching)', qty: '9', purpose: 'Anti-ghosting COL2ROW on 3x3 matrix' },
+  { item: 'ARGB LED Strip', spec: 'WS2812B 5V/3.3V (2-LED Cut)', qty: '1 segment', purpose: 'OS & Profile status with adhesive tape' },
+  { item: 'Threaded Brass Inserts', spec: 'M2 × 3mm (OD ~3.5mm)', qty: '4 to 6', purpose: 'Heat-set into base standoffs (and M2 encoder)' },
+  { item: 'Machine Screws', spec: 'M2 × 6mm Socket Head Cap', qty: '4 to 6', purpose: 'Fasten cover plate into brass inserts' },
+  { item: 'Case Base Enclosure', spec: '3D Printed (base.stl)', qty: '1', purpose: 'Bottom housing with M2 insert bosses' },
+  { item: 'Top Faceplate Plate', spec: '3D Printed (cover.stl)', qty: '1', purpose: 'Mounts 10 MX switches, encoder & LED window' },
+  { item: 'LED Diffuser Window', spec: '3D Printed (led.stl, Translucent)', qty: '1', purpose: 'Optical status window (Clear/Translucent filament)' },
+  { item: 'Side Protective Frame', spec: '3D Printed (side.stl)', qty: '1', purpose: 'Perimeter desk accent bumper' },
+  { item: 'Fluted Knob (Tall)', spec: '3D Printed (knob-long.stl)', qty: '1', purpose: 'For external nut-tightened encoder module' },
+  { item: 'Compact Knob (Short)', spec: '3D Printed (knob.stl)', qty: '1 (Alt)', purpose: 'For internal M2 screw heat-set encoder module' },
 ];
 
 export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio }) => {
-  const [activeTab, setActiveTab] = useState<'assembly' | 'slicer' | 'bom' | 'downloads'>('assembly');
+  const [activeTab, setActiveTab] = useState<'assembly' | 'wiring' | 'slicer' | 'bom' | 'downloads'>('assembly');
   const [currentStep, setCurrentStep] = useState(1);
   const [explodeProgress, setExplodeProgress] = useState(0.0);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [knobVariant, setKnobVariant] = useState<'short' | 'long'>('long');
+
+  // Space Gray is default filament color!
   const [caseColor, setCaseColor] = useState(COLOR_PRESETS[0].case);
   const [knobColor, setKnobColor] = useState(COLOR_PRESETS[0].knob);
   const [accentColor, setAccentColor] = useState(COLOR_PRESETS[0].accent);
@@ -180,9 +191,8 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio }) 
     const stepData = ASSEMBLY_STEPS[stepNumber - 1];
     if (stepData) {
       setFocusedPartId(stepData.focusPartId);
-      // Give a slight exploded spacing on step 3 (diffuser) and step 6 (knob)
-      if (stepNumber === 3) setExplodeProgress(0.4);
-      else if (stepNumber === 5) setExplodeProgress(0.3);
+      if (stepNumber === 2) setExplodeProgress(0.3);
+      else if (stepNumber === 4) setExplodeProgress(0.4);
       else if (stepNumber === 6) setExplodeProgress(0.2);
     }
   };
@@ -217,29 +227,20 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio }) 
           </button>
           <div className="case-guide-title-lockup">
             <h1 className="case-guide-main-title">3x3 Mini Hardware &amp; Case Guide</h1>
-            <span className="case-guide-sub-badge">3D Assembly • Slicer • Wiring</span>
+            <span className="case-guide-sub-badge">3D Assembly • Wiring • Slicer</span>
           </div>
         </div>
 
         <div className="case-guide-header-right">
-          <a
-            href="/models/3x3/cover.stl"
-            download="3x3-mini-cover.stl"
+          <button
+            type="button"
             className="secondary case-guide-quick-action"
-            title="Download Top Faceplate STL"
+            onClick={() => setActiveTab('downloads')}
+            title="Browse and download all 6 3D printable STL files"
           >
             <Download size={14} />
-            <span>Faceplate STL</span>
-          </a>
-          <a
-            href="/models/3x3/led.stl"
-            download="3x3-mini-led-diffuser.stl"
-            className="secondary case-guide-quick-action"
-            title="Download LED Diffuser Window STL"
-          >
-            <Download size={14} />
-            <span>LED Diffuser STL</span>
-          </a>
+            <span>All STL Files ({ALL_DOWNLOADABLE_STLS.length})</span>
+          </button>
         </div>
       </div>
 
@@ -255,10 +256,11 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio }) 
               knobColor={knobColor}
               accentColor={accentColor}
               focusedPartId={focusedPartId}
+              knobVariant={knobVariant}
               isWireframe={isWireframe}
             />
 
-            {/* Bottom 3D Toolbar: Explode Slider & Material Controls */}
+            {/* Bottom 3D Toolbar: Explode Slider, Knob Selector & Material Controls */}
             <div className="case-guide-3d-toolbar">
               {/* Explode Slider Row */}
               <div className="case-guide-slider-row">
@@ -293,11 +295,34 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio }) 
                 </div>
               </div>
 
+              {/* Knob Variant Selector Row */}
+              <div className="case-guide-knob-variant-row">
+                <span className="case-guide-chip-label">Encoder Module Variant:</span>
+                <div className="case-guide-knob-variant-toggle">
+                  <button
+                    type="button"
+                    className={`case-guide-knob-btn ${knobVariant === 'long' ? 'active' : ''}`}
+                    onClick={() => setKnobVariant('long')}
+                    title="16mm tall fluted knob for EC11 modules tightened with an external nut & washer"
+                  >
+                    Long Knob (External Nut Module)
+                  </button>
+                  <button
+                    type="button"
+                    className={`case-guide-knob-btn ${knobVariant === 'short' ? 'active' : ''}`}
+                    onClick={() => setKnobVariant('short')}
+                    title="13mm compact knob for EC11 modules mounted inside using M2 screws into heat-set brass inserts"
+                  >
+                    Short Knob (M2 Heat-Set Module)
+                  </button>
+                </div>
+              </div>
+
               {/* Color Presets & Part Focus Chips */}
               <div className="case-guide-toolbar-bottom">
                 {/* Color Palettes */}
                 <div className="case-guide-color-presets">
-                  <span className="case-guide-chip-label">Filament Theme:</span>
+                  <span className="case-guide-chip-label">Filament:</span>
                   {COLOR_PRESETS.map((p) => (
                     <button
                       key={p.name}
@@ -323,16 +348,34 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio }) 
                   >
                     All Parts
                   </button>
-                  {CASE_PARTS.map((part) => (
-                    <button
-                      key={part.id}
-                      type="button"
-                      className={`case-guide-chip ${focusedPartId === part.id ? 'active' : ''}`}
-                      onClick={() => setFocusedPartId(focusedPartId === part.id ? null : part.id)}
-                    >
-                      {part.name}
-                    </button>
-                  ))}
+                  <button
+                    type="button"
+                    className={`case-guide-chip ${focusedPartId === 'cover' ? 'active' : ''}`}
+                    onClick={() => setFocusedPartId(focusedPartId === 'cover' ? null : 'cover')}
+                  >
+                    Cover
+                  </button>
+                  <button
+                    type="button"
+                    className={`case-guide-chip ${focusedPartId === 'base' ? 'active' : ''}`}
+                    onClick={() => setFocusedPartId(focusedPartId === 'base' ? null : 'base')}
+                  >
+                    Base
+                  </button>
+                  <button
+                    type="button"
+                    className={`case-guide-chip ${focusedPartId === 'led' ? 'active' : ''}`}
+                    onClick={() => setFocusedPartId(focusedPartId === 'led' ? null : 'led')}
+                  >
+                    LED Diffuser
+                  </button>
+                  <button
+                    type="button"
+                    className={`case-guide-chip ${focusedPartId === 'knob' ? 'active' : ''}`}
+                    onClick={() => setFocusedPartId(focusedPartId === 'knob' ? null : 'knob')}
+                  >
+                    Knob ({knobVariant === 'short' ? 'Short' : 'Long'})
+                  </button>
                   <button
                     type="button"
                     className={`case-guide-chip ${isWireframe ? 'active' : ''}`}
@@ -359,8 +402,18 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio }) 
                 className={`case-guide-tab-btn ${activeTab === 'assembly' ? 'active' : ''}`}
                 onClick={() => setActiveTab('assembly')}
               >
-                <Wrench size={15} />
-                <span>Assembly Guide</span>
+                <Wrench size={14} />
+                <span>Assembly</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'wiring'}
+                className={`case-guide-tab-btn ${activeTab === 'wiring' ? 'active' : ''}`}
+                onClick={() => setActiveTab('wiring')}
+              >
+                <Zap size={14} />
+                <span>Wiring &amp; Soldering</span>
               </button>
               <button
                 type="button"
@@ -369,8 +422,8 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio }) 
                 className={`case-guide-tab-btn ${activeTab === 'slicer' ? 'active' : ''}`}
                 onClick={() => setActiveTab('slicer')}
               >
-                <Printer size={15} />
-                <span>3D Print &amp; Slicer</span>
+                <Printer size={14} />
+                <span>3D Print</span>
               </button>
               <button
                 type="button"
@@ -379,8 +432,8 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio }) 
                 className={`case-guide-tab-btn ${activeTab === 'bom' ? 'active' : ''}`}
                 onClick={() => setActiveTab('bom')}
               >
-                <Cpu size={15} />
-                <span>BOM &amp; Parts</span>
+                <Cpu size={14} />
+                <span>BOM</span>
               </button>
               <button
                 type="button"
@@ -389,8 +442,8 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio }) 
                 className={`case-guide-tab-btn ${activeTab === 'downloads' ? 'active' : ''}`}
                 onClick={() => setActiveTab('downloads')}
               >
-                <Download size={15} />
-                <span>STLs ({CASE_PARTS.length})</span>
+                <Download size={14} />
+                <span>STLs ({ALL_DOWNLOADABLE_STLS.length})</span>
               </button>
             </div>
 
@@ -468,7 +521,144 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio }) 
                 </div>
               )}
 
-              {/* TAB 2: SLICER & FILAMENT GUIDE */}
+              {/* TAB 2: COMPREHENSIVE WIRING & SOLDERING GUIDE */}
+              {activeTab === 'wiring' && (
+                <div className="case-guide-wiring-pane">
+                  <div className="case-guide-wiring-section">
+                    <div className="case-guide-wiring-header">
+                      <Zap size={18} className="case-guide-zap-icon" />
+                      <h3>3x3 Matrix &amp; Hardware Wiring Guide</h3>
+                    </div>
+                    <p className="case-guide-wiring-intro">
+                      The 3x3 Mini uses a standard <strong>COL2ROW active-high scanning matrix</strong> with 9 anti-ghosting switching diodes, a dedicated Mode switch on GP6, an EC11 rotary encoder module, and a 2-LED WS2812B strip segment.
+                    </p>
+
+                    {/* Diagram Box */}
+                    <div className="case-guide-diagram-box">
+                      <pre className="case-guide-ascii-diagram">{`
++-------------------------------------------------------------+
+| [ MODE KEY ]     ( O ) ( O )                 [ ROTARY KNOB ]|
+|  (Mech GP6)     LED 0   LED 1                (EC11 GP7,8,9) |
+|               (OS Mode)(Profile)                            |
+|                                                             |
+|   +---------+       +---------+       +---------+           |
+|   |  KEY 1  |       |  KEY 2  |       |  KEY 3  |           |
+|   | R0, C0  |       | R0, C1  |       | R0, C2  |           |
+|   +---------+       +---------+       +---------+           |
+|                                                             |
+|   +---------+       +---------+       +---------+           |
+|   |  KEY 4  |       |  KEY 5  |       |  KEY 6  |           |
+|   | R1, C0  |       | R1, C1  |       | R1, C2  |           |
+|   +---------+       +---------+       +---------+           |
+|                                                             |
+|   +---------+       +---------+       +---------+           |
+|   |  KEY 7  |       |  KEY 8  |       |  KEY 9  |           |
+|   | R2, C0  |       | R2, C1  |       | R2, C2  |           |
+|   +---------+       +---------+       +---------+           |
++-------------------------------------------------------------+`}</pre>
+                    </div>
+
+                    {/* Soldering Walkthrough Blocks */}
+                    <div className="case-guide-wiring-cards">
+                      {/* Diode Section */}
+                      <div className="case-guide-wiring-card">
+                        <h4>1. Solder Switching Diodes (1N4148) — COL2ROW</h4>
+                        <p>
+                          Each of the 9 matrix mechanical switches needs a 1N4148 diode to prevent key ghosting.
+                        </p>
+                        <ul>
+                          <li><strong>Diode Orientation:</strong> Solder the <em>Anode</em> (plain side) to Switch Pin 1.</li>
+                          <li><strong>Cathode (Black Ring):</strong> The black striped end points towards the Row line!</li>
+                          <li><strong>Bending Leads:</strong> Bend the diode lead tightly against the switch housing to keep the profile low inside <code>base.stl</code>.</li>
+                        </ul>
+                      </div>
+
+                      {/* Row & Column Buses */}
+                      <div className="case-guide-wiring-card">
+                        <h4>2. Row &amp; Column Buses</h4>
+                        <div className="case-guide-pin-grid">
+                          <div className="case-guide-pin-col">
+                            <strong>Rows (Cathode Buses):</strong>
+                            <ul>
+                              <li><code>Row 0 (GP0)</code>: Keys 1, 2, 3</li>
+                              <li><code>Row 1 (GP1)</code>: Keys 4, 5, 6</li>
+                              <li><code>Row 2 (GP2)</code>: Keys 7, 8, 9</li>
+                            </ul>
+                          </div>
+                          <div className="case-guide-pin-col">
+                            <strong>Columns (Switch Pin 2):</strong>
+                            <ul>
+                              <li><code>Col 0 (GP3)</code>: Keys 1, 4, 7</li>
+                              <li><code>Col 1 (GP4)</code>: Keys 2, 5, 8</li>
+                              <li><code>Col 2 (GP5)</code>: Keys 3, 6, 9</li>
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Mode Mechanical Switch */}
+                      <div className="case-guide-wiring-card">
+                        <h4>3. Top-Left Mode Mechanical Key (GP6)</h4>
+                        <p>
+                          The Mode switch is a standard MX mechanical switch wired directly to the microcontroller:
+                        </p>
+                        <ul>
+                          <li>Connect one switch terminal to <strong>RP2040 GP6</strong>.</li>
+                          <li>Connect the second terminal to <strong>common GND</strong>.</li>
+                          <li>No diode is required because the firmware uses an active-low internal pull-up resistor.</li>
+                        </ul>
+                      </div>
+
+                      {/* Rotary Encoder Module */}
+                      <div className="case-guide-wiring-card">
+                        <h4>4. EC11 Rotary Encoder Module (GP7, GP8, GP9)</h4>
+                        <p>
+                          Both the external nut module and the M2 heat-set insert module have standard 5-pin breakout connections:
+                        </p>
+                        <ul>
+                          <li><code>CLK</code> / <code>A</code> (Phase A): Connect to <strong>GP7</strong></li>
+                          <li><code>DT</code> / <code>B</code> (Phase B): Connect to <strong>GP8</strong></li>
+                          <li><code>SW</code> (Push Switch): Connect to <strong>GP9</strong> (active-low with internal pull-up)</li>
+                          <li><code>+</code> (VCC): Connect to <strong>3.3V</strong></li>
+                          <li><code>GND</code>: Connect to common <strong>GND</strong></li>
+                        </ul>
+                      </div>
+
+                      {/* ARGB LED Strip */}
+                      <div className="case-guide-wiring-card">
+                        <h4>5. ARGB LED Strip (2 LEDs, Self-Adhesive)</h4>
+                        <p>
+                          The status indicators are cut from a standard WS2812B addressable LED strip:
+                        </p>
+                        <ul>
+                          <li><strong>Mounting:</strong> Use the pre-applied 3M adhesive tape on the back of the strip (or thin double-sided tape) to stick the 2-LED segment firmly into the casing channel under <code>led.stl</code>.</li>
+                          <li><strong>Data In (DIN):</strong> Connect to <strong>RP2040 GP10</strong>.</li>
+                          <li><strong>Direction:</strong> Pay attention to the arrow on the strip: DIN goes to LED #0 (OS Indicator), which forwards to LED #1 (Profile Indicator).</li>
+                          <li><strong>Power:</strong> Connect 5V/VCC to <strong>3.3V</strong> and GND to common <strong>GND</strong>.</li>
+                        </ul>
+                      </div>
+
+                      {/* M2 Heat-Set Inserts */}
+                      <div className="case-guide-wiring-card highlight">
+                        <div className="case-guide-diffuser-note-header">
+                          <Flame size={16} className="case-guide-sparkle" />
+                          <h4>6. M2 Heat-Set Brass Inserts &amp; Fasteners</h4>
+                        </div>
+                        <p>
+                          The top faceplate (<code>cover.stl</code>) is fastened to <code>base.stl</code> using 4× M2 machine screws into brass heat-set inserts:
+                        </p>
+                        <ul>
+                          <li>Set your soldering iron to <strong>220°C–250°C</strong>.</li>
+                          <li>Place an M2 threaded insert (M2 × 3mm / 4mm) on the standoff hole and gently press with the iron tip until flush.</li>
+                          <li>Fasten with <strong>M2 × 6mm socket head cap screws</strong>.</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 3: SLICER & FILAMENT GUIDE */}
               {activeTab === 'slicer' && (
                 <div className="case-guide-slicer-pane">
                   <div className="case-guide-slicer-grid">
@@ -478,7 +668,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio }) 
                         <li><strong>Layer Height:</strong> 0.20mm (standard) or 0.16mm (fine detail)</li>
                         <li><strong>Perimeters / Walls:</strong> 3 walls minimum for rigid screw threading</li>
                         <li><strong>Infill Density:</strong> 20% Gyroid or Grid</li>
-                        <li><strong>Supports:</strong> None required (all parts designed support-free)</li>
+                        <li><strong>Supports:</strong> None required (all 5 parts designed support-free)</li>
                         <li><strong>Bed Adhesion:</strong> Smooth PEI sheet or textured PEI plate</li>
                       </ul>
                     </div>
@@ -501,20 +691,19 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio }) 
                     </div>
 
                     <div className="case-guide-slicer-card">
-                      <h3>Fluted Knob (knob-long.stl)</h3>
-                      <p>
-                        The <code>knob-long.stl</code> variant provides an extended 16mm height profile with knurled side grooves, ensuring effortless rotary scrolling while clearing high-profile keycaps.
-                      </p>
+                      <h3>Encoder Knob Variants</h3>
+                      <p>Select the knob file matching your EC11 breakout module:</p>
                       <ul>
-                        <li>Print orientation: Flat top surface down or base down</li>
-                        <li>Infill: 30% for weighted, substantial rotation feel</li>
+                        <li><strong>knob-long.stl (16mm):</strong> For EC11 modules tightened with an external hex nut/washer from outside the case.</li>
+                        <li><strong>knob.stl (13mm):</strong> For compact EC11 modules mounted inside using M2 screws into brass heat-set inserts.</li>
+                        <li>Print orientation: Flat top surface down or base down, 30% infill for weighted tactile feel.</li>
                       </ul>
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* TAB 3: BILL OF MATERIALS */}
+              {/* TAB 4: BILL OF MATERIALS */}
               {activeTab === 'bom' && (
                 <div className="case-guide-bom-pane">
                   <table className="case-guide-table">
@@ -540,23 +729,24 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio }) 
                 </div>
               )}
 
-              {/* TAB 4: DIRECT STL DOWNLOADS */}
+              {/* TAB 5: DIRECT STL DOWNLOADS */}
               {activeTab === 'downloads' && (
                 <div className="case-guide-downloads-pane">
                   <div className="case-guide-download-list">
-                    {CASE_PARTS.map((part) => (
+                    {ALL_DOWNLOADABLE_STLS.map((part) => (
                       <div key={part.id} className="case-guide-download-card">
                         <div className="case-guide-download-info">
                           <Box size={20} className="case-guide-part-icon" />
                           <div>
                             <h4>{part.name}</h4>
-                            <code>{part.file.replace('/models/3x3/', '')}</code>
+                            <code>{part.filename}</code>
+                            <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginLeft: '8px' }}>({part.size})</span>
                             <p>{part.description}</p>
                           </div>
                         </div>
                         <a
                           href={part.file}
-                          download={`3x3-mini-${part.id}.stl`}
+                          download={part.filename}
                           className="primary case-guide-download-btn"
                         >
                           <Download size={14} />

@@ -755,3 +755,161 @@
   text-decoration: none;
   white-space: nowrap;
 }
+
+/* Knob Variant Row in 3D Toolbar */
+.case-guide-knob-variant-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.case-guide-knob-variant-toggle {
+  display: inline-flex;
+  background: var(--bg-subtle);
+  padding: 3px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  gap: 3px;
+}
+
+.case-guide-knob-btn {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.case-guide-knob-btn:hover {
+  color: var(--text-main);
+}
+
+.case-guide-knob-btn.active {
+  background: var(--bg-panel);
+  color: var(--accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Wiring & Soldering Pane */
+.case-guide-wiring-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.case-guide-wiring-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.case-guide-wiring-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.case-guide-zap-icon {
+  color: var(--warning);
+}
+
+.case-guide-wiring-intro {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.case-guide-diagram-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 12px 16px;
+  overflow-x: auto;
+}
+
+.case-guide-ascii-diagram {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--accent);
+  line-height: 1.4;
+  margin: 0;
+}
+
+.case-guide-wiring-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.case-guide-wiring-card {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.case-guide-wiring-card.highlight {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.05);
+}
+
+.case-guide-wiring-card h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.case-guide-wiring-card p {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.case-guide-wiring-card ul {
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--text-main);
+  line-height: 1.6;
+}
+
+.case-guide-pin-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+@media (max-width: 600px) {
+  .case-guide-pin-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.case-guide-pin-col {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+
+.case-guide-pin-col strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-main);
+}
+
+.case-guide-pin-col ul {
+  padding-left: 16px;
+  margin: 0;
+}

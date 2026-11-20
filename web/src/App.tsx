@@ -357,14 +357,19 @@ export default function App() {
 
   // Tri-Tier View Mode: 'device', 'pc_library', or 'guide' (3D case & assembly guide)
   const [viewMode, setViewMode] = useState<'device' | 'pc_library' | 'guide'>('device');
+  const [guideInitialTab, setGuideInitialTab] = useState<'assembly' | 'wiring' | 'slicer' | 'bom' | 'downloads'>('assembly');
   const [pcLibrary, setPcLibrary] = useState(() => getPcLibrary());
 
-  // URL Hash Sync for shareable view routes (#/guide, #/library, #/device)
+  // URL Hash Sync for shareable view routes (#/guide, #/wiring, #/library, #/device)
   useEffect(() => {
     const handleHash = () => {
       const hash = window.location.hash.toLowerCase();
-      if (hash === '#/guide' || hash === '#guide') {
+      if (hash === '#/wiring' || hash === '#wiring') {
         setViewMode('guide');
+        setGuideInitialTab('wiring');
+      } else if (hash === '#/guide' || hash === '#guide') {
+        setViewMode('guide');
+        setGuideInitialTab('assembly');
       } else if (hash === '#/library' || hash === '#library') {
         setViewMode('pc_library');
       } else if (hash === '#/device' || hash === '#/studio' || hash === '#device') {
@@ -1317,7 +1322,10 @@ export default function App() {
               </div>
             }
           >
-            <CaseGuideView onBackToStudio={() => handleViewModeChange('device')} />
+            <CaseGuideView
+              onBackToStudio={() => handleViewModeChange('device')}
+              initialTab={guideInitialTab}
+            />
           </React.Suspense>
         ) : viewMode === 'pc_library' ? (
           <PcLibraryView

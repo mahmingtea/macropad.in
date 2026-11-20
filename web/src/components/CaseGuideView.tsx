@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ThreeCaseViewer } from './ThreeCaseViewer';
+import { MatrixWiringGuide } from './MatrixWiringGuide';
 import { CASE_PARTS, ALL_DOWNLOADABLE_STLS } from '../config/caseModels';
 import '../styles/case-guide.css';
 import {
@@ -27,6 +28,7 @@ import {
 
 interface CaseGuideViewProps {
   onBackToStudio: () => void;
+  initialTab?: 'assembly' | 'wiring' | 'slicer' | 'bom' | 'downloads';
 }
 
 const COLOR_PRESETS = [
@@ -141,12 +143,20 @@ const BOM_ITEMS = [
   { item: 'Compact Knob (Short)', spec: '3D Printed (knob.stl)', qty: '1 (Alt)', purpose: 'For internal M2 screw heat-set encoder module' },
 ];
 
-export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio }) => {
-  const [activeTab, setActiveTab] = useState<'assembly' | 'wiring' | 'slicer' | 'bom' | 'downloads'>('assembly');
+export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio, initialTab = 'assembly' }) => {
+  const [activeTab, setActiveTab] = useState<'assembly' | 'wiring' | 'slicer' | 'bom' | 'downloads'>(initialTab);
   const [currentStep, setCurrentStep] = useState(1);
   const [explodeProgress, setExplodeProgress] = useState(0.0);
   const [isAnimating, setIsAnimating] = useState(false);
   const [knobVariant, setKnobVariant] = useState<'short' | 'long'>('long');
+  const [isWiringExpanded, setIsWiringExpanded] = useState(false);
+
+  // Sync initialTab when passed/changed
+  useEffect(() => {
+    if (initialTab) {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab]);
 
   // Space Gray is default filament color!
   const [caseColor, setCaseColor] = useState(COLOR_PRESETS[0].case);
@@ -247,7 +257,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio }) 
       </div>
 
       {/* Main 2-Column Responsive Workspace */}
-      <div className="case-guide-split-layout">
+      <div className={`case-guide-split-layout ${activeTab === 'wiring' && isWiringExpanded ? 'wiring-expanded-layout' : ''}`}>
         {/* Left Column: Interactive 3D WebGL Canvas */}
         <div className="case-guide-canvas-column">
           <div className="case-guide-canvas-card">
@@ -526,137 +536,10 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio }) 
               {/* TAB 2: COMPREHENSIVE WIRING & SOLDERING GUIDE */}
               {activeTab === 'wiring' && (
                 <div className="case-guide-wiring-pane">
-                  <div className="case-guide-wiring-section">
-                    <div className="case-guide-wiring-header">
-                      <Zap size={18} className="case-guide-zap-icon" />
-                      <h3>3x3 Matrix &amp; Hardware Wiring Guide</h3>
-                    </div>
-                    <p className="case-guide-wiring-intro">
-                      The 3x3 Mini uses a standard <strong>COL2ROW active-high scanning matrix</strong> with 9 anti-ghosting switching diodes, a dedicated Mode switch on GP6, an EC11 rotary encoder module, and a 2-LED WS2812B strip segment.
-                    </p>
-
-                    {/* Diagram Box */}
-                    <div className="case-guide-diagram-box">
-                      <pre className="case-guide-ascii-diagram">{`
-+-------------------------------------------------------------+
-| [ MODE KEY ]     ( O ) ( O )                 [ ROTARY KNOB ]|
-|  (Mech GP6)     LED 0   LED 1                (EC11 GP7,8,9) |
-|               (OS Mode)(Profile)                            |
-|                                                             |
-|   +---------+       +---------+       +---------+           |
-|   |  KEY 1  |       |  KEY 2  |       |  KEY 3  |           |
-|   | R0, C0  |       | R0, C1  |       | R0, C2  |           |
-|   +---------+       +---------+       +---------+           |
-|                                                             |
-|   +---------+       +---------+       +---------+           |
-|   |  KEY 4  |       |  KEY 5  |       |  KEY 6  |           |
-|   | R1, C0  |       | R1, C1  |       | R1, C2  |           |
-|   +---------+       +---------+       +---------+           |
-|                                                             |
-|   +---------+       +---------+       +---------+           |
-|   |  KEY 7  |       |  KEY 8  |       |  KEY 9  |           |
-|   | R2, C0  |       | R2, C1  |       | R2, C2  |           |
-|   +---------+       +---------+       +---------+           |
-+-------------------------------------------------------------+`}</pre>
-                    </div>
-
-                    {/* Soldering Walkthrough Blocks */}
-                    <div className="case-guide-wiring-cards">
-                      {/* Diode Section */}
-                      <div className="case-guide-wiring-card">
-                        <h4>1. Solder Switching Diodes (1N4148) — COL2ROW</h4>
-                        <p>
-                          Each of the 9 matrix mechanical switches needs a 1N4148 diode to prevent key ghosting.
-                        </p>
-                        <ul>
-                          <li><strong>Diode Orientation:</strong> Solder the <em>Anode</em> (plain side) to Switch Pin 1.</li>
-                          <li><strong>Cathode (Black Ring):</strong> The black striped end points towards the Row line!</li>
-                          <li><strong>Bending Leads:</strong> Bend the diode lead tightly against the switch housing to keep the profile low inside <code>base.stl</code>.</li>
-                        </ul>
-                      </div>
-
-                      {/* Row & Column Buses */}
-                      <div className="case-guide-wiring-card">
-                        <h4>2. Row &amp; Column Buses</h4>
-                        <div className="case-guide-pin-grid">
-                          <div className="case-guide-pin-col">
-                            <strong>Rows (Cathode Buses):</strong>
-                            <ul>
-                              <li><code>Row 0 (GP0)</code>: Keys 1, 2, 3</li>
-                              <li><code>Row 1 (GP1)</code>: Keys 4, 5, 6</li>
-                              <li><code>Row 2 (GP2)</code>: Keys 7, 8, 9</li>
-                            </ul>
-                          </div>
-                          <div className="case-guide-pin-col">
-                            <strong>Columns (Switch Pin 2):</strong>
-                            <ul>
-                              <li><code>Col 0 (GP3)</code>: Keys 1, 4, 7</li>
-                              <li><code>Col 1 (GP4)</code>: Keys 2, 5, 8</li>
-                              <li><code>Col 2 (GP5)</code>: Keys 3, 6, 9</li>
-                            </ul>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Mode Mechanical Switch */}
-                      <div className="case-guide-wiring-card">
-                        <h4>3. Top-Left Mode Mechanical Key (GP6)</h4>
-                        <p>
-                          The Mode switch is a standard MX mechanical switch wired directly to the microcontroller:
-                        </p>
-                        <ul>
-                          <li>Connect one switch terminal to <strong>RP2040 GP6</strong>.</li>
-                          <li>Connect the second terminal to <strong>common GND</strong>.</li>
-                          <li>No diode is required because the firmware uses an active-low internal pull-up resistor.</li>
-                        </ul>
-                      </div>
-
-                      {/* Rotary Encoder Module */}
-                      <div className="case-guide-wiring-card">
-                        <h4>4. EC11 Rotary Encoder Module (GP7, GP8, GP9)</h4>
-                        <p>
-                          Both the external nut module and the M2 heat-set insert module have standard 5-pin breakout connections:
-                        </p>
-                        <ul>
-                          <li><code>CLK</code> / <code>A</code> (Phase A): Connect to <strong>GP7</strong></li>
-                          <li><code>DT</code> / <code>B</code> (Phase B): Connect to <strong>GP8</strong></li>
-                          <li><code>SW</code> (Push Switch): Connect to <strong>GP9</strong> (active-low with internal pull-up)</li>
-                          <li><code>+</code> (VCC): Connect to <strong>3.3V</strong></li>
-                          <li><code>GND</code>: Connect to common <strong>GND</strong></li>
-                        </ul>
-                      </div>
-
-                      {/* ARGB LED Strip */}
-                      <div className="case-guide-wiring-card">
-                        <h4>5. ARGB LED Strip (2 LEDs, Self-Adhesive)</h4>
-                        <p>
-                          The status indicators are cut from a standard WS2812B addressable LED strip:
-                        </p>
-                        <ul>
-                          <li><strong>Mounting:</strong> Use the pre-applied 3M adhesive tape on the back of the strip (or thin double-sided tape) to stick the 2-LED segment firmly into the casing channel under <code>led.stl</code>.</li>
-                          <li><strong>Data In (DIN):</strong> Connect to <strong>RP2040 GP10</strong>.</li>
-                          <li><strong>Direction:</strong> Pay attention to the arrow on the strip: DIN goes to LED #0 (OS Indicator), which forwards to LED #1 (Profile Indicator).</li>
-                          <li><strong>Power:</strong> Connect 5V/VCC to <strong>3.3V</strong> and GND to common <strong>GND</strong>.</li>
-                        </ul>
-                      </div>
-
-                      {/* M2 Heat-Set Inserts */}
-                      <div className="case-guide-wiring-card highlight">
-                        <div className="case-guide-diffuser-note-header">
-                          <Flame size={16} className="case-guide-sparkle" />
-                          <h4>6. M2 Heat-Set Brass Inserts &amp; Fasteners</h4>
-                        </div>
-                        <p>
-                          M2 brass heat-set inserts and machine screws provide durable, strip-free metal threads:
-                        </p>
-                        <ul>
-                          <li><strong>Case Enclosure (Cover to Base):</strong> Melt <strong>2× M2 brass inserts</strong> into the base standoffs. Fasten with <strong>2× M2 machine screws (6mm to 10mm length)</strong>.</li>
-                          <li><strong>Compact Rotary Encoder Module:</strong> If using the smaller encoder module (without nut), melt <strong>2× M2 brass inserts</strong> under cover.stl and secure the PCB with <strong>2× M2 6mm screws</strong>. (The external nut module does not require extra screws/inserts).</li>
-                          <li><strong>Soldering Iron Temp:</strong> Set your iron to <strong>220°C–250°C</strong> and press inserts gently until flush with the plastic rim.</li>
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
+                  <MatrixWiringGuide
+                    isExpanded={isWiringExpanded}
+                    onToggleExpand={() => setIsWiringExpanded(!isWiringExpanded)}
+                  />
                 </div>
               )}
 

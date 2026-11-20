@@ -22,7 +22,7 @@ export const CASE_PARTS: PartDefinition[] = [
     name: 'Base Enclosure',
     file: '/models/3x3/base.stl',
     colorType: 'case',
-    explodeDir: [0, 0, -22],
+    explodeDir: [0, 0, 24],
     baseOffset: [0, 0, 0],
     description: 'Bottom tray housing the RP2040-Zero, USB-C port cutout, and switch diode matrix.',
   },
@@ -31,7 +31,7 @@ export const CASE_PARTS: PartDefinition[] = [
     name: 'Side Rails',
     file: '/models/3x3/side.stl',
     colorType: 'accent',
-    explodeDir: [0, 0, -8],
+    explodeDir: [0, 0, 10],
     baseOffset: [0, 0, 0],
     description: 'Protective perimeter frame and ergonomic desktop accent rail.',
   },
@@ -40,7 +40,7 @@ export const CASE_PARTS: PartDefinition[] = [
     name: 'Top Faceplate',
     file: '/models/3x3/cover.stl',
     colorType: 'case',
-    explodeDir: [0, 0, 24],
+    explodeDir: [0, 0, -24],
     baseOffset: [0, 0, 0],
     description: 'Switch mounting plate with cutouts for 9 mechanical switches, Mode key, and dual LED window.',
   },
@@ -49,7 +49,7 @@ export const CASE_PARTS: PartDefinition[] = [
     name: 'LED Diffuser Window',
     file: '/models/3x3/led.stl',
     colorType: 'diffuser',
-    explodeDir: [0, 0, 42],
+    explodeDir: [0, 0, -42],
     baseOffset: [0, 0, 0],
     description: 'Translucent light-pipe cover that presses into the faceplate window for dual status LEDs.',
   },
@@ -58,8 +58,8 @@ export const CASE_PARTS: PartDefinition[] = [
     name: 'Knob Long',
     file: '/models/3x3/knob-long.stl',
     colorType: 'knob',
-    explodeDir: [0, 0, 58],
-    baseOffset: [0, 0, 36.5],
+    explodeDir: [0, 0, -58],
+    baseOffset: [0, 0, 0],
     description: 'Fluted rotary encoder knob for the EC11 shaft with raised grip profile.',
   },
 ];
@@ -157,24 +157,24 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
     const shadowPlaneMat = new THREE.ShadowMaterial({ opacity: 0.16 });
     const shadowPlane = new THREE.Mesh(shadowPlaneGeo, shadowPlaneMat);
     shadowPlane.rotation.x = -Math.PI / 2;
-    shadowPlane.position.y = -22;
+    shadowPlane.position.y = -12.4;
     shadowPlane.receiveShadow = true;
     scene.add(shadowPlane);
 
     // Subtle grid guide
     const grid = new THREE.GridHelper(240, 24, 0x556677, 0x8899aa);
-    grid.position.y = -22.1;
+    grid.position.y = -12.5;
     const gridMat = grid.material as THREE.Material;
     gridMat.opacity = 0.15;
     gridMat.transparent = true;
     scene.add(grid);
 
-    // Root Group rotated so CAD Z-up becomes Three.js Y-up
+    // Root Group rotated so CAD Z-down (modeled upside down) becomes Three.js Y-up (right side up)
     const rootGroup = new THREE.Group();
-    // Rotate -90 deg on X so CAD (X, Y, Z_up) aligns naturally with Three.js (X, Z, Y_up)
-    rootGroup.rotation.x = -Math.PI / 2;
-    // Shift physical assembly center (approx X:26.7, Y:9.5, Z:12.2) to world center (0,0,0)
-    rootGroup.position.set(-26.7, 12.2, 9.5);
+    // Rotate +90 deg on X so CAD -Z (top surface, keys, knob) maps to Three.js +Y (Up)
+    rootGroup.rotation.x = Math.PI / 2;
+    // Center physical assembly (approx X:26.7, Y:9.5, Z:12.2) to world center (0,0,0)
+    rootGroup.position.set(-26.7, 12.2, -9.5);
     scene.add(rootGroup);
     rootGroupRef.current = rootGroup;
 

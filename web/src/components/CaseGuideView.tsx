@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ThreeCaseViewer, CASE_PARTS } from './ThreeCaseViewer';
+import { ThreeCaseViewer } from './ThreeCaseViewer';
+import { CASE_PARTS } from '../config/caseModels';
 import '../styles/case-guide.css';
 import {
   ArrowLeft,

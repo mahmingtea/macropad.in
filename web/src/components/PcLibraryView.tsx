@@ -395,9 +395,9 @@ export function PcLibraryView({
                         gap: '3px',
                       }}>
                         <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-muted)', padding: '3px 6px' }}>
-                          Choose Target Profile (#1–#3):
+                          Choose Target Profile (#1–#4):
                         </div>
-                        {[0, 1, 2].map((slotIdx) => (
+                        {[0, 1, 2, 3].map((slotIdx) => (
                           <button
                             key={slotIdx}
                             type="button"

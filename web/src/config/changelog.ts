@@ -4,9 +4,29 @@
 
 export const FIRMWARE_CHANGELOG = [
   {
-    version: '0.0.16',
+    version: '0.0.17',
     date: 'Latest Release',
     isLatest: true,
+    title: '4-Profile Hardware Architecture',
+    changes: [
+      {
+        type: 'feature',
+        category: 'Profiles & Layers',
+        title: 'Expanded to 4 Hardware Profiles',
+        description: 'Increased maximum on-device profile slots from 3 to 4 with zero performance overhead, leveraging on-demand active layer generation (~28.5 KB free RAM maintained).',
+      },
+      {
+        type: 'feature',
+        category: 'Default Presets',
+        title: 'Default Slot 4 Timeline & Scrubbing Profile',
+        description: 'Added factory default Slot 4 (#FF9E00 Warm Amber) dedicated to Timeline / Jog-Scrub editing with directional encoder scrubbing and dual Mac/Windows cut shortcuts.',
+      },
+    ],
+  },
+  {
+    version: '0.0.16',
+    date: 'Prior Release',
+    isLatest: false,
     title: 'Instant Zero-Delay Bootup',
     changes: [
       {

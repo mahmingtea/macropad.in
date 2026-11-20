@@ -1,7 +1,7 @@
 {
   "model": "3x3_mini",
   "version": 1,
-  "max_profiles": 3,
+  "max_profiles": 4,
   "os_mode": "mac",
   "brightness": 10,
   "led_sleep": {
@@ -95,6 +95,34 @@
         "Prev", "Play/Pause", "Next",
         "Vol -", "Mute", "Vol +",
         "Mic Toggle", "Cam Toggle", "Push2Talk"
+      ]
+    },
+    {
+      "name": "Timeline",
+      "color": "#FF9E00",
+      "encoder_label": "Jog / Scrub",
+      "encoder_mac": ["LEFT", "RIGHT", "SPACE"],
+      "encoder_win": ["LEFT", "RIGHT", "SPACE"],
+      "encoder": ["LEFT", "RIGHT", "SPACE"],
+      "keymap_mac": [
+        "I", "O", "CMD+K",
+        "V", "B", "CMD+Z",
+        "J", "K", "L"
+      ],
+      "keymap_win": [
+        "I", "O", "CTRL+K",
+        "V", "B", "CTRL+Z",
+        "J", "K", "L"
+      ],
+      "keymap": [
+        "I", "O", "CMD+K",
+        "V", "B", "CMD+Z",
+        "J", "K", "L"
+      ],
+      "key_labels": [
+        "Mark In", "Mark Out", "Razor Cut",
+        "Select (V)", "Blade (B)", "Undo",
+        "Shuttle Rev", "Pause (K)", "Shuttle Fwd"
       ]
     }
   ]

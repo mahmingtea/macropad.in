@@ -29,7 +29,7 @@ import {
 } from './utils/storage';
 import { Download, Upload as FileUpload, CheckCircle, AlertCircle, Sliders, RotateCw, Sparkles, Cpu, Lightbulb, Sun, Moon, Clock, Undo2, Check, Loader2 } from 'lucide-react';
 
-const MAX_PROFILES = 3;
+const MAX_PROFILES = 4;
 const TOTAL_KEYS = 9;
 
 function translateKeyStrForUi(keyStr, targetOs = 'mac') {

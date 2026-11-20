@@ -2,7 +2,7 @@ import React from 'react';
 import { Plus, Copy, Trash2 } from 'lucide-react';
 import { DEFAULT_PROFILE_COLORS } from '../utils/storage';
 
-const MAX_PROFILES = 3;
+const MAX_PROFILES = 4;
 
 export interface ProfileTabsProps {
   profiles: any[];
@@ -62,7 +62,7 @@ export function ProfileTabs({
               type="button"
               className="tab-add-btn"
               onClick={onAddProfile}
-              title="Add a new hardware profile (up to 3 max)"
+              title="Add a new hardware profile (up to 4 max)"
             >
               <Plus size={14} />
               <span>New</span>

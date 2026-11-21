@@ -486,7 +486,7 @@ export const MatrixWiringGuide: React.FC<MatrixWiringGuideProps> = ({
                 <td><code>GP10</code></td>
                 <td><strong>NeoPixel Data In</strong></td>
                 <td>Dual WS2812B LEDs</td>
-                <td>DIN of LED 0 ➔ DOUT to DIN of LED 1 (800 kHz serial data)</td>
+                <td>DIN of LED 0 ➔ DO of LED 0 to DIN of LED 1 (Observe arrow ↑, do not reverse)</td>
               </tr>
               <tr>
                 <td><code>3V3</code></td>

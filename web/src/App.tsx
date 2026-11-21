@@ -370,6 +370,8 @@ export default function App() {
       } else if (hash === '#/3d' || hash === '#3d' || hash === '#/case' || hash === '#case' || hash === '#/guide' || hash === '#guide') {
         setViewMode('case');
         setCaseInitialTab('assembly');
+      } else if (hash === '#/diy' || hash === '#diy') {
+        setViewMode('build');
       } else if (hash === '#/library' || hash === '#library') {
         setViewMode('pc_library');
       } else if (hash === '#/device' || hash === '#/studio' || hash === '#device') {

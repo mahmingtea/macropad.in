@@ -1,4 +1,4 @@
-import { Usb, Laptop, Box, ArrowRight, AlertTriangle } from 'lucide-react';
+import { Usb, Laptop, Box, ArrowRight, AlertTriangle, Wrench, Smartphone } from 'lucide-react';
 import { PRODUCT_CONFIG } from '../config/product';
 
 export interface DeviceConnectHeroProps {
@@ -6,6 +6,7 @@ export interface DeviceConnectHeroProps {
   isSupported?: boolean;
   onSwitchToLibrary: () => void;
   onSwitchToGuide?: () => void;
+  onSwitchToBuild?: () => void;
 }
 
 export function DeviceConnectHero({
@@ -13,7 +14,76 @@ export function DeviceConnectHero({
   isSupported = true,
   onSwitchToLibrary,
   onSwitchToGuide,
+  onSwitchToBuild,
 }: DeviceConnectHeroProps) {
+  const isMobile =
+    typeof navigator !== 'undefined' &&
+    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
+  if (isMobile) {
+    return (
+      <div className="device-connect-hero">
+        <div className="device-connect-card">
+          <div className="device-connect-icon-glow">
+            <Smartphone size={32} />
+          </div>
+
+          <h2 className="device-connect-title">Explore on Mobile</h2>
+          <p className="device-connect-desc">
+            Web Serial hardware connection requires a desktop Chromium browser (Chrome, Edge, Brave, Arc) with a USB-C cable.
+            While visiting on mobile, you can explore the complete hardware build guide, inspect the 3D case model, and browse presets.
+          </p>
+
+          <div className="device-connect-mobile-actions">
+            {onSwitchToBuild && (
+              <button
+                type="button"
+                className="primary device-connect-btn mobile-primary"
+                onClick={onSwitchToBuild}
+                title="Explore the Hardware Build Guide, Pinout Table, and Visual BOM"
+              >
+                <Wrench size={18} />
+                <span>Explore Build Guide &amp; Pinout</span>
+              </button>
+            )}
+
+            <div className="device-connect-mobile-sub-row">
+              {onSwitchToGuide && (
+                <button
+                  type="button"
+                  className="ghost fallback-btn"
+                  onClick={onSwitchToGuide}
+                  title="Inspect 3D case model and download STLs"
+                >
+                  <Box size={14} />
+                  <span>3D Case &amp; STLs</span>
+                  <ArrowRight size={13} />
+                </button>
+              )}
+
+              <button
+                type="button"
+                className="ghost fallback-btn"
+                onClick={onSwitchToLibrary}
+                title="Browse preset macro profiles"
+              >
+                <Laptop size={14} />
+                <span>Browse Presets</span>
+                <ArrowRight size={13} />
+              </button>
+            </div>
+          </div>
+
+          <div className="device-connect-fallback">
+            <span className="fallback-text">
+              To configure hardware key bindings and flash firmware, open this site on your desktop PC or Mac.
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="device-connect-hero">
       <div className="device-connect-card">
@@ -60,6 +130,18 @@ export function DeviceConnectHero({
             Building your macropad or working offline?
           </span>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
+            {onSwitchToBuild && (
+              <button
+                type="button"
+                className="ghost fallback-btn"
+                onClick={onSwitchToBuild}
+                title="Explore the Hardware Build Guide, Pinout Table, and Visual BOM"
+              >
+                <Wrench size={14} />
+                <span>Build Guide &amp; Pinout</span>
+                <ArrowRight size={13} />
+              </button>
+            )}
             <button
               type="button"
               className="ghost fallback-btn"

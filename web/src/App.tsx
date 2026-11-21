@@ -1363,6 +1363,7 @@ export default function App() {
             isSupported={isSupported}
             onSwitchToLibrary={() => handleViewModeChange('pc_library')}
             onSwitchToGuide={() => handleViewModeChange('case')}
+            onSwitchToBuild={() => handleViewModeChange('build')}
           />
         ) : (
           <>

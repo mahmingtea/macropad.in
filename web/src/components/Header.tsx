@@ -54,9 +54,6 @@ export function Header({
         >
           <Wrench size={15} />
           <span>Build Guide</span>
-          <span className="view-mode-badge" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}>
-            Photos
-          </span>
         </button>
 
         <button
@@ -69,9 +66,6 @@ export function Header({
         >
           <Box size={15} />
           <span>3D Case</span>
-          <span className="view-mode-badge" style={{ background: 'rgba(56, 189, 248, 0.15)', color: 'var(--accent)' }}>
-            3D
-          </span>
         </button>
 
         <button

@@ -378,6 +378,64 @@ button:disabled {
   color: var(--accent);
 }
 
+@media (max-width: 768px) {
+  .app-header {
+    padding: 10px 14px;
+    gap: 10px;
+  }
+  .brand-area {
+    order: 1;
+  }
+  .header-controls {
+    order: 2;
+  }
+  .view-mode-segmented {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 3px;
+    gap: 4px;
+    justify-content: flex-start;
+  }
+  .view-mode-segmented::-webkit-scrollbar {
+    display: none;
+  }
+  .view-mode-btn {
+    flex: 1 0 auto;
+    padding: 7px 10px;
+    font-size: 0.8rem;
+    gap: 6px;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .workbench-container {
+    padding: 12px 14px;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-header {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .brand-title {
+    font-size: 1.05rem;
+  }
+  .view-mode-btn {
+    padding: 6px 8px;
+    font-size: 0.76rem;
+    gap: 5px;
+  }
+  .view-mode-badge {
+    padding: 1px 5px;
+    font-size: 0.68rem;
+  }
+}
+
 /* =============================================================================
    Device Connection Hero (Disconnected Screen)
    ============================================================================= */
@@ -514,6 +572,52 @@ button:disabled {
   gap: 6px;
   font-size: 0.82rem;
   padding: 6px 14px;
+}
+
+.device-connect-mobile-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.device-connect-mobile-sub-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.device-connect-btn.mobile-primary {
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .device-connect-hero {
+    margin: 20px auto 32px auto;
+    padding: 0 12px;
+  }
+  .device-connect-card {
+    padding: 24px 16px 20px 16px;
+    border-radius: 12px;
+  }
+  .device-connect-icon-glow {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 16px;
+  }
+  .device-connect-title {
+    font-size: 1.25rem;
+  }
+  .device-connect-desc {
+    font-size: 0.88rem;
+    margin-bottom: 20px;
+  }
+  .device-connect-btn {
+    padding: 12px 20px;
+    font-size: 0.95rem;
+  }
 }
 
 /* =============================================================================

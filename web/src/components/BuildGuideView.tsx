@@ -291,10 +291,10 @@ const ASSEMBLY_STEPS = [
       'Solder Anode to Higher Left Pin: Take a 1N4148 diode by its plain orange anode lead. Solder it cleanly to the higher left pin so the glass diode body points straight down vertically.',
       'Bend 90° Right (L-Shape): At the bottom cathode end (black ring side), bend the lead 90° towards the right side across the middle of the switch, creating a clean L-shape.',
       'Interlink into Continuous Row: Repeat for all 3 switches across the row. Solder the overlapping horizontal L-legs together to form a continuous, rigid horizontal row bus.',
-      'Connect Leftmost L End to GPIO: Solder an insulated hookup wire from the leftmost L-bend of each row directly to its RP2040 GPIO (Row 0 ➔ GP0, Row 1 ➔ GP1, Row 2 ➔ GP2). Repeat for all 3 rows.',
-      'Mode Key Exception: The top-left Mode switch does NOT get a diode (wires directly between GP6 and GND).',
+      'Connect Right End to GPIO: In this backside view (Col 0 on right), solder an insulated hookup wire from the right end of each continuous row bus (Key 1, Key 4, Key 7) directly to its RP2040 GPIO (Row 0 ➔ GP0, Row 1 ➔ GP1, Row 2 ➔ GP2).',
+      'Mode Key Exception: The top-right Mode switch (backside view) does NOT get a diode (wires directly between GP6 and GND).',
     ],
-    proTip: 'Starting from the top-leftmost switch and bending rightward creates an intuitive, ultra-clean bus. The lower right pin on every switch remains open for vertical column wiring!',
+    proTip: 'Starting from the left (Col 2) and bending rightward creates an intuitive, ultra-clean bus with all Row GPIO wires exiting on the right side.',
   },
   {
     step: 4,
@@ -302,12 +302,13 @@ const ASSEMBLY_STEPS = [
     tag: 'Matrix Circuit',
     summary: 'Link the lower right pins of each switch vertically into 3 Columns and connect to GP3–GP5.',
     details: [
-      'Col 0: Connect the lower right pins of Keys 1, 4, and 7 vertically. Wire to RP2040 GP3.',
-      'Col 1: Connect the lower right pins of Keys 2, 5, and 8 vertically. Wire to RP2040 GP4.',
-      'Col 2: Connect the lower right pins of Keys 3, 6, and 9 vertically. Wire to RP2040 GP5.',
-      'Cross at Right Angles: Column wires run vertically and cross underneath/over the horizontal diode row buses without touching exposed metal.',
+      'Backside Column Alignment: In this flipped underside view, Column 2 is on the left, Column 1 is center, and Column 0 is on the right.',
+      'Col 0 (Right): Connect the lower right pins of Keys 1, 4, and 7 vertically. Wire to RP2040 GP3.',
+      'Col 1 (Center): Connect the lower right pins of Keys 2, 5, and 8 vertically. Wire to RP2040 GP4.',
+      'Col 2 (Left): Connect the lower right pins of Keys 3, 6, and 9 vertically. Wire to RP2040 GP5.',
+      'Cross at Right Angles: Column wires run vertically and jump over the horizontal diode row buses without touching exposed metal.',
     ],
-    proTip: 'Use silicone-insulated 30 AWG wire for columns so crossing paths with the bare horizontal diode rows cannot cause short circuits.',
+    proTip: 'Use silicone-insulated 30 AWG wire for columns with half-circle jumpers over the bare horizontal row buses to prevent shorts.',
   },
   {
     step: 5,
@@ -776,10 +777,10 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
       <section className="build-guide-section" id="diodes">
         <div className="build-section-header">
           <div>
-            <div className="build-section-tag">Part 4</div>
-            <h3 className="build-section-title">Diode Installation &amp; Bending (COL2ROW)</h3>
+            <div className="build-section-tag">Part 4 • Backside View</div>
+            <h3 className="build-section-title">Diode Installation &amp; Bending (COL2ROW — Backside View)</h3>
             <p className="build-section-desc">
-              Anti-ghosting diodes must be soldered with correct polarity so key combinations register cleanly without backfeed.
+              Anti-ghosting diodes must be soldered with correct polarity so key combinations register cleanly without backfeed. All illustrations represent the flipped backside view (underside soldering perspective).
             </p>
           </div>
         </div>
@@ -826,7 +827,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
           {/* Step 2: Solder to Higher Left Pin & L-Bend */}
           <div className="diode-step-card">
             <div className="diode-step-num">Step 2</div>
-            <h5>Higher Left Pin &amp; L-Bend</h5>
+            <h5>Higher Left Pin &amp; L-Bend (Backside)</h5>
             <div className="diode-diagram-box">
               <svg viewBox="0 0 310 115" className="diode-svg" role="img" aria-label="Soldering Diode to Higher Left Pin and Bending L-Shape">
                 {/* Switch Casing (Backside view) */}
@@ -872,14 +873,14 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
               </svg>
             </div>
             <p className="diode-step-desc">
-              When flipped, the <strong>left pin is higher than the right pin</strong>. Solder the diode's anode lead to this higher pin pointing <strong>straight down</strong>, then bend the cathode lead <strong>90° towards the right side</strong> (across switch middle) to form an L-shape.
+              When flipped to the backside soldering view, the <strong>left switch pin is higher than the right pin</strong>. Solder the diode's anode lead to this higher pin pointing <strong>straight down</strong>, then bend the cathode lead <strong>90° towards the right side</strong> (across switch middle) to form an L-shape.
             </p>
           </div>
 
           {/* Step 3: Interlink L-Diodes into Row Bus & Connect to GPIO on Right */}
           <div className="diode-step-card">
             <div className="diode-step-num">Step 3</div>
-            <h5>Interlink Rows &amp; Connect GPIO</h5>
+            <h5>Interlink Rows &amp; Connect GPIO (Backside)</h5>
             <div className="diode-diagram-box">
               <svg viewBox="0 0 340 115" className="diode-svg" role="img" aria-label="Interlinking L-Shape Diodes into Continuous Row Bus with GPIO Connection on Right End">
                 {/* 3 Switches in a Row (Backside View: Col 2 on left, Col 0 on right) */}
@@ -941,10 +942,10 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
       <section className="build-guide-section" id="schematic">
         <div className="build-section-header">
           <div>
-            <div className="build-section-tag">Part 5</div>
-            <h3 className="build-section-title">Master Interactive Key Matrix Schematic</h3>
+            <div className="build-section-tag">Part 5 • Backside View</div>
+            <h3 className="build-section-title">Master Interactive Key Matrix Schematic (Backside View)</h3>
             <p className="build-section-desc">
-              Hover over or click filter pills to highlight signal paths across rows, columns, and the common ground rail.
+              Drawn from the <strong>backside (underside soldering perspective)</strong>, matching how the macropad lies on your desk while wiring. Notice that <strong>Column 0 (GP3) is on the right</strong> and <strong>Column 2 (GP5) is on the left</strong> due to the horizontal flip. Hover over or click filter pills to highlight signal paths across rows, columns, and the common ground rail.
             </p>
           </div>
 
@@ -977,6 +978,15 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
             >
               Reset View
             </button>
+          </div>
+        </div>
+
+        {/* Backside Orientation Callout */}
+        <div className="build-step-pro-tip" style={{ marginBottom: '1.25rem' }}>
+          <Info size={18} className="build-tip-icon" />
+          <div>
+            <strong>Backside Soldering Perspective:</strong> You are viewing the underside of the switch matrix as you solder on your workbench.
+            Because the faceplate is flipped upside-down, <strong>Column 2 (GP5) is on the left</strong>, <strong>Column 1 (GP4) is in the center</strong>, and <strong>Column 0 (GP3) is on the right</strong>. All horizontal <strong>Row GPIO lines (GP0, GP1, GP2) connect on the right</strong> edge.
           </div>
         </div>
 
@@ -1168,6 +1178,26 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
                   <text x={c.colX} y="133" fontSize="11" fontWeight="bold" fill="#0ea5e9" textAnchor="middle">{c.name}</text>
                 </g>
               ))}
+
+              {/* Backside View Indicator Pill */}
+              <g className="matrix-orientation-badge">
+                <rect x="635" y="116" width="165" height="26" rx="4" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.2" />
+                <text x="717" y="133" fontSize="9.5" fontWeight="bold" fill="var(--accent)" textAnchor="middle">
+                  BACKSIDE VIEW (FLIPPED)
+                </text>
+              </g>
+            </g>
+
+            {/* Bottom Backside Soldering Legend Bar */}
+            <g className="matrix-schematic-footer">
+              <rect x="20" y="490" width="780" height="34" rx="6" fill="var(--bg-panel)" stroke="var(--border-color)" strokeWidth="1.2" />
+              <circle cx="36" cy="507" r="4" fill="#38bdf8" />
+              <text x="48" y="511" fontSize="9.5" fontWeight="bold" fill="var(--text-main)">
+                BACKSIDE / UNDERSIDE SOLDERING PERSPECTIVE:
+              </text>
+              <text x="248" y="511" fontSize="9.5" fill="var(--text-muted)">
+                Col 2 (GP5) on Left ◀── Col 1 (GP4) Center ──▶ Col 0 (GP3) on Right  |  Row GPIOs (GP0–GP2) exit on Right
+              </text>
             </g>
           </svg>
         </div>

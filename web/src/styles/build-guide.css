@@ -498,6 +498,97 @@
   color: var(--text-muted);
 }
 
+/* Master Photographic Reference Card */
+.build-master-reference-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+.build-master-photo-box {
+  position: relative;
+  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-height: 560px;
+}
+
+.build-master-image {
+  width: 100%;
+  max-height: 540px;
+  object-fit: contain;
+  transition: transform 0.25s ease;
+  display: block;
+}
+
+.build-master-photo-box:hover .build-master-image {
+  transform: scale(1.02);
+}
+
+.build-master-zoom-overlay {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+  transition: all 0.15s ease;
+}
+
+.build-master-photo-box:hover .build-master-zoom-overlay {
+  background: var(--accent);
+}
+
+.build-master-callout-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.build-master-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-main);
+  background: var(--bg-subtle);
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+}
+
+.pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pill-dot.blue { background: #38bdf8; }
+.pill-dot.amber { background: #f59e0b; }
+.pill-dot.green { background: #10b981; }
+.pill-dot.purple { background: #a855f7; }
+.pill-dot.red { background: #ef4444; }
+.pill-dot.gray { background: #94a3b8; }
+
 /* Step-by-Step Instructions */
 .build-steps-list {
   display: flex;

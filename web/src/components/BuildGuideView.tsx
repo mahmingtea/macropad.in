@@ -204,16 +204,19 @@ const BOM_PARTS: BomPart[] = [
   },
   {
     id: 'case_parts',
-    name: '3D Printed Enclosure Set',
-    moduleName: 'Custom 3D Parts',
+    name: '3D Printed Enclosure & Assembled Chassis',
+    moduleName: 'Enclosure Assembly',
     category: 'printed',
-    qty: '5 parts',
-    spec: '0.20mm Layer Height, 20% Infill, Space Gray Filament',
-    description: 'Custom designed low-profile enclosure comprising base.stl, cover.stl, side.stl, translucent led.stl, and knob.stl.',
+    qty: '5 parts set',
+    spec: '0.20mm Layer Height, 20% Gyroid Infill, Space Gray / Matte PLA or PETG',
+    description: 'Custom low-profile enclosure comprising base.stl, cover.stl, side.stl, translucent led.stl, and knob.stl. Photo shows real internal wiring and hardware seating.',
+    image: '/guide/assembled-inside.jpg',
+    isRealPhoto: true,
     keyNotes: [
-      'Filament: Space Gray or Matte Black for base, cover, and side.',
-      'Diffuser: led.stl MUST be printed in WHITE TRANSLUCENT or CLEAR filament for smooth optical diffusion.',
-      'Knob: Use knob.stl (compact) for this HW-040 M2-mounted module.',
+      'Base Housing: Features dedicated standoffs for 2× M2 heat-set brass inserts and a rear cradle for the RP2040-Zero.',
+      'Cover Faceplate: Holds all 10 MX switches firmly and provides mounting bosses for the HW-040 encoder module.',
+      'LED Diffuser: led.stl prints in translucent white/clear filament to diffuse the dual WS2812B LEDs smoothly.',
+      'Knob Pairing: Use knob.stl (13mm compact knob) for the HW-040 M2-screw mounted module.',
     ],
   },
 ];
@@ -598,6 +601,81 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
               <li><strong>Knob Pairing:</strong> Uses <code>knob.stl</code> (13mm compact knob) because there is no outer tightening nut.</li>
               <li><em>Note: If using the alternative external nut module, these 2 screws and inserts are omitted.</em></li>
             </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* MASTER PHOTOGRAPHIC ASSEMBLY REFERENCE */}
+      <section className="build-guide-section" id="master-reference">
+        <div className="build-section-header">
+          <div>
+            <div className="build-section-tag">Master Photo Reference</div>
+            <h3 className="build-section-title">Fully Assembled Interior Wiring Reference</h3>
+            <p className="build-section-desc">
+              Real hardware photograph of the opened MacroPad 3×3 Mini showing physical wire routing, 
+              M2 heat-set insert depth, switch diode orientation, and component placement. Click to zoom high-resolution view.
+            </p>
+          </div>
+        </div>
+
+        <div className="build-master-reference-card">
+          <div
+            className="build-master-photo-box"
+            onClick={() =>
+              setSelectedPhoto({
+                src: '/guide/assembled-inside.jpg',
+                title: 'MacroPad 3×3 Mini — Assembled Interior Wiring Reference',
+                subtitle: 'Real hardware photo showing RP2040-Zero, HW-040 encoder, WS2812B dual LEDs, M2 inserts, and matrix diodes',
+                details: [
+                  'Base Standoffs: 2× M2 brass heat-set inserts melted flush into the standoffs.',
+                  'Microcontroller: RP2040-Zero seated squarely at top center with USB-C port facing the cutout.',
+                  'Dual LEDs: 2 WS2812B LEDs cut individually, stuck in place, and bridged with jumper wires.',
+                  'HW-040 Encoder: Mounted to faceplate bosses with 2× M2 6mm screws.',
+                  'Mode Switch: Top-right switch wired with green wire to GP6 and black wire to common ground.',
+                  'Diode Matrix: 1N4148 diodes soldered to Switch Pin 1 with black cathode rings facing row buses.',
+                  'Clean Wire Harness: Color-coded wires routed neatly without pinching.',
+                ],
+              })
+            }
+            title="Click to zoom high-resolution master assembly reference"
+          >
+            <img
+              src="/guide/assembled-inside.jpg"
+              alt="MacroPad 3x3 Assembled Interior Wiring"
+              className="build-master-image"
+            />
+            <div className="build-master-zoom-overlay">
+              <ZoomIn size={16} />
+              <span>Click for High-Res Zoom &amp; Annotation Notes</span>
+            </div>
+          </div>
+
+          {/* Visual Callout Pills under the master photo */}
+          <div className="build-master-callout-grid">
+            <div className="build-master-pill">
+              <span className="pill-dot blue" />
+              <span><strong>RP2040-Zero:</strong> Top center USB-C cradle</span>
+            </div>
+            <div className="build-master-pill">
+              <span className="pill-dot amber" />
+              <span><strong>M2 Brass Inserts:</strong> 2× base standoffs</span>
+            </div>
+            <div className="build-master-pill">
+              <span className="pill-dot green" />
+              <span><strong>Dual LEDs:</strong> Cut &amp; bridged under diffuser</span>
+            </div>
+            <div className="build-master-pill">
+              <span className="pill-dot purple" />
+              <span><strong>HW-040 Encoder:</strong> M2 mounted under cover</span>
+            </div>
+            <div className="build-master-pill">
+              <span className="pill-dot red" />
+              <span><strong>COL2ROW Matrix:</strong> Diodes on Switch Pin 1</span>
+            </div>
+            <div className="build-master-pill">
+              <span className="pill-dot gray" />
+              <span><strong>Single Ground Bus:</strong> Black wire daisy-chain</span>
+            </div>
           </div>
         </div>
       </section>

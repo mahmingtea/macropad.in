@@ -1143,12 +1143,13 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  min-height: 120px;
 }
 
 .diode-svg {
   width: 100%;
   height: auto;
-  max-height: 90px;
+  max-height: 120px;
 }
 
 .diode-step-desc {

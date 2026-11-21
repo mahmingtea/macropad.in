@@ -139,11 +139,13 @@ const BOM_PARTS: BomPart[] = [
     image: '/guide/1n4148-diode.jpg',
     isRealPhoto: true,
     keyNotes: [
-      'Black Cathode Band: The black ring printed on the right of the glass body indicates the Cathode (-).',
-      'COL2ROW Orientation: The black cathode end MUST point toward the Row wire (GP0, GP1, or GP2).',
-      'Anode Pin 1: Solder the plain anode lead directly to Switch Pin 1.',
-      'Lead Bending: Bend leads tightly at 90° against the switch housing to keep the profile low inside base.stl.',
-      'Top-Left Mode Key: Connects directly to GP6 & GND without a diode (firmware uses active-low internal pull-up).',
+      'Staggered Switch Pins: When looking at the back of the seated MX switch, the left pin is slightly higher than the right pin.',
+      'Solder Anode to Higher Left Pin: Solder the diode anode (plain lead) to this higher left pin, orienting the diode body pointing straight down.',
+      '90° L-Shape Bend: Bend the cathode lead (black band side) 90° towards the right side across the middle of the switch, creating a clean L-shape.',
+      'Interlinked Row Bus: Solder the horizontal overlapping L-legs together across all switches in that row to form the continuous row bus.',
+      'Leftmost L End to GPIO: Connect the leftmost end of the row of diodes directly to the RP2040 GPIO (Row 0 ➔ GP0, Row 1 ➔ GP1, Row 2 ➔ GP2).',
+      'Lower Right Pin for Columns: The lower right pin on each switch is reserved for vertical column wiring (GP3–GP5).',
+      'Top-Left Mode Key: Connects directly between GP6 & GND with NO DIODE.',
     ],
   },
   {
@@ -252,32 +254,31 @@ const ASSEMBLY_STEPS = [
   },
   {
     step: 3,
-    title: '1N4148 Diode Bending & Soldering (COL2ROW)',
+    title: '1N4148 Diode L-Shape Soldering & Row Bus (COL2ROW)',
     tag: 'Soldering',
-    summary: 'Solder anti-ghosting diodes to Switch Pin 1 across the 9 matrix keys.',
+    summary: 'Solder diode anodes to the higher left pin pointing straight down, bend 90° right into an L-shape, and interlink into rows.',
     details: [
-      'Identify diode polarity: The plain orange side is the Anode (+); the end with the BLACK RING is the Cathode (-).',
-      'Bend the Anode lead into a 90° hook around switch Pin 1 on all 9 matrix switches.',
-      'Solder each anode lead securely to Pin 1 and clip the excess lead flush.',
-      'CRITICAL: The black cathode band MUST point away from the switch and toward the Row line!',
-      'DO NOT solder a diode to the top-left Mode switch (it connects directly to GP6 and GND).',
+      'Inspect Flipped Pins: Flip cover.stl face down. Looking at the back of each seated MX switch, notice the two metal pins: the left pin is slightly higher than the right pin.',
+      'Solder Anode to Higher Left Pin: Take a 1N4148 diode by its plain orange anode lead. Solder it cleanly to the higher left pin so the glass diode body points straight down vertically.',
+      'Bend 90° Right (L-Shape): At the bottom cathode end (black ring side), bend the lead 90° towards the right side across the middle of the switch, creating a clean L-shape.',
+      'Interlink into Continuous Row: Repeat for all 3 switches across the row. Solder the overlapping horizontal L-legs together to form a continuous, rigid horizontal row bus.',
+      'Connect Leftmost L End to GPIO: Solder an insulated hookup wire from the leftmost L-bend of each row directly to its RP2040 GPIO (Row 0 ➔ GP0, Row 1 ➔ GP1, Row 2 ➔ GP2). Repeat for all 3 rows.',
+      'Mode Key Exception: The top-left Mode switch does NOT get a diode (wires directly between GP6 and GND).',
     ],
-    proTip: 'COL2ROW means current flows from Column (GP3–GP5) through the switch and diode into the Row (GP0–GP2).',
+    proTip: 'Starting from the top-leftmost switch and bending rightward creates an intuitive, ultra-clean bus. The lower right pin on every switch remains open for vertical column wiring!',
   },
   {
     step: 4,
-    title: 'Matrix Rows & Columns Bus Wiring',
+    title: 'Matrix Column Bus Wiring',
     tag: 'Matrix Circuit',
-    summary: 'Bridge the cathode leads into 3 horizontal Rows, and link Switch Pin 2 into 3 vertical Columns.',
+    summary: 'Link the lower right pins of each switch vertically into 3 Columns and connect to GP3–GP5.',
     details: [
-      'Row 0: Connect the cathode ends of Keys 1, 2, and 3 horizontally. Wire to RP2040 GP0.',
-      'Row 1: Connect the cathode ends of Keys 4, 5, and 6 horizontally. Wire to RP2040 GP1.',
-      'Row 2: Connect the cathode ends of Keys 7, 8, and 9 horizontally. Wire to RP2040 GP2.',
-      'Col 0: Connect Switch Pin 2 of Keys 1, 4, and 7 vertically. Wire to RP2040 GP3.',
-      'Col 1: Connect Switch Pin 2 of Keys 2, 5, and 8 vertically. Wire to RP2040 GP4.',
-      'Col 2: Connect Switch Pin 2 of Keys 3, 6, and 9 vertically. Wire to RP2040 GP5.',
+      'Col 0: Connect the lower right pins of Keys 1, 4, and 7 vertically. Wire to RP2040 GP3.',
+      'Col 1: Connect the lower right pins of Keys 2, 5, and 8 vertically. Wire to RP2040 GP4.',
+      'Col 2: Connect the lower right pins of Keys 3, 6, and 9 vertically. Wire to RP2040 GP5.',
+      'Cross at Right Angles: Column wires run vertically and cross underneath/over the horizontal diode row buses without touching exposed metal.',
     ],
-    proTip: 'Use silicone-insulated 30 AWG wire. Cross row and column wires at right angles to prevent accidental shorts.',
+    proTip: 'Use silicone-insulated 30 AWG wire for columns so crossing paths with the bare horizontal diode rows cannot cause short circuits.',
   },
   {
     step: 5,
@@ -760,81 +761,147 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
             <div className="diode-step-num">Step 1</div>
             <h5>Diode Anatomy &amp; Direction</h5>
             <div className="diode-diagram-box">
-              <svg viewBox="0 0 280 80" className="diode-svg">
-                <line x1="20" y1="40" x2="80" y2="40" stroke="var(--border-color)" strokeWidth="3" strokeLinecap="round" />
-                <circle cx="20" cy="40" r="4" fill="var(--text-muted)" />
-                <text x="20" y="65" fontSize="10" fill="var(--text-muted)" textAnchor="middle">Anode (+)</text>
+              <svg viewBox="0 0 300 115" className="diode-svg" role="img" aria-label="1N4148 Diode Polarity and Anatomy">
+                {/* Background glow for diode body */}
+                <rect x="85" y="36" width="130" height="36" rx="8" fill="#f97316" opacity="0.1" />
 
-                <rect x="80" y="24" width="120" height="32" rx="6" fill="#f97316" stroke="#ea580c" strokeWidth="2" opacity="0.9" />
-                <rect x="88" y="28" width="80" height="8" rx="2" fill="#fdba74" opacity="0.6" />
+                {/* Anode Lead */}
+                <line x1="20" y1="54" x2="85" y2="54" stroke="#f59e0b" strokeWidth="3" strokeLinecap="round" />
+                <circle cx="20" cy="54" r="4.5" fill="#f59e0b" />
+                <text x="20" y="80" fontSize="10" fontWeight="bold" fill="#f59e0b" textAnchor="middle">Anode (+)</text>
+                <text x="20" y="94" fontSize="8.5" fill="var(--text-muted)" textAnchor="middle">To Higher Left Pin</text>
 
-                <rect x="165" y="24" width="22" height="32" rx="2" fill="#0f172a" stroke="#020617" strokeWidth="1" />
-                <text x="176" y="16" fontSize="10" fontWeight="bold" fill="var(--accent)" textAnchor="middle">BLACK BAND</text>
-                <line x1="176" y1="18" x2="176" y2="24" stroke="var(--accent)" strokeWidth="1.5" />
+                {/* Diode DO-35 Glass Body */}
+                <rect x="85" y="38" width="130" height="32" rx="6" fill="#f97316" stroke="#ea580c" strokeWidth="2" opacity="0.95" />
+                {/* Glass Glare Highlight */}
+                <rect x="95" y="42" width="75" height="6" rx="2" fill="#fed7aa" opacity="0.65" />
+                <text x="132" y="58" fontSize="10" fontWeight="bold" fill="#ffffff" textAnchor="middle">1N4148</text>
 
-                <line x1="200" y1="40" x2="260" y2="40" stroke="var(--border-color)" strokeWidth="3" strokeLinecap="round" />
-                <circle cx="260" cy="40" r="4" fill="var(--accent)" />
-                <text x="250" y="65" fontSize="10" fontWeight="bold" fill="var(--accent)" textAnchor="middle">Cathode (-)</text>
+                {/* Black Band (Cathode) */}
+                <rect x="175" y="38" width="22" height="32" rx="2" fill="#0f172a" stroke="#020617" strokeWidth="1" />
+                <line x1="186" y1="20" x2="186" y2="34" stroke="var(--accent)" strokeWidth="1.5" />
+                <text x="186" y="15" fontSize="9.5" fontWeight="bold" fill="var(--accent)" textAnchor="middle">BLACK BAND</text>
+
+                {/* Cathode Lead */}
+                <line x1="215" y1="54" x2="280" y2="54" stroke="#ef4444" strokeWidth="3" strokeLinecap="round" />
+                <circle cx="280" cy="54" r="4.5" fill="#ef4444" />
+                <text x="280" y="80" fontSize="10" fontWeight="bold" fill="#ef4444" textAnchor="middle">Cathode (-)</text>
+                <text x="280" y="94" fontSize="8.5" fill="var(--text-muted)" textAnchor="middle">Bends 90° ➔ Row</text>
               </svg>
             </div>
             <p className="diode-step-desc">
-              The <strong>black ring</strong> indicates the cathode. In COL2ROW scanning, the black ring <strong>always points toward the horizontal row wire</strong>.
+              The <strong>black ring</strong> indicates the cathode. In COL2ROW scanning, the anode connects to the switch and the black ring <strong>points toward the horizontal row wire</strong>.
             </p>
           </div>
 
-          {/* Step 2: Solder to Switch Pin */}
+          {/* Step 2: Solder to Higher Left Pin & L-Bend */}
           <div className="diode-step-card">
             <div className="diode-step-num">Step 2</div>
-            <h5>Hook &amp; Solder to Pin 1</h5>
+            <h5>Higher Left Pin &amp; L-Bend</h5>
             <div className="diode-diagram-box">
-              <svg viewBox="0 0 280 80" className="diode-svg">
-                <rect x="20" y="15" width="85" height="50" rx="4" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.5" />
-                <text x="62" y="44" fontSize="10" fill="var(--text-muted)" textAnchor="middle">MX Switch</text>
+              <svg viewBox="0 0 310 115" className="diode-svg" role="img" aria-label="Soldering Diode to Higher Left Pin and Bending L-Shape">
+                {/* Switch Casing (Backside view) */}
+                <rect x="25" y="10" width="90" height="95" rx="8" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.5" />
+                {/* Center Stem Circle */}
+                <circle cx="70" cy="57" r="13" fill="var(--bg-panel)" stroke="var(--border-color)" strokeWidth="1" />
+                <text x="70" y="60" fontSize="8" fill="var(--text-muted)" textAnchor="middle">Stem</text>
 
-                <rect x="85" y="26" width="16" height="6" rx="1" fill="#cbd5e1" stroke="#94a3b8" />
-                <text x="80" y="20" fontSize="9" fill="var(--text-muted)">Pin 1</text>
+                {/* Pin Guidelines showing height offset */}
+                <line x1="46" y1="26" x2="115" y2="26" stroke="#10b981" strokeWidth="1" strokeDasharray="2 2" opacity="0.6" />
+                <line x1="94" y1="42" x2="125" y2="42" stroke="#0ea5e9" strokeWidth="1" strokeDasharray="2 2" opacity="0.6" />
 
-                <path d="M 100 29 L 130 29 L 130 50 L 150 50" fill="none" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" />
-                <circle cx="102" cy="29" r="5" fill="#94a3b8" stroke="#64748b" strokeWidth="1" />
-                <text x="102" y="16" fontSize="9" fill="#10b981" fontWeight="bold">Solder</text>
+                {/* Higher Left Pin */}
+                <rect x="41" y="22" width="10" height="8" rx="1.5" fill="#cbd5e1" stroke="#94a3b8" />
+                <circle cx="46" cy="26" r="3.5" fill="#10b981" stroke="#059669" strokeWidth="1" />
+                <text x="46" y="17" fontSize="8.5" fontWeight="bold" fill="#10b981" textAnchor="middle">Left Pin (High)</text>
 
-                <rect x="150" y="38" width="55" height="24" rx="4" fill="#f97316" />
-                <rect x="188" y="38" width="12" height="24" fill="#0f172a" />
-                <line x1="205" y1="50" x2="260" y2="50" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" />
-                <text x="245" y="40" fontSize="9" fill="var(--accent)" fontWeight="bold">To Row →</text>
+                {/* Lower Right Pin (for Columns) */}
+                <rect x="89" y="38" width="10" height="8" rx="1.5" fill="#cbd5e1" stroke="#94a3b8" />
+                <circle cx="94" cy="42" r="3" fill="#0ea5e9" opacity="0.7" />
+                <text x="94" y="55" fontSize="7.5" fill="#0ea5e9" textAnchor="middle">Right Pin (Low)</text>
+
+                {/* Diode body pointing straight down */}
+                <line x1="46" y1="26" x2="46" y2="34" stroke="#f59e0b" strokeWidth="2.5" />
+                <rect x="40" y="34" width="12" height="26" rx="3" fill="#f97316" stroke="#ea580c" strokeWidth="1.5" />
+                <rect x="42" y="36" width="3" height="15" rx="1" fill="#fed7aa" opacity="0.6" />
+                {/* Black Ring at bottom */}
+                <rect x="40" y="52" width="12" height="8" fill="#0f172a" />
+
+                {/* Cathode wire exits bottom and bends 90° right across middle */}
+                <path d="M 46 60 L 46 76 L 125 76" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+                <polygon points="125,72 133,76 125,80" fill="#ef4444" />
+
+                {/* Callout Info on Right */}
+                <rect x="145" y="14" width="155" height="88" rx="6" fill="var(--bg-panel)" stroke="var(--border-color)" strokeWidth="1" />
+                <rect x="153" y="20" width="60" height="15" rx="3" fill="#10b981" opacity="0.15" />
+                <text x="183" y="31" fontSize="8" fontWeight="bold" fill="#10b981" textAnchor="middle">L-SHAPE BEND</text>
+
+                <text x="153" y="48" fontSize="8.5" fill="var(--text-main)" fontWeight="bold">1. Solder Anode to High Pin</text>
+                <text x="153" y="62" fontSize="8" fill="var(--text-muted)">2. Body points STRAIGHT DOWN ↓</text>
+                <text x="153" y="76" fontSize="8" fill="var(--text-muted)">3. Black ring at bottom (Cathode)</text>
+                <text x="153" y="90" fontSize="8" fill="#ef4444" fontWeight="bold">4. Bend 90° RIGHT ➔ across middle</text>
               </svg>
             </div>
             <p className="diode-step-desc">
-              Bend the <strong>anode lead (plain side)</strong> into a small 90° hook around switch Pin 1. Solder cleanly and clip excess lead flush.
+              When flipped, the <strong>left pin is higher than the right pin</strong>. Solder the diode's anode lead to this higher pin pointing <strong>straight down</strong>, then bend the cathode lead <strong>90° towards the right side</strong> (across switch middle) to form an L-shape.
             </p>
           </div>
 
-          {/* Step 3: Daisy-Chaining Rows */}
+          {/* Step 3: Interlink L-Diodes into Row Bus & Connect to GPIO on Left */}
           <div className="diode-step-card">
             <div className="diode-step-num">Step 3</div>
-            <h5>Bridge Cathodes into Rows</h5>
+            <h5>Interlink Rows &amp; Connect GPIO</h5>
             <div className="diode-diagram-box">
-              <svg viewBox="0 0 280 80" className="diode-svg">
-                <rect x="25" y="20" width="35" height="16" rx="3" fill="#f97316" />
-                <rect x="50" y="20" width="8" height="16" fill="#0f172a" />
-                <line x1="58" y1="28" x2="105" y2="52" stroke="#ef4444" strokeWidth="2" />
+              <svg viewBox="0 0 340 115" className="diode-svg" role="img" aria-label="Interlinking L-Shape Diodes into Continuous Row Bus with GPIO Connection on Leftmost End">
+                {/* 3 Switches in a Row (Flipped) */}
+                {[
+                  { id: 'sw1', label: 'Key 1', x: 42 },
+                  { id: 'sw2', label: 'Key 2', x: 138 },
+                  { id: 'sw3', label: 'Key 3', x: 234 },
+                ].map((sw) => (
+                  <g key={sw.id}>
+                    <rect x={sw.x} y="10" width="64" height="74" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1" />
+                    <text x={sw.x + 32} y="22" fontSize="7.5" fontWeight="bold" fill="var(--text-muted)" textAnchor="middle">{sw.label}</text>
+                    {/* Higher Left Pin */}
+                    <circle cx={sw.x + 16} cy="30" r="2.5" fill="#10b981" />
+                    {/* Lower Right Pin */}
+                    <circle cx={sw.x + 48} cy="42" r="2.5" fill="#0ea5e9" opacity="0.6" />
+                    {/* Diode body straight down */}
+                    <rect x={sw.x + 12} y="33" width="8" height="18" rx="2" fill="#f97316" />
+                    <rect x={sw.x + 12} y="45" width="8" height="6" fill="#0f172a" />
+                  </g>
+                ))}
 
-                <rect x="110" y="20" width="35" height="16" rx="3" fill="#f97316" />
-                <rect x="135" y="20" width="8" height="16" fill="#0f172a" />
-                <line x1="143" y1="28" x2="190" y2="52" stroke="#ef4444" strokeWidth="2" />
+                {/* Horizontal Interlinked Row Bus */}
+                {/* SW1 L-shape: down from 58,30 to 58,64, then right to 154 */}
+                <path d="M 58 30 L 58 64 L 154 64" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+                {/* SW2 L-shape: down from 154,30 to 154,64, then right to 250 */}
+                <path d="M 154 30 L 154 64 L 250 64" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+                {/* SW3 L-shape: down from 250,30 to 250,64, then right to 308 */}
+                <path d="M 250 30 L 250 64 L 308 64" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
 
-                <rect x="195" y="20" width="35" height="16" rx="3" fill="#f97316" />
-                <rect x="220" y="20" width="8" height="16" fill="#0f172a" />
+                {/* Solder Bridge Dots */}
+                <circle cx="154" cy="64" r="4" fill="#10b981" stroke="#059669" strokeWidth="1" />
+                <circle cx="250" cy="64" r="4" fill="#10b981" stroke="#059669" strokeWidth="1" />
 
-                <line x1="15" y1="52" x2="265" y2="52" stroke="#ef4444" strokeWidth="3" strokeLinecap="round" />
-                <circle cx="65" cy="52" r="3.5" fill="#94a3b8" />
-                <circle cx="150" cy="52" r="3.5" fill="#94a3b8" />
-                <circle cx="230" cy="52" r="3.5" fill="#94a3b8" />
-                <text x="20" y="70" fontSize="10" fontWeight="bold" fill="#ef4444">ROW BUS (e.g. GP0)</text>
+                {/* Leftmost L End connection to GPIO Wire */}
+                <line x1="58" y1="64" x2="8" y2="64" stroke="#ef4444" strokeWidth="2.5" />
+                <circle cx="58" cy="64" r="4" fill="#10b981" stroke="#059669" strokeWidth="1" />
+                <circle cx="8" cy="64" r="3" fill="#ef4444" />
+
+                {/* GPIO Callout on Leftmost End */}
+                <rect x="2" y="80" width="84" height="22" rx="4" fill="#ef4444" opacity="0.18" stroke="#ef4444" strokeWidth="1" />
+                <text x="44" y="94" fontSize="8" fontWeight="bold" fill="#ef4444" textAnchor="middle">TO ROW GPIO (GP0)</text>
+                <line x1="44" y1="80" x2="58" y2="68" stroke="#ef4444" strokeWidth="1" strokeDasharray="2 2" />
+
+                {/* Row Bus Label across bottom */}
+                <text x="215" y="98" fontSize="8.5" fontWeight="bold" fill="#10b981" textAnchor="middle">
+                  Overlapping L-Legs Soldered ➔ Continuous Row of Diodes
+                </text>
               </svg>
             </div>
             <p className="diode-step-desc">
-              Connect the black cathode ends together horizontally to form the 3 Row buses: Row 0 (GP0), Row 1 (GP1), and Row 2 (GP2).
+              Repeat for all switches in the row. Solder the overlapping horizontal cathode legs together to make one continuous <strong>row of diodes</strong>. On the <strong>leftmost L end</strong>, solder a wire to the RP2040 Row GPIO (GP0, GP1, or GP2). Repeat for all rows!
             </p>
           </div>
         </div>
@@ -945,72 +1012,90 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
 
             {/* Rows */}
             <g className={`matrix-row-label ${activeSchematicFilter === 'rows' ? 'active-row' : ''}`}>
-              <rect x="20" y="145" width="85" height="28" rx="4" fill="#ef4444" opacity="0.15" />
-              <text x="62" y="163" fontSize="11" fontWeight="bold" fill="#ef4444" textAnchor="middle">Row 0 (GP0)</text>
-              <line x1="105" y1="159" x2="690" y2="159" stroke="#ef4444" strokeWidth="2.5" />
+              <rect x="20" y="175" width="85" height="28" rx="4" fill="#ef4444" opacity="0.15" />
+              <text x="62" y="193" fontSize="11" fontWeight="bold" fill="#ef4444" textAnchor="middle">Row 0 (GP0)</text>
+              <line x1="105" y1="189" x2="690" y2="189" stroke="#ef4444" strokeWidth="2.5" />
             </g>
 
             <g className={`matrix-row-label ${activeSchematicFilter === 'rows' ? 'active-row' : ''}`}>
-              <rect x="20" y="275" width="85" height="28" rx="4" fill="#f59e0b" opacity="0.15" />
-              <text x="62" y="293" fontSize="11" fontWeight="bold" fill="#f59e0b" textAnchor="middle">Row 1 (GP1)</text>
-              <line x1="105" y1="289" x2="690" y2="289" stroke="#f59e0b" strokeWidth="2.5" />
+              <rect x="20" y="305" width="85" height="28" rx="4" fill="#f59e0b" opacity="0.15" />
+              <text x="62" y="323" fontSize="11" fontWeight="bold" fill="#f59e0b" textAnchor="middle">Row 1 (GP1)</text>
+              <line x1="105" y1="319" x2="690" y2="319" stroke="#f59e0b" strokeWidth="2.5" />
             </g>
 
             <g className={`matrix-row-label ${activeSchematicFilter === 'rows' ? 'active-row' : ''}`}>
-              <rect x="20" y="405" width="85" height="28" rx="4" fill="#eab308" opacity="0.15" />
-              <text x="62" y="423" fontSize="11" fontWeight="bold" fill="#eab308" textAnchor="middle">Row 2 (GP2)</text>
-              <line x1="105" y1="419" x2="690" y2="419" stroke="#eab308" strokeWidth="2.5" />
+              <rect x="20" y="435" width="85" height="28" rx="4" fill="#eab308" opacity="0.15" />
+              <text x="62" y="453" fontSize="11" fontWeight="bold" fill="#eab308" textAnchor="middle">Row 2 (GP2)</text>
+              <line x1="105" y1="449" x2="690" y2="449" stroke="#eab308" strokeWidth="2.5" />
             </g>
 
             {/* Columns */}
             <g className={`matrix-col-label ${activeSchematicFilter === 'cols' ? 'active-col' : ''}`}>
-              <line x1="200" y1="120" x2="200" y2="490" stroke="#0ea5e9" strokeWidth="2.5" />
-              <rect x="155" y="495" width="90" height="28" rx="4" fill="#0ea5e9" opacity="0.15" />
-              <text x="200" y="513" fontSize="11" fontWeight="bold" fill="#0ea5e9" textAnchor="middle">Col 0 (GP3)</text>
+              <line x1="216" y1="120" x2="216" y2="490" stroke="#0ea5e9" strokeWidth="2.5" />
+              <rect x="171" y="495" width="90" height="28" rx="4" fill="#0ea5e9" opacity="0.15" />
+              <text x="216" y="513" fontSize="11" fontWeight="bold" fill="#0ea5e9" textAnchor="middle">Col 0 (GP3)</text>
             </g>
 
             <g className={`matrix-col-label ${activeSchematicFilter === 'cols' ? 'active-col' : ''}`}>
-              <line x1="410" y1="120" x2="410" y2="490" stroke="#06b6d4" strokeWidth="2.5" />
-              <rect x="365" y="495" width="90" height="28" rx="4" fill="#06b6d4" opacity="0.15" />
-              <text x="410" y="513" fontSize="11" fontWeight="bold" fill="#06b6d4" textAnchor="middle">Col 1 (GP4)</text>
+              <line x1="426" y1="120" x2="426" y2="490" stroke="#06b6d4" strokeWidth="2.5" />
+              <rect x="381" y="495" width="90" height="28" rx="4" fill="#06b6d4" opacity="0.15" />
+              <text x="426" y="513" fontSize="11" fontWeight="bold" fill="#06b6d4" textAnchor="middle">Col 1 (GP4)</text>
             </g>
 
             <g className={`matrix-col-label ${activeSchematicFilter === 'cols' ? 'active-col' : ''}`}>
-              <line x1="620" y1="120" x2="620" y2="490" stroke="#10b981" strokeWidth="2.5" />
-              <rect x="575" y="495" width="90" height="28" rx="4" fill="#10b981" opacity="0.15" />
-              <text x="620" y="513" fontSize="11" fontWeight="bold" fill="#10b981" textAnchor="middle">Col 2 (GP5)</text>
+              <line x1="636" y1="120" x2="636" y2="490" stroke="#10b981" strokeWidth="2.5" />
+              <rect x="591" y="495" width="90" height="28" rx="4" fill="#10b981" opacity="0.15" />
+              <text x="636" y="513" fontSize="11" fontWeight="bold" fill="#10b981" textAnchor="middle">Col 2 (GP5)</text>
             </g>
 
-            {/* Keys 1-9 */}
+            {/* Keys 1-9 (Flipped MX Switch View: High Left Pin, Down Diode, 90° Right L-Bend) */}
             {[
-              { id: 'k1', keyNum: 1, x: 160, y: 135, r: 0, c: 0, rowY: 159, colX: 200 },
-              { id: 'k2', keyNum: 2, x: 370, y: 135, r: 0, c: 1, rowY: 159, colX: 410 },
-              { id: 'k3', keyNum: 3, x: 580, y: 135, r: 0, c: 2, rowY: 159, colX: 620 },
-              { id: 'k4', keyNum: 4, x: 160, y: 265, r: 1, c: 0, rowY: 289, colX: 200 },
-              { id: 'k5', keyNum: 5, x: 370, y: 265, r: 1, c: 1, rowY: 289, colX: 410 },
-              { id: 'k6', keyNum: 6, x: 580, y: 265, r: 1, c: 2, rowY: 289, colX: 620 },
-              { id: 'k7', keyNum: 7, x: 160, y: 395, r: 2, c: 0, rowY: 419, colX: 200 },
-              { id: 'k8', keyNum: 8, x: 370, y: 395, r: 2, c: 1, rowY: 419, colX: 410 },
-              { id: 'k9', keyNum: 9, x: 580, y: 395, r: 2, c: 2, rowY: 419, colX: 620 },
+              { id: 'k1', keyNum: 1, x: 160, y: 135, r: 0, c: 0, rowY: 189, colX: 216 },
+              { id: 'k2', keyNum: 2, x: 370, y: 135, r: 0, c: 1, rowY: 189, colX: 426 },
+              { id: 'k3', keyNum: 3, x: 580, y: 135, r: 0, c: 2, rowY: 189, colX: 636 },
+              { id: 'k4', keyNum: 4, x: 160, y: 265, r: 1, c: 0, rowY: 319, colX: 216 },
+              { id: 'k5', keyNum: 5, x: 370, y: 265, r: 1, c: 1, rowY: 319, colX: 426 },
+              { id: 'k6', keyNum: 6, x: 580, y: 265, r: 1, c: 2, rowY: 319, colX: 636 },
+              { id: 'k7', keyNum: 7, x: 160, y: 395, r: 2, c: 0, rowY: 449, colX: 216 },
+              { id: 'k8', keyNum: 8, x: 370, y: 395, r: 2, c: 1, rowY: 449, colX: 426 },
+              { id: 'k9', keyNum: 9, x: 580, y: 395, r: 2, c: 2, rowY: 449, colX: 636 },
             ].map((k) => (
               <g key={k.id} className="matrix-switch-node">
+                {/* Switch Housing (Backside View) */}
                 <rect x={k.x} y={k.y} width="80" height="76" rx="8" fill="var(--bg-panel)" stroke="var(--border-color)" strokeWidth="1.5" />
-                <rect x={k.x + 8} y={k.y + 8} width="22" height="22" rx="4" fill="var(--bg-subtle)" />
-                <text x={k.x + 19} y={k.y + 23} fontSize="11" fontWeight="bold" fill="var(--text-main)" textAnchor="middle">
+                <rect x={k.x + 8} y={k.y + 8} width="22" height="18" rx="4" fill="var(--bg-subtle)" />
+                <text x={k.x + 19} y={k.y + 21} fontSize="10" fontWeight="bold" fill="var(--text-main)" textAnchor="middle">
                   K{k.keyNum}
                 </text>
-                <text x={k.x + 36} y={k.y + 22} fontSize="9" fill="var(--text-muted)">
+                <text x={k.x + 36} y={k.y + 20} fontSize="8" fill="var(--text-muted)">
                   R{k.r}, C{k.c}
                 </text>
 
-                <circle cx={k.x + 22} cy={k.y + 44} r="3" fill="#f59e0b" />
-                <rect x={k.x + 28} y={k.y + 38} width="24" height="12" rx="2" fill="#f97316" />
-                <rect x={k.x + 46} y={k.y + 38} width="6" height="12" fill="#020617" />
-                <line x1={k.x + 52} y1={k.y + 44} x2={k.x + 70} y2={k.rowY} stroke="#ef4444" strokeWidth="2" />
-                <circle cx={k.x + 70} cy={k.rowY} r="3" fill="#ef4444" />
+                {/* Center Stem Circle */}
+                <circle cx={k.x + 39} cy={k.y + 44} r="8" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1" opacity="0.6" />
 
-                <circle cx={k.colX} cy={k.y + 60} r="3.5" fill="#0ea5e9" />
-                <line x1={k.colX - 8} y1={k.y + 60} x2={k.colX} y2={k.y + 60} stroke="#0ea5e9" strokeWidth="2" />
+                {/* Higher Left Pin (Anode Solder Point) */}
+                <circle cx={k.x + 22} cy={k.y + 24} r="2.8" fill="#10b981" />
+                <line x1={k.x + 22} y1={k.y + 24} x2={k.x + 22} y2={k.y + 30} stroke="#f59e0b" strokeWidth="2" />
+
+                {/* Vertical Diode Body (Pointing Straight Down) */}
+                <rect x={k.x + 18} y={k.y + 30} width="8" height="16" rx="2" fill="#f97316" stroke="#ea580c" strokeWidth="1" />
+                {/* Black Ring (Cathode) at Bottom */}
+                <rect x={k.x + 18} y={k.y + 41} width="8" height="4" fill="#020617" />
+
+                {/* 90° L-Bend Cathode Wire to Row Line */}
+                <path
+                  d={`M ${k.x + 22} ${k.y + 46} L ${k.x + 22} ${k.rowY} L ${k.x + 80} ${k.rowY}`}
+                  fill="none"
+                  stroke="#ef4444"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+                <circle cx={k.x + 22} cy={k.rowY} r="3" fill="#10b981" />
+
+                {/* Lower Right Pin (Column Connection) */}
+                <circle cx={k.colX} cy={k.y + 36} r="3" fill="#0ea5e9" />
+                <line x1={k.x + 48} y1={k.y + 36} x2={k.colX} y2={k.y + 36} stroke="#0ea5e9" strokeWidth="2" />
               </g>
             ))}
           </svg>

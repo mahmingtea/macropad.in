@@ -1,10 +1,10 @@
 import React from 'react';
-import { HardDrive, Laptop, Box, Sun, Moon } from 'lucide-react';
+import { HardDrive, Laptop, Box, Wrench, Sun, Moon } from 'lucide-react';
 import { PRODUCT_CONFIG } from '../config/product';
 
 export interface HeaderProps {
-  viewMode: 'device' | 'pc_library' | 'guide';
-  onChangeViewMode: (mode: 'device' | 'pc_library' | 'guide') => void;
+  viewMode: 'device' | 'pc_library' | 'guide' | 'build';
+  onChangeViewMode: (mode: 'device' | 'pc_library' | 'guide' | 'build') => void;
   pcLibraryCount: number;
   deviceSlotCount: number;
   isConnected: boolean;
@@ -28,7 +28,7 @@ export function Header({
         <h1 className="brand-title">{PRODUCT_CONFIG.title}</h1>
       </div>
 
-      {/* Main Top Navigation: Device vs Local Library */}
+      {/* Main Top Navigation: Device, Build Guide, 3D Case, Local Library */}
       <div className="view-mode-segmented" role="tablist" aria-label="Main navigation">
         <button
           type="button"
@@ -48,15 +48,15 @@ export function Header({
         <button
           type="button"
           role="tab"
-          aria-selected={viewMode === 'pc_library'}
-          className={`view-mode-btn ${viewMode === 'pc_library' ? 'active' : ''}`}
-          onClick={() => onChangeViewMode('pc_library')}
-          title="Local Presets Library"
+          aria-selected={viewMode === 'build'}
+          className={`view-mode-btn ${viewMode === 'build' ? 'active' : ''}`}
+          onClick={() => onChangeViewMode('build')}
+          title="Step-by-Step Hardware Build Guide & Visual BOM"
         >
-          <Laptop size={15} />
-          <span>Local Library</span>
-          <span className="view-mode-badge" title={`${pcLibraryCount} presets saved`}>
-            {pcLibraryCount}
+          <Wrench size={15} />
+          <span>Build Guide</span>
+          <span className="view-mode-badge" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#10b981' }}>
+            Photos
           </span>
         </button>
 
@@ -66,12 +66,27 @@ export function Header({
           aria-selected={viewMode === 'guide'}
           className={`view-mode-btn ${viewMode === 'guide' ? 'active' : ''}`}
           onClick={() => onChangeViewMode('guide')}
-          title="3D Case Showcase & Assembly Guide"
+          title="3D Case Showcase & STL Downloads"
         >
           <Box size={15} />
-          <span>3D Case &amp; Guide</span>
+          <span>3D Case</span>
           <span className="view-mode-badge" style={{ background: 'rgba(56, 189, 248, 0.15)', color: 'var(--accent)' }}>
             3D
+          </span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={viewMode === 'pc_library'}
+          className={`view-mode-btn ${viewMode === 'pc_library' ? 'active' : ''}`}
+          onClick={() => onChangeViewMode('pc_library')}
+          title="Local Presets Library"
+        >
+          <Laptop size={15} />
+          <span>Local Library</span>
+          <span className="view-mode-badge" title={`${pcLibraryCount} presets saved`}>
+            {pcLibraryCount}
           </span>
         </button>
       </div>

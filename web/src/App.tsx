@@ -14,6 +14,7 @@ import { AiProfileModal } from './components/AiProfileModal';
 import { useWebSerial } from './hooks/useWebSerial';
 
 const CaseGuideView = React.lazy(() => import('./components/CaseGuideView'));
+const BuildGuideView = React.lazy(() => import('./components/BuildGuideView'));
 import { PRODUCT_CONFIG } from './config/product';
 import {
   getPcLibrary,
@@ -355,19 +356,20 @@ export default function App() {
   // AI Preset Generator Modal State
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
 
-  // Tri-Tier View Mode: 'device', 'pc_library', or 'guide' (3D case & assembly guide)
-  const [viewMode, setViewMode] = useState<'device' | 'pc_library' | 'guide'>('device');
+  // Multi-Tier View Mode: 'device', 'build' (photo manual & visual BOM), 'guide' (3D case & STLs), 'pc_library'
+  const [viewMode, setViewMode] = useState<'device' | 'pc_library' | 'guide' | 'build'>('device');
   const [guideInitialTab, setGuideInitialTab] = useState<'assembly' | 'wiring' | 'slicer' | 'bom' | 'downloads'>('assembly');
   const [pcLibrary, setPcLibrary] = useState(() => getPcLibrary());
 
-  // URL Hash Sync for shareable view routes (#/guide, #/wiring, #/library, #/device)
+  // URL Hash Sync for shareable view routes (#/build, #/guide, #/wiring, #/library, #/device)
   useEffect(() => {
     const handleHash = () => {
       const hash = window.location.hash.toLowerCase();
-      if (hash === '#/wiring' || hash === '#wiring') {
-        setViewMode('guide');
-        setGuideInitialTab('wiring');
-      } else if (hash === '#/guide' || hash === '#guide') {
+      if (hash === '#/build' || hash === '#build') {
+        setViewMode('build');
+      } else if (hash === '#/wiring' || hash === '#wiring') {
+        setViewMode('build');
+      } else if (hash === '#/guide' || hash === '#guide' || hash === '#/case' || hash === '#case') {
         setViewMode('guide');
         setGuideInitialTab('assembly');
       } else if (hash === '#/library' || hash === '#library') {
@@ -381,9 +383,11 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleHash);
   }, []);
 
-  const handleViewModeChange = useCallback((mode: 'device' | 'pc_library' | 'guide') => {
+  const handleViewModeChange = useCallback((mode: 'device' | 'pc_library' | 'guide' | 'build') => {
     setViewMode(mode);
-    if (mode === 'guide') {
+    if (mode === 'build') {
+      window.location.hash = '#/build';
+    } else if (mode === 'guide') {
       window.location.hash = '#/guide';
     } else if (mode === 'pc_library') {
       window.location.hash = '#/library';
@@ -1313,7 +1317,21 @@ export default function App() {
       />
 
       <main className="workbench-container" style={{ flex: 1 }}>
-        {viewMode === 'guide' ? (
+        {viewMode === 'build' ? (
+          <React.Suspense
+            fallback={
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '440px', gap: '12px' }}>
+                <Loader2 size={32} className="spin" style={{ color: '#10b981' }} />
+                <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Loading Hardware Build Guide...</span>
+              </div>
+            }
+          >
+            <BuildGuideView
+              onBackToStudio={() => handleViewModeChange('device')}
+              onOpen3DViewer={() => handleViewModeChange('guide')}
+            />
+          </React.Suspense>
+        ) : viewMode === 'guide' ? (
           <React.Suspense
             fallback={
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '440px', gap: '12px' }}>
@@ -1324,6 +1342,7 @@ export default function App() {
           >
             <CaseGuideView
               onBackToStudio={() => handleViewModeChange('device')}
+              onOpenBuildGuide={() => handleViewModeChange('build')}
               initialTab={guideInitialTab}
             />
           </React.Suspense>

@@ -28,6 +28,7 @@ import {
 
 interface CaseGuideViewProps {
   onBackToStudio: () => void;
+  onOpenBuildGuide?: () => void;
   initialTab?: 'assembly' | 'wiring' | 'slicer' | 'bom' | 'downloads';
 }
 
@@ -143,7 +144,7 @@ const BOM_ITEMS = [
   { item: 'Compact Knob (Short)', spec: '3D Printed (knob.stl)', qty: '1 (Alt)', purpose: 'For internal M2 screw heat-set encoder module' },
 ];
 
-export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio, initialTab = 'assembly' }) => {
+export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio, onOpenBuildGuide, initialTab = 'assembly' }) => {
   const [activeTab, setActiveTab] = useState<'assembly' | 'wiring' | 'slicer' | 'bom' | 'downloads'>(initialTab);
   const [currentStep, setCurrentStep] = useState(1);
   const [explodeProgress, setExplodeProgress] = useState(0.0);
@@ -244,6 +245,18 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio, in
         </div>
 
         <div className="case-guide-header-right">
+          {onOpenBuildGuide && (
+            <button
+              type="button"
+              className="secondary case-guide-quick-action"
+              onClick={onOpenBuildGuide}
+              title="Open the step-by-step photographic build guide with real module photos"
+              style={{ borderColor: 'rgba(16, 185, 129, 0.4)', color: '#10b981' }}
+            >
+              <Wrench size={14} />
+              <span>Photo Build Guide</span>
+            </button>
+          )}
           <button
             type="button"
             className="secondary case-guide-quick-action"

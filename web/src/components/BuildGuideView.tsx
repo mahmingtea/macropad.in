@@ -847,61 +847,62 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
             </p>
           </div>
 
-          {/* Step 3: Interlink L-Diodes into Row Bus & Connect to GPIO on Left */}
+          {/* Step 3: Interlink L-Diodes into Row Bus & Connect to GPIO on Right */}
           <div className="diode-step-card">
             <div className="diode-step-num">Step 3</div>
             <h5>Interlink Rows &amp; Connect GPIO</h5>
             <div className="diode-diagram-box">
-              <svg viewBox="0 0 340 115" className="diode-svg" role="img" aria-label="Interlinking L-Shape Diodes into Continuous Row Bus with GPIO Connection on Leftmost End">
+              <svg viewBox="0 0 340 115" className="diode-svg" role="img" aria-label="Interlinking L-Shape Diodes into Continuous Row Bus with GPIO Connection on Right End">
                 {/* 3 Switches in a Row (Flipped) */}
                 {[
-                  { id: 'sw1', label: 'Key 1', x: 42 },
-                  { id: 'sw2', label: 'Key 2', x: 138 },
-                  { id: 'sw3', label: 'Key 3', x: 234 },
+                  { id: 'sw1', label: 'Key 1', x: 25 },
+                  { id: 'sw2', label: 'Key 2', x: 115 },
+                  { id: 'sw3', label: 'Key 3', x: 205 },
                 ].map((sw) => (
                   <g key={sw.id}>
                     <rect x={sw.x} y="10" width="64" height="74" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1" />
                     <text x={sw.x + 32} y="22" fontSize="7.5" fontWeight="bold" fill="var(--text-muted)" textAnchor="middle">{sw.label}</text>
                     {/* Higher Left Pin */}
                     <circle cx={sw.x + 16} cy="30" r="2.5" fill="#10b981" />
-                    {/* Lower Right Pin */}
-                    <circle cx={sw.x + 48} cy="42" r="2.5" fill="#0ea5e9" opacity="0.6" />
+                    {/* Lower Right Pin (Connected to vertical blue column) */}
+                    <line x1={sw.x + 48} y1="2" x2={sw.x + 48} y2="42" stroke="#0ea5e9" strokeWidth="1.5" strokeDasharray="2 2" />
+                    <circle cx={sw.x + 48} cy="42" r="2.8" fill="#0ea5e9" />
                     {/* Diode body straight down */}
                     <rect x={sw.x + 12} y="33" width="8" height="18" rx="2" fill="#f97316" />
                     <rect x={sw.x + 12} y="45" width="8" height="6" fill="#0f172a" />
                   </g>
                 ))}
 
-                {/* Horizontal Interlinked Row Bus */}
-                {/* SW1 L-shape: down from 58,30 to 58,64, then right to 154 */}
-                <path d="M 58 30 L 58 64 L 154 64" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
-                {/* SW2 L-shape: down from 154,30 to 154,64, then right to 250 */}
-                <path d="M 154 30 L 154 64 L 250 64" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
-                {/* SW3 L-shape: down from 250,30 to 250,64, then right to 308 */}
-                <path d="M 250 30 L 250 64 L 308 64" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+                {/* Horizontal Interlinked Row Bus (RED) */}
+                {/* SW1 L-shape: down from 41,30 to 41,64, then right to 131 */}
+                <path d="M 41 30 L 41 64 L 131 64" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+                {/* SW2 L-shape: down from 131,30 to 131,64, then right to 221 */}
+                <path d="M 131 30 L 131 64 L 221 64" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+                {/* SW3 L-shape: down from 221,30 to 221,64, then right to 295 */}
+                <path d="M 221 30 L 221 64 L 295 64" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
 
                 {/* Solder Bridge Dots */}
-                <circle cx="154" cy="64" r="4" fill="#10b981" stroke="#059669" strokeWidth="1" />
-                <circle cx="250" cy="64" r="4" fill="#10b981" stroke="#059669" strokeWidth="1" />
+                <circle cx="131" cy="64" r="4" fill="#10b981" stroke="#059669" strokeWidth="1" />
+                <circle cx="221" cy="64" r="4" fill="#10b981" stroke="#059669" strokeWidth="1" />
 
-                {/* Leftmost L End connection to GPIO Wire */}
-                <line x1="58" y1="64" x2="8" y2="64" stroke="#ef4444" strokeWidth="2.5" />
-                <circle cx="58" cy="64" r="4" fill="#10b981" stroke="#059669" strokeWidth="1" />
-                <circle cx="8" cy="64" r="3" fill="#ef4444" />
+                {/* Rightmost End connection to GPIO Wire */}
+                <circle cx="295" cy="64" r="4" fill="#10b981" stroke="#059669" strokeWidth="1" />
+                <line x1="295" y1="64" x2="330" y2="64" stroke="#ef4444" strokeWidth="2.5" />
+                <circle cx="330" cy="64" r="3" fill="#ef4444" />
 
-                {/* GPIO Callout on Leftmost End */}
-                <rect x="2" y="80" width="84" height="22" rx="4" fill="#ef4444" opacity="0.18" stroke="#ef4444" strokeWidth="1" />
-                <text x="44" y="94" fontSize="8" fontWeight="bold" fill="#ef4444" textAnchor="middle">TO ROW GPIO (GP0)</text>
-                <line x1="44" y1="80" x2="58" y2="68" stroke="#ef4444" strokeWidth="1" strokeDasharray="2 2" />
+                {/* GPIO Callout on Right End */}
+                <rect x="235" y="80" width="98" height="22" rx="4" fill="#ef4444" opacity="0.18" stroke="#ef4444" strokeWidth="1" />
+                <text x="284" y="94" fontSize="8" fontWeight="bold" fill="#ef4444" textAnchor="middle">TO ROW GPIO (GP0) ➔</text>
+                <line x1="284" y1="80" x2="295" y2="68" stroke="#ef4444" strokeWidth="1" strokeDasharray="2 2" />
 
-                {/* Row Bus Label across bottom */}
-                <text x="215" y="98" fontSize="8.5" fontWeight="bold" fill="#10b981" textAnchor="middle">
-                  Overlapping L-Legs Soldered ➔ Continuous Row of Diodes
+                {/* Row Bus Label across bottom left */}
+                <text x="110" y="98" fontSize="8.5" fontWeight="bold" fill="#10b981" textAnchor="middle">
+                  Overlapping L-Legs ➔ Continuous Row
                 </text>
               </svg>
             </div>
             <p className="diode-step-desc">
-              Repeat for all switches in the row. Solder the overlapping horizontal cathode legs together to make one continuous <strong>row of diodes</strong>. On the <strong>leftmost L end</strong>, solder a wire to the RP2040 Row GPIO (GP0, GP1, or GP2). Repeat for all rows!
+              Repeat for all switches in the row. Solder the overlapping horizontal cathode legs together to make one continuous <strong>row of diodes</strong>. On the <strong>right end</strong>, solder a wire to the RP2040 Row GPIO (GP0, GP1, or GP2). Repeat for all rows!
             </p>
           </div>
         </div>
@@ -1010,59 +1011,59 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
               </text>
             </g>
 
-            {/* Rows */}
-            <g className={`matrix-row-label ${activeSchematicFilter === 'rows' ? 'active-row' : ''}`}>
-              <rect x="20" y="175" width="85" height="28" rx="4" fill="#ef4444" opacity="0.15" />
-              <text x="62" y="193" fontSize="11" fontWeight="bold" fill="#ef4444" textAnchor="middle">Row 0 (GP0)</text>
-              <line x1="105" y1="189" x2="690" y2="189" stroke="#ef4444" strokeWidth="2.5" />
-            </g>
-
-            <g className={`matrix-row-label ${activeSchematicFilter === 'rows' ? 'active-row' : ''}`}>
-              <rect x="20" y="305" width="85" height="28" rx="4" fill="#f59e0b" opacity="0.15" />
-              <text x="62" y="323" fontSize="11" fontWeight="bold" fill="#f59e0b" textAnchor="middle">Row 1 (GP1)</text>
-              <line x1="105" y1="319" x2="690" y2="319" stroke="#f59e0b" strokeWidth="2.5" />
-            </g>
-
-            <g className={`matrix-row-label ${activeSchematicFilter === 'rows' ? 'active-row' : ''}`}>
-              <rect x="20" y="435" width="85" height="28" rx="4" fill="#eab308" opacity="0.15" />
-              <text x="62" y="453" fontSize="11" fontWeight="bold" fill="#eab308" textAnchor="middle">Row 2 (GP2)</text>
-              <line x1="105" y1="449" x2="690" y2="449" stroke="#eab308" strokeWidth="2.5" />
-            </g>
-
-            {/* Columns */}
+            {/* Columns (TOP - All Blue GP3, GP4, GP5) */}
             <g className={`matrix-col-label ${activeSchematicFilter === 'cols' ? 'active-col' : ''}`}>
-              <line x1="216" y1="120" x2="216" y2="490" stroke="#0ea5e9" strokeWidth="2.5" />
-              <rect x="171" y="495" width="90" height="28" rx="4" fill="#0ea5e9" opacity="0.15" />
-              <text x="216" y="513" fontSize="11" fontWeight="bold" fill="#0ea5e9" textAnchor="middle">Col 0 (GP3)</text>
+              <rect x="107" y="118" width="90" height="26" rx="4" fill="#0ea5e9" opacity="0.15" stroke="#0ea5e9" strokeWidth="1.5" />
+              <text x="152" y="135" fontSize="11" fontWeight="bold" fill="#0ea5e9" textAnchor="middle">Col 0 (GP3)</text>
+              <line x1="152" y1="144" x2="152" y2="446" stroke="#0ea5e9" strokeWidth="2.5" />
             </g>
 
             <g className={`matrix-col-label ${activeSchematicFilter === 'cols' ? 'active-col' : ''}`}>
-              <line x1="426" y1="120" x2="426" y2="490" stroke="#06b6d4" strokeWidth="2.5" />
-              <rect x="381" y="495" width="90" height="28" rx="4" fill="#06b6d4" opacity="0.15" />
-              <text x="426" y="513" fontSize="11" fontWeight="bold" fill="#06b6d4" textAnchor="middle">Col 1 (GP4)</text>
+              <rect x="307" y="118" width="90" height="26" rx="4" fill="#0ea5e9" opacity="0.15" stroke="#0ea5e9" strokeWidth="1.5" />
+              <text x="352" y="135" fontSize="11" fontWeight="bold" fill="#0ea5e9" textAnchor="middle">Col 1 (GP4)</text>
+              <line x1="352" y1="144" x2="352" y2="446" stroke="#0ea5e9" strokeWidth="2.5" />
             </g>
 
             <g className={`matrix-col-label ${activeSchematicFilter === 'cols' ? 'active-col' : ''}`}>
-              <line x1="636" y1="120" x2="636" y2="490" stroke="#10b981" strokeWidth="2.5" />
-              <rect x="591" y="495" width="90" height="28" rx="4" fill="#10b981" opacity="0.15" />
-              <text x="636" y="513" fontSize="11" fontWeight="bold" fill="#10b981" textAnchor="middle">Col 2 (GP5)</text>
+              <rect x="507" y="118" width="90" height="26" rx="4" fill="#0ea5e9" opacity="0.15" stroke="#0ea5e9" strokeWidth="1.5" />
+              <text x="552" y="135" fontSize="11" fontWeight="bold" fill="#0ea5e9" textAnchor="middle">Col 2 (GP5)</text>
+              <line x1="552" y1="144" x2="552" y2="446" stroke="#0ea5e9" strokeWidth="2.5" />
             </g>
 
-            {/* Keys 1-9 (Flipped MX Switch View: High Left Pin, Down Diode, 90° Right L-Bend) */}
+            {/* Rows (RIGHT - All Red GP0, GP1, GP2) */}
+            <g className={`matrix-row-label ${activeSchematicFilter === 'rows' ? 'active-row' : ''}`}>
+              <line x1="112" y1="222" x2="705" y2="222" stroke="#ef4444" strokeWidth="2.5" />
+              <rect x="705" y="208" width="95" height="28" rx="4" fill="#ef4444" opacity="0.15" stroke="#ef4444" strokeWidth="1.5" />
+              <text x="752" y="226" fontSize="11" fontWeight="bold" fill="#ef4444" textAnchor="middle">Row 0 (GP0)</text>
+            </g>
+
+            <g className={`matrix-row-label ${activeSchematicFilter === 'rows' ? 'active-row' : ''}`}>
+              <line x1="112" y1="342" x2="705" y2="342" stroke="#ef4444" strokeWidth="2.5" />
+              <rect x="705" y="328" width="95" height="28" rx="4" fill="#ef4444" opacity="0.15" stroke="#ef4444" strokeWidth="1.5" />
+              <text x="752" y="346" fontSize="11" fontWeight="bold" fill="#ef4444" textAnchor="middle">Row 1 (GP1)</text>
+            </g>
+
+            <g className={`matrix-row-label ${activeSchematicFilter === 'rows' ? 'active-row' : ''}`}>
+              <line x1="112" y1="462" x2="705" y2="462" stroke="#ef4444" strokeWidth="2.5" />
+              <rect x="705" y="448" width="95" height="28" rx="4" fill="#ef4444" opacity="0.15" stroke="#ef4444" strokeWidth="1.5" />
+              <text x="752" y="466" fontSize="11" fontWeight="bold" fill="#ef4444" textAnchor="middle">Row 2 (GP2)</text>
+            </g>
+
+            {/* Keys 1-9 (Flipped MX Switch View: High Left Pin, Down Diode, 90° Right L-Bend, Connected Lower Right Pin) */}
             {[
-              { id: 'k1', keyNum: 1, x: 160, y: 135, r: 0, c: 0, rowY: 189, colX: 216 },
-              { id: 'k2', keyNum: 2, x: 370, y: 135, r: 0, c: 1, rowY: 189, colX: 426 },
-              { id: 'k3', keyNum: 3, x: 580, y: 135, r: 0, c: 2, rowY: 189, colX: 636 },
-              { id: 'k4', keyNum: 4, x: 160, y: 265, r: 1, c: 0, rowY: 319, colX: 216 },
-              { id: 'k5', keyNum: 5, x: 370, y: 265, r: 1, c: 1, rowY: 319, colX: 426 },
-              { id: 'k6', keyNum: 6, x: 580, y: 265, r: 1, c: 2, rowY: 319, colX: 636 },
-              { id: 'k7', keyNum: 7, x: 160, y: 395, r: 2, c: 0, rowY: 449, colX: 216 },
-              { id: 'k8', keyNum: 8, x: 370, y: 395, r: 2, c: 1, rowY: 449, colX: 426 },
-              { id: 'k9', keyNum: 9, x: 580, y: 395, r: 2, c: 2, rowY: 449, colX: 636 },
+              { id: 'k1', keyNum: 1, x: 90, y: 168, r: 0, c: 0, rowY: 222, colX: 152 },
+              { id: 'k2', keyNum: 2, x: 290, y: 168, r: 0, c: 1, rowY: 222, colX: 352 },
+              { id: 'k3', keyNum: 3, x: 490, y: 168, r: 0, c: 2, rowY: 222, colX: 552 },
+              { id: 'k4', keyNum: 4, x: 90, y: 288, r: 1, c: 0, rowY: 342, colX: 152 },
+              { id: 'k5', keyNum: 5, x: 290, y: 288, r: 1, c: 1, rowY: 342, colX: 352 },
+              { id: 'k6', keyNum: 6, x: 490, y: 288, r: 1, c: 2, rowY: 342, colX: 552 },
+              { id: 'k7', keyNum: 7, x: 90, y: 408, r: 2, c: 0, rowY: 462, colX: 152 },
+              { id: 'k8', keyNum: 8, x: 290, y: 408, r: 2, c: 1, rowY: 462, colX: 352 },
+              { id: 'k9', keyNum: 9, x: 490, y: 408, r: 2, c: 2, rowY: 462, colX: 552 },
             ].map((k) => (
               <g key={k.id} className="matrix-switch-node">
                 {/* Switch Housing (Backside View) */}
-                <rect x={k.x} y={k.y} width="80" height="76" rx="8" fill="var(--bg-panel)" stroke="var(--border-color)" strokeWidth="1.5" />
+                <rect x={k.x} y={k.y} width="84" height="76" rx="8" fill="var(--bg-panel)" stroke="var(--border-color)" strokeWidth="1.5" />
                 <rect x={k.x + 8} y={k.y + 8} width="22" height="18" rx="4" fill="var(--bg-subtle)" />
                 <text x={k.x + 19} y={k.y + 21} fontSize="10" fontWeight="bold" fill="var(--text-main)" textAnchor="middle">
                   K{k.keyNum}
@@ -1072,10 +1073,11 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
                 </text>
 
                 {/* Center Stem Circle */}
-                <circle cx={k.x + 39} cy={k.y + 44} r="8" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1" opacity="0.6" />
+                <circle cx={k.x + 42} cy={k.y + 42} r="8" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1" opacity="0.6" />
 
                 {/* Higher Left Pin (Anode Solder Point) */}
-                <circle cx={k.x + 22} cy={k.y + 24} r="2.8" fill="#10b981" />
+                <circle cx={k.x + 22} cy={k.y + 24} r="3" fill="#cbd5e1" stroke="#94a3b8" />
+                <circle cx={k.x + 22} cy={k.y + 24} r="2" fill="#10b981" />
                 <line x1={k.x + 22} y1={k.y + 24} x2={k.x + 22} y2={k.y + 30} stroke="#f59e0b" strokeWidth="2" />
 
                 {/* Vertical Diode Body (Pointing Straight Down) */}
@@ -1083,9 +1085,9 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
                 {/* Black Ring (Cathode) at Bottom */}
                 <rect x={k.x + 18} y={k.y + 41} width="8" height="4" fill="#020617" />
 
-                {/* 90° L-Bend Cathode Wire to Row Line */}
+                {/* 90° L-Bend Cathode Wire to Row Line (RED) */}
                 <path
-                  d={`M ${k.x + 22} ${k.y + 46} L ${k.x + 22} ${k.rowY} L ${k.x + 80} ${k.rowY}`}
+                  d={`M ${k.x + 22} ${k.y + 45} L ${k.x + 22} ${k.rowY} L ${k.x + 84} ${k.rowY}`}
                   fill="none"
                   stroke="#ef4444"
                   strokeWidth="2.5"
@@ -1093,9 +1095,10 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
                 />
                 <circle cx={k.x + 22} cy={k.rowY} r="3" fill="#10b981" />
 
-                {/* Lower Right Pin (Column Connection) */}
-                <circle cx={k.colX} cy={k.y + 36} r="3" fill="#0ea5e9" />
-                <line x1={k.x + 48} y1={k.y + 36} x2={k.colX} y2={k.y + 36} stroke="#0ea5e9" strokeWidth="2" />
+                {/* Lower Right Pin (Column Connection) - Solidly Connected to Vertical Blue Column Wire */}
+                <line x1={k.colX - 10} y1={k.y + 36} x2={k.colX} y2={k.y + 36} stroke="#0ea5e9" strokeWidth="2.5" />
+                <circle cx={k.colX} cy={k.y + 36} r="4.5" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1" />
+                <circle cx={k.colX} cy={k.y + 36} r="3" fill="#0ea5e9" stroke="#0284c7" strokeWidth="1" />
               </g>
             ))}
           </svg>

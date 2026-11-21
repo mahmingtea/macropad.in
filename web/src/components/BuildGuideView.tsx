@@ -791,32 +791,37 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
             <div className="diode-step-num">Step 1</div>
             <h5>Diode Anatomy &amp; Direction</h5>
             <div className="diode-diagram-box">
-              <svg viewBox="0 0 300 115" className="diode-svg" role="img" aria-label="1N4148 Diode Polarity and Anatomy">
+              <svg viewBox="0 0 400 130" className="diode-svg" role="img" aria-label="1N4148 Diode Polarity and Anatomy">
                 {/* Background glow for diode body */}
-                <rect x="85" y="36" width="130" height="36" rx="8" fill="#f97316" opacity="0.1" />
+                <rect x="135" y="36" width="130" height="34" rx="8" fill="#f97316" opacity="0.1" />
 
                 {/* Anode Lead */}
-                <line x1="20" y1="54" x2="85" y2="54" stroke="#f59e0b" strokeWidth="3" strokeLinecap="round" />
-                <circle cx="20" cy="54" r="4.5" fill="#f59e0b" />
-                <text x="20" y="80" fontSize="10" fontWeight="bold" fill="#f59e0b" textAnchor="middle">Anode (+)</text>
-                <text x="20" y="94" fontSize="8.5" fill="var(--text-muted)" textAnchor="middle">To Higher Left Pin</text>
+                <line x1="60" y1="53" x2="135" y2="53" stroke="#f59e0b" strokeWidth="2.5" strokeLinecap="round" />
+                <circle cx="60" cy="53" r="4.5" fill="#f59e0b" />
+                <text x="60" y="80" fontSize="10.5" fontWeight="bold" fill="#f59e0b" textAnchor="middle">Anode (+)</text>
+                <text x="60" y="96" fontSize="8.5" fill="var(--text-muted)" textAnchor="middle">To Higher Left Pin</text>
 
                 {/* Diode DO-35 Glass Body */}
-                <rect x="85" y="38" width="130" height="32" rx="6" fill="#f97316" stroke="#ea580c" strokeWidth="2" opacity="0.95" />
+                <rect x="135" y="38" width="130" height="30" rx="6" fill="#f97316" stroke="#ea580c" strokeWidth="2" opacity="0.95" />
                 {/* Glass Glare Highlight */}
-                <rect x="95" y="42" width="75" height="6" rx="2" fill="#fed7aa" opacity="0.65" />
-                <text x="132" y="58" fontSize="10" fontWeight="bold" fill="#ffffff" textAnchor="middle">1N4148</text>
+                <rect x="145" y="42" width="75" height="5" rx="2" fill="#fed7aa" opacity="0.65" />
+                <text x="180" y="57" fontSize="10" fontWeight="bold" fill="#ffffff" textAnchor="middle">1N4148</text>
 
                 {/* Black Band (Cathode) */}
-                <rect x="175" y="38" width="22" height="32" rx="2" fill="#0f172a" stroke="#020617" strokeWidth="1" />
-                <line x1="186" y1="20" x2="186" y2="34" stroke="var(--accent)" strokeWidth="1.5" />
-                <text x="186" y="15" fontSize="9.5" fontWeight="bold" fill="var(--accent)" textAnchor="middle">BLACK BAND</text>
+                <rect x="225" y="38" width="22" height="30" rx="2" fill="#0f172a" stroke="#020617" strokeWidth="1" />
+                <line x1="236" y1="18" x2="236" y2="34" stroke="var(--accent)" strokeWidth="1.5" />
+                <text x="236" y="14" fontSize="9.5" fontWeight="bold" fill="var(--accent)" textAnchor="middle">BLACK BAND</text>
 
                 {/* Cathode Lead */}
-                <line x1="215" y1="54" x2="280" y2="54" stroke="#ef4444" strokeWidth="3" strokeLinecap="round" />
-                <circle cx="280" cy="54" r="4.5" fill="#ef4444" />
-                <text x="280" y="80" fontSize="10" fontWeight="bold" fill="#ef4444" textAnchor="middle">Cathode (-)</text>
-                <text x="280" y="94" fontSize="8.5" fill="var(--text-muted)" textAnchor="middle">Bends 90° ➔ Row</text>
+                <line x1="265" y1="53" x2="340" y2="53" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+                <circle cx="340" cy="53" r="4.5" fill="#ef4444" />
+                <text x="340" y="80" fontSize="10.5" fontWeight="bold" fill="#ef4444" textAnchor="middle">Cathode (-)</text>
+                <text x="340" y="96" fontSize="8.5" fill="var(--text-muted)" textAnchor="middle">Bends 90° ➔ Row</text>
+
+                {/* Direction indicator at bottom */}
+                <text x="200" y="118" fontSize="8.5" fontWeight="bold" fill="var(--text-main)" textAnchor="middle">
+                  Current Flow: Anode (+) ──▶ Cathode (-)
+                </text>
               </svg>
             </div>
             <p className="diode-step-desc">
@@ -829,47 +834,47 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
             <div className="diode-step-num">Step 2</div>
             <h5>Higher Left Pin &amp; L-Bend (Backside)</h5>
             <div className="diode-diagram-box">
-              <svg viewBox="0 0 310 115" className="diode-svg" role="img" aria-label="Soldering Diode to Higher Left Pin and Bending L-Shape">
+              <svg viewBox="0 0 400 130" className="diode-svg" role="img" aria-label="Soldering Diode to Higher Left Pin and Bending L-Shape">
                 {/* Switch Casing (Backside view) */}
-                <rect x="25" y="10" width="90" height="95" rx="8" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.5" />
+                <rect x="30" y="14" width="90" height="96" rx="8" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.5" />
                 {/* Center Stem Circle */}
-                <circle cx="70" cy="57" r="13" fill="var(--bg-panel)" stroke="var(--border-color)" strokeWidth="1" />
-                <text x="70" y="60" fontSize="8" fill="var(--text-muted)" textAnchor="middle">Stem</text>
+                <circle cx="75" cy="62" r="12" fill="var(--bg-panel)" stroke="var(--border-color)" strokeWidth="1" />
+                <text x="75" y="65" fontSize="7.5" fill="var(--text-muted)" textAnchor="middle">Stem</text>
 
                 {/* Pin Guidelines showing height offset */}
-                <line x1="46" y1="26" x2="115" y2="26" stroke="#10b981" strokeWidth="1" strokeDasharray="2 2" opacity="0.6" />
-                <line x1="94" y1="42" x2="125" y2="42" stroke="#0ea5e9" strokeWidth="1" strokeDasharray="2 2" opacity="0.6" />
+                <line x1="52" y1="30" x2="115" y2="30" stroke="#10b981" strokeWidth="1" strokeDasharray="2 2" opacity="0.6" />
+                <line x1="98" y1="46" x2="120" y2="46" stroke="#0ea5e9" strokeWidth="1" strokeDasharray="2 2" opacity="0.6" />
 
                 {/* Higher Left Pin */}
-                <rect x="41" y="22" width="10" height="8" rx="1.5" fill="#cbd5e1" stroke="#94a3b8" />
-                <circle cx="46" cy="26" r="3.5" fill="#10b981" stroke="#059669" strokeWidth="1" />
-                <text x="46" y="17" fontSize="8.5" fontWeight="bold" fill="#10b981" textAnchor="middle">Left Pin (High)</text>
+                <rect x="47" y="26" width="10" height="8" rx="1.5" fill="#cbd5e1" stroke="#94a3b8" />
+                <circle cx="52" cy="30" r="3.5" fill="#10b981" stroke="#059669" strokeWidth="1" />
+                <text x="52" y="21" fontSize="8" fontWeight="bold" fill="#10b981" textAnchor="middle">Left Pin (High)</text>
 
                 {/* Lower Right Pin (for Columns) */}
-                <rect x="89" y="38" width="10" height="8" rx="1.5" fill="#cbd5e1" stroke="#94a3b8" />
-                <circle cx="94" cy="42" r="3" fill="#0ea5e9" opacity="0.7" />
-                <text x="94" y="55" fontSize="7.5" fill="#0ea5e9" textAnchor="middle">Right Pin (Low)</text>
+                <rect x="93" y="42" width="10" height="8" rx="1.5" fill="#cbd5e1" stroke="#94a3b8" />
+                <circle cx="98" cy="46" r="3" fill="#0ea5e9" opacity="0.7" />
+                <text x="98" y="59" fontSize="7.5" fill="#0ea5e9" textAnchor="middle">Right Pin (Low)</text>
 
                 {/* Diode body pointing straight down */}
-                <line x1="46" y1="26" x2="46" y2="34" stroke="#f59e0b" strokeWidth="2.5" />
-                <rect x="40" y="34" width="12" height="26" rx="3" fill="#f97316" stroke="#ea580c" strokeWidth="1.5" />
-                <rect x="42" y="36" width="3" height="15" rx="1" fill="#fed7aa" opacity="0.6" />
+                <line x1="52" y1="30" x2="52" y2="38" stroke="#f59e0b" strokeWidth="2.5" />
+                <rect x="46" y="38" width="12" height="24" rx="3" fill="#f97316" stroke="#ea580c" strokeWidth="1.5" />
+                <rect x="48" y="40" width="3" height="14" rx="1" fill="#fed7aa" opacity="0.6" />
                 {/* Black Ring at bottom */}
-                <rect x="40" y="52" width="12" height="8" fill="#0f172a" />
+                <rect x="46" y="54" width="12" height="8" fill="#0f172a" />
 
                 {/* Cathode wire exits bottom and bends 90° right across middle */}
-                <path d="M 46 60 L 46 76 L 125 76" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
-                <polygon points="125,72 133,76 125,80" fill="#ef4444" />
+                <path d="M 52 62 L 52 78 L 135 78" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+                <polygon points="135,74 143,78 135,82" fill="#ef4444" />
 
                 {/* Callout Info on Right */}
-                <rect x="145" y="14" width="155" height="88" rx="6" fill="var(--bg-panel)" stroke="var(--border-color)" strokeWidth="1" />
-                <rect x="153" y="20" width="60" height="15" rx="3" fill="#10b981" opacity="0.15" />
-                <text x="183" y="31" fontSize="8" fontWeight="bold" fill="#10b981" textAnchor="middle">L-SHAPE BEND</text>
+                <rect x="155" y="14" width="220" height="96" rx="6" fill="var(--bg-panel)" stroke="var(--border-color)" strokeWidth="1" />
+                <rect x="165" y="21" width="75" height="16" rx="3" fill="#10b981" opacity="0.15" />
+                <text x="202" y="33" fontSize="8.5" fontWeight="bold" fill="#10b981" textAnchor="middle">L-SHAPE BEND</text>
 
-                <text x="153" y="48" fontSize="8.5" fill="var(--text-main)" fontWeight="bold">1. Solder Anode to High Pin</text>
-                <text x="153" y="62" fontSize="8" fill="var(--text-muted)">2. Body points STRAIGHT DOWN ↓</text>
-                <text x="153" y="76" fontSize="8" fill="var(--text-muted)">3. Black ring at bottom (Cathode)</text>
-                <text x="153" y="90" fontSize="8" fill="#ef4444" fontWeight="bold">4. Bend 90° RIGHT ➔ across middle</text>
+                <text x="165" y="52" fontSize="9" fill="var(--text-main)" fontWeight="bold">1. Solder Anode to High Pin</text>
+                <text x="165" y="67" fontSize="8.5" fill="var(--text-muted)">2. Body points STRAIGHT DOWN ↓</text>
+                <text x="165" y="82" fontSize="8.5" fill="var(--text-muted)">3. Black ring at bottom (Cathode)</text>
+                <text x="165" y="97" fontSize="8.5" fill="#ef4444" fontWeight="bold">4. Bend 90° RIGHT ➔ across middle</text>
               </svg>
             </div>
             <p className="diode-step-desc">
@@ -882,51 +887,51 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
             <div className="diode-step-num">Step 3</div>
             <h5>Interlink Rows &amp; Connect GPIO (Backside)</h5>
             <div className="diode-diagram-box">
-              <svg viewBox="0 0 340 115" className="diode-svg" role="img" aria-label="Interlinking L-Shape Diodes into Continuous Row Bus with GPIO Connection on Right End">
+              <svg viewBox="0 0 400 130" className="diode-svg" role="img" aria-label="Interlinking L-Shape Diodes into Continuous Row Bus with GPIO Connection on Right End">
                 {/* 3 Switches in a Row (Backside View: Col 2 on left, Col 0 on right) */}
                 {[
-                  { id: 'sw3', label: 'Key 3 (C2)', x: 25 },
-                  { id: 'sw2', label: 'Key 2 (C1)', x: 115 },
-                  { id: 'sw1', label: 'Key 1 (C0)', x: 205 },
+                  { id: 'sw3', label: 'Key 3 (C2)', x: 18 },
+                  { id: 'sw2', label: 'Key 2 (C1)', x: 110 },
+                  { id: 'sw1', label: 'Key 1 (C0)', x: 202 },
                 ].map((sw) => (
                   <g key={sw.id}>
-                    <rect x={sw.x} y="10" width="64" height="74" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1" />
-                    <text x={sw.x + 32} y="22" fontSize="7.5" fontWeight="bold" fill="var(--text-muted)" textAnchor="middle">{sw.label}</text>
+                    <rect x={sw.x} y="12" width="66" height="74" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1" />
+                    <text x={sw.x + 33} y="24" fontSize="7.5" fontWeight="bold" fill="var(--text-muted)" textAnchor="middle">{sw.label}</text>
                     {/* Higher Left Pin */}
-                    <circle cx={sw.x + 16} cy="30" r="2.5" fill="#10b981" />
+                    <circle cx={sw.x + 16} cy="32" r="2.5" fill="#10b981" />
                     {/* Lower Right Pin (Connected to vertical blue column) */}
-                    <line x1={sw.x + 48} y1="2" x2={sw.x + 48} y2="42" stroke="#0ea5e9" strokeWidth="1.5" strokeDasharray="2 2" />
-                    <circle cx={sw.x + 48} cy="42" r="2.8" fill="#0ea5e9" />
+                    <line x1={sw.x + 48} y1="4" x2={sw.x + 48} y2="44" stroke="#0ea5e9" strokeWidth="1.5" strokeDasharray="2 2" />
+                    <circle cx={sw.x + 48} cy="44" r="2.8" fill="#0ea5e9" />
                     {/* Diode body straight down */}
-                    <rect x={sw.x + 12} y="33" width="8" height="18" rx="2" fill="#f97316" />
-                    <rect x={sw.x + 12} y="45" width="8" height="6" fill="#0f172a" />
+                    <rect x={sw.x + 12} y="35" width="8" height="18" rx="2" fill="#f97316" />
+                    <rect x={sw.x + 12} y="47" width="8" height="6" fill="#0f172a" />
                   </g>
                 ))}
 
                 {/* Horizontal Interlinked Row Bus (RED) */}
-                {/* SW3 L-shape: down from 41,30 to 41,64, then right to 131 */}
-                <path d="M 41 30 L 41 64 L 131 64" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
-                {/* SW2 L-shape: down from 131,30 to 131,64, then right to 221 */}
-                <path d="M 131 30 L 131 64 L 221 64" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
-                {/* SW1 L-shape: down from 221,30 to 221,64, then right to 295 */}
-                <path d="M 221 30 L 221 64 L 295 64" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+                {/* SW3 L-shape: down from 34,32 to 34,66, then right to 126 */}
+                <path d="M 34 32 L 34 66 L 126 66" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+                {/* SW2 L-shape: down from 126,32 to 126,66, then right to 218 */}
+                <path d="M 126 32 L 126 66 L 218 66" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+                {/* SW1 L-shape: down from 218,32 to 218,66, then right to 290 */}
+                <path d="M 218 32 L 218 66 L 290 66" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
 
                 {/* Solder Bridge Dots */}
-                <circle cx="131" cy="64" r="4" fill="#10b981" stroke="#059669" strokeWidth="1" />
-                <circle cx="221" cy="64" r="4" fill="#10b981" stroke="#059669" strokeWidth="1" />
+                <circle cx="126" cy="66" r="3.5" fill="#10b981" stroke="#059669" strokeWidth="1" />
+                <circle cx="218" cy="66" r="3.5" fill="#10b981" stroke="#059669" strokeWidth="1" />
 
                 {/* Rightmost End connection to GPIO Wire */}
-                <circle cx="295" cy="64" r="4" fill="#10b981" stroke="#059669" strokeWidth="1" />
-                <line x1="295" y1="64" x2="330" y2="64" stroke="#ef4444" strokeWidth="2.5" />
-                <circle cx="330" cy="64" r="3" fill="#ef4444" />
+                <circle cx="290" cy="66" r="3.5" fill="#10b981" stroke="#059669" strokeWidth="1" />
+                <line x1="290" y1="66" x2="385" y2="66" stroke="#ef4444" strokeWidth="2.5" />
+                <circle cx="385" cy="66" r="3" fill="#ef4444" />
 
                 {/* GPIO Callout on Right End */}
-                <rect x="235" y="80" width="98" height="22" rx="4" fill="#ef4444" opacity="0.18" stroke="#ef4444" strokeWidth="1" />
-                <text x="284" y="94" fontSize="8" fontWeight="bold" fill="#ef4444" textAnchor="middle">TO ROW GPIO (GP0) ➔</text>
-                <line x1="284" y1="80" x2="295" y2="68" stroke="#ef4444" strokeWidth="1" strokeDasharray="2 2" />
+                <rect x="270" y="82" width="120" height="22" rx="4" fill="#ef4444" opacity="0.18" stroke="#ef4444" strokeWidth="1" />
+                <text x="330" y="96" fontSize="8" fontWeight="bold" fill="#ef4444" textAnchor="middle">TO ROW GPIO (GP0) ➔</text>
+                <line x1="330" y1="82" x2="330" y2="70" stroke="#ef4444" strokeWidth="1" strokeDasharray="2 2" />
 
                 {/* Row Bus Label across bottom left */}
-                <text x="110" y="98" fontSize="8.5" fontWeight="bold" fill="#10b981" textAnchor="middle">
+                <text x="110" y="104" fontSize="8.5" fontWeight="bold" fill="#10b981" textAnchor="middle">
                   Overlapping L-Legs ➔ Continuous Row
                 </text>
               </svg>

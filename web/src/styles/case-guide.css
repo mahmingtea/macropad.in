@@ -1138,18 +1138,19 @@
 .diode-diagram-box {
   background: var(--bg-panel);
   border: 1px solid var(--border-color);
-  border-radius: 6px;
-  padding: 10px;
+  border-radius: 8px;
+  padding: 10px 12px;
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: 120px;
+  min-height: 125px;
 }
 
 .diode-svg {
   width: 100%;
+  max-width: 360px;
   height: auto;
-  max-height: 120px;
+  display: block;
 }
 
 .diode-step-desc {

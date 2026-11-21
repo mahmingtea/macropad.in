@@ -3,12 +3,10 @@ import { ThreeCaseViewer } from './ThreeCaseViewer';
 import { STANDARD_STLS, KNOB_VARIANTS, ALL_DOWNLOADABLE_STLS } from '../config/caseModels';
 import '../styles/case-guide.css';
 import {
-  ArrowLeft,
   Play,
   Pause,
   Download,
   Printer,
-  Wrench,
   Layers,
   Sparkles,
   ChevronRight,
@@ -20,7 +18,7 @@ import {
 } from 'lucide-react';
 
 interface CaseGuideViewProps {
-  onBackToStudio: () => void;
+  onBackToStudio?: () => void;
   onOpenBuildGuide?: () => void;
   initialTab?: 'assembly' | 'slicer' | 'downloads';
 }
@@ -120,7 +118,7 @@ const ASSEMBLY_STEPS = [
   },
 ];
 
-export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio, onOpenBuildGuide, initialTab = 'assembly' }) => {
+export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, initialTab = 'assembly' }) => {
   const [activeTab, setActiveTab] = useState<'assembly' | 'slicer' | 'downloads'>(initialTab);
   const [currentStep, setCurrentStep] = useState(1);
   const [explodeProgress, setExplodeProgress] = useState(0.0);
@@ -201,49 +199,6 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio, on
 
   return (
     <div className="case-guide-container">
-      {/* Top Breadcrumb Bar */}
-      <div className="case-guide-header">
-        <div className="case-guide-header-left">
-          <button
-            type="button"
-            className="ghost case-guide-back-btn"
-            onClick={onBackToStudio}
-            title="Return to Studio Workbench"
-          >
-            <ArrowLeft size={16} />
-            <span>Studio Configurator</span>
-          </button>
-          <div className="case-guide-title-lockup">
-            <h1 className="case-guide-main-title">3D Case Showcase &amp; STL Files</h1>
-            <span className="case-guide-sub-badge">3D Model • Filament Colors • Slicer • STLs</span>
-          </div>
-        </div>
-
-        <div className="case-guide-header-right">
-          {onOpenBuildGuide && (
-            <button
-              type="button"
-              className="secondary case-guide-quick-action"
-              onClick={onOpenBuildGuide}
-              title="Open the step-by-step photographic build guide with real module photos"
-              style={{ borderColor: 'rgba(16, 185, 129, 0.4)', color: '#10b981' }}
-            >
-              <Wrench size={14} />
-              <span>Photo Build Guide</span>
-            </button>
-          )}
-          <button
-            type="button"
-            className="secondary case-guide-quick-action"
-            onClick={() => setActiveTab('downloads')}
-            title="Browse and download all 6 3D printable STL files"
-          >
-            <Download size={14} />
-            <span>All STL Files ({ALL_DOWNLOADABLE_STLS.length})</span>
-          </button>
-        </div>
-      </div>
-
       {/* Main 2-Column Responsive Workspace */}
       <div className="case-guide-split-layout">
         {/* Left Column: Interactive 3D WebGL Canvas */}

@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 import {
-  ArrowLeft,
-  Box,
   Check,
   CheckCircle2,
   Cpu,
@@ -13,8 +11,8 @@ import {
 import '../styles/build-guide.css';
 
 interface BuildGuideViewProps {
-  onBackToStudio: () => void;
-  onOpen3DViewer: () => void;
+  onBackToStudio?: () => void;
+  onOpen3DViewer?: () => void;
 }
 
 const SCHEMATIC_KEYS = [
@@ -389,10 +387,7 @@ const BOM_PARTS: BomPart[] = [
   },
 ];
 
-export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
-  onBackToStudio,
-  onOpen3DViewer,
-}) => {
+export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
   const [activeCategory, setActiveCategory] = useState<'all' | 'electronics' | 'hardware' | 'printed'>('all');
   const [selectedPhoto, setSelectedPhoto] = useState<{
     src: string;
@@ -408,37 +403,6 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
 
   return (
     <div className="build-guide-container">
-      {/* Top Breadcrumb Bar */}
-      <div className="build-guide-header">
-        <div className="build-guide-header-left">
-          <button
-            type="button"
-            className="ghost build-guide-back-btn"
-            onClick={onBackToStudio}
-            title="Return to Studio Workbench"
-          >
-            <ArrowLeft size={16} />
-            <span>Studio Configurator</span>
-          </button>
-          <div className="build-guide-title-lockup">
-            <h1 className="build-guide-main-title">Hardware Build &amp; Assembly Guide</h1>
-            <span className="build-guide-sub-badge">Visual BOM • Real Module Photos • COL2ROW Matrix</span>
-          </div>
-        </div>
-
-        <div className="build-guide-header-right">
-          <button
-            type="button"
-            className="secondary build-guide-3d-btn"
-            onClick={onOpen3DViewer}
-            title="Open Interactive 3D Case Model & Exploded View"
-          >
-            <Box size={14} />
-            <span>View 3D Case &amp; STLs</span>
-          </button>
-        </div>
-      </div>
-
       {/* Hero Welcome Card */}
       <div className="build-guide-hero-banner">
         <div className="build-guide-hero-content">

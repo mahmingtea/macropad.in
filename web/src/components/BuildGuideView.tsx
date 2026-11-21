@@ -28,6 +28,30 @@ interface BuildGuideViewProps {
   onOpen3DViewer: () => void;
 }
 
+const SCHEMATIC_KEYS = [
+  { id: 'k1', keyNum: 1, x: 90, y: 168, r: 0, c: 0, rowY: 222, colX: 152 },
+  { id: 'k2', keyNum: 2, x: 290, y: 168, r: 0, c: 1, rowY: 222, colX: 352 },
+  { id: 'k3', keyNum: 3, x: 490, y: 168, r: 0, c: 2, rowY: 222, colX: 552 },
+  { id: 'k4', keyNum: 4, x: 90, y: 288, r: 1, c: 0, rowY: 342, colX: 152 },
+  { id: 'k5', keyNum: 5, x: 290, y: 288, r: 1, c: 1, rowY: 342, colX: 352 },
+  { id: 'k6', keyNum: 6, x: 490, y: 288, r: 1, c: 2, rowY: 342, colX: 552 },
+  { id: 'k7', keyNum: 7, x: 90, y: 408, r: 2, c: 0, rowY: 462, colX: 152 },
+  { id: 'k8', keyNum: 8, x: 290, y: 408, r: 2, c: 1, rowY: 462, colX: 352 },
+  { id: 'k9', keyNum: 9, x: 490, y: 408, r: 2, c: 2, rowY: 462, colX: 552 },
+];
+
+const SCHEMATIC_COLS = [
+  { id: 'c0', name: 'Col 0 (GP3)', colX: 152, badgeX: 107 },
+  { id: 'c1', name: 'Col 1 (GP4)', colX: 352, badgeX: 307 },
+  { id: 'c2', name: 'Col 2 (GP5)', colX: 552, badgeX: 507 },
+];
+
+const SCHEMATIC_ROWS = [
+  { id: 'r0', name: 'Row 0 (GP0)', rowY: 222, badgeY: 208 },
+  { id: 'r1', name: 'Row 1 (GP1)', rowY: 342, badgeY: 328 },
+  { id: 'r2', name: 'Row 2 (GP2)', rowY: 462, badgeY: 448 },
+];
+
 interface BomPart {
   id: string;
   name: string;
@@ -1011,59 +1035,21 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
               </text>
             </g>
 
-            {/* Columns (TOP - All Blue GP3, GP4, GP5) */}
-            <g className={`matrix-col-label ${activeSchematicFilter === 'cols' ? 'active-col' : ''}`}>
-              <rect x="107" y="118" width="90" height="26" rx="4" fill="#0ea5e9" opacity="0.15" stroke="#0ea5e9" strokeWidth="1.5" />
-              <text x="152" y="135" fontSize="11" fontWeight="bold" fill="#0ea5e9" textAnchor="middle">Col 0 (GP3)</text>
-              <line x1="152" y1="144" x2="152" y2="446" stroke="#0ea5e9" strokeWidth="2.5" />
-            </g>
-
-            <g className={`matrix-col-label ${activeSchematicFilter === 'cols' ? 'active-col' : ''}`}>
-              <rect x="307" y="118" width="90" height="26" rx="4" fill="#0ea5e9" opacity="0.15" stroke="#0ea5e9" strokeWidth="1.5" />
-              <text x="352" y="135" fontSize="11" fontWeight="bold" fill="#0ea5e9" textAnchor="middle">Col 1 (GP4)</text>
-              <line x1="352" y1="144" x2="352" y2="446" stroke="#0ea5e9" strokeWidth="2.5" />
-            </g>
-
-            <g className={`matrix-col-label ${activeSchematicFilter === 'cols' ? 'active-col' : ''}`}>
-              <rect x="507" y="118" width="90" height="26" rx="4" fill="#0ea5e9" opacity="0.15" stroke="#0ea5e9" strokeWidth="1.5" />
-              <text x="552" y="135" fontSize="11" fontWeight="bold" fill="#0ea5e9" textAnchor="middle">Col 2 (GP5)</text>
-              <line x1="552" y1="144" x2="552" y2="446" stroke="#0ea5e9" strokeWidth="2.5" />
-            </g>
-
-            {/* Rows (RIGHT - All Red GP0, GP1, GP2) */}
-            <g className={`matrix-row-label ${activeSchematicFilter === 'rows' ? 'active-row' : ''}`}>
-              <line x1="112" y1="222" x2="705" y2="222" stroke="#ef4444" strokeWidth="2.5" />
-              <rect x="705" y="208" width="95" height="28" rx="4" fill="#ef4444" opacity="0.15" stroke="#ef4444" strokeWidth="1.5" />
-              <text x="752" y="226" fontSize="11" fontWeight="bold" fill="#ef4444" textAnchor="middle">Row 0 (GP0)</text>
-            </g>
-
-            <g className={`matrix-row-label ${activeSchematicFilter === 'rows' ? 'active-row' : ''}`}>
-              <line x1="112" y1="342" x2="705" y2="342" stroke="#ef4444" strokeWidth="2.5" />
-              <rect x="705" y="328" width="95" height="28" rx="4" fill="#ef4444" opacity="0.15" stroke="#ef4444" strokeWidth="1.5" />
-              <text x="752" y="346" fontSize="11" fontWeight="bold" fill="#ef4444" textAnchor="middle">Row 1 (GP1)</text>
-            </g>
-
-            <g className={`matrix-row-label ${activeSchematicFilter === 'rows' ? 'active-row' : ''}`}>
-              <line x1="112" y1="462" x2="705" y2="462" stroke="#ef4444" strokeWidth="2.5" />
-              <rect x="705" y="448" width="95" height="28" rx="4" fill="#ef4444" opacity="0.15" stroke="#ef4444" strokeWidth="1.5" />
-              <text x="752" y="466" fontSize="11" fontWeight="bold" fill="#ef4444" textAnchor="middle">Row 2 (GP2)</text>
-            </g>
-
-            {/* Keys 1-9 (Flipped MX Switch View: High Left Pin, Down Diode, 90° Right L-Bend, Connected Lower Right Pin) */}
-            {[
-              { id: 'k1', keyNum: 1, x: 90, y: 168, r: 0, c: 0, rowY: 222, colX: 152 },
-              { id: 'k2', keyNum: 2, x: 290, y: 168, r: 0, c: 1, rowY: 222, colX: 352 },
-              { id: 'k3', keyNum: 3, x: 490, y: 168, r: 0, c: 2, rowY: 222, colX: 552 },
-              { id: 'k4', keyNum: 4, x: 90, y: 288, r: 1, c: 0, rowY: 342, colX: 152 },
-              { id: 'k5', keyNum: 5, x: 290, y: 288, r: 1, c: 1, rowY: 342, colX: 352 },
-              { id: 'k6', keyNum: 6, x: 490, y: 288, r: 1, c: 2, rowY: 342, colX: 552 },
-              { id: 'k7', keyNum: 7, x: 90, y: 408, r: 2, c: 0, rowY: 462, colX: 152 },
-              { id: 'k8', keyNum: 8, x: 290, y: 408, r: 2, c: 1, rowY: 462, colX: 352 },
-              { id: 'k9', keyNum: 9, x: 490, y: 408, r: 2, c: 2, rowY: 462, colX: 552 },
-            ].map((k) => (
-              <g key={k.id} className="matrix-switch-node">
-                {/* Switch Housing (Backside View) */}
-                <rect x={k.x} y={k.y} width="84" height="76" rx="8" fill="var(--bg-panel)" stroke="var(--border-color)" strokeWidth="1.5" />
+            {/* LAYER 1: SWITCH HOUSINGS (Rendered FIRST at bottom layer so wires stay on top!) */}
+            {SCHEMATIC_KEYS.map((k) => (
+              <g key={`housing-${k.id}`} className="matrix-switch-housing">
+                {/* Switch Housing Base */}
+                <rect
+                  x={k.x}
+                  y={k.y}
+                  width="84"
+                  height="76"
+                  rx="8"
+                  fill="var(--bg-panel)"
+                  stroke="var(--border-color)"
+                  strokeWidth="1.5"
+                />
+                {/* Key Label Box */}
                 <rect x={k.x + 8} y={k.y + 8} width="22" height="18" rx="4" fill="var(--bg-subtle)" />
                 <text x={k.x + 19} y={k.y + 21} fontSize="10" fontWeight="bold" fill="var(--text-main)" textAnchor="middle">
                   K{k.keyNum}
@@ -1074,33 +1060,113 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
 
                 {/* Center Stem Circle */}
                 <circle cx={k.x + 42} cy={k.y + 42} r="8" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1" opacity="0.6" />
+              </g>
+            ))}
 
-                {/* Higher Left Pin (Anode Solder Point) */}
-                <circle cx={k.x + 22} cy={k.y + 24} r="3" fill="#cbd5e1" stroke="#94a3b8" />
-                <circle cx={k.x + 22} cy={k.y + 24} r="2" fill="#10b981" />
-                <line x1={k.x + 22} y1={k.y + 24} x2={k.x + 22} y2={k.y + 30} stroke="#f59e0b" strokeWidth="2" />
-
-                {/* Vertical Diode Body (Pointing Straight Down) */}
-                <rect x={k.x + 18} y={k.y + 30} width="8" height="16" rx="2" fill="#f97316" stroke="#ea580c" strokeWidth="1" />
-                {/* Black Ring (Cathode) at Bottom */}
-                <rect x={k.x + 18} y={k.y + 41} width="8" height="4" fill="#020617" />
-
-                {/* 90° L-Bend Cathode Wire to Row Line (RED) */}
-                <path
-                  d={`M ${k.x + 22} ${k.y + 45} L ${k.x + 22} ${k.rowY} L ${k.x + 84} ${k.rowY}`}
-                  fill="none"
+            {/* LAYER 2: ROWS (RED - Rendered on top of switch housings) */}
+            <g className={`matrix-row-group ${activeSchematicFilter === 'rows' ? 'active-row' : ''}`}>
+              {/* Continuous Horizontal Row Bus Lines (Running across switches from Key 1/4/7 straight to right badges) */}
+              {SCHEMATIC_ROWS.map((r) => (
+                <line
+                  key={`row-line-${r.id}`}
+                  x1="112"
+                  y1={r.rowY}
+                  x2="705"
+                  y2={r.rowY}
                   stroke="#ef4444"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                 />
-                <circle cx={k.x + 22} cy={k.rowY} r="3" fill="#10b981" />
+              ))}
 
-                {/* Lower Right Pin (Column Connection) - Solidly Connected to Vertical Blue Column Wire */}
-                <line x1={k.colX - 10} y1={k.y + 36} x2={k.colX} y2={k.y + 36} stroke="#0ea5e9" strokeWidth="2.5" />
-                <circle cx={k.colX} cy={k.y + 36} r="4.5" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1" />
-                <circle cx={k.colX} cy={k.y + 36} r="3" fill="#0ea5e9" stroke="#0284c7" strokeWidth="1" />
-              </g>
-            ))}
+              {/* Diodes & L-Bends on Each Switch */}
+              {SCHEMATIC_KEYS.map((k) => (
+                <g key={`diode-${k.id}`}>
+                  {/* Higher Left Pin (Anode Solder Point) */}
+                  <circle cx={k.x + 22} cy={k.y + 22} r="3" fill="#cbd5e1" stroke="#94a3b8" />
+                  <circle cx={k.x + 22} cy={k.y + 22} r="2" fill="#10b981" />
+                  <line x1={k.x + 22} y1={k.y + 22} x2={k.x + 22} y2={k.y + 28} stroke="#f59e0b" strokeWidth="2" />
+
+                  {/* Vertical Diode Body (Pointing Straight Down) */}
+                  <rect x={k.x + 18} y={k.y + 28} width="8" height="16" rx="2" fill="#f97316" stroke="#ea580c" strokeWidth="1" />
+                  {/* Black Ring (Cathode) at Bottom */}
+                  <rect x={k.x + 18} y={k.y + 39} width="8" height="4" fill="#020617" />
+
+                  {/* Vertical Cathode wire to horizontal Row line */}
+                  <line x1={k.x + 22} y1={k.y + 43} x2={k.x + 22} y2={k.rowY} stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+                  {/* Solder Joint where L-Bend joins horizontal Row line */}
+                  <circle cx={k.x + 22} cy={k.rowY} r="3.5" fill="#10b981" stroke="#059669" strokeWidth="1" />
+                </g>
+              ))}
+
+              {/* Right Row Badges (GP0, GP1, GP2) */}
+              {SCHEMATIC_ROWS.map((r) => (
+                <g key={`row-badge-${r.id}`} className="matrix-row-label">
+                  <rect x="705" y={r.badgeY} width="95" height="28" rx="4" fill="#ef4444" opacity="0.15" stroke="#ef4444" strokeWidth="1.5" />
+                  <text x="752" y={r.badgeY + 18} fontSize="11" fontWeight="bold" fill="#ef4444" textAnchor="middle">{r.name}</text>
+                </g>
+              ))}
+            </g>
+
+            {/* LAYER 3: COLUMNS & WIRE JUMPERS (BLUE - Rendered IN FRONT of Rows with Semicircles Jumping Over Red Lines) */}
+            <g className={`matrix-col-group ${activeSchematicFilter === 'cols' ? 'active-col' : ''}`}>
+              {/* Lower Right Switch Pin Contacts (Connected into vertical column lines) */}
+              {SCHEMATIC_KEYS.map((k) => (
+                <g key={`col-pin-${k.id}`}>
+                  <line x1={k.colX - 10} y1={k.y + 34} x2={k.colX} y2={k.y + 34} stroke="#0ea5e9" strokeWidth="2.5" />
+                  <circle cx={k.colX} cy={k.y + 34} r="4.5" fill="#cbd5e1" stroke="#94a3b8" strokeWidth="1" />
+                  <circle cx={k.colX} cy={k.y + 34} r="3" fill="#0ea5e9" stroke="#0284c7" strokeWidth="1" />
+                </g>
+              ))}
+
+              {/* Background air-gap masks for half-circle wire jumpers */}
+              {SCHEMATIC_COLS.map((c) =>
+                SCHEMATIC_ROWS.map((r) => (
+                  <path
+                    key={`jump-mask-${c.id}-${r.id}`}
+                    d={`M ${c.colX} ${r.rowY - 7} A 7 7 0 0 1 ${c.colX} ${r.rowY + 7}`}
+                    fill="none"
+                    stroke="var(--bg-panel)"
+                    strokeWidth="5.5"
+                    strokeLinecap="round"
+                  />
+                ))
+              )}
+
+              {/* Vertical Column Bus Lines with Half-Circle Jumper Arcs (Jumping OVER the Red Row Lines) */}
+              {SCHEMATIC_COLS.map((c) => {
+                const colPath = `
+                  M ${c.colX} 142
+                  L ${c.colX} ${222 - 7}
+                  A 7 7 0 0 1 ${c.colX} ${222 + 7}
+                  L ${c.colX} ${342 - 7}
+                  A 7 7 0 0 1 ${c.colX} ${342 + 7}
+                  L ${c.colX} ${462 - 7}
+                  A 7 7 0 0 1 ${c.colX} ${462 + 7}
+                  L ${c.colX} 474
+                `;
+                return (
+                  <g key={`col-wire-${c.id}`}>
+                    <path
+                      d={colPath}
+                      fill="none"
+                      stroke="#0ea5e9"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                    />
+                    <circle cx={c.colX} cy={474} r="2" fill="#0ea5e9" />
+                  </g>
+                );
+              })}
+
+              {/* Top Column Badges (GP3, GP4, GP5) */}
+              {SCHEMATIC_COLS.map((c) => (
+                <g key={`col-badge-${c.id}`} className="matrix-col-label">
+                  <rect x={c.badgeX} y="116" width="90" height="26" rx="4" fill="#0ea5e9" opacity="0.15" stroke="#0ea5e9" strokeWidth="1.5" />
+                  <text x={c.colX} y="133" fontSize="11" fontWeight="bold" fill="#0ea5e9" textAnchor="middle">{c.name}</text>
+                </g>
+              ))}
+            </g>
           </svg>
         </div>
       </section>

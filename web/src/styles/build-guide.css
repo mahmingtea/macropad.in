@@ -584,6 +584,7 @@
 
 .pill-dot.blue { background: #38bdf8; }
 .pill-dot.amber { background: #f59e0b; }
+.pill-dot.orange { background: #f97316; }
 .pill-dot.green { background: #10b981; }
 .pill-dot.purple { background: #a855f7; }
 .pill-dot.red { background: #ef4444; }
@@ -985,7 +986,7 @@
 .matrix-row-group.active-row path,
 .matrix-row-label.active-row line {
   stroke-width: 4px;
-  filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.7));
+  filter: drop-shadow(0 0 4px rgba(249, 115, 22, 0.75));
 }
 
 .matrix-col-group.active-col path,
@@ -1069,6 +1070,7 @@
   border-radius: 50%;
 }
 
+.legend-chip.orange .dot { background: #f97316; }
 .legend-chip.red .dot { background: #ef4444; }
 .legend-chip.blue .dot { background: #0ea5e9; }
 .legend-chip.purple .dot { background: #a855f7; }
@@ -1128,6 +1130,12 @@
   padding: 3px 9px;
   border-radius: 6px;
   white-space: nowrap;
+}
+
+.pin-badge.orange {
+  background: rgba(249, 115, 22, 0.12);
+  color: #f97316;
+  border: 1px solid rgba(249, 115, 22, 0.25);
 }
 
 .pin-badge.red {

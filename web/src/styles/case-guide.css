@@ -1222,7 +1222,7 @@
 .matrix-row-group.active-row path,
 .matrix-row-label.active-row line {
   stroke-width: 4px;
-  filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.7));
+  filter: drop-shadow(0 0 4px rgba(249, 115, 22, 0.75));
 }
 
 .matrix-col-group.active-col path,

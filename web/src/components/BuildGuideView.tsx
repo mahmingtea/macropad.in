@@ -58,7 +58,7 @@ const SCHEMATIC_ROWS = [
 interface PinoutEntry {
   pin: string;
   group: string;
-  groupColor: 'red' | 'blue' | 'purple' | 'amber' | 'emerald' | 'slate';
+  groupColor: 'orange' | 'red' | 'blue' | 'purple' | 'amber' | 'emerald' | 'slate';
   signal: string;
   target: string;
   details: string;
@@ -66,32 +66,32 @@ interface PinoutEntry {
 }
 
 const PINOUT_DATA: PinoutEntry[] = [
-  // Matrix Rows (Red)
+  // Matrix Rows (Orange - #f97316)
   {
     pin: 'GP0',
     group: 'Matrix Rows',
-    groupColor: 'red',
+    groupColor: 'orange',
     signal: 'Matrix Row 0',
     target: 'Keys 1, 2, 3 (Top Row)',
-    details: 'Black cathode bands of Diodes on Keys 1, 2, 3 (continuous red horizontal bus; wire exits on right)',
+    details: 'Black cathode bands of Diodes on Keys 1, 2, 3 (continuous orange horizontal bus; wire exits on right)',
     mode: 'Input Pull-Down',
   },
   {
     pin: 'GP1',
     group: 'Matrix Rows',
-    groupColor: 'red',
+    groupColor: 'orange',
     signal: 'Matrix Row 1',
     target: 'Keys 4, 5, 6 (Middle Row)',
-    details: 'Black cathode bands of Diodes on Keys 4, 5, 6 (continuous red horizontal bus; wire exits on right)',
+    details: 'Black cathode bands of Diodes on Keys 4, 5, 6 (continuous orange horizontal bus; wire exits on right)',
     mode: 'Input Pull-Down',
   },
   {
     pin: 'GP2',
     group: 'Matrix Rows',
-    groupColor: 'red',
+    groupColor: 'orange',
     signal: 'Matrix Row 2',
     target: 'Keys 7, 8, 9 (Bottom Row)',
-    details: 'Black cathode bands of Diodes on Keys 7, 8, 9 (continuous red horizontal bus; wire exits on right)',
+    details: 'Black cathode bands of Diodes on Keys 7, 8, 9 (continuous orange horizontal bus; wire exits on right)',
     mode: 'Input Pull-Down',
   },
 
@@ -174,8 +174,8 @@ const PINOUT_DATA: PinoutEntry[] = [
   },
   {
     pin: '5V',
-    group: 'Power & Ground',
-    groupColor: 'slate',
+    group: 'Power Rail',
+    groupColor: 'red',
     signal: 'VBUS (5V USB Rail)',
     target: 'Dual WS2812B 5V Pads',
     details: 'Direct USB 5V power rail (~35mA draw for 2 LEDs; no electrolytic capacitor needed)',
@@ -183,8 +183,8 @@ const PINOUT_DATA: PinoutEntry[] = [
   },
   {
     pin: '3V3',
-    group: 'Power & Ground',
-    groupColor: 'slate',
+    group: 'Power Rail',
+    groupColor: 'red',
     signal: '3.3V Logic Rail',
     target: 'HW-040 Encoder + Pin',
     details: '3.3V regulated logic supply powering onboard encoder breakout pull-up resistors',
@@ -192,7 +192,7 @@ const PINOUT_DATA: PinoutEntry[] = [
   },
   {
     pin: 'GND',
-    group: 'Power & Ground',
+    group: 'Ground',
     groupColor: 'slate',
     signal: 'Common Ground (GND)',
     target: 'Unified Single Ground Bus',
@@ -451,10 +451,6 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
       {/* Hero Welcome Card */}
       <div className="build-guide-hero-banner">
         <div className="build-guide-hero-content">
-          <div className="build-guide-hero-badge">
-            <Sparkles size={14} />
-            <span>Maker Build Handbook</span>
-          </div>
           <h2>Hardware Assembly &amp; Wiring Manual</h2>
           <p>
             Welcome to the official build manual for the <strong>MacroPad 3×3 Mini</strong>.
@@ -653,7 +649,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
             <div className="build-section-tag">Master Photo Reference</div>
             <h3 className="build-section-title">Fully Assembled Interior Wiring Reference</h3>
             <p className="build-section-desc">
-              Real hardware photograph of the opened MacroPad 3×3 Mini showing physical wire routing, 
+              Real hardware photograph of the opened MacroPad 3×3 Mini showing physical wire routing,
               M2 heat-set insert depth, switch diode orientation, and component placement. Click to zoom high-resolution view.
             </p>
           </div>
@@ -710,7 +706,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
               <span><strong>HW-040 Encoder:</strong> M2 mounted under cover</span>
             </div>
             <div className="build-master-pill">
-              <span className="pill-dot red" />
+              <span className="pill-dot orange" />
               <span><strong>COL2ROW Matrix:</strong> Diodes on Switch Pin 1</span>
             </div>
             <div className="build-master-pill">
@@ -761,9 +757,9 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
                 <text x="236" y="14" fontSize="9.5" fontWeight="bold" fill="var(--accent)" textAnchor="middle">BLACK BAND</text>
 
                 {/* Cathode Lead */}
-                <line x1="265" y1="53" x2="340" y2="53" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
-                <circle cx="340" cy="53" r="4.5" fill="#ef4444" />
-                <text x="340" y="80" fontSize="10.5" fontWeight="bold" fill="#ef4444" textAnchor="middle">Cathode (-)</text>
+                <line x1="265" y1="53" x2="340" y2="53" stroke="#f97316" strokeWidth="2.5" strokeLinecap="round" />
+                <circle cx="340" cy="53" r="4.5" fill="#f97316" />
+                <text x="340" y="80" fontSize="10.5" fontWeight="bold" fill="#f97316" textAnchor="middle">Cathode (-)</text>
                 <text x="340" y="96" fontSize="8.5" fill="var(--text-muted)" textAnchor="middle">Bends 90° ➔ Row</text>
 
                 {/* Direction indicator at bottom */}
@@ -811,8 +807,8 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
                 <rect x="46" y="54" width="12" height="8" fill="#0f172a" />
 
                 {/* Cathode wire exits bottom and bends 90° right across middle */}
-                <path d="M 52 62 L 52 78 L 135 78" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
-                <polygon points="135,74 143,78 135,82" fill="#ef4444" />
+                <path d="M 52 62 L 52 78 L 135 78" fill="none" stroke="#f97316" strokeWidth="2.5" strokeLinecap="round" />
+                <polygon points="135,74 143,78 135,82" fill="#f97316" />
 
                 {/* Callout Info on Right */}
                 <rect x="155" y="14" width="220" height="96" rx="6" fill="var(--bg-panel)" stroke="var(--border-color)" strokeWidth="1" />
@@ -822,7 +818,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
                 <text x="165" y="52" fontSize="9" fill="var(--text-main)" fontWeight="bold">1. Solder Anode to High Pin</text>
                 <text x="165" y="67" fontSize="8.5" fill="var(--text-muted)">2. Body points STRAIGHT DOWN ↓</text>
                 <text x="165" y="82" fontSize="8.5" fill="var(--text-muted)">3. Black ring at bottom (Cathode)</text>
-                <text x="165" y="97" fontSize="8.5" fill="#ef4444" fontWeight="bold">4. Bend 90° RIGHT ➔ across middle</text>
+                <text x="165" y="97" fontSize="8.5" fill="#f97316" fontWeight="bold">4. Bend 90° RIGHT ➔ across middle</text>
               </svg>
             </div>
             <p className="diode-step-desc">
@@ -856,13 +852,13 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
                   </g>
                 ))}
 
-                {/* Horizontal Interlinked Row Bus (RED) */}
+                {/* Horizontal Interlinked Row Bus (ORANGE) */}
                 {/* SW3 L-shape: down from 34,32 to 34,66, then right to 126 */}
-                <path d="M 34 32 L 34 66 L 126 66" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+                <path d="M 34 32 L 34 66 L 126 66" fill="none" stroke="#f97316" strokeWidth="2.5" strokeLinecap="round" />
                 {/* SW2 L-shape: down from 126,32 to 126,66, then right to 218 */}
-                <path d="M 126 32 L 126 66 L 218 66" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+                <path d="M 126 32 L 126 66 L 218 66" fill="none" stroke="#f97316" strokeWidth="2.5" strokeLinecap="round" />
                 {/* SW1 L-shape: down from 218,32 to 218,66, then right to 290 */}
-                <path d="M 218 32 L 218 66 L 290 66" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+                <path d="M 218 32 L 218 66 L 290 66" fill="none" stroke="#f97316" strokeWidth="2.5" strokeLinecap="round" />
 
                 {/* Solder Bridge Dots */}
                 <circle cx="126" cy="66" r="3.5" fill="#10b981" stroke="#059669" strokeWidth="1" />
@@ -870,13 +866,13 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
 
                 {/* Rightmost End connection to GPIO Wire */}
                 <circle cx="290" cy="66" r="3.5" fill="#10b981" stroke="#059669" strokeWidth="1" />
-                <line x1="290" y1="66" x2="385" y2="66" stroke="#ef4444" strokeWidth="2.5" />
-                <circle cx="385" cy="66" r="3" fill="#ef4444" />
+                <line x1="290" y1="66" x2="385" y2="66" stroke="#f97316" strokeWidth="2.5" />
+                <circle cx="385" cy="66" r="3" fill="#f97316" />
 
                 {/* GPIO Callout on Right End */}
-                <rect x="270" y="82" width="120" height="22" rx="4" fill="#ef4444" opacity="0.18" stroke="#ef4444" strokeWidth="1" />
-                <text x="330" y="96" fontSize="8" fontWeight="bold" fill="#ef4444" textAnchor="middle">TO ROW GPIO (GP0) ➔</text>
-                <line x1="330" y1="82" x2="330" y2="70" stroke="#ef4444" strokeWidth="1" strokeDasharray="2 2" />
+                <rect x="270" y="82" width="120" height="22" rx="4" fill="#f97316" opacity="0.18" stroke="#f97316" strokeWidth="1" />
+                <text x="330" y="96" fontSize="8" fontWeight="bold" fill="#f97316" textAnchor="middle">TO ROW GPIO (GP0) ➔</text>
+                <line x1="330" y1="82" x2="330" y2="70" stroke="#f97316" strokeWidth="1" strokeDasharray="2 2" />
 
                 {/* Row Bus Label across bottom left */}
                 <text x="110" y="104" fontSize="8.5" fontWeight="bold" fill="#10b981" textAnchor="middle">
@@ -1028,7 +1024,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
               </g>
             ))}
 
-            {/* LAYER 2: ROWS (RED - Rendered on top of switch housings) */}
+            {/* LAYER 2: ROWS (ORANGE - Rendered on top of switch housings) */}
             <g className={`matrix-row-group ${activeSchematicFilter === 'rows' ? 'active-row' : ''}`}>
               {/* Continuous Horizontal Row Bus Lines (Running across switches from Key 1/4/7 straight to right badges) */}
               {SCHEMATIC_ROWS.map((r) => (
@@ -1038,7 +1034,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
                   y1={r.rowY}
                   x2="705"
                   y2={r.rowY}
-                  stroke="#ef4444"
+                  stroke="#f97316"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                 />
@@ -1058,7 +1054,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
                   <rect x={k.x + 18} y={k.y + 39} width="8" height="4" fill="#020617" />
 
                   {/* Vertical Cathode wire to horizontal Row line */}
-                  <line x1={k.x + 22} y1={k.y + 43} x2={k.x + 22} y2={k.rowY} stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
+                  <line x1={k.x + 22} y1={k.y + 43} x2={k.x + 22} y2={k.rowY} stroke="#f97316" strokeWidth="2.5" strokeLinecap="round" />
                   {/* Solder Joint where L-Bend joins horizontal Row line */}
                   <circle cx={k.x + 22} cy={k.rowY} r="3.5" fill="#10b981" stroke="#059669" strokeWidth="1" />
                 </g>
@@ -1067,13 +1063,13 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
               {/* Right Row Badges (GP0, GP1, GP2) */}
               {SCHEMATIC_ROWS.map((r) => (
                 <g key={`row-badge-${r.id}`} className="matrix-row-label">
-                  <rect x="705" y={r.badgeY} width="95" height="28" rx="4" fill="#ef4444" opacity="0.15" stroke="#ef4444" strokeWidth="1.5" />
-                  <text x="752" y={r.badgeY + 18} fontSize="11" fontWeight="bold" fill="#ef4444" textAnchor="middle">{r.name}</text>
+                  <rect x="705" y={r.badgeY} width="95" height="28" rx="4" fill="#f97316" opacity="0.15" stroke="#f97316" strokeWidth="1.5" />
+                  <text x="752" y={r.badgeY + 18} fontSize="11" fontWeight="bold" fill="#f97316" textAnchor="middle">{r.name}</text>
                 </g>
               ))}
             </g>
 
-            {/* LAYER 3: COLUMNS & WIRE JUMPERS (BLUE - Rendered IN FRONT of Rows with Semicircles Jumping Over Red Lines) */}
+            {/* LAYER 3: COLUMNS & WIRE JUMPERS (BLUE - Rendered IN FRONT of Rows with Semicircles Jumping Over Orange Lines) */}
             <g className={`matrix-col-group ${activeSchematicFilter === 'cols' ? 'active-col' : ''}`}>
               {/* Lower Right Switch Pin Contacts (Connected into vertical column lines) */}
               {SCHEMATIC_KEYS.map((k) => (
@@ -1146,7 +1142,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
                 BACKSIDE SOLDERING PERSPECTIVE (FLIPPED ON WORKBENCH)
               </text>
               <text x="44" y="546" fontSize="9" fill="var(--text-muted)">
-                Columns: <tspan fill="#0ea5e9" fontWeight="bold">Col 2 (GP5) on Left</tspan> ◀── <tspan fill="#0ea5e9" fontWeight="bold">Col 1 (GP4) Center</tspan> ──▶ <tspan fill="#0ea5e9" fontWeight="bold">Col 0 (GP3) on Right</tspan> &nbsp;•&nbsp; Rows: <tspan fill="#ef4444" fontWeight="bold">Row 0 (GP0), Row 1 (GP1), Row 2 (GP2)</tspan> exit on Right
+                Columns: <tspan fill="#0ea5e9" fontWeight="bold">Col 2 (GP5) on Left</tspan> ◀── <tspan fill="#0ea5e9" fontWeight="bold">Col 1 (GP4) Center</tspan> ──▶ <tspan fill="#0ea5e9" fontWeight="bold">Col 0 (GP3) on Right</tspan> &nbsp;•&nbsp; Rows: <tspan fill="#f97316" fontWeight="bold">Row 0 (GP0), Row 1 (GP1), Row 2 (GP2)</tspan> exit on Right
               </text>
             </g>
           </svg>
@@ -1172,12 +1168,13 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
               <span className="build-pinout-label">RP2040-Zero Microcontroller Edge Pins</span>
             </div>
             <div className="build-pinout-legend">
-              <span className="legend-chip red"><span className="dot" /> Rows (GP0–GP2)</span>
+              <span className="legend-chip orange"><span className="dot" /> Rows (GP0–GP2)</span>
               <span className="legend-chip blue"><span className="dot" /> Columns (GP3–GP5)</span>
               <span className="legend-chip purple"><span className="dot" /> Mode Key (GP6)</span>
               <span className="legend-chip amber"><span className="dot" /> Encoder (GP7–GP9)</span>
               <span className="legend-chip emerald"><span className="dot" /> LEDs (GP10)</span>
-              <span className="legend-chip slate"><span className="dot" /> Power &amp; GND</span>
+              <span className="legend-chip red"><span className="dot" /> Power (5V &amp; 3.3V)</span>
+              <span className="legend-chip slate"><span className="dot" /> Ground (GND)</span>
             </div>
           </div>
 

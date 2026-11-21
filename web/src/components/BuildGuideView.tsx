@@ -991,7 +991,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
         </div>
 
         <div className="matrix-master-schematic-container">
-          <svg viewBox="0 0 820 540" className="matrix-master-svg">
+          <svg viewBox="0 0 820 575" className="matrix-master-svg">
             <defs>
               <pattern id="build-grid" width="20" height="20" patternUnits="userSpaceOnUse">
                 <circle cx="2" cy="2" r="1" fill="var(--border-color)" opacity="0.3" />
@@ -1185,14 +1185,14 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
               </g>
             </g>
 
-            {/* Bottom Backside Soldering Legend Bar */}
+            {/* Bottom Backside Soldering Legend Bar (Generous Gap Below Row 2) */}
             <g className="matrix-schematic-footer">
-              <rect x="20" y="484" width="780" height="44" rx="6" fill="var(--bg-panel)" stroke="var(--border-color)" strokeWidth="1.2" />
-              <circle cx="34" cy="500" r="3.5" fill="#38bdf8" />
-              <text x="44" y="503" fontSize="9.5" fontWeight="bold" fill="var(--accent)">
+              <rect x="20" y="510" width="780" height="46" rx="6" fill="var(--bg-panel)" stroke="var(--border-color)" strokeWidth="1.2" />
+              <circle cx="34" cy="527" r="3.5" fill="#38bdf8" />
+              <text x="44" y="530" fontSize="9.5" fontWeight="bold" fill="var(--accent)">
                 BACKSIDE SOLDERING PERSPECTIVE (FLIPPED ON WORKBENCH)
               </text>
-              <text x="44" y="519" fontSize="9" fill="var(--text-muted)">
+              <text x="44" y="546" fontSize="9" fill="var(--text-muted)">
                 Columns: <tspan fill="#0ea5e9" fontWeight="bold">Col 2 (GP5) on Left</tspan> ◀── <tspan fill="#0ea5e9" fontWeight="bold">Col 1 (GP4) Center</tspan> ──▶ <tspan fill="#0ea5e9" fontWeight="bold">Col 0 (GP3) on Right</tspan> &nbsp;•&nbsp; Rows: <tspan fill="#ef4444" fontWeight="bold">Row 0 (GP0), Row 1 (GP1), Row 2 (GP2)</tspan> exit on Right
               </text>
             </g>

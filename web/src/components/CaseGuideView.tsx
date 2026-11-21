@@ -659,7 +659,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio, on
                                 className="primary case-guide-download-btn"
                               >
                                 <Download size={14} />
-                                <span>{knob.btnLabel}</span>
+                                <span>Download STL</span>
                               </a>
                             </div>
                           </div>

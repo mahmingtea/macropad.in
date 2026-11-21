@@ -54,7 +54,6 @@ export const KNOB_VARIANTS = [
     file: '/models/3x3/knob-long.stl',
     filename: '3x3-mini-knob-long.stl',
     size: '~143 KB',
-    btnLabel: 'Download Long Knob (16mm)',
     description: 'Designed for standard EC11 breakout boards tightened with an external hex nut & washer from the outside of the faceplate. Features a recessed underside cavity that clears the 11mm hex nut.',
   },
   {
@@ -65,7 +64,6 @@ export const KNOB_VARIANTS = [
     file: '/models/3x3/knob.stl',
     filename: '3x3-mini-knob-short.stl',
     size: '~140 KB',
-    btnLabel: 'Download Short Knob (13mm)',
     description: 'Designed for the default kit setup where the HW-040 encoder PCB is screwed internally from the underside into 2× M2 brass heat-set inserts (no outer hex nut). Sits low-profile and flush against the plate.',
   },
 ];

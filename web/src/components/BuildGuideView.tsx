@@ -303,12 +303,12 @@ const ASSEMBLY_STEPS = [
     summary: 'Link the lower right pins of each switch vertically into 3 Columns and connect to GP3–GP5.',
     details: [
       'Backside Column Alignment: In this flipped underside view, Column 2 is on the left, Column 1 is center, and Column 0 is on the right.',
-      'Col 0 (Right): Connect the lower right pins of Keys 1, 4, and 7 vertically. Wire to RP2040 GP3.',
-      'Col 1 (Center): Connect the lower right pins of Keys 2, 5, and 8 vertically. Wire to RP2040 GP4.',
-      'Col 2 (Left): Connect the lower right pins of Keys 3, 6, and 9 vertically. Wire to RP2040 GP5.',
-      'Cross at Right Angles: Column wires run vertically and jump over the horizontal diode row buses without touching exposed metal.',
+      'Col 0 (Right): Connect the lower right pins of Keys 1, 4, and 7 vertically, terminating at Key 7 pin. Wire to RP2040 GP3.',
+      'Col 1 (Center): Connect the lower right pins of Keys 2, 5, and 8 vertically, terminating at Key 8 pin. Wire to RP2040 GP4.',
+      'Col 2 (Left): Connect the lower right pins of Keys 3, 6, and 9 vertically, terminating at Key 9 pin. Wire to RP2040 GP5.',
+      'Stops at Bottom Pin: Column wires jump over Row 0 and Row 1 red row lines, and terminate directly on each bottom switch pin without crossing the bottom (Row 2) red line.',
     ],
-    proTip: 'Use silicone-insulated 30 AWG wire for columns with half-circle jumpers over the bare horizontal row buses to prevent shorts.',
+    proTip: 'Use silicone-insulated 30 AWG wire for columns with half-circle jumpers over the bare horizontal row buses to prevent shorts. Remember column lines stop directly at the bottom switch pins.',
   },
   {
     step: 5,
@@ -1131,9 +1131,9 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
                 </g>
               ))}
 
-              {/* Background air-gap masks for half-circle wire jumpers */}
+              {/* Background air-gap masks for half-circle wire jumpers over Row 0 and Row 1 */}
               {SCHEMATIC_COLS.map((c) =>
-                SCHEMATIC_ROWS.map((r) => (
+                SCHEMATIC_ROWS.filter((r) => r.id !== 'r2').map((r) => (
                   <path
                     key={`jump-mask-${c.id}-${r.id}`}
                     d={`M ${c.colX} ${r.rowY - 7} A 7 7 0 0 1 ${c.colX} ${r.rowY + 7}`}
@@ -1145,7 +1145,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
                 ))
               )}
 
-              {/* Vertical Column Bus Lines with Half-Circle Jumper Arcs (Jumping OVER the Red Row Lines) */}
+              {/* Vertical Column Bus Lines with Half-Circle Jumper Arcs (Jumping OVER Row 0 & Row 1, Stopping at Row 2 Pin) */}
               {SCHEMATIC_COLS.map((c) => {
                 const colPath = `
                   M ${c.colX} 142
@@ -1153,9 +1153,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
                   A 7 7 0 0 1 ${c.colX} ${222 + 7}
                   L ${c.colX} ${342 - 7}
                   A 7 7 0 0 1 ${c.colX} ${342 + 7}
-                  L ${c.colX} ${462 - 7}
-                  A 7 7 0 0 1 ${c.colX} ${462 + 7}
-                  L ${c.colX} 474
+                  L ${c.colX} 442
                 `;
                 return (
                   <g key={`col-wire-${c.id}`}>
@@ -1166,7 +1164,6 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
                       strokeWidth="2.5"
                       strokeLinecap="round"
                     />
-                    <circle cx={c.colX} cy={474} r="2" fill="#0ea5e9" />
                   </g>
                 );
               })}

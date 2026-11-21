@@ -1000,49 +1000,49 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
             <rect width="100%" height="100%" fill="url(#build-grid)" />
 
             {/* Top Modules Container */}
-            <rect x="20" y="20" width="780" height="88" rx="8" fill="var(--bg-panel)" stroke="var(--border-color)" strokeWidth="1.5" />
+            <rect x="20" y="16" width="780" height="92" rx="8" fill="var(--bg-panel)" stroke="var(--border-color)" strokeWidth="1.5" />
 
             {/* HW-040 Rotary Encoder Module (Top-Left in Backside View) */}
             <g className={`matrix-interactive-group ${activeSchematicFilter === 'gnd' ? 'active' : ''}`}>
-              <rect x="36" y="32" width="220" height="64" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.5" />
-              <circle cx="65" cy="64" r="18" fill="var(--bg-panel)" stroke="var(--accent)" strokeWidth="2" />
-              <circle cx="65" cy="64" r="6" fill="var(--accent)" />
-              <text x="96" y="50" fontSize="11" fontWeight="bold" fill="var(--text-main)">HW-040 Encoder Module</text>
-              <text x="96" y="64" fontSize="9" fill="var(--text-muted)">CLK: GP7 • DT: GP8 • SW: GP9</text>
-              <text x="96" y="76" fontSize="8" fill="var(--accent)">Top-Left Position (Backside)</text>
+              <rect x="36" y="24" width="220" height="56" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.5" />
+              <circle cx="65" cy="52" r="16" fill="var(--bg-panel)" stroke="var(--accent)" strokeWidth="2" />
+              <circle cx="65" cy="52" r="5" fill="var(--accent)" />
+              <text x="96" y="42" fontSize="10.5" fontWeight="bold" fill="var(--text-main)">HW-040 Encoder Module</text>
+              <text x="96" y="55" fontSize="8.5" fill="var(--text-muted)">CLK: GP7 • DT: GP8 • SW: GP9</text>
+              <text x="96" y="67" fontSize="8" fill="var(--accent)">Top-Left Position (Backside)</text>
             </g>
 
             {/* Dual Status LEDs (Center) */}
             <g className={`matrix-interactive-group ${activeSchematicFilter === 'gnd' ? 'active' : ''}`}>
-              <rect x="275" y="32" width="270" height="64" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.5" />
-              <text x="287" y="50" fontSize="11" fontWeight="bold" fill="var(--text-main)">Dual ARGB Strip (WS2812B)</text>
-              <text x="287" y="64" fontSize="9" fill="var(--text-muted)">Cut 2-LED segment • Self-Adhesive Tape</text>
-              <text x="287" y="78" fontSize="8" fill="#10b981">5V Power • No capacitor needed</text>
+              <rect x="275" y="24" width="270" height="56" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.5" />
+              <text x="287" y="42" fontSize="10.5" fontWeight="bold" fill="var(--text-main)">Dual ARGB Strip (WS2812B)</text>
+              <text x="287" y="55" fontSize="8.5" fill="var(--text-muted)">Cut 2-LED segment • Self-Adhesive Tape</text>
+              <text x="287" y="68" fontSize="8" fill="#10b981">5V Power • No capacitor needed</text>
 
-              <circle cx="485" cy="64" r="14" fill="#38bdf8" opacity="0.25" stroke="#38bdf8" strokeWidth="2" />
-              <text x="485" y="68" fontSize="9" fontWeight="bold" fill="#38bdf8" textAnchor="middle">OS</text>
+              <circle cx="485" cy="52" r="13" fill="#38bdf8" opacity="0.25" stroke="#38bdf8" strokeWidth="2" />
+              <text x="485" y="56" fontSize="8.5" fontWeight="bold" fill="#38bdf8" textAnchor="middle">OS</text>
 
-              <circle cx="522" cy="64" r="14" fill="#ff3366" opacity="0.25" stroke="#ff3366" strokeWidth="2" />
-              <text x="522" y="68" fontSize="9" fontWeight="bold" fill="#ff3366" textAnchor="middle">PRF</text>
+              <circle cx="522" cy="52" r="13" fill="#ff3366" opacity="0.25" stroke="#ff3366" strokeWidth="2" />
+              <text x="522" y="56" fontSize="8.5" fontWeight="bold" fill="#ff3366" textAnchor="middle">PRF</text>
             </g>
 
             {/* Mode Key (Top-Right in Backside View) */}
             <g className={`matrix-interactive-group ${activeSchematicFilter === 'gnd' ? 'active' : ''}`}>
-              <rect x="565" y="32" width="215" height="64" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.5" />
-              <rect x="575" y="40" width="22" height="22" rx="4" fill="#a855f7" opacity="0.2" />
-              <text x="586" y="55" fontSize="11" fontWeight="bold" fill="#a855f7" textAnchor="middle">M</text>
-              <text x="606" y="48" fontSize="11" fontWeight="bold" fill="var(--text-main)">Mode Key</text>
-              <text x="606" y="62" fontSize="9" fill="var(--text-muted)">GP6 • Direct</text>
-              <text x="606" y="74" fontSize="8" fill="#10b981">NO DIODE (Backside Right)</text>
+              <rect x="565" y="24" width="215" height="56" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.5" />
+              <rect x="575" y="32" width="20" height="20" rx="4" fill="#a855f7" opacity="0.2" />
+              <text x="585" y="46" fontSize="10.5" fontWeight="bold" fill="#a855f7" textAnchor="middle">M</text>
+              <text x="605" y="42" fontSize="10.5" fontWeight="bold" fill="var(--text-main)">Mode Key</text>
+              <text x="605" y="55" fontSize="8.5" fill="var(--text-muted)">GP6 • Direct</text>
+              <text x="605" y="67" fontSize="8" fill="#10b981">NO DIODE (Backside Right)</text>
             </g>
 
             {/* Shared Common Ground Rail */}
             <g className={`matrix-ground-rail ${activeSchematicFilter === 'gnd' ? 'active-rail' : ''}`}>
-              <line x1="175" y1="84" x2="690" y2="84" stroke="#64748b" strokeWidth="3" strokeDasharray="4 4" />
-              <circle cx="175" cy="84" r="3.5" fill="#64748b" />
-              <circle cx="390" cy="84" r="3.5" fill="#64748b" />
-              <circle cx="670" cy="84" r="3.5" fill="#64748b" />
-              <text x="420" y="98" fontSize="9" fontWeight="bold" fill="#64748b" textAnchor="middle">
+              <line x1="175" y1="86" x2="690" y2="86" stroke="#64748b" strokeWidth="2.5" strokeDasharray="4 4" />
+              <circle cx="175" cy="86" r="3.5" fill="#64748b" />
+              <circle cx="410" cy="86" r="3.5" fill="#64748b" />
+              <circle cx="670" cy="86" r="3.5" fill="#64748b" />
+              <text x="410" y="101" fontSize="9" fontWeight="bold" fill="#64748b" textAnchor="middle">
                 SHARED COMMON GROUND (GND) BUS ──▶ TO RP2040 GND
               </text>
             </g>

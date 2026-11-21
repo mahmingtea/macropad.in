@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -8,6 +8,8 @@ import {
   X,
   ZoomIn,
 } from 'lucide-react';
+import { useDiyTranslation } from '../hooks/useDiyTranslation';
+import { DiyBomPartLocale, DiyPinoutRowLocale } from '../locales';
 import '../styles/build-guide.css';
 
 interface BuildGuideViewProps {
@@ -44,350 +46,95 @@ const SCHEMATIC_ROWS = [
   { id: 'r2', name: 'Row 2 (GP2)', rowY: 462, badgeY: 448 },
 ];
 
-interface PinoutEntry {
+interface PinoutStaticEntry {
   pin: string;
   group: string;
   groupColor: 'orange' | 'red' | 'blue' | 'purple' | 'amber' | 'emerald' | 'slate';
-  signal: string;
-  target: string;
-  details: string;
-  mode: string;
 }
 
-const PINOUT_DATA: PinoutEntry[] = [
-  // Matrix Rows (Orange - #f97316)
-  {
-    pin: 'GP0',
-    group: 'Matrix Rows',
-    groupColor: 'orange',
-    signal: 'Matrix Row 0',
-    target: 'Keys 1, 2, 3 (Top Row)',
-    details: 'Black cathode bands of Diodes on Keys 1, 2, 3 (continuous orange horizontal bus; wire exits on right)',
-    mode: 'Input Pull-Down',
-  },
-  {
-    pin: 'GP1',
-    group: 'Matrix Rows',
-    groupColor: 'orange',
-    signal: 'Matrix Row 1',
-    target: 'Keys 4, 5, 6 (Middle Row)',
-    details: 'Black cathode bands of Diodes on Keys 4, 5, 6 (continuous orange horizontal bus; wire exits on right)',
-    mode: 'Input Pull-Down',
-  },
-  {
-    pin: 'GP2',
-    group: 'Matrix Rows',
-    groupColor: 'orange',
-    signal: 'Matrix Row 2',
-    target: 'Keys 7, 8, 9 (Bottom Row)',
-    details: 'Black cathode bands of Diodes on Keys 7, 8, 9 (continuous orange horizontal bus; wire exits on right)',
-    mode: 'Input Pull-Down',
-  },
-
-  // Matrix Columns (Blue)
-  {
-    pin: 'GP3',
-    group: 'Matrix Columns',
-    groupColor: 'blue',
-    signal: 'Matrix Column 0',
-    target: 'Keys 1, 4, 7 (Right Column in Backside View)',
-    details: 'Lower right switch pin of Keys 1, 4, 7 (jumps over Rows 0 & 1, terminates on Key 7 pin)',
-    mode: 'Active High Output',
-  },
-  {
-    pin: 'GP4',
-    group: 'Matrix Columns',
-    groupColor: 'blue',
-    signal: 'Matrix Column 1',
-    target: 'Keys 2, 5, 8 (Center Column)',
-    details: 'Lower right switch pin of Keys 2, 5, 8 (jumps over Rows 0 & 1, terminates on Key 8 pin)',
-    mode: 'Active High Output',
-  },
-  {
-    pin: 'GP5',
-    group: 'Matrix Columns',
-    groupColor: 'blue',
-    signal: 'Matrix Column 2',
-    target: 'Keys 3, 6, 9 (Left Column in Backside View)',
-    details: 'Lower right switch pin of Keys 3, 6, 9 (jumps over Rows 0 & 1, terminates on Key 9 pin)',
-    mode: 'Active High Output',
-  },
-
-  // Top Key & Encoder
-  {
-    pin: 'GP6',
-    group: 'Mode Key',
-    groupColor: 'purple',
-    signal: 'Mode Select Key',
-    target: 'Top-Right Key (Backside) / Top-Left (Front)',
-    details: 'Pin 1 to GP6, Pin 2 to Common Ground. Direct digital input, no diode required.',
-    mode: 'Input Pull-Up (Active LOW)',
-  },
-  {
-    pin: 'GP7',
-    group: 'HW-040 Encoder',
-    groupColor: 'amber',
-    signal: 'Encoder Phase A',
-    target: 'HW-040 CLK Pin',
-    details: 'Quadrature channel A pulse detection for knob clockwise/counter-clockwise steps',
-    mode: 'Digital Input',
-  },
-  {
-    pin: 'GP8',
-    group: 'HW-040 Encoder',
-    groupColor: 'amber',
-    signal: 'Encoder Phase B',
-    target: 'HW-040 DT Pin',
-    details: 'Quadrature channel B pulse detection for knob rotation direction sensing',
-    mode: 'Digital Input',
-  },
-  {
-    pin: 'GP9',
-    group: 'HW-040 Encoder',
-    groupColor: 'amber',
-    signal: 'Encoder Push Switch',
-    target: 'HW-040 SW Pin',
-    details: 'Knob center pushbutton switch (hold down while plugging in for CIRCUITPY storage)',
-    mode: 'Input Pull-Up (Active LOW)',
-  },
-
-  // NeoPixel Dual LEDs
-  {
-    pin: 'GP10',
-    group: 'Status LEDs',
-    groupColor: 'emerald',
-    signal: 'WS2812B Data In (DIN)',
-    target: 'LED 0 DIN (OS Status)',
-    details: 'LED 0 DOUT bridges to LED 1 DIN (follow white printed arrow on strip; 800 kHz serial)',
-    mode: 'Serial Data Output',
-  },
-  {
-    pin: '5V',
-    group: 'Power Rail',
-    groupColor: 'red',
-    signal: 'VBUS (5V USB Rail)',
-    target: 'Dual WS2812B 5V Pads',
-    details: 'Direct USB 5V power rail (~35mA draw for 2 LEDs; no electrolytic capacitor needed)',
-    mode: '5V Power Supply',
-  },
-  {
-    pin: '3V3',
-    group: 'Power Rail',
-    groupColor: 'red',
-    signal: '3.3V Logic Rail',
-    target: 'HW-040 Encoder + Pin',
-    details: '3.3V regulated logic supply powering onboard encoder breakout pull-up resistors',
-    mode: '3.3V Power Supply',
-  },
-  {
-    pin: 'GND',
-    group: 'Ground',
-    groupColor: 'slate',
-    signal: 'Common Ground (GND)',
-    target: 'Unified Single Ground Bus',
-    details: 'Single continuous black ground wire daisy-chained across Mode Key, HW-040 GND, and LED strip GND',
-    mode: 'Ground Bus',
-  },
+const PINOUT_STATIC: PinoutStaticEntry[] = [
+  { pin: 'GP0', group: 'Matrix Rows', groupColor: 'orange' },
+  { pin: 'GP1', group: 'Matrix Rows', groupColor: 'orange' },
+  { pin: 'GP2', group: 'Matrix Rows', groupColor: 'orange' },
+  { pin: 'GP3', group: 'Matrix Columns', groupColor: 'blue' },
+  { pin: 'GP4', group: 'Matrix Columns', groupColor: 'blue' },
+  { pin: 'GP5', group: 'Matrix Columns', groupColor: 'blue' },
+  { pin: 'GP6', group: 'Mode Key', groupColor: 'purple' },
+  { pin: 'GP7', group: 'HW-040 Encoder', groupColor: 'amber' },
+  { pin: 'GP8', group: 'HW-040 Encoder', groupColor: 'amber' },
+  { pin: 'GP9', group: 'HW-040 Encoder', groupColor: 'amber' },
+  { pin: 'GP10', group: 'Status LEDs', groupColor: 'emerald' },
+  { pin: '5V', group: 'Power Rail', groupColor: 'red' },
+  { pin: '3V3', group: 'Power Rail', groupColor: 'red' },
+  { pin: 'GND', group: 'Ground', groupColor: 'slate' },
 ];
 
-interface BomPart {
+interface BomStaticPart {
   id: string;
-  name: string;
-  moduleName?: string;
   category: 'electronics' | 'hardware' | 'printed';
-  qty: string;
-  spec: string;
-  description: string;
   image?: string;
   isRealPhoto?: boolean;
-  pinout?: { pin: string; target: string; note: string }[];
-  keyNotes: string[];
 }
 
-const BOM_PARTS: BomPart[] = [
+const BOM_STATIC: BomStaticPart[] = [
   {
     id: 'rp2040',
-    name: 'Waveshare RP2040-Zero',
-    moduleName: 'Microcontroller Board',
     category: 'electronics',
-    qty: '1 piece',
-    spec: 'Dual ARM Cortex-M0+ @ 133MHz, 2MB Flash, USB-C, Castellated Pads',
-    description: 'The core processing engine running the KMK firmware framework, USB HID keystroke emulation, media dial controls, and Web Serial configurator.',
     image: '/guide/rp2040-zero.jpg',
     isRealPhoto: true,
-    keyNotes: [
-      'USB-C port must align squarely with the rear cutout channel in base.stl.',
-      'All 20 GPIOs are easily solderable via edge castellated pads.',
-      'Active pins: GP0–GP5 (Matrix), GP6 (Mode Key), GP7–GP9 (Encoder), GP10 (RGB LEDs).',
-    ],
-    pinout: [
-      { pin: 'GP0–GP2', target: 'Rows 0, 1, 2', note: 'Cathodes of Diodes (Input Pull-Down)' },
-      { pin: 'GP3–GP5', target: 'Cols 0, 1, 2', note: 'Direct to Switch Pin 2 (Active High)' },
-      { pin: 'GP6', target: 'Mode Mechanical Key', note: 'Direct to Switch Pin 1 (Active Low, No Diode)' },
-      { pin: 'GP7–GP9', target: 'EC11 CLK, DT, SW', note: 'Quadrature Phase A, B & Push Switch' },
-      { pin: 'GP10', target: 'WS2812B DIN', note: '800kHz Single-wire Addressable Data' },
-      { pin: '5V', target: 'WS2812B LED +5V', note: 'Direct 5V USB Power Rail (No capacitor needed)' },
-      { pin: '3V3', target: 'HW-040 Encoder +', note: '3.3V Logic Pull-Up Supply' },
-      { pin: 'GND', target: 'Common Ground Bus', note: 'Single Shared Rail across Mode, Encoder, LEDs' },
-    ],
   },
   {
     id: 'hw040',
-    name: 'M274 / HW-040 360° Rotary Encoder Module',
-    moduleName: 'Encoder Sensor Brick',
     category: 'electronics',
-    qty: '1 module',
-    spec: 'EC11 Quadrature Encoder, 20 Pulses/Rev, Internal M2 Screw Holes, Push Switch',
-    description: 'Smooth-bushing rotary encoder module mounted on an HW-040 breakout PCB. Features 2× M2 mounting holes for internal fastening directly beneath the cover faceplate.',
     image: '/guide/rotary-encoder-hw040.webp',
     isRealPhoto: true,
-    keyNotes: [
-      'Mounting: Screws into 2× M2 heat-set brass inserts under cover.stl using 2× M2 6mm screws.',
-      'Knob Pairing: Requires knob.stl (13mm compact knob) because the bushing is low-profile and has no outer hex nut.',
-      'Integrated Switch: Pressing the knob triggers GP9 (hold during USB plug-in to mount CIRCUITPY flash drive).',
-      'Ground: Pin labeled "GND" connects directly to the unified shared common ground bus.',
-    ],
-    pinout: [
-      { pin: 'CLK', target: 'RP2040 GP7', note: 'Phase A Encoder Output' },
-      { pin: 'DT', target: 'RP2040 GP8', note: 'Phase B Encoder Output' },
-      { pin: 'SW', target: 'RP2040 GP9', note: 'Knob Push Button (Active Low Pull-Up)' },
-      { pin: '+', target: 'RP2040 3V3', note: 'Breakout Pull-up Resistor Power' },
-      { pin: 'GND', target: 'Shared Ground Rail', note: 'Ties together with Mode Key & LEDs GND' },
-    ],
   },
   {
     id: 'switches',
-    name: 'Mechanical Switches (Any MX Compatible)',
-    moduleName: 'Standard MX Switches',
     category: 'electronics',
-    qty: '10 pieces',
-    spec: 'Any MX-Compatible Mechanical Switches (3-Pin or 5-Pin, Linear, Tactile, or Clicky)',
-    description: '10 standard MX-compatible mechanical switches (9 for the 3×3 shortcut matrix + 1 for the dedicated Mode key). You can choose any switch type or brand you prefer (Gateron, Cherry MX, Kailh, Outemu, Akko, etc.). Tactile brown switch pictured as an example.',
     image: '/guide/mx-switch-brown.webp',
     isRealPhoto: true,
-    keyNotes: [
-      'Universal MX Plate Cutouts: Fits any standard MX-style switch (Cherry, Gateron, Kailh, Outemu, Akko, JWK, etc.) into the 14×14mm faceplate slots.',
-      'Any Switch Type: Linear (Red/Yellow/Black), Tactile (Brown/Panda), Clicky (Blue), or Silent switches all work — choose according to your personal typing preference.',
-      'Pin Compatibility: Both 3-pin (plate mount) and 5-pin (PCB mount) switches fit cover.stl easily.',
-      'Uniform Orientation: Orient all 10 switches in the same direction (metal contact pins at the top) to keep diode soldering neat.',
-      'Top-Left Mode Key: Uses the exact same MX switch, wired directly between GP6 and GND (NO DIODE NEEDED).',
-    ],
   },
   {
     id: 'keycaps',
-    name: '1U Keycaps (Any Profile & Color)',
-    moduleName: '1U MX Keycaps',
     category: 'hardware',
-    qty: '10 pieces',
-    spec: 'Any 1U MX-Compatible Keycaps (Any Profile: XDA, DSA, OEM, Cherry, MOA, etc. • Any Color/Style)',
-    description: '10 standard 1U keycaps for MX cross-stems (9 for the matrix + 1 for the Mode key). You can use any profile (flat uniform profiles like XDA/DSA/MOA or sculpted profiles like Cherry/OEM) in any color, legend, or artisan style. Blank black XDA keycap pictured as an example.',
     image: '/guide/xda-keycap-black.jpg',
     isRealPhoto: true,
-    keyNotes: [
-      'Universal MX Cross-Stem: Compatible with any keycap featuring standard (+) MX stem mounting.',
-      'Any Profile: Uniform flat profiles (XDA, DSA, KAM, MOA) give a consistent height across all keys, but standard sculpted profiles (Cherry, OEM, SA) work great too.',
-      'Any Color & Style: Blank, printed legends, translucent/pudding, custom novelty, or artisan keycaps can be used.',
-      'Full Coverage: 10 keycaps in total (9 for shortcut matrix + 1 for top-left Mode key).',
-    ],
   },
   {
     id: 'diodes',
-    name: '1N4148 Switching Diodes',
-    moduleName: 'Anti-Ghosting Diodes',
     category: 'electronics',
-    qty: '9 pieces',
-    spec: 'Fast Switching Glass Diodes (1N4148 / DO-35 Axial Package)',
-    description: 'High-speed glass switching diodes that prevent electrical backfeed and key ghosting when pressing multiple keys simultaneously.',
     image: '/guide/1n4148-diode.jpg',
     isRealPhoto: true,
-    keyNotes: [
-      'Staggered Switch Pins: When looking at the back of the seated MX switch, the left pin is slightly higher than the right pin.',
-      'Solder Anode to Higher Left Pin: Solder the diode anode (plain lead) to this higher left pin, orienting the diode body pointing straight down.',
-      '90° L-Shape Bend: Bend the cathode lead (black band side) 90° towards the right side across the middle of the switch, creating a clean L-shape.',
-      'Interlinked Row Bus: Solder the horizontal overlapping L-legs together across all switches in that row to form the continuous row bus.',
-      'Leftmost L End to GPIO: Connect the leftmost end of the row of diodes directly to the RP2040 GPIO (Row 0 ➔ GP0, Row 1 ➔ GP1, Row 2 ➔ GP2).',
-      'Lower Right Pin for Columns: The lower right pin on each switch is reserved for vertical column wiring (GP3–GP5).',
-      'Top-Left Mode Key: Connects directly between GP6 & GND with NO DIODE.',
-    ],
   },
   {
     id: 'led_strip',
-    name: 'WS2812B / ARGB Status LED Strip',
-    moduleName: 'Dual NeoPixel Status LEDs',
     category: 'electronics',
-    qty: '2 individual cut LEDs',
-    spec: 'WS2812B 5V Addressable RGB Strip with Pre-applied 3M Adhesive Tape',
-    description: 'Two addressable RGB LEDs cut individually from a WS2812B strip, adhered into the casing cavities directly under the translucent led.stl optical diffuser.',
     image: '/guide/ws2812b-led-strip.jpg',
     isRealPhoto: true,
-    keyNotes: [
-      'Cut Individually: Strip pitches vary between manufacturers (30/60/144 LEDs/m). Cut 2 LEDs separately across the copper pads (see red circle in photo) to perfectly match the hole spacing.',
-      'Stick Individually: Peel the pre-applied 3M backing tape and stick each LED squarely under its respective hole in the case.',
-      'Data Arrow Direction (DO ➔ DIN): Solder short jumper wires bridging the two LEDs together. Pay close attention to the printed white arrow: DIN is Data In, DO is Data Out. DO NOT CONNECT IN REVERSE!',
-      'Wiring: LED 0 DIN connects to RP2040 GP10. LED 0 DO connects to LED 1 DIN.',
-      'Power & Ground: +5V connects to RP2040 5V rail (USB VBUS). GND connects to the unified common ground rail.',
-      'No Capacitor Needed: With only 2 LEDs, power draw is minimal and no capacitor is required, saving enclosure space.',
-    ],
-    pinout: [
-      { pin: 'DIN (LED 0)', target: 'RP2040 GP10', note: 'Data Input from Microcontroller' },
-      { pin: 'DO (LED 0)', target: 'DIN (LED 1)', note: 'Forward Data (Follow Printed Arrow ↑)' },
-      { pin: '+5V (Both)', target: 'RP2040 5V Pin', note: 'Direct 5V USB Power Rail (No capacitor needed)' },
-      { pin: 'GND (Both)', target: 'Shared Ground Bus', note: 'Daisy-chained with Mode Key & Encoder GND' },
-    ],
   },
   {
     id: 'm2_screws',
-    name: 'M2 Flat-Head Machine Screws',
-    moduleName: 'Countersunk Fasteners',
     category: 'hardware',
-    qty: '4 pieces total',
-    spec: 'M2 Countersunk Flat-Head Screws (Phillips Cross Drive, Stainless Steel)',
-    description: 'Flush-mounting machine screws used to fasten the casing assembly and securely mount the HW-040 rotary encoder module.',
     image: '/guide/m2-screws.jpg',
     isRealPhoto: true,
-    keyNotes: [
-      'Case Mounting: 2× M2 screws (6mm to 10mm length) fasten cover.stl down into the base corner brass inserts.',
-      'HW-040 Encoder: 2× M2 screws (6mm length) secure the encoder PCB into the underside bosses of cover.stl.',
-      'Flush Finish: Countersunk flat head seats flush against the 3D-printed surface without snagging.',
-    ],
   },
   {
     id: 'm2_inserts',
-    name: 'M2 Brass Heat-Set Threaded Inserts',
-    moduleName: 'Knurled Metal Bosses',
     category: 'hardware',
-    qty: '4 pieces total',
-    spec: 'M2 Threaded Brass Inserts (OD ~3.5mm, 3mm–4mm Length, Straight/Helical Knurls)',
-    description: 'Provides durable, high-strength internal metal threads melted directly into the 3D printed plastic standoffs.',
     image: '/guide/m2-brass-insert.jpg',
     isRealPhoto: true,
-    keyNotes: [
-      'Base Housing: 2× M2 brass inserts melted into the two corner standoffs of base.stl.',
-      'Cover Faceplate: 2× M2 brass inserts melted into the underside mounting bosses of cover.stl for the HW-040 module.',
-      'Soldering Iron Tip: Heat to 220°C–240°C, press insert gently until flush with the plastic rim, then let cool 60 seconds.',
-      'Knurled Walls: Outer knurls lock into molten plastic to prevent spin-out or pull-out under tension.',
-    ],
   },
   {
     id: 'case_parts',
-    name: '3D Printed Enclosure & Assembled Chassis',
-    moduleName: 'Enclosure Assembly',
     category: 'printed',
-    qty: '5 parts set',
-    spec: '0.20mm Layer Height, 20% Gyroid Infill, Space Gray / Matte PLA or PETG',
-    description: 'Custom low-profile enclosure comprising base.stl, cover.stl, side.stl, translucent led.stl, and knob.stl. Photo shows real internal wiring and hardware seating.',
     image: '/guide/assembled-inside.jpg',
     isRealPhoto: true,
-    keyNotes: [
-      'Base Housing: Features dedicated standoffs for 2× M2 heat-set brass inserts and a rear cradle for the RP2040-Zero.',
-      'Cover Faceplate: Holds all 10 MX switches firmly and provides mounting bosses for the HW-040 encoder module.',
-      'LED Diffuser: led.stl prints in translucent white/clear filament to diffuse the dual WS2812B LEDs smoothly.',
-      'Knob Pairing: Use knob.stl (13mm compact knob) for the HW-040 M2-screw mounted module.',
-    ],
   },
 ];
 
 export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
+  const { t } = useDiyTranslation();
   const [activeCategory, setActiveCategory] = useState<'all' | 'electronics' | 'hardware' | 'printed'>('all');
   const [selectedPhoto, setSelectedPhoto] = useState<{
     src: string;
@@ -397,7 +144,39 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
   } | null>(null);
   const [activeSchematicFilter, setActiveSchematicFilter] = useState<string | null>(null);
 
-  const filteredParts = BOM_PARTS.filter(
+  const bomParts = useMemo(() => {
+    return BOM_STATIC.map((part) => {
+      const loc: Partial<DiyBomPartLocale> = t.buildGuide.visualBom.parts[part.id] || {};
+      return {
+        id: part.id,
+        category: part.category,
+        image: part.image,
+        isRealPhoto: part.isRealPhoto,
+        name: loc.name || part.id,
+        moduleName: loc.moduleName,
+        qty: loc.qty || '',
+        spec: loc.spec || '',
+        description: loc.description || '',
+        keyNotes: loc.keyNotes || [],
+        pinout: loc.pinout,
+      };
+    });
+  }, [t]);
+
+  const pinoutData = useMemo(() => {
+    return PINOUT_STATIC.map((row) => {
+      const loc: Partial<DiyPinoutRowLocale> = t.buildGuide.pinoutTable.rows[row.pin] || {};
+      return {
+        ...row,
+        signal: loc.signal || row.pin,
+        target: loc.target || '',
+        details: loc.details || '',
+        mode: loc.mode || '',
+      };
+    });
+  }, [t]);
+
+  const filteredParts = bomParts.filter(
     (part) => activeCategory === 'all' || part.category === activeCategory
   );
 
@@ -406,12 +185,8 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
       {/* Hero Welcome Card */}
       <div className="build-guide-hero-banner">
         <div className="build-guide-hero-content">
-          <h2>Hardware Assembly &amp; Wiring Manual</h2>
-          <p>
-            Welcome to the official build manual for the <strong>MacroPad 3×3 Mini</strong>.
-            Follow this guide to assemble your custom keypad using verified component specifications, COL2ROW diode soldering visuals,
-            backside matrix wiring schematics, and accurate pinout mapping for the <strong>Waveshare RP2040-Zero</strong>.
-          </p>
+          <h2>{t.buildGuide.hero.title}</h2>
+          <p>{t.buildGuide.hero.description}</p>
         </div>
       </div>
 
@@ -420,21 +195,17 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
         <div className="matrix-callout-card ground-callout">
           <div className="matrix-callout-badge">
             <ShieldCheck size={16} />
-            <span>Critical: Unified Common Ground Bus</span>
+            <span>{t.buildGuide.criticalCallouts.groundBus.badge}</span>
           </div>
-          <p>
-            The <strong>Dual WS2812B LEDs</strong>, <strong>HW-040 Rotary Encoder</strong>, and the <strong>Mode Mechanical Switch</strong> must all share <strong>1 common ground rail</strong> connected to an RP2040-Zero <code>GND</code> pin. Daisy-chaining their ground connections in series prevents wiring clutter inside <code>base.stl</code>.
-          </p>
+          <p>{t.buildGuide.criticalCallouts.groundBus.desc}</p>
         </div>
 
         <div className="matrix-callout-card capacitor-callout">
           <div className="matrix-callout-badge">
             <CheckCircle2 size={16} />
-            <span>No Capacitor Required</span>
+            <span>{t.buildGuide.criticalCallouts.power5v.badge}</span>
           </div>
-          <p>
-            The 2-LED segment is powered directly from the RP2040-Zero <strong>5V rail</strong>. Because it is only 2 LEDs, <strong>no decoupling or electrolytic capacitor is needed</strong>, leaving maximum clearance inside the low-profile enclosure.
-          </p>
+          <p>{t.buildGuide.criticalCallouts.power5v.desc}</p>
         </div>
       </div>
 
@@ -442,11 +213,9 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
       <section className="build-guide-section" id="visual-bom">
         <div className="build-section-header">
           <div>
-            <div className="build-section-tag">Part 1</div>
-            <h3 className="build-section-title">Visual Bill of Materials (Real Module Gallery)</h3>
-            <p className="build-section-desc">
-              Inspect real hardware photos and component specifications. Click any photo with a zoom badge for high-resolution inspection.
-            </p>
+            <div className="build-section-tag">{t.buildGuide.visualBom.tag}</div>
+            <h3 className="build-section-title">{t.buildGuide.visualBom.title}</h3>
+            <p className="build-section-desc">{t.buildGuide.visualBom.desc}</p>
           </div>
 
           <div className="build-category-filter">
@@ -455,28 +224,28 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
               className={`build-cat-btn ${activeCategory === 'all' ? 'active' : ''}`}
               onClick={() => setActiveCategory('all')}
             >
-              All Parts ({BOM_PARTS.length})
+              {t.buildGuide.visualBom.categories.all} ({bomParts.length})
             </button>
             <button
               type="button"
               className={`build-cat-btn ${activeCategory === 'electronics' ? 'active' : ''}`}
               onClick={() => setActiveCategory('electronics')}
             >
-              Electronics
+              {t.buildGuide.visualBom.categories.electronics}
             </button>
             <button
               type="button"
               className={`build-cat-btn ${activeCategory === 'hardware' ? 'active' : ''}`}
               onClick={() => setActiveCategory('hardware')}
             >
-              Fasteners
+              {t.buildGuide.visualBom.categories.hardware}
             </button>
             <button
               type="button"
               className={`build-cat-btn ${activeCategory === 'printed' ? 'active' : ''}`}
               onClick={() => setActiveCategory('printed')}
             >
-              3D Prints
+              {t.buildGuide.visualBom.categories.printed}
             </button>
           </div>
         </div>
@@ -498,19 +267,19 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
                         details: part.keyNotes,
                       })
                     }
-                    title="Click to zoom high-resolution photo"
+                    title={t.buildGuide.visualBom.zoomPhoto}
                   >
                     <img src={part.image} alt={part.name} className="build-bom-real-image" />
                     <div className="build-bom-zoom-pill">
                       <ZoomIn size={13} />
-                      <span>Zoom Photo</span>
+                      <span>{t.buildGuide.visualBom.zoomPhoto}</span>
                     </div>
                   </div>
                 ) : (
                   <div className="build-bom-placeholder-box">
                     <Cpu size={36} className="build-bom-placeholder-icon" />
                     <span className="build-bom-placeholder-label">{part.moduleName || 'Hardware Part'}</span>
-                    <span className="build-bom-placeholder-sub">Photo coming soon</span>
+                    <span className="build-bom-placeholder-sub">{t.buildGuide.visualBom.comingSoon}</span>
                   </div>
                 )}
                 <div className="build-bom-qty-pill">{part.qty}</div>
@@ -538,7 +307,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
                 {/* Pinout Snippet if available */}
                 {part.pinout && (
                   <div className="build-bom-pinout-box">
-                    <span className="build-bom-pinout-label">Pinout Connections:</span>
+                    <span className="build-bom-pinout-label">{t.buildGuide.visualBom.pinoutHeading}</span>
                     <div className="build-bom-pinout-grid">
                       {part.pinout.map((pin, pIdx) => (
                         <div key={pIdx} className="build-bom-pin-cell">
@@ -559,39 +328,37 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
       <section className="build-guide-section" id="fasteners">
         <div className="build-section-header">
           <div>
-            <div className="build-section-tag">Part 2</div>
-            <h3 className="build-section-title">Fastener Specifications &amp; Brass Heat-Set Inserts</h3>
-            <p className="build-section-desc">
-              Accurate breakdown of screws and heat-set inserts required for the enclosure and the HW-040 rotary encoder module.
-            </p>
+            <div className="build-section-tag">{t.buildGuide.fasteners.tag}</div>
+            <h3 className="build-section-title">{t.buildGuide.fasteners.title}</h3>
+            <p className="build-section-desc">{t.buildGuide.fasteners.desc}</p>
           </div>
         </div>
 
         <div className="fasteners-grid">
           <div className="fastener-card">
             <div className="fastener-header">
-              <span className="fastener-pill">Case Enclosure</span>
-              <h5>Cover to Base Assembly</h5>
+              <span className="fastener-pill">{t.buildGuide.fasteners.case.pill}</span>
+              <h5>{t.buildGuide.fasteners.case.title}</h5>
             </div>
             <ul className="fastener-list">
-              <li><strong>Screws:</strong> 2× M2 Socket Head Machine Screws (<strong>6mm to 10mm</strong> length)</li>
-              <li><strong>Inserts:</strong> 2× M2 Brass Threaded Heat-Set Inserts (OD ~3.5mm, length 3mm–4mm)</li>
-              <li><strong>Location:</strong> Melted into the 2 corner mounting bosses inside <code>base.stl</code></li>
-              <li><strong>Purpose:</strong> Clamps <code>cover.stl</code> and <code>side.stl</code> securely to <code>base.stl</code> without wearing out plastic threads.</li>
+              <li><strong>Screws:</strong> {t.buildGuide.fasteners.case.screws}</li>
+              <li><strong>Inserts:</strong> {t.buildGuide.fasteners.case.inserts}</li>
+              <li><strong>Location:</strong> {t.buildGuide.fasteners.case.location}</li>
+              <li><strong>Purpose:</strong> {t.buildGuide.fasteners.case.purpose}</li>
             </ul>
           </div>
 
           <div className="fastener-card">
             <div className="fastener-header">
-              <span className="fastener-pill alt">HW-040 Encoder Module</span>
-              <h5>Internal PCB Mounting (Without Nut)</h5>
+              <span className="fastener-pill alt">{t.buildGuide.fasteners.encoder.pill}</span>
+              <h5>{t.buildGuide.fasteners.encoder.title}</h5>
             </div>
             <ul className="fastener-list">
-              <li><strong>Screws:</strong> 2× M2 Socket Head Machine Screws (<strong>6mm</strong> length)</li>
-              <li><strong>Inserts:</strong> 2× M2 Brass Threaded Heat-Set Inserts (OD ~3.5mm, length 3mm–4mm)</li>
-              <li><strong>Location:</strong> Melted into the 2 mounting bosses on the underside of <code>cover.stl</code></li>
-              <li><strong>Knob Pairing:</strong> Uses <code>knob.stl</code> (13mm compact knob) because there is no outer tightening nut.</li>
-              <li><em>Note: If using the alternative external nut module, these 2 screws and inserts are omitted.</em></li>
+              <li><strong>Screws:</strong> {t.buildGuide.fasteners.encoder.screws}</li>
+              <li><strong>Inserts:</strong> {t.buildGuide.fasteners.encoder.inserts}</li>
+              <li><strong>Location:</strong> {t.buildGuide.fasteners.encoder.location}</li>
+              <li><strong>Knob Pairing:</strong> {t.buildGuide.fasteners.encoder.knobPairing}</li>
+              <li><em>{t.buildGuide.fasteners.encoder.note}</em></li>
             </ul>
           </div>
         </div>
@@ -601,12 +368,9 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
       <section className="build-guide-section" id="master-reference">
         <div className="build-section-header">
           <div>
-            <div className="build-section-tag">Master Photo Reference</div>
-            <h3 className="build-section-title">Fully Assembled Interior Wiring Reference</h3>
-            <p className="build-section-desc">
-              Real hardware photograph of the opened MacroPad 3×3 Mini showing physical wire routing,
-              M2 heat-set insert depth, switch diode orientation, and component placement. Click to zoom high-resolution view.
-            </p>
+            <div className="build-section-tag">{t.buildGuide.masterPhoto.tag}</div>
+            <h3 className="build-section-title">{t.buildGuide.masterPhoto.title}</h3>
+            <p className="build-section-desc">{t.buildGuide.masterPhoto.desc}</p>
           </div>
         </div>
 
@@ -616,58 +380,35 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
             onClick={() =>
               setSelectedPhoto({
                 src: '/guide/assembled-inside.jpg',
-                title: 'MacroPad 3×3 Mini — Assembled Interior Wiring Reference',
-                subtitle: 'Real hardware photo showing RP2040-Zero, HW-040 encoder, WS2812B dual LEDs, M2 inserts, and matrix diodes',
-                details: [
-                  'Base Standoffs: 2× M2 brass heat-set inserts melted flush into the standoffs.',
-                  'Microcontroller: RP2040-Zero seated squarely at top center with USB-C port facing the cutout.',
-                  'Dual LEDs: 2 WS2812B LEDs cut individually, stuck in place, and bridged with jumper wires.',
-                  'HW-040 Encoder: Mounted to faceplate bosses with 2× M2 6mm screws.',
-                  'Mode Switch: Top-right switch wired with green wire to GP6 and black wire to common ground.',
-                  'Diode Matrix: 1N4148 diodes soldered to Switch Pin 1 with black cathode rings facing row buses.',
-                  'Clean Wire Harness: Color-coded wires routed neatly without pinching.',
-                ],
+                title: t.buildGuide.masterPhoto.photoTitle,
+                subtitle: t.buildGuide.masterPhoto.photoSubtitle,
+                details: t.buildGuide.masterPhoto.details,
               })
             }
-            title="Click to zoom high-resolution master assembly reference"
+            title={t.buildGuide.masterPhoto.zoomOverlay}
           >
             <img
               src="/guide/assembled-inside.jpg"
-              alt="MacroPad 3x3 Assembled Interior Wiring"
+              alt={t.buildGuide.masterPhoto.photoTitle}
               className="build-master-image"
             />
             <div className="build-master-zoom-overlay">
               <ZoomIn size={16} />
-              <span>Click for High-Res Zoom &amp; Annotation Notes</span>
+              <span>{t.buildGuide.masterPhoto.zoomOverlay}</span>
             </div>
           </div>
 
           {/* Visual Callout Pills under the master photo */}
           <div className="build-master-callout-grid">
-            <div className="build-master-pill">
-              <span className="pill-dot blue" />
-              <span><strong>RP2040-Zero:</strong> Top center USB-C cradle</span>
-            </div>
-            <div className="build-master-pill">
-              <span className="pill-dot amber" />
-              <span><strong>M2 Brass Inserts:</strong> 2× base standoffs</span>
-            </div>
-            <div className="build-master-pill">
-              <span className="pill-dot green" />
-              <span><strong>Dual LEDs:</strong> Cut &amp; bridged under diffuser</span>
-            </div>
-            <div className="build-master-pill">
-              <span className="pill-dot purple" />
-              <span><strong>HW-040 Encoder:</strong> M2 mounted under cover</span>
-            </div>
-            <div className="build-master-pill">
-              <span className="pill-dot orange" />
-              <span><strong>COL2ROW Matrix:</strong> Diodes on Switch Pin 1</span>
-            </div>
-            <div className="build-master-pill">
-              <span className="pill-dot gray" />
-              <span><strong>Single Ground Bus:</strong> Black wire daisy-chain</span>
-            </div>
+            {t.buildGuide.masterPhoto.callouts.map((c, idx) => {
+              const dots = ['blue', 'amber', 'green', 'purple', 'orange', 'gray'];
+              return (
+                <div key={idx} className="build-master-pill">
+                  <span className={`pill-dot ${dots[idx % dots.length]}`} />
+                  <span><strong>{c.label}</strong> {c.text}</span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -676,19 +417,17 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
       <section className="build-guide-section" id="diodes">
         <div className="build-section-header">
           <div>
-            <div className="build-section-tag">Part 3 • Backside View</div>
-            <h3 className="build-section-title">Diode Installation &amp; Bending (COL2ROW — Backside View)</h3>
-            <p className="build-section-desc">
-              Anti-ghosting diodes must be soldered with correct polarity so key combinations register cleanly without backfeed. All illustrations represent the flipped backside view (underside soldering perspective).
-            </p>
+            <div className="build-section-tag">{t.buildGuide.diodeGuide.tag}</div>
+            <h3 className="build-section-title">{t.buildGuide.diodeGuide.title}</h3>
+            <p className="build-section-desc">{t.buildGuide.diodeGuide.desc}</p>
           </div>
         </div>
 
         <div className="diode-steps-grid">
           {/* Step 1: Polarity */}
           <div className="diode-step-card">
-            <div className="diode-step-num">Step 1</div>
-            <h5>Diode Anatomy &amp; Direction</h5>
+            <div className="diode-step-num">{t.buildGuide.diodeGuide.step1.num}</div>
+            <h5>{t.buildGuide.diodeGuide.step1.title}</h5>
             <div className="diode-diagram-box">
               <svg viewBox="0 0 400 130" className="diode-svg" role="img" aria-label="1N4148 Diode Polarity and Anatomy">
                 {/* Background glow for diode body */}
@@ -724,14 +463,14 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
               </svg>
             </div>
             <p className="diode-step-desc">
-              The <strong>black ring</strong> indicates the cathode. In COL2ROW scanning, the anode connects to the switch and the black ring <strong>points toward the horizontal row wire</strong>.
+              {t.buildGuide.diodeGuide.step1.desc}
             </p>
           </div>
 
           {/* Step 2: Solder to Higher Left Pin & L-Bend */}
           <div className="diode-step-card">
-            <div className="diode-step-num">Step 2</div>
-            <h5>Higher Left Pin &amp; L-Bend (Backside)</h5>
+            <div className="diode-step-num">{t.buildGuide.diodeGuide.step2.num}</div>
+            <h5>{t.buildGuide.diodeGuide.step2.title}</h5>
             <div className="diode-diagram-box">
               <svg viewBox="0 0 400 130" className="diode-svg" role="img" aria-label="Soldering Diode to Higher Left Pin and Bending L-Shape">
                 {/* Switch Casing (Backside view) */}
@@ -777,14 +516,14 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
               </svg>
             </div>
             <p className="diode-step-desc">
-              When flipped to the backside soldering view, the <strong>left switch pin is higher than the right pin</strong>. Solder the diode's anode lead to this higher pin pointing <strong>straight down</strong>, then bend the cathode lead <strong>90° towards the right side</strong> (across switch middle) to form an L-shape.
+              {t.buildGuide.diodeGuide.step2.desc}
             </p>
           </div>
 
           {/* Step 3: Interlink L-Diodes into Row Bus & Connect to GPIO on Right */}
           <div className="diode-step-card">
-            <div className="diode-step-num">Step 3</div>
-            <h5>Interlink Rows &amp; Connect GPIO (Backside)</h5>
+            <div className="diode-step-num">{t.buildGuide.diodeGuide.step3.num}</div>
+            <h5>{t.buildGuide.diodeGuide.step3.title}</h5>
             <div className="diode-diagram-box">
               <svg viewBox="0 0 400 130" className="diode-svg" role="img" aria-label="Interlinking L-Shape Diodes into Continuous Row Bus with GPIO Connection on Right End">
                 {/* 3 Switches in a Row (Backside View: Col 2 on left, Col 0 on right) */}
@@ -836,7 +575,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
               </svg>
             </div>
             <p className="diode-step-desc">
-              Repeat for all switches in the row. In this backside view, Column 0 is on the right, so the diodes interlink from left to right: <strong>Key 3 (C2) ➔ Key 2 (C1) ➔ Key 1 (C0)</strong>. On the <strong>right end (Key 1)</strong>, solder a wire to the RP2040 Row GPIO (GP0, GP1, or GP2). Repeat for all 3 rows!
+              {t.buildGuide.diodeGuide.step3.desc}
             </p>
           </div>
         </div>
@@ -846,11 +585,9 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
       <section className="build-guide-section" id="schematic">
         <div className="build-section-header">
           <div>
-            <div className="build-section-tag">Part 4 • Backside View</div>
-            <h3 className="build-section-title">Master Interactive Key Matrix Schematic (Backside View)</h3>
-            <p className="build-section-desc">
-              Drawn from the <strong>backside (underside soldering perspective)</strong>, matching how the macropad lies on your desk while wiring. Notice that <strong>Column 0 (GP3) is on the right</strong> and <strong>Column 2 (GP5) is on the left</strong> due to the horizontal flip. Hover over or click filter pills to highlight signal paths across rows, columns, and the common ground rail.
-            </p>
+            <div className="build-section-tag">{t.buildGuide.schematic.tag}</div>
+            <h3 className="build-section-title">{t.buildGuide.schematic.title}</h3>
+            <p className="build-section-desc">{t.buildGuide.schematic.desc}</p>
           </div>
 
           <div className="matrix-filter-pills">
@@ -859,28 +596,28 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
               className={`matrix-pill ${activeSchematicFilter === 'rows' ? 'active' : ''}`}
               onClick={() => setActiveSchematicFilter(activeSchematicFilter === 'rows' ? null : 'rows')}
             >
-              Highlight Rows
+              {t.buildGuide.schematic.highlightRows}
             </button>
             <button
               type="button"
               className={`matrix-pill ${activeSchematicFilter === 'cols' ? 'active' : ''}`}
               onClick={() => setActiveSchematicFilter(activeSchematicFilter === 'cols' ? null : 'cols')}
             >
-              Highlight Columns
+              {t.buildGuide.schematic.highlightCols}
             </button>
             <button
               type="button"
               className={`matrix-pill ${activeSchematicFilter === 'gnd' ? 'active' : ''}`}
               onClick={() => setActiveSchematicFilter(activeSchematicFilter === 'gnd' ? null : 'gnd')}
             >
-              Highlight Ground Bus
+              {t.buildGuide.schematic.highlightGnd}
             </button>
             <button
               type="button"
               className={`matrix-pill ${activeSchematicFilter === null ? 'active' : ''}`}
               onClick={() => setActiveSchematicFilter(null)}
             >
-              Reset View
+              {t.buildGuide.schematic.resetView}
             </button>
           </div>
         </div>
@@ -889,8 +626,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
         <div className="build-step-pro-tip" style={{ marginBottom: '1.25rem' }}>
           <Info size={18} className="build-tip-icon" />
           <div>
-            <strong>Backside Soldering Perspective:</strong> You are viewing the underside of the switch matrix as you solder on your workbench.
-            Because the faceplate is flipped upside-down, <strong>Column 2 (GP5) is on the left</strong>, <strong>Column 1 (GP4) is in the center</strong>, and <strong>Column 0 (GP3) is on the right</strong>. All horizontal <strong>Row GPIO lines (GP0, GP1, GP2) connect on the right</strong> edge.
+            <strong>{t.buildGuide.schematic.proTipTitle}</strong> {t.buildGuide.schematic.proTipDesc}
           </div>
         </div>
 
@@ -1108,10 +844,10 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
       <section className="build-guide-section" id="pinout">
         <div className="build-section-header">
           <div>
-            <div className="build-section-tag">Part 5</div>
-            <h3 className="build-section-title">Complete RP2040-Zero Electrical Pinout Table</h3>
+            <div className="build-section-tag">{t.buildGuide.pinoutTable.tag}</div>
+            <h3 className="build-section-title">{t.buildGuide.pinoutTable.title}</h3>
             <p className="build-section-desc">
-              Reference pinout mapping between microcontroller edge pads and keypad hardware modules.
+              {t.buildGuide.pinoutTable.desc}
             </p>
           </div>
         </div>
@@ -1119,17 +855,17 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
         <div className="build-pinout-card">
           <div className="build-pinout-header">
             <div className="build-pinout-stat">
-              <span className="build-pinout-count">{PINOUT_DATA.length}</span>
-              <span className="build-pinout-label">RP2040-Zero Microcontroller Edge Pins</span>
+              <span className="build-pinout-count">{pinoutData.length}</span>
+              <span className="build-pinout-label">{t.buildGuide.pinoutTable.statLabel}</span>
             </div>
             <div className="build-pinout-legend">
-              <span className="legend-chip orange"><span className="dot" /> Rows (GP0–GP2)</span>
-              <span className="legend-chip blue"><span className="dot" /> Columns (GP3–GP5)</span>
-              <span className="legend-chip purple"><span className="dot" /> Mode Key (GP6)</span>
-              <span className="legend-chip amber"><span className="dot" /> Encoder (GP7–GP9)</span>
-              <span className="legend-chip emerald"><span className="dot" /> LEDs (GP10)</span>
-              <span className="legend-chip red"><span className="dot" /> Power (5V &amp; 3.3V)</span>
-              <span className="legend-chip slate"><span className="dot" /> Ground (GND)</span>
+              <span className="legend-chip orange"><span className="dot" /> {t.buildGuide.pinoutTable.legend.rows}</span>
+              <span className="legend-chip blue"><span className="dot" /> {t.buildGuide.pinoutTable.legend.cols}</span>
+              <span className="legend-chip purple"><span className="dot" /> {t.buildGuide.pinoutTable.legend.mode}</span>
+              <span className="legend-chip amber"><span className="dot" /> {t.buildGuide.pinoutTable.legend.encoder}</span>
+              <span className="legend-chip emerald"><span className="dot" /> {t.buildGuide.pinoutTable.legend.leds}</span>
+              <span className="legend-chip red"><span className="dot" /> {t.buildGuide.pinoutTable.legend.power}</span>
+              <span className="legend-chip slate"><span className="dot" /> {t.buildGuide.pinoutTable.legend.ground}</span>
             </div>
           </div>
 
@@ -1137,15 +873,15 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
             <table className="build-pinout-table">
               <thead>
                 <tr>
-                  <th>RP2040 Pin</th>
-                  <th>Signal Function</th>
-                  <th>Target Component</th>
-                  <th>Wiring &amp; Connection Details</th>
-                  <th>Electrical Mode</th>
+                  <th>{t.buildGuide.pinoutTable.columns.pin}</th>
+                  <th>{t.buildGuide.pinoutTable.columns.signal}</th>
+                  <th>{t.buildGuide.pinoutTable.columns.target}</th>
+                  <th>{t.buildGuide.pinoutTable.columns.details}</th>
+                  <th>{t.buildGuide.pinoutTable.columns.mode}</th>
                 </tr>
               </thead>
               <tbody>
-                {PINOUT_DATA.map((row) => (
+                {pinoutData.map((row) => (
                   <tr key={row.pin}>
                     <td>
                       <span className={`pin-badge ${row.groupColor}`}>
@@ -1199,7 +935,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
                 <p className="build-lightbox-spec">{selectedPhoto.subtitle}</p>
 
                 <div className="build-lightbox-notes">
-                  <h4>Assembly Notes:</h4>
+                  <h4>{t.buildGuide.masterPhoto.notesHeading}</h4>
                   <ul>
                     {selectedPhoto.details.map((item, idx) => (
                       <li key={idx}>{item}</li>

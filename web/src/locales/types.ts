@@ -1,0 +1,185 @@
+export interface DiyBomPartLocale {
+  name: string;
+  moduleName: string;
+  qty: string;
+  spec: string;
+  description: string;
+  keyNotes: string[];
+  pinout?: { pin: string; target: string; note: string }[];
+}
+
+export interface DiyPinoutRowLocale {
+  signal: string;
+  target: string;
+  details: string;
+  mode: string;
+}
+
+export interface DiyAssemblyStepLocale {
+  step: number;
+  title: string;
+  highlight: string;
+  summary: string;
+  details: string[];
+  proTip: string;
+}
+
+export interface DiyLocale {
+  buildGuide: {
+    hero: {
+      title: string;
+      description: string;
+    };
+    criticalCallouts: {
+      groundBus: {
+        badge: string;
+        desc: string;
+      };
+      power5v: {
+        badge: string;
+        desc: string;
+      };
+    };
+    visualBom: {
+      tag: string;
+      title: string;
+      desc: string;
+      categories: {
+        all: string;
+        electronics: string;
+        hardware: string;
+        printed: string;
+      };
+      zoomPhoto: string;
+      comingSoon: string;
+      pinoutHeading: string;
+      parts: Record<string, DiyBomPartLocale>;
+    };
+    fasteners: {
+      tag: string;
+      title: string;
+      desc: string;
+      case: {
+        pill: string;
+        title: string;
+        screws: string;
+        inserts: string;
+        location: string;
+        purpose: string;
+      };
+      encoder: {
+        pill: string;
+        title: string;
+        screws: string;
+        inserts: string;
+        location: string;
+        knobPairing: string;
+        note: string;
+      };
+    };
+    masterPhoto: {
+      tag: string;
+      title: string;
+      desc: string;
+      photoTitle: string;
+      photoSubtitle: string;
+      zoomOverlay: string;
+      notesHeading: string;
+      details: string[];
+      callouts: { label: string; text: string }[];
+    };
+    diodeGuide: {
+      tag: string;
+      title: string;
+      desc: string;
+      step1: {
+        num: string;
+        title: string;
+        desc: string;
+      };
+      step2: {
+        num: string;
+        title: string;
+        desc: string;
+      };
+      step3: {
+        num: string;
+        title: string;
+        desc: string;
+      };
+    };
+    schematic: {
+      tag: string;
+      title: string;
+      desc: string;
+      highlightRows: string;
+      highlightCols: string;
+      highlightGnd: string;
+      resetView: string;
+      proTipTitle: string;
+      proTipDesc: string;
+    };
+    pinoutTable: {
+      tag: string;
+      title: string;
+      desc: string;
+      statLabel: string;
+      legend: Record<string, string>;
+      columns: {
+        pin: string;
+        signal: string;
+        target: string;
+        details: string;
+        mode: string;
+      };
+      rows: Record<string, DiyPinoutRowLocale>;
+    };
+  };
+  caseGuide: {
+    title: string;
+    badge: string;
+    crossLinkBanner: {
+      text: string;
+      button: string;
+    };
+    tabs: {
+      assembly: string;
+      slicer: string;
+      downloads: string;
+    };
+    controls: Record<string, string>;
+    assembly: {
+      title: string;
+      stepLabel: string;
+      of: string;
+      proTip: string;
+      prevBtn: string;
+      nextBtn: string;
+      completedBtn: string;
+      steps: DiyAssemblyStepLocale[];
+    };
+    slicer: {
+      settingsTitle: string;
+      settings: { label: string; value: string }[];
+      diffuser: {
+        title: string;
+        desc: string;
+        alertTitle: string;
+        alertDesc: string;
+      };
+      knob: {
+        title: string;
+        desc: string;
+        items: { file: string; text: string }[];
+      };
+    };
+    downloads: {
+      downloadBtn: string;
+      knobGroup: {
+        title: string;
+        badge: string;
+        desc: string;
+      };
+    };
+  };
+}

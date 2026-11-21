@@ -1,6 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { ThreeCaseViewer } from './ThreeCaseViewer';
 import { STANDARD_STLS, KNOB_VARIANTS, ALL_DOWNLOADABLE_STLS } from '../config/caseModels';
+import { useDiyTranslation } from '../hooks/useDiyTranslation';
+import { DiyAssemblyStepLocale } from '../locales';
 import '../styles/case-guide.css';
 import {
   Play,
@@ -31,100 +33,37 @@ const COLOR_PRESETS = [
   { name: 'Neon Mint', case: '#0f172a', knob: '#00e676', accent: '#00e676' },
 ];
 
-const ASSEMBLY_STEPS = [
-  {
-    step: 1,
-    title: '3D Printing & Filament Prep',
-    focusPartId: 'cover',
-    highlight: 'Slicer & Filament Selection',
-    summary: 'Print the case parts at 0.20mm layer height with 20% gyroid infill. Note the specific filament requirements for the diffuser and knob.',
-    details: [
-      'Print base.stl, cover.stl, and side.stl in your preferred opaque filament (PETG, PLA, or ABS) — Space Gray or Matte Black recommended.',
-      'CRITICAL: Print led.stl in WHITE TRANSLUCENT or NATURAL CLEAR filament. This optical window diffuses status lighting through the faceplate without harsh pinpoint glare.',
-      'Select your knob variant: print knob-long.stl if using an EC11 module with an external tightening nut, or knob.stl if using an internal M2 heat-set module.',
-    ],
-    proTip: 'For led.stl, slice with 100% concentric infill to create a solid, crystalline refraction block.',
-  },
-  {
-    step: 2,
-    title: 'M2 Heat-Set Brass Inserts Installation',
-    focusPartId: 'base',
-    highlight: 'Threaded Hardware Fasteners',
-    summary: 'Melt M2 brass threaded heat-set inserts into the mounting bosses of base.stl (and cover.stl if using the compact encoder) using a soldering iron.',
-    details: [
-      'Heat your soldering iron to ~220°C–250°C (slightly above your filament printing temperature).',
-      'Case Mounting: Place an M2 threaded brass insert (M2 × 3mm or 4mm) squarely over each of the 2 mounting standoffs in base.stl.',
-      'Gently press the iron tip into the insert bore until it sinks flush with the standoff rim. Do not overheat.',
-      'Compact Encoder Mounting: If using the compact encoder module (without nut), melt 2 additional M2 inserts into the mounting bosses under cover.stl (2 inserts for case + 2 for encoder = 4 total; or only 2 if using the external nut encoder).',
-    ],
-    proTip: 'Let the brass insert cool completely for 60 seconds before testing screw threading so the molten plastic fully hardens.',
-  },
-  {
-    step: 3,
-    title: 'Diode Matrix & Mode Switch Wiring',
-    focusPartId: 'base',
-    highlight: 'COL2ROW Matrix & GP6 Mode Key',
-    summary: 'Solder the 9 anti-ghosting switching diodes across the 3x3 key matrix and wire the dedicated Mode mechanical switch.',
-    details: [
-      'Solder 9× 1N4148 diodes across the switch pins. The black cathode stripe MUST point toward Row wires (GP0, GP1, GP2).',
-      'Bridge the cathode ends into 3 horizontal Row lines: Row 0 (Keys 1-3), Row 1 (Keys 4-6), Row 2 (Keys 7-9).',
-      'Solder 3 vertical Column lines across the other switch pins: Col 0 (GP3), Col 1 (GP4), Col 2 (GP5).',
-      'Wire the top-left Mode mechanical switch: connect one terminal to RP2040 GP6, and the other to common GND (no diode needed).',
-    ],
-    proTip: 'Use silicone-coated 30 AWG wire for flexible, snag-free routing inside the compact base enclosure.',
-  },
-  {
-    step: 4,
-    title: 'Individual LED Mounting & Data Direction',
-    focusPartId: 'led',
-    highlight: 'Adhesive Strip Mounting & GP10 DIN',
-    summary: 'Cut 2 LEDs individually from your WS2812B strip, stick them under the casing holes, and bridge together following the data arrow.',
-    details: [
-      'Cut 2 LEDs Individually: LED strip pitches vary across manufacturers. Cut 2 LEDs separately across the copper cut line so each fits squarely under its casing hole.',
-      'Stick Individually: Peel the pre-applied 3M adhesive backing and stick each LED inside the casing cavity directly under the status holes.',
-      'Bridge Leads & Observe Arrow: Solder short jumper wires bridging +5V and GND. Solder DO (Data Out of LED 0) to DIN (Data In of LED 1), strictly following the printed white arrow. Never connect data in reverse!',
-      'Wire to RP2040: Connect LED 0 DIN to GP10, +5V to the RP2040 5V pin, and GND to the common Ground rail. (No capacitor needed).',
-      'Press the 3D-printed translucent led.stl diffuser window into the rectangular faceplate cutout until flush.',
-    ],
-    proTip: 'LED #0 is the left hole (OS Mode indicator: Mac White / Win Blue), and LED #1 is the right hole (Active Profile color). Verify the white arrow points from LED 0 to LED 1!',
-  },
-  {
-    step: 5,
-    title: 'EC11 Rotary Encoder Module & Faceplate',
-    focusPartId: 'cover',
-    highlight: 'Dual-Mounting Options & Matrix Seating',
-    summary: 'Snap all 10 mechanical switches into cover.stl and secure your rotary encoder module variant.',
-    details: [
-      'Snap all 10 MX mechanical switches firmly into cover.stl (9 for 3x3 matrix + 1 for Mode key).',
-      'For External Nut Module: insert the encoder bushing through the cover hole and tighten the included washer and hex nut from outside.',
-      'For Internal M2 Module (without nut): screw the encoder breakout PCB to the 2 brass heat-set inserts under cover.stl using 2× M2 6mm screws.',
-      'Wire the encoder module: CLK/A to GP7, DT/B to GP8, SW (knob press) to GP9, + to 3.3V, and GND to common Ground.',
-    ],
-    proTip: 'Test all 10 keys, encoder rotation, and knob click in Web Studio before screwing the casing together.',
-  },
-  {
-    step: 6,
-    title: 'Enclosure Fastening & Keycap Assembly',
-    focusPartId: 'knob',
-    highlight: 'M2 Screws & Knob-Long Finalization',
-    summary: 'Fasten cover.stl to base.stl with 2× M2 machine screws (6–10mm), press on the knob, and install your keycaps.',
-    details: [
-      'Seat the RP2040-Zero in the base.stl rear tray with its USB-C port aligned with the casing cutout.',
-      'Wrap side.stl accent rails around the perimeter, then secure cover.stl to base.stl using 2× M2 screws (6–10mm length) into the 2 base heat-set inserts.',
-      'Press your chosen knob (knob-long.stl or knob.stl) firmly onto the EC11 D-shaft, leaving a 1mm gap above the faceplate.',
-      'Install keycaps across all 10 mechanical switches and plug into Web Studio to configure your shortcuts!',
-    ],
-    proTip: 'Hold down the rotary encoder knob while plugging in USB to enter CIRCUITPY edit mode whenever you want to inspect files.',
-  },
+const ASSEMBLY_STEPS_META = [
+  { step: 1, focusPartId: 'cover' },
+  { step: 2, focusPartId: 'base' },
+  { step: 3, focusPartId: 'base' },
+  { step: 4, focusPartId: 'led' },
+  { step: 5, focusPartId: 'cover' },
+  { step: 6, focusPartId: 'knob' },
 ];
 
 export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, initialTab = 'assembly' }) => {
+  const { t } = useDiyTranslation();
   const [activeTab, setActiveTab] = useState<'assembly' | 'slicer' | 'downloads'>(initialTab);
   const [currentStep, setCurrentStep] = useState(1);
   const [explodeProgress, setExplodeProgress] = useState(0.0);
   const [isAnimating, setIsAnimating] = useState(false);
   const [knobVariant, setKnobVariant] = useState<'short' | 'long'>('long');
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const assemblySteps = useMemo(() => {
+    return ASSEMBLY_STEPS_META.map((meta, idx) => {
+      const stepData: Partial<DiyAssemblyStepLocale> = t.caseGuide.assembly.steps[idx] || {};
+      return {
+        ...meta,
+        title: stepData.title || `Step ${meta.step}`,
+        highlight: stepData.highlight || '',
+        summary: stepData.summary || '',
+        details: stepData.details || [],
+        proTip: stepData.proTip || '',
+      };
+    });
+  }, [t]);
 
   // Exit fullscreen on Escape key
   useEffect(() => {
@@ -186,7 +125,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
   // Sync 3D focus with active assembly step
   const handleSelectStep = (stepNumber: number) => {
     setCurrentStep(stepNumber);
-    const stepData = ASSEMBLY_STEPS[stepNumber - 1];
+    const stepData = assemblySteps[stepNumber - 1];
     if (stepData) {
       setFocusedPartId(stepData.focusPartId);
       if (stepNumber === 2) setExplodeProgress(0.3);
@@ -196,7 +135,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
   };
 
   const handleNextStep = () => {
-    if (currentStep < ASSEMBLY_STEPS.length) {
+    if (currentStep < assemblySteps.length) {
       handleSelectStep(currentStep + 1);
     }
   };
@@ -207,7 +146,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
     }
   };
 
-  const currentStepData = ASSEMBLY_STEPS[currentStep - 1];
+  const currentStepData = assemblySteps[currentStep - 1] || assemblySteps[0];
 
   return (
     <div className="case-guide-container">
@@ -235,7 +174,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
               <div className="case-guide-slider-row">
                 <div className="case-guide-slider-label">
                   <Layers size={14} />
-                  <span>Exploded View:</span>
+                  <span>{t.caseGuide.controls.explodedView}</span>
                   <strong>{Math.round(explodeProgress * 100)}%</strong>
                 </div>
 
@@ -266,7 +205,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
 
               {/* Knob Variant Selector Row */}
               <div className="case-guide-knob-variant-row">
-                <span className="case-guide-chip-label">Encoder Module Variant:</span>
+                <span className="case-guide-chip-label">{t.caseGuide.controls.encoderVariant}</span>
                 <div className="case-guide-knob-variant-toggle">
                   <button
                     type="button"
@@ -274,8 +213,8 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                     onClick={() => setKnobVariant('long')}
                     title="16mm tall fluted knob for EC11 modules tightened with an external nut & washer"
                   >
-                    <span className="knob-label-desktop">Long Knob (External Nut Module)</span>
-                    <span className="knob-label-mobile">Long Knob (Nut)</span>
+                    <span className="knob-label-desktop">{t.caseGuide.controls.longKnobDesktop}</span>
+                    <span className="knob-label-mobile">{t.caseGuide.controls.longKnobMobile}</span>
                   </button>
                   <button
                     type="button"
@@ -283,8 +222,8 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                     onClick={() => setKnobVariant('short')}
                     title="13mm compact knob for EC11 modules mounted inside using M2 screws into heat-set brass inserts"
                   >
-                    <span className="knob-label-desktop">Short Knob (M2 Heat-Set Module)</span>
-                    <span className="knob-label-mobile">Short Knob (M2)</span>
+                    <span className="knob-label-desktop">{t.caseGuide.controls.shortKnobDesktop}</span>
+                    <span className="knob-label-mobile">{t.caseGuide.controls.shortKnobMobile}</span>
                   </button>
                 </div>
               </div>
@@ -293,7 +232,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
               <div className="case-guide-toolbar-bottom">
                 {/* Color Palettes */}
                 <div className="case-guide-color-presets">
-                  <span className="case-guide-chip-label">Filament:</span>
+                  <span className="case-guide-chip-label">{t.caseGuide.controls.filament}</span>
                   {COLOR_PRESETS.map((p) => (
                     <button
                       key={p.name}
@@ -317,35 +256,35 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                     className={`case-guide-chip ${!focusedPartId ? 'active' : ''}`}
                     onClick={() => setFocusedPartId(null)}
                   >
-                    All Parts
+                    {t.caseGuide.controls.allParts}
                   </button>
                   <button
                     type="button"
                     className={`case-guide-chip ${focusedPartId === 'cover' ? 'active' : ''}`}
                     onClick={() => setFocusedPartId(focusedPartId === 'cover' ? null : 'cover')}
                   >
-                    Cover
+                    {t.caseGuide.controls.cover}
                   </button>
                   <button
                     type="button"
                     className={`case-guide-chip ${focusedPartId === 'base' ? 'active' : ''}`}
                     onClick={() => setFocusedPartId(focusedPartId === 'base' ? null : 'base')}
                   >
-                    Base
+                    {t.caseGuide.controls.base}
                   </button>
                   <button
                     type="button"
                     className={`case-guide-chip ${focusedPartId === 'led' ? 'active' : ''}`}
                     onClick={() => setFocusedPartId(focusedPartId === 'led' ? null : 'led')}
                   >
-                    LED Diffuser
+                    {t.caseGuide.controls.led}
                   </button>
                   <button
                     type="button"
                     className={`case-guide-chip ${focusedPartId === 'knob' ? 'active' : ''}`}
                     onClick={() => setFocusedPartId(focusedPartId === 'knob' ? null : 'knob')}
                   >
-                    Knob ({knobVariant === 'short' ? 'Short' : 'Long'})
+                    {t.caseGuide.controls.knob} ({knobVariant === 'short' ? 'Short' : 'Long'})
                   </button>
                   <button
                     type="button"
@@ -353,7 +292,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                     onClick={() => setIsWireframe(!isWireframe)}
                     title="Toggle Wireframe Mesh"
                   >
-                    Wireframe
+                    {t.caseGuide.controls.wireframe}
                   </button>
                 </div>
               </div>
@@ -384,7 +323,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--text-main)' }}>
                   <Sparkles size={15} style={{ color: '#10b981', flexShrink: 0 }} />
-                  <span>Looking for wiring, soldering steps, or the parts BOM?</span>
+                  <span>{t.caseGuide.crossLinkBanner.text}</span>
                 </div>
                 <button
                   type="button"
@@ -399,7 +338,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                     gap: '4px',
                   }}
                 >
-                  <span>Photo Build Guide</span>
+                  <span>{t.caseGuide.crossLinkBanner.button}</span>
                   <ChevronRight size={13} />
                 </button>
               </div>
@@ -415,7 +354,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                 onClick={() => setActiveTab('assembly')}
               >
                 <Layers size={14} />
-                <span>3D Assembly</span>
+                <span>{t.caseGuide.tabs.assembly}</span>
               </button>
               <button
                 type="button"
@@ -425,7 +364,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                 onClick={() => setActiveTab('slicer')}
               >
                 <Printer size={14} />
-                <span>3D Print &amp; Slicer</span>
+                <span>{t.caseGuide.tabs.slicer}</span>
               </button>
               <button
                 type="button"
@@ -435,7 +374,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                 onClick={() => setActiveTab('downloads')}
               >
                 <Download size={14} />
-                <span>STLs ({ALL_DOWNLOADABLE_STLS.length})</span>
+                <span>{t.caseGuide.tabs.downloads} ({ALL_DOWNLOADABLE_STLS.length})</span>
               </button>
             </div>
 
@@ -446,7 +385,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                 <div className="case-guide-assembly-pane">
                   {/* Step Progress Stepper */}
                   <div className="case-guide-stepper">
-                    {ASSEMBLY_STEPS.map((s) => (
+                    {assemblySteps.map((s) => (
                       <button
                         key={s.step}
                         type="button"
@@ -464,7 +403,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                   <div className="case-guide-step-card">
                     <div className="case-guide-step-header">
                       <div className="case-guide-step-badge">
-                        Step {currentStepData.step} of {ASSEMBLY_STEPS.length}
+                        {t.caseGuide.assembly.stepLabel} {currentStepData.step} {t.caseGuide.assembly.of} {assemblySteps.length}
                       </div>
                       <h2 className="case-guide-step-title">{currentStepData.title}</h2>
                       <p className="case-guide-step-summary">{currentStepData.summary}</p>
@@ -483,7 +422,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                     <div className="case-guide-pro-tip">
                       <Lightbulb size={18} className="case-guide-tip-icon" />
                       <div>
-                        <strong>Pro Tip:</strong>
+                        <strong>{t.caseGuide.assembly.proTip}</strong>
                         <p>{currentStepData.proTip}</p>
                       </div>
                     </div>
@@ -497,15 +436,15 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                         disabled={currentStep === 1}
                       >
                         <ChevronLeft size={16} />
-                        <span>Previous</span>
+                        <span>{t.caseGuide.assembly.prevBtn}</span>
                       </button>
                       <button
                         type="button"
                         className="primary case-guide-nav-btn"
                         onClick={handleNextStep}
-                        disabled={currentStep === ASSEMBLY_STEPS.length}
+                        disabled={currentStep === assemblySteps.length}
                       >
-                        <span>{currentStep === ASSEMBLY_STEPS.length ? 'Completed' : 'Next Step'}</span>
+                        <span>{currentStep === assemblySteps.length ? t.caseGuide.assembly.completedBtn : t.caseGuide.assembly.nextBtn}</span>
                         <ChevronRight size={16} />
                       </button>
                     </div>
@@ -518,40 +457,33 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                 <div className="case-guide-slicer-pane">
                   <div className="case-guide-slicer-grid">
                     <div className="case-guide-slicer-card">
-                      <h3>Recommended Slicer Settings</h3>
+                      <h3>{t.caseGuide.slicer.settingsTitle}</h3>
                       <ul>
-                        <li><strong>Layer Height:</strong> 0.20mm (standard) or 0.16mm (fine detail)</li>
-                        <li><strong>Perimeters / Walls:</strong> 3 walls minimum for rigid screw threading</li>
-                        <li><strong>Infill Density:</strong> 20% Gyroid or Grid</li>
-                        <li><strong>Supports:</strong> None required (all 5 parts designed support-free)</li>
-                        <li><strong>Bed Adhesion:</strong> Smooth PEI sheet or textured PEI plate</li>
+                        {t.caseGuide.slicer.settings.map((item, idx) => (
+                          <li key={idx}><strong>{item.label}</strong> {item.value}</li>
+                        ))}
                       </ul>
                     </div>
 
                     <div className="case-guide-slicer-card highlight">
                       <div className="case-guide-diffuser-note-header">
                         <Sparkles size={18} className="case-guide-sparkle" />
-                        <h3>LED Window Diffuser (led.stl)</h3>
+                        <h3>{t.caseGuide.slicer.diffuser.title}</h3>
                       </div>
-                      <p>
-                        The rectangular cutout in <code>cover.stl</code> holds the <code>led.stl</code> cover window.
-                      </p>
+                      <p>{t.caseGuide.slicer.diffuser.desc}</p>
                       <div className="case-guide-alert-box">
-                        <strong>Filament Recommendation:</strong>
-                        <p>
-                          Print <code>led.stl</code> in <strong>White Translucent, Clear Natural PLA, or Frosted PETG</strong>.
-                          This diffuses the dual WS2812B LEDs smoothly across the two casing holes without harsh pinpoint glare.
-                        </p>
+                        <strong>{t.caseGuide.slicer.diffuser.alertTitle}</strong>
+                        <p>{t.caseGuide.slicer.diffuser.alertDesc}</p>
                       </div>
                     </div>
 
                     <div className="case-guide-slicer-card">
-                      <h3>Encoder Knob Variants</h3>
-                      <p>Select the knob file matching your EC11 breakout module:</p>
+                      <h3>{t.caseGuide.slicer.knob.title}</h3>
+                      <p>{t.caseGuide.slicer.knob.desc}</p>
                       <ul>
-                        <li><strong>knob-long.stl (16mm):</strong> For EC11 modules tightened with an external hex nut/washer from outside the case.</li>
-                        <li><strong>knob.stl (13mm):</strong> For compact EC11 modules mounted inside using M2 screws into brass heat-set inserts.</li>
-                        <li>Print orientation: Flat top surface down or base down, 30% infill for weighted tactile feel.</li>
+                        {t.caseGuide.slicer.knob.items.map((item, idx) => (
+                          <li key={idx}><strong>{item.file}</strong> {item.text}</li>
+                        ))}
                       </ul>
                     </div>
                   </div>
@@ -580,7 +512,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                           className="primary case-guide-download-btn"
                         >
                           <Download size={14} />
-                          <span>Download STL</span>
+                          <span>{t.caseGuide.downloads.downloadBtn}</span>
                         </a>
                       </div>
                     ))}
@@ -594,12 +526,11 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                           </div>
                           <div>
                             <div className="case-guide-group-heading-line">
-                              <h4>Rotary Encoder Knob Variants</h4>
-                              <span className="case-guide-badge-pill">Choose 1 of 2 to Print</span>
+                              <h4>{t.caseGuide.downloads.knobGroup.title}</h4>
+                              <span className="case-guide-badge-pill">{t.caseGuide.downloads.knobGroup.badge}</span>
                             </div>
                             <p className="case-guide-group-desc">
-                              The 3D enclosure supports two different EC11 / HW-040 rotary encoder mounting methods.
-                              Choose and print the knob STL that matches your hardware setup:
+                              {t.caseGuide.downloads.knobGroup.desc}
                             </p>
                           </div>
                         </div>
@@ -630,7 +561,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                                 className="primary case-guide-download-btn"
                               >
                                 <Download size={14} />
-                                <span>Download STL</span>
+                                <span>{t.caseGuide.downloads.downloadBtn}</span>
                               </a>
                             </div>
                           </div>

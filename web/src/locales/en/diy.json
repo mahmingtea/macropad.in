@@ -1,0 +1,515 @@
+{
+  "buildGuide": {
+    "hero": {
+      "title": "Hardware Assembly & Wiring Manual",
+      "description": "Welcome to the official build manual for the MacroPad 3×3 Mini. Follow this guide to assemble your custom keypad using verified component specifications, COL2ROW diode soldering visuals, backside matrix wiring schematics, and accurate pinout mapping for the Waveshare RP2040-Zero."
+    },
+    "criticalCallouts": {
+      "groundBus": {
+        "badge": "Critical: Unified Common Ground Bus",
+        "desc": "The Dual WS2812B LEDs, HW-040 Rotary Encoder, and the Mode Mechanical Switch must all share 1 common ground rail connected to an RP2040-Zero GND pin. Daisy-chaining their ground connections in series prevents wiring clutter inside base.stl."
+      },
+      "power5v": {
+        "badge": "No Capacitor Required",
+        "desc": "The 2-LED segment is powered directly from the RP2040-Zero 5V rail. Because it is only 2 LEDs, no decoupling or electrolytic capacitor is needed, leaving maximum clearance inside the low-profile enclosure."
+      }
+    },
+    "visualBom": {
+      "tag": "Part 1",
+      "title": "Visual Bill of Materials (Real Module Gallery)",
+      "desc": "Inspect real hardware photos and component specifications. Click any photo with a zoom badge for high-resolution inspection.",
+      "categories": {
+        "all": "All Parts",
+        "electronics": "Electronics",
+        "hardware": "Fasteners",
+        "printed": "3D Prints"
+      },
+      "zoomPhoto": "Zoom Photo",
+      "comingSoon": "Photo coming soon",
+      "pinoutHeading": "Pinout Connections:",
+      "parts": {
+        "rp2040": {
+          "name": "Waveshare RP2040-Zero",
+          "moduleName": "Microcontroller Board",
+          "qty": "1 piece",
+          "spec": "Dual ARM Cortex-M0+ @ 133MHz, 2MB Flash, USB-C, Castellated Pads",
+          "description": "The core processing engine running the KMK firmware framework, USB HID keystroke emulation, media dial controls, and Web Serial configurator.",
+          "keyNotes": [
+            "USB-C port must align squarely with the rear cutout channel in base.stl.",
+            "All 20 GPIOs are easily solderable via edge castellated pads.",
+            "Active pins: GP0–GP5 (Matrix), GP6 (Mode Key), GP7–GP9 (Encoder), GP10 (RGB LEDs)."
+          ],
+          "pinout": [
+            { "pin": "GP0–GP2", "target": "Rows 0, 1, 2", "note": "Cathodes of Diodes (Input Pull-Down)" },
+            { "pin": "GP3–GP5", "target": "Cols 0, 1, 2", "note": "Direct to Switch Pin 2 (Active High)" },
+            { "pin": "GP6", "target": "Mode Mechanical Key", "note": "Direct to Switch Pin 1 (Active Low, No Diode)" },
+            { "pin": "GP7–GP9", "target": "EC11 CLK, DT, SW", "note": "Quadrature Phase A, B & Push Switch" },
+            { "pin": "GP10", "target": "WS2812B DIN", "note": "800kHz Single-wire Addressable Data" },
+            { "pin": "5V", "target": "WS2812B LED +5V", "note": "Direct 5V USB Power Rail (No capacitor needed)" },
+            { "pin": "3V3", "target": "HW-040 Encoder +", "note": "3.3V Logic Pull-Up Supply" },
+            { "pin": "GND", "target": "Common Ground Bus", "note": "Single Shared Rail across Mode, Encoder, LEDs" }
+          ]
+        },
+        "hw040": {
+          "name": "M274 / HW-040 360° Rotary Encoder Module",
+          "moduleName": "Encoder Sensor Brick",
+          "qty": "1 module",
+          "spec": "EC11 Quadrature Encoder, 20 Pulses/Rev, Internal M2 Screw Holes, Push Switch",
+          "description": "Smooth-bushing rotary encoder module mounted on an HW-040 breakout PCB. Features 2× M2 mounting holes for internal fastening directly beneath the cover faceplate.",
+          "keyNotes": [
+            "Mounting: Screws into 2× M2 heat-set brass inserts under cover.stl using 2× M2 6mm screws.",
+            "Knob Pairing: Requires knob.stl (13mm compact knob) because the bushing is low-profile and has no outer hex nut.",
+            "Integrated Switch: Pressing the knob triggers GP9 (hold during USB plug-in to mount CIRCUITPY flash drive).",
+            "Ground: Pin labeled \"GND\" connects directly to the unified shared common ground bus."
+          ],
+          "pinout": [
+            { "pin": "CLK", "target": "RP2040 GP7", "note": "Phase A Encoder Output" },
+            { "pin": "DT", "target": "RP2040 GP8", "note": "Phase B Encoder Output" },
+            { "pin": "SW", "target": "RP2040 GP9", "note": "Knob Push Button (Active Low Pull-Up)" },
+            { "pin": "+", "target": "RP2040 3V3", "note": "Breakout Pull-up Resistor Power" },
+            { "pin": "GND", "target": "Shared Ground Rail", "note": "Ties together with Mode Key & LEDs GND" }
+          ]
+        },
+        "switches": {
+          "name": "Mechanical Switches (Any MX Compatible)",
+          "moduleName": "Standard MX Switches",
+          "qty": "10 pieces",
+          "spec": "Any MX-Compatible Mechanical Switches (3-Pin or 5-Pin, Linear, Tactile, or Clicky)",
+          "description": "10 standard MX-compatible mechanical switches (9 for the 3×3 shortcut matrix + 1 for the dedicated Mode key). You can choose any switch type or brand you prefer (Gateron, Cherry MX, Kailh, Outemu, Akko, etc.). Tactile brown switch pictured as an example.",
+          "keyNotes": [
+            "Universal MX Plate Cutouts: Fits any standard MX-style switch (Cherry, Gateron, Kailh, Outemu, Akko, JWK, etc.) into the 14×14mm faceplate slots.",
+            "Any Switch Type: Linear (Red/Yellow/Black), Tactile (Brown/Panda), Clicky (Blue), or Silent switches all work — choose according to your personal typing preference.",
+            "Pin Compatibility: Both 3-pin (plate mount) and 5-pin (PCB mount) switches fit cover.stl easily.",
+            "Uniform Orientation: Orient all 10 switches in the same direction (metal contact pins at the top) to keep diode soldering neat.",
+            "Top-Left Mode Key: Uses the exact same MX switch, wired directly between GP6 and GND (NO DIODE NEEDED)."
+          ]
+        },
+        "keycaps": {
+          "name": "1U Keycaps (Any Profile & Color)",
+          "moduleName": "1U MX Keycaps",
+          "qty": "10 pieces",
+          "spec": "Any 1U MX-Compatible Keycaps (Any Profile: XDA, DSA, OEM, Cherry, MOA, etc. • Any Color/Style)",
+          "description": "10 standard 1U keycaps for MX cross-stems (9 for the matrix + 1 for the Mode key). You can use any profile (flat uniform profiles like XDA/DSA/MOA or sculpted profiles like Cherry/OEM) in any color, legend, or artisan style. Blank black XDA keycap pictured as an example.",
+          "keyNotes": [
+            "Universal MX Cross-Stem: Compatible with any keycap featuring standard (+) MX stem mounting.",
+            "Any Profile: Uniform flat profiles (XDA, DSA, KAM, MOA) give a consistent height across all keys, but standard sculpted profiles (Cherry, OEM, SA) work great too.",
+            "Any Color & Style: Blank, printed legends, translucent/pudding, custom novelty, or artisan keycaps can be used.",
+            "Full Coverage: 10 keycaps in total (9 for shortcut matrix + 1 for top-left Mode key)."
+          ]
+        },
+        "diodes": {
+          "name": "1N4148 Switching Diodes",
+          "moduleName": "Anti-Ghosting Diodes",
+          "qty": "9 pieces",
+          "spec": "Fast Switching Glass Diodes (1N4148 / DO-35 Axial Package)",
+          "description": "High-speed glass switching diodes that prevent electrical backfeed and key ghosting when pressing multiple keys simultaneously.",
+          "keyNotes": [
+            "Staggered Switch Pins: When looking at the back of the seated MX switch, the left pin is slightly higher than the right pin.",
+            "Solder Anode to Higher Left Pin: Solder the diode anode (plain lead) to this higher left pin, orienting the diode body pointing straight down.",
+            "90° L-Shape Bend: Bend the cathode lead (black band side) 90° towards the right side across the middle of the switch, creating a clean L-shape.",
+            "Interlinked Row Bus: Solder the horizontal overlapping L-legs together across all switches in that row to form the continuous row bus.",
+            "Leftmost L End to GPIO: Connect the leftmost end of the row of diodes directly to the RP2040 GPIO (Row 0 ➔ GP0, Row 1 ➔ GP1, Row 2 ➔ GP2).",
+            "Lower Right Pin for Columns: The lower right pin on each switch is reserved for vertical column wiring (GP3–GP5).",
+            "Top-Left Mode Key: Connects directly between GP6 & GND with NO DIODE."
+          ]
+        },
+        "led_strip": {
+          "name": "WS2812B / ARGB Status LED Strip",
+          "moduleName": "Dual NeoPixel Status LEDs",
+          "qty": "2 individual cut LEDs",
+          "spec": "WS2812B 5V Addressable RGB Strip with Pre-applied 3M Adhesive Tape",
+          "description": "Two addressable RGB LEDs cut individually from a WS2812B strip, adhered into the casing cavities directly under the translucent led.stl optical diffuser.",
+          "keyNotes": [
+            "Cut Individually: Strip pitches vary between manufacturers (30/60/144 LEDs/m). Cut 2 LEDs separately across the copper pads (see red circle in photo) to perfectly match the hole spacing.",
+            "Stick Individually: Peel the pre-applied 3M backing tape and stick each LED squarely under its respective hole in the case.",
+            "Data Arrow Direction (DO ➔ DIN): Solder short jumper wires bridging the two LEDs together. Pay close attention to the printed white arrow: DIN is Data In, DO is Data Out. DO NOT CONNECT IN REVERSE!",
+            "Wiring: LED 0 DIN connects to RP2040 GP10. LED 0 DO connects to LED 1 DIN.",
+            "Power & Ground: +5V connects to RP2040 5V rail (USB VBUS). GND connects to the unified common ground rail.",
+            "No Capacitor Needed: With only 2 LEDs, power draw is minimal and no capacitor is required, saving enclosure space."
+          ],
+          "pinout": [
+            { "pin": "DIN (LED 0)", "target": "RP2040 GP10", "note": "Data Input from Microcontroller" },
+            { "pin": "DO (LED 0)", "target": "DIN (LED 1)", "note": "Forward Data (Follow Printed Arrow ↑)" },
+            { "pin": "+5V (Both)", "target": "RP2040 5V Pin", "note": "Direct 5V USB Power Rail (No capacitor needed)" },
+            { "pin": "GND (Both)", "target": "Shared Ground Bus", "note": "Daisy-chained with Mode Key & Encoder GND" }
+          ]
+        },
+        "m2_screws": {
+          "name": "M2 Flat-Head Machine Screws",
+          "moduleName": "Countersunk Fasteners",
+          "qty": "4 pieces total",
+          "spec": "M2 Countersunk Flat-Head Screws (Phillips Cross Drive, Stainless Steel)",
+          "description": "Flush-mounting machine screws used to fasten the casing assembly and securely mount the HW-040 rotary encoder module.",
+          "keyNotes": [
+            "Case Mounting: 2× M2 screws (6mm to 10mm length) fasten cover.stl down into the base corner brass inserts.",
+            "HW-040 Encoder: 2× M2 screws (6mm length) secure the encoder PCB into the underside bosses of cover.stl.",
+            "Flush Finish: Countersunk flat head seats flush against the 3D-printed surface without snagging."
+          ]
+        },
+        "m2_inserts": {
+          "name": "M2 Brass Heat-Set Threaded Inserts",
+          "moduleName": "Knurled Metal Bosses",
+          "qty": "4 pieces total",
+          "spec": "M2 Threaded Brass Inserts (OD ~3.5mm, 3mm–4mm Length, Straight/Helical Knurls)",
+          "description": "Provides durable, high-strength internal metal threads melted directly into the 3D printed plastic standoffs.",
+          "keyNotes": [
+            "Base Housing: 2× M2 brass inserts melted into the two corner standoffs of base.stl.",
+            "Cover Faceplate: 2× M2 brass inserts melted into the underside mounting bosses of cover.stl for the HW-040 module.",
+            "Soldering Iron Tip: Heat to 220°C–240°C, press insert gently until flush with the plastic rim, then let cool 60 seconds.",
+            "Knurled Walls: Outer knurls lock into molten plastic to prevent spin-out or pull-out under tension."
+          ]
+        },
+        "case_parts": {
+          "name": "3D Printed Enclosure & Assembled Chassis",
+          "moduleName": "Enclosure Assembly",
+          "qty": "5 parts set",
+          "spec": "0.20mm Layer Height, 20% Gyroid Infill, Space Gray / Matte PLA or PETG",
+          "description": "Custom low-profile enclosure comprising base.stl, cover.stl, side.stl, translucent led.stl, and knob.stl. Photo shows real internal wiring and hardware seating.",
+          "keyNotes": [
+            "Base Housing: Features dedicated standoffs for 2× M2 heat-set brass inserts and a rear cradle for the RP2040-Zero.",
+            "Cover Faceplate: Holds all 10 MX switches firmly and provides mounting bosses for the HW-040 encoder module.",
+            "LED Diffuser: led.stl prints in translucent white/clear filament to diffuse the dual WS2812B LEDs smoothly.",
+            "Knob Pairing: Use knob.stl (13mm compact knob) for the HW-040 M2-screw mounted module."
+          ]
+        }
+      }
+    },
+    "fasteners": {
+      "tag": "Part 2",
+      "title": "Fastener Specifications & Brass Heat-Set Inserts",
+      "desc": "Accurate breakdown of screws and heat-set inserts required for the enclosure and the HW-040 rotary encoder module.",
+      "case": {
+        "pill": "Case Enclosure",
+        "title": "Cover to Base Assembly",
+        "screws": "2× M2 Socket Head Machine Screws (6mm to 10mm length)",
+        "inserts": "2× M2 Brass Threaded Heat-Set Inserts (OD ~3.5mm, length 3mm–4mm)",
+        "location": "Melted into the 2 corner mounting bosses inside base.stl",
+        "purpose": "Clamps cover.stl and side.stl securely to base.stl without wearing out plastic threads."
+      },
+      "encoder": {
+        "pill": "HW-040 Encoder Module",
+        "title": "Internal PCB Mounting (Without Nut)",
+        "screws": "2× M2 Socket Head Machine Screws (6mm length)",
+        "inserts": "2× M2 Brass Threaded Heat-Set Inserts (OD ~3.5mm, length 3mm–4mm)",
+        "location": "Melted into the 2 mounting bosses on the underside of cover.stl",
+        "knobPairing": "Uses knob.stl (13mm compact knob) because there is no outer tightening nut.",
+        "note": "Note: If using the alternative external nut module, these 2 screws and inserts are omitted."
+      }
+    },
+    "masterPhoto": {
+      "tag": "Master Photo Reference",
+      "title": "Fully Assembled Interior Wiring Reference",
+      "desc": "Real hardware photograph of the opened MacroPad 3×3 Mini showing physical wire routing, M2 heat-set insert depth, switch diode orientation, and component placement. Click to zoom high-resolution view.",
+      "photoTitle": "MacroPad 3×3 Mini — Assembled Interior Wiring Reference",
+      "photoSubtitle": "Real hardware photo showing RP2040-Zero, HW-040 encoder, WS2812B dual LEDs, M2 inserts, and matrix diodes",
+      "zoomOverlay": "Click for High-Res Zoom & Annotation Notes",
+      "notesHeading": "Assembly Notes:",
+      "details": [
+        "Base Standoffs: 2× M2 brass heat-set inserts melted flush into the standoffs.",
+        "Microcontroller: RP2040-Zero seated squarely at top center with USB-C port facing the cutout.",
+        "Dual LEDs: 2 WS2812B LEDs cut individually, stuck in place, and bridged with jumper wires.",
+        "HW-040 Encoder: Mounted to faceplate bosses with 2× M2 6mm screws.",
+        "Mode Switch: Top-right switch wired with green wire to GP6 and black wire to common ground.",
+        "Diode Matrix: 1N4148 diodes soldered to Switch Pin 1 with black cathode rings facing row buses.",
+        "Clean Wire Harness: Color-coded wires routed neatly without pinching."
+      ],
+      "callouts": [
+        { "label": "RP2040-Zero:", "text": "Top center USB-C cradle" },
+        { "label": "M2 Brass Inserts:", "text": "2× base standoffs" },
+        { "label": "Dual LEDs:", "text": "Cut & bridged under diffuser" },
+        { "label": "HW-040 Encoder:", "text": "M2 mounted under cover" },
+        { "label": "COL2ROW Matrix:", "text": "Diodes on Switch Pin 1" },
+        { "label": "Single Ground Bus:", "text": "Black wire daisy-chain" }
+      ]
+    },
+    "diodeGuide": {
+      "tag": "Part 3 • Backside View",
+      "title": "Diode Installation & Bending (COL2ROW — Backside View)",
+      "desc": "Anti-ghosting diodes must be soldered with correct polarity so key combinations register cleanly without backfeed. All illustrations represent the flipped backside view (underside soldering perspective).",
+      "step1": {
+        "num": "Step 1",
+        "title": "Diode Anatomy & Direction",
+        "desc": "The black ring indicates the cathode. In COL2ROW scanning, the anode connects to the switch and the black ring points toward the horizontal row wire."
+      },
+      "step2": {
+        "num": "Step 2",
+        "title": "Higher Left Pin & L-Bend (Backside)",
+        "desc": "When looking at the backside soldering view, the left switch pin is higher than the right pin. Solder the diode anode lead to this higher pin pointing straight down, then bend the cathode lead 90° towards the right side across the switch middle to form an L-shape."
+      },
+      "step3": {
+        "num": "Step 3",
+        "title": "Interlink Rows & Connect GPIO (Backside)",
+        "desc": "In the backside view, Key 3 is on the left and Key 1 is on the right. Overlap the 3 bent horizontal cathode leads into one continuous row bus. Connect the right end of each row to the RP2040: Row 0 to GP0, Row 1 to GP1, Row 2 to GP2."
+      }
+    },
+    "schematic": {
+      "tag": "Part 4 • Backside View",
+      "title": "Master Interactive Key Matrix Schematic (Backside View)",
+      "desc": "Drawn from the backside (underside soldering perspective), matching how the macropad lies on your desk while wiring. Notice that Column 0 (GP3) is on the right and Column 2 (GP5) is on the left due to the horizontal flip. Hover over or click filter pills to highlight signal paths across rows, columns, and the common ground rail.",
+      "highlightRows": "Highlight Rows",
+      "highlightCols": "Highlight Columns",
+      "highlightGnd": "Highlight Ground Bus",
+      "resetView": "Reset View",
+      "proTipTitle": "Backside Soldering Perspective:",
+      "proTipDesc": "You are viewing the underside of the switch matrix as you solder on your workbench. Because the faceplate is flipped upside-down, Column 2 (GP5) is on the left, Column 1 (GP4) is in the center, and Column 0 (GP3) is on the right. All horizontal Row GPIO lines (GP0, GP1, GP2) connect on the right edge."
+    },
+    "pinoutTable": {
+      "tag": "Part 5",
+      "title": "Complete RP2040-Zero Electrical Pinout Table",
+      "desc": "Reference pinout mapping between microcontroller edge pads and keypad hardware modules.",
+      "statLabel": "RP2040-Zero Microcontroller Edge Pins",
+      "legend": {
+        "rows": "Rows (GP0–GP2)",
+        "cols": "Columns (GP3–GP5)",
+        "mode": "Mode Key (GP6)",
+        "encoder": "Encoder (GP7–GP9)",
+        "leds": "LEDs (GP10)",
+        "power": "Power (5V & 3.3V)",
+        "ground": "Ground (GND)"
+      },
+      "columns": {
+        "pin": "RP2040 Pin",
+        "signal": "Signal Function",
+        "target": "Target Component",
+        "details": "Wiring & Connection Details",
+        "mode": "Electrical Mode"
+      },
+      "rows": {
+        "GP0": {
+          "signal": "Matrix Row 0",
+          "target": "Keys 1, 2, 3 (Top Row)",
+          "details": "Black cathode bands of Diodes on Keys 1, 2, 3 (continuous orange horizontal bus; wire exits on right)",
+          "mode": "Input Pull-Down"
+        },
+        "GP1": {
+          "signal": "Matrix Row 1",
+          "target": "Keys 4, 5, 6 (Middle Row)",
+          "details": "Black cathode bands of Diodes on Keys 4, 5, 6 (continuous orange horizontal bus; wire exits on right)",
+          "mode": "Input Pull-Down"
+        },
+        "GP2": {
+          "signal": "Matrix Row 2",
+          "target": "Keys 7, 8, 9 (Bottom Row)",
+          "details": "Black cathode bands of Diodes on Keys 7, 8, 9 (continuous orange horizontal bus; wire exits on right)",
+          "mode": "Input Pull-Down"
+        },
+        "GP3": {
+          "signal": "Matrix Column 0",
+          "target": "Keys 1, 4, 7 (Right Column in Backside View)",
+          "details": "Lower right switch pin of Keys 1, 4, 7 (jumps over Rows 0 & 1, terminates on Key 7 pin)",
+          "mode": "Active High Output"
+        },
+        "GP4": {
+          "signal": "Matrix Column 1",
+          "target": "Keys 2, 5, 8 (Center Column)",
+          "details": "Lower right switch pin of Keys 2, 5, 8 (jumps over Rows 0 & 1, terminates on Key 8 pin)",
+          "mode": "Active High Output"
+        },
+        "GP5": {
+          "signal": "Matrix Column 2",
+          "target": "Keys 3, 6, 9 (Left Column in Backside View)",
+          "details": "Lower right switch pin of Keys 3, 6, 9 (jumps over Rows 0 & 1, terminates on Key 9 pin)",
+          "mode": "Active High Output"
+        },
+        "GP6": {
+          "signal": "Mode Key Switch",
+          "target": "Top-Left Physical Switch (No Diode)",
+          "details": "Direct to higher pin of Mode Key (other pin ties into GND bus; active LOW)",
+          "mode": "Input Pull-Up (Active LOW)"
+        },
+        "GP7": {
+          "signal": "EC11 CLK (Phase A)",
+          "target": "HW-040 Pin CLK",
+          "details": "Quadrature phase A encoder signal (used for clockwise/counter-clockwise detection)",
+          "mode": "Input"
+        },
+        "GP8": {
+          "signal": "EC11 DT (Phase B)",
+          "target": "HW-040 Pin DT",
+          "details": "Quadrature phase B encoder signal (90° phase shifted for direction sensing)",
+          "mode": "Input"
+        },
+        "GP9": {
+          "signal": "EC11 Switch (SW)",
+          "target": "HW-040 Pin SW",
+          "details": "Knob center pushbutton switch (hold down while plugging in for CIRCUITPY storage)",
+          "mode": "Input Pull-Up (Active LOW)"
+        },
+        "GP10": {
+          "signal": "WS2812B Data In (DIN)",
+          "target": "LED 0 DIN (OS Status)",
+          "details": "LED 0 DOUT bridges to LED 1 DIN (follow white printed arrow on strip; 800 kHz serial)",
+          "mode": "Serial Data Output"
+        },
+        "5V": {
+          "signal": "VBUS (5V USB Rail)",
+          "target": "Dual WS2812B 5V Pads",
+          "details": "Direct USB 5V power rail (~35mA draw for 2 LEDs; no electrolytic capacitor needed)",
+          "mode": "5V Power Supply"
+        },
+        "3V3": {
+          "signal": "3.3V Logic Rail",
+          "target": "HW-040 Encoder + Pin",
+          "details": "3.3V regulated logic supply powering onboard encoder breakout pull-up resistors",
+          "mode": "3.3V Power Supply"
+        },
+        "GND": {
+          "signal": "Common Ground (GND)",
+          "target": "Unified Single Ground Bus",
+          "details": "Single continuous black ground wire daisy-chained across Mode Key, HW-040 GND, and LED strip GND",
+          "mode": "Ground Bus"
+        }
+      }
+    }
+  },
+  "caseGuide": {
+    "title": "3D Case Showcase & STL Files",
+    "badge": "3D Model • Filament Colors • Slicer • STLs",
+    "crossLinkBanner": {
+      "text": "Looking for wiring, soldering steps, or the parts BOM?",
+      "button": "Photo Build Guide"
+    },
+    "tabs": {
+      "assembly": "3D Assembly",
+      "slicer": "3D Print & Slicer",
+      "downloads": "STLs"
+    },
+    "controls": {
+      "explodedView": "Exploded View:",
+      "encoderVariant": "Encoder Module Variant:",
+      "longKnobDesktop": "Long Knob (External Nut Module)",
+      "longKnobMobile": "Long Knob (Nut)",
+      "shortKnobDesktop": "Short Knob (M2 Heat-Set Module)",
+      "shortKnobMobile": "Short Knob (M2)",
+      "filament": "Filament:",
+      "allParts": "All Parts",
+      "cover": "Cover",
+      "base": "Base",
+      "led": "LED Diffuser",
+      "knob": "Knob",
+      "wireframe": "Wireframe"
+    },
+    "assembly": {
+      "title": "Step-by-Step 3D Hardware Assembly",
+      "stepLabel": "Step",
+      "of": "of",
+      "proTip": "Pro Tip:",
+      "prevBtn": "Previous",
+      "nextBtn": "Next Step",
+      "completedBtn": "Completed",
+      "steps": [
+        {
+          "step": 1,
+          "title": "3D Printing & Filament Prep",
+          "highlight": "Slicer & Filament Selection",
+          "summary": "Print the case parts at 0.20mm layer height with 20% gyroid infill. Note the specific filament requirements for the diffuser and knob.",
+          "details": [
+            "Print base.stl, cover.stl, and side.stl in your preferred opaque filament (PETG, PLA, or ABS) — Space Gray or Matte Black recommended.",
+            "CRITICAL: Print led.stl in WHITE TRANSLUCENT or NATURAL CLEAR filament. This optical window diffuses status lighting through the faceplate without harsh pinpoint glare.",
+            "Select your knob variant: print knob-long.stl if using an EC11 module with an external tightening nut, or knob.stl if using an internal M2 heat-set module."
+          ],
+          "proTip": "For led.stl, slice with 100% concentric infill to create a solid, crystalline refraction block."
+        },
+        {
+          "step": 2,
+          "title": "M2 Heat-Set Brass Inserts Installation",
+          "highlight": "Threaded Hardware Fasteners",
+          "summary": "Melt M2 brass threaded heat-set inserts into the mounting bosses of base.stl (and cover.stl if using the compact encoder) using a soldering iron.",
+          "details": [
+            "Heat your soldering iron to ~220°C–250°C (slightly above your filament printing temperature).",
+            "Case Mounting: Place an M2 threaded brass insert (M2 × 3mm or 4mm) squarely over each of the 2 mounting standoffs in base.stl.",
+            "Gently press the iron tip into the insert bore until it sinks flush with the standoff rim. Do not overheat.",
+            "Compact Encoder Mounting: If using the compact encoder module (without nut), melt 2 additional M2 inserts into the mounting bosses under cover.stl (2 inserts for case + 2 for encoder = 4 total; or only 2 if using the external nut encoder)."
+          ],
+          "proTip": "Let the brass insert cool completely for 60 seconds before testing screw threading so the molten plastic fully hardens."
+        },
+        {
+          "step": 3,
+          "title": "Diode Matrix & Mode Switch Wiring",
+          "highlight": "COL2ROW Matrix & GP6 Mode Key",
+          "summary": "Solder the 9 anti-ghosting switching diodes across the 3x3 key matrix and wire the dedicated Mode mechanical switch.",
+          "details": [
+            "Solder 9× 1N4148 diodes across the switch pins. The black cathode stripe MUST point toward Row wires (GP0, GP1, GP2).",
+            "Bridge the cathode ends into 3 horizontal Row lines: Row 0 (Keys 1-3), Row 1 (Keys 4-6), Row 2 (Keys 7-9).",
+            "Solder 3 vertical Column lines across the other switch pins: Col 0 (GP3), Col 1 (GP4), Col 2 (GP5).",
+            "Wire the top-left Mode mechanical switch: connect one terminal to RP2040 GP6, and the other to common GND (no diode needed)."
+          ],
+          "proTip": "Use silicone-coated 30 AWG wire for flexible, snag-free routing inside the compact base enclosure."
+        },
+        {
+          "step": 4,
+          "title": "Individual LED Mounting & Data Direction",
+          "highlight": "Adhesive Strip Mounting & GP10 DIN",
+          "summary": "Cut 2 LEDs individually from your WS2812B strip, stick them under the casing holes, and bridge together following the data arrow.",
+          "details": [
+            "Cut 2 LEDs Individually: LED strip pitches vary across manufacturers. Cut 2 LEDs separately across the copper cut line so each fits squarely under its casing hole.",
+            "Stick Individually: Peel the pre-applied 3M adhesive backing and stick each LED inside the casing cavity directly under the status holes.",
+            "Bridge Leads & Observe Arrow: Solder short jumper wires bridging +5V and GND. Solder DO (Data Out of LED 0) to DIN (Data In of LED 1), strictly following the printed white arrow. Never connect data in reverse!",
+            "Wire to RP2040: Connect LED 0 DIN to GP10, +5V to the RP2040 5V pin, and GND to the common Ground rail. (No capacitor needed).",
+            "Press the 3D-printed translucent led.stl diffuser window into the rectangular faceplate cutout until flush."
+          ],
+          "proTip": "LED #0 is the left hole (OS Mode indicator: Mac White / Win Blue), and LED #1 is the right hole (Active Profile color). Verify the white arrow points from LED 0 to LED 1!"
+        },
+        {
+          "step": 5,
+          "title": "EC11 Rotary Encoder Module & Faceplate",
+          "highlight": "Dual-Mounting Options & Matrix Seating",
+          "summary": "Snap all 10 mechanical switches into cover.stl and secure your rotary encoder module variant.",
+          "details": [
+            "Snap all 10 MX mechanical switches firmly into cover.stl (9 for 3x3 matrix + 1 for Mode key).",
+            "For External Nut Module: insert the encoder bushing through the cover hole and tighten the included washer and hex nut from outside.",
+            "For Internal M2 Module (without nut): screw the encoder breakout PCB to the 2 brass heat-set inserts under cover.stl using 2× M2 6mm screws.",
+            "Wire the encoder module: CLK/A to GP7, DT/B to GP8, SW (knob press) to GP9, + to 3.3V, and GND to common Ground."
+          ],
+          "proTip": "Test all 10 keys, encoder rotation, and knob click in Web Studio before screwing the casing together."
+        },
+        {
+          "step": 6,
+          "title": "Enclosure Fastening & Keycap Assembly",
+          "highlight": "M2 Screws & Knob-Long Finalization",
+          "summary": "Fasten cover.stl to base.stl with 2× M2 machine screws (6–10mm), press on the knob, and install your keycaps.",
+          "details": [
+            "Seat the RP2040-Zero in the base.stl rear tray with its USB-C port aligned with the casing cutout.",
+            "Wrap side.stl accent rails around the perimeter, then secure cover.stl to base.stl using 2× M2 screws (6–10mm length) into the 2 base heat-set inserts.",
+            "Press your chosen knob (knob-long.stl or knob.stl) firmly onto the EC11 D-shaft, leaving a 1mm gap above the faceplate.",
+            "Install keycaps across all 10 mechanical switches and plug into Web Studio to configure your shortcuts!"
+          ],
+          "proTip": "Hold down the rotary encoder knob while plugging in USB to enter CIRCUITPY edit mode whenever you want to inspect files."
+        }
+      ]
+    },
+    "slicer": {
+      "settingsTitle": "Recommended Slicer Settings",
+      "settings": [
+        { "label": "Layer Height:", "value": "0.20mm (standard) or 0.16mm (fine detail)" },
+        { "label": "Perimeters / Walls:", "value": "3 walls minimum for rigid screw threading" },
+        { "label": "Infill Density:", "value": "20% Gyroid or Grid" },
+        { "label": "Supports:", "value": "None required (all 5 parts designed support-free)" },
+        { "label": "Bed Adhesion:", "value": "Smooth PEI sheet or textured PEI plate" }
+      ],
+      "diffuser": {
+        "title": "LED Window Diffuser (led.stl)",
+        "desc": "The rectangular cutout in cover.stl holds the led.stl cover window.",
+        "alertTitle": "Filament Recommendation:",
+        "alertDesc": "Print led.stl in White Translucent, Clear Natural PLA, or Frosted PETG. This diffuses the dual WS2812B LEDs smoothly across the two casing holes without harsh pinpoint glare."
+      },
+      "knob": {
+        "title": "Encoder Knob Variants",
+        "desc": "Select the knob file matching your EC11 breakout module:",
+        "items": [
+          { "file": "knob-long.stl (16mm):", "text": "For EC11 modules tightened with an external hex nut/washer from outside the case." },
+          { "file": "knob.stl (13mm):", "text": "For compact EC11 modules mounted inside using M2 screws into brass heat-set inserts." },
+          { "file": "Print orientation:", "text": "Flat top surface down or base down, 30% infill for weighted tactile feel." }
+        ]
+      }
+    },
+    "downloads": {
+      "downloadBtn": "Download STL",
+      "knobGroup": {
+        "title": "Rotary Encoder Knob Variants",
+        "badge": "Choose 1 of 2 to Print",
+        "desc": "The 3D enclosure supports two different EC11 / HW-040 rotary encoder mounting methods. Choose and print the knob STL that matches your hardware setup:"
+      }
+    }
+  }
+}

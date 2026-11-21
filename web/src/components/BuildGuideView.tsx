@@ -57,6 +57,152 @@ const SCHEMATIC_ROWS = [
   { id: 'r2', name: 'Row 2 (GP2)', rowY: 462, badgeY: 448 },
 ];
 
+interface PinoutEntry {
+  pin: string;
+  group: string;
+  groupColor: 'red' | 'blue' | 'purple' | 'amber' | 'emerald' | 'slate';
+  signal: string;
+  target: string;
+  details: string;
+  mode: string;
+}
+
+const PINOUT_DATA: PinoutEntry[] = [
+  // Matrix Rows (Red)
+  {
+    pin: 'GP0',
+    group: 'Matrix Rows',
+    groupColor: 'red',
+    signal: 'Matrix Row 0',
+    target: 'Keys 1, 2, 3 (Top Row)',
+    details: 'Black cathode bands of Diodes on Keys 1, 2, 3 (continuous red horizontal bus; wire exits on right)',
+    mode: 'Input Pull-Down',
+  },
+  {
+    pin: 'GP1',
+    group: 'Matrix Rows',
+    groupColor: 'red',
+    signal: 'Matrix Row 1',
+    target: 'Keys 4, 5, 6 (Middle Row)',
+    details: 'Black cathode bands of Diodes on Keys 4, 5, 6 (continuous red horizontal bus; wire exits on right)',
+    mode: 'Input Pull-Down',
+  },
+  {
+    pin: 'GP2',
+    group: 'Matrix Rows',
+    groupColor: 'red',
+    signal: 'Matrix Row 2',
+    target: 'Keys 7, 8, 9 (Bottom Row)',
+    details: 'Black cathode bands of Diodes on Keys 7, 8, 9 (continuous red horizontal bus; wire exits on right)',
+    mode: 'Input Pull-Down',
+  },
+
+  // Matrix Columns (Blue)
+  {
+    pin: 'GP3',
+    group: 'Matrix Columns',
+    groupColor: 'blue',
+    signal: 'Matrix Column 0',
+    target: 'Keys 1, 4, 7 (Right Column in Backside View)',
+    details: 'Lower right switch pin of Keys 1, 4, 7 (jumps over Rows 0 & 1, terminates on Key 7 pin)',
+    mode: 'Active High Output',
+  },
+  {
+    pin: 'GP4',
+    group: 'Matrix Columns',
+    groupColor: 'blue',
+    signal: 'Matrix Column 1',
+    target: 'Keys 2, 5, 8 (Center Column)',
+    details: 'Lower right switch pin of Keys 2, 5, 8 (jumps over Rows 0 & 1, terminates on Key 8 pin)',
+    mode: 'Active High Output',
+  },
+  {
+    pin: 'GP5',
+    group: 'Matrix Columns',
+    groupColor: 'blue',
+    signal: 'Matrix Column 2',
+    target: 'Keys 3, 6, 9 (Left Column in Backside View)',
+    details: 'Lower right switch pin of Keys 3, 6, 9 (jumps over Rows 0 & 1, terminates on Key 9 pin)',
+    mode: 'Active High Output',
+  },
+
+  // Top Key & Encoder
+  {
+    pin: 'GP6',
+    group: 'Mode Key',
+    groupColor: 'purple',
+    signal: 'Mode Select Key',
+    target: 'Top-Right Key (Backside) / Top-Left (Front)',
+    details: 'Pin 1 to GP6, Pin 2 to Common Ground. Direct digital input, no diode required.',
+    mode: 'Input Pull-Up (Active LOW)',
+  },
+  {
+    pin: 'GP7',
+    group: 'HW-040 Encoder',
+    groupColor: 'amber',
+    signal: 'Encoder Phase A',
+    target: 'HW-040 CLK Pin',
+    details: 'Quadrature channel A pulse detection for knob clockwise/counter-clockwise steps',
+    mode: 'Digital Input',
+  },
+  {
+    pin: 'GP8',
+    group: 'HW-040 Encoder',
+    groupColor: 'amber',
+    signal: 'Encoder Phase B',
+    target: 'HW-040 DT Pin',
+    details: 'Quadrature channel B pulse detection for knob rotation direction sensing',
+    mode: 'Digital Input',
+  },
+  {
+    pin: 'GP9',
+    group: 'HW-040 Encoder',
+    groupColor: 'amber',
+    signal: 'Encoder Push Switch',
+    target: 'HW-040 SW Pin',
+    details: 'Knob center pushbutton switch (hold down while plugging in for CIRCUITPY storage)',
+    mode: 'Input Pull-Up (Active LOW)',
+  },
+
+  // NeoPixel Dual LEDs
+  {
+    pin: 'GP10',
+    group: 'Status LEDs',
+    groupColor: 'emerald',
+    signal: 'WS2812B Data In (DIN)',
+    target: 'LED 0 DIN (OS Status)',
+    details: 'LED 0 DOUT bridges to LED 1 DIN (follow white printed arrow on strip; 800 kHz serial)',
+    mode: 'Serial Data Output',
+  },
+  {
+    pin: '5V',
+    group: 'Power & Ground',
+    groupColor: 'slate',
+    signal: 'VBUS (5V USB Rail)',
+    target: 'Dual WS2812B 5V Pads',
+    details: 'Direct USB 5V power rail (~35mA draw for 2 LEDs; no electrolytic capacitor needed)',
+    mode: '5V Power Supply',
+  },
+  {
+    pin: '3V3',
+    group: 'Power & Ground',
+    groupColor: 'slate',
+    signal: '3.3V Logic Rail',
+    target: 'HW-040 Encoder + Pin',
+    details: '3.3V regulated logic supply powering onboard encoder breakout pull-up resistors',
+    mode: '3.3V Power Supply',
+  },
+  {
+    pin: 'GND',
+    group: 'Power & Ground',
+    groupColor: 'slate',
+    signal: 'Common Ground (GND)',
+    target: 'Unified Single Ground Bus',
+    details: 'Single continuous black ground wire daisy-chained across Mode Key, HW-040 GND, and LED strip GND',
+    mode: 'Ground Bus',
+  },
+];
+
 interface BomPart {
   id: string;
   name: string;
@@ -1217,103 +1363,58 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
           </div>
         </div>
 
-        <div className="matrix-table-wrap">
-          <table className="case-guide-table">
-            <thead>
-              <tr>
-                <th>RP2040 Pin</th>
-                <th>Signal Name</th>
-                <th>Hardware Target</th>
-                <th>Wiring &amp; Solder Details</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>GP0</code></td>
-                <td><strong>Matrix Row 0</strong></td>
-                <td>Keys 1, 2, 3</td>
-                <td>Black cathode band of Diodes 1, 2, 3 (Input Pull-Down)</td>
-              </tr>
-              <tr>
-                <td><code>GP1</code></td>
-                <td><strong>Matrix Row 1</strong></td>
-                <td>Keys 4, 5, 6</td>
-                <td>Black cathode band of Diodes 4, 5, 6 (Input Pull-Down)</td>
-              </tr>
-              <tr>
-                <td><code>GP2</code></td>
-                <td><strong>Matrix Row 2</strong></td>
-                <td>Keys 7, 8, 9</td>
-                <td>Black cathode band of Diodes 7, 8, 9 (Input Pull-Down)</td>
-              </tr>
-              <tr>
-                <td><code>GP3</code></td>
-                <td><strong>Matrix Column 0</strong></td>
-                <td>Keys 1, 4, 7</td>
-                <td>Switch Pin 2 of Column 0 (Active High scan)</td>
-              </tr>
-              <tr>
-                <td><code>GP4</code></td>
-                <td><strong>Matrix Column 1</strong></td>
-                <td>Keys 2, 5, 8</td>
-                <td>Switch Pin 2 of Column 1 (Active High scan)</td>
-              </tr>
-              <tr>
-                <td><code>GP5</code></td>
-                <td><strong>Matrix Column 2</strong></td>
-                <td>Keys 3, 6, 9</td>
-                <td>Switch Pin 2 of Column 2 (Active High scan)</td>
-              </tr>
-              <tr>
-                <td><code>GP6</code></td>
-                <td><strong>Mode Select Switch</strong></td>
-                <td>Top-Left Mechanical Key</td>
-                <td>Switch Pin 1 (Active LOW, internal pull-up enabled, <strong>no diode</strong>)</td>
-              </tr>
-              <tr>
-                <td><code>GP7</code></td>
-                <td><strong>Encoder Phase A</strong></td>
-                <td>HW-040 CLK Pin</td>
-                <td>Quadrature Phase A</td>
-              </tr>
-              <tr>
-                <td><code>GP8</code></td>
-                <td><strong>Encoder Phase B</strong></td>
-                <td>HW-040 DT Pin</td>
-                <td>Quadrature Phase B</td>
-              </tr>
-              <tr>
-                <td><code>GP9</code></td>
-                <td><strong>Encoder Push Switch</strong></td>
-                <td>HW-040 SW Pin</td>
-                <td>Knob Push Button (Hold during USB connect for CIRCUITPY flash)</td>
-              </tr>
-              <tr>
-                <td><code>GP10</code></td>
-                <td><strong>NeoPixel Data In</strong></td>
-                <td>Dual WS2812B LEDs</td>
-                <td>DIN of LED 0 ➔ DOUT to DIN of LED 1 (800 kHz serial)</td>
-              </tr>
-              <tr>
-                <td><code>5V</code></td>
-                <td><strong>Power VCC (5V)</strong></td>
-                <td>Dual WS2812B LEDs</td>
-                <td>Direct 5V USB power rail (No capacitor required)</td>
-              </tr>
-              <tr>
-                <td><code>3V3</code></td>
-                <td><strong>Power 3.3V</strong></td>
-                <td>HW-040 Encoder +</td>
-                <td>3.3V logic supply for encoder breakout pull-ups</td>
-              </tr>
-              <tr>
-                <td><code>GND</code></td>
-                <td><strong>Common Ground</strong></td>
-                <td>Mode Key, Encoder, LEDs</td>
-                <td><strong>Shared 1 ground rail</strong> across Mode switch, HW-040 encoder, and RGB strip</td>
-              </tr>
-            </tbody>
-          </table>
+        <div className="build-pinout-card">
+          <div className="build-pinout-header">
+            <div className="build-pinout-stat">
+              <span className="build-pinout-count">{PINOUT_DATA.length}</span>
+              <span className="build-pinout-label">RP2040-Zero Microcontroller Edge Pins</span>
+            </div>
+            <div className="build-pinout-legend">
+              <span className="legend-chip red"><span className="dot" /> Rows (GP0–GP2)</span>
+              <span className="legend-chip blue"><span className="dot" /> Columns (GP3–GP5)</span>
+              <span className="legend-chip purple"><span className="dot" /> Mode Key (GP6)</span>
+              <span className="legend-chip amber"><span className="dot" /> Encoder (GP7–GP9)</span>
+              <span className="legend-chip emerald"><span className="dot" /> LEDs (GP10)</span>
+              <span className="legend-chip slate"><span className="dot" /> Power &amp; GND</span>
+            </div>
+          </div>
+
+          <div className="build-pinout-table-wrapper">
+            <table className="build-pinout-table">
+              <thead>
+                <tr>
+                  <th>RP2040 Pin</th>
+                  <th>Signal Function</th>
+                  <th>Target Component</th>
+                  <th>Wiring &amp; Connection Details</th>
+                  <th>Electrical Mode</th>
+                </tr>
+              </thead>
+              <tbody>
+                {PINOUT_DATA.map((row) => (
+                  <tr key={row.pin}>
+                    <td>
+                      <span className={`pin-badge ${row.groupColor}`}>
+                        {row.pin}
+                      </span>
+                    </td>
+                    <td>
+                      <span className="pin-signal-name">{row.signal}</span>
+                    </td>
+                    <td>
+                      <span className="pin-target-name">{row.target}</span>
+                    </td>
+                    <td>
+                      <span className="pin-details-desc">{row.details}</span>
+                    </td>
+                    <td>
+                      <span className="pin-mode-tag">{row.mode}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 

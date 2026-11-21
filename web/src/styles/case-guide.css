@@ -417,7 +417,7 @@
 }
 
 .case-guide-tab-btn:hover {
-  color: var(--text-main);
+  color: var(--accent);
 }
 
 .case-guide-tab-btn.active {
@@ -1181,10 +1181,17 @@
 
 .matrix-pill:hover {
   border-color: var(--accent);
-  color: var(--text-main);
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.08);
 }
 
 .matrix-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.matrix-pill.active:hover {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;

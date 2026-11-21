@@ -188,7 +188,7 @@ body {
 }
 
 .os-pill-btn:hover {
-  color: var(--text-main);
+  color: var(--accent);
 }
 
 .os-pill-btn.active,
@@ -1338,8 +1338,9 @@ input[type="text"]:focus, select:focus {
 }
 
 .emoji-cat-btn:hover {
-  color: var(--text-main);
+  color: var(--accent);
   border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.08);
 }
 
 .emoji-cat-btn.active,

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ThreeCaseViewer } from './ThreeCaseViewer';
-import { ALL_DOWNLOADABLE_STLS } from '../config/caseModels';
+import { STANDARD_STLS, KNOB_VARIANTS, ALL_DOWNLOADABLE_STLS } from '../config/caseModels';
 import '../styles/case-guide.css';
 import {
   ArrowLeft,
@@ -16,6 +16,7 @@ import {
   CheckCircle2,
   Lightbulb,
   Box,
+  Disc,
 } from 'lucide-react';
 
 interface CaseGuideViewProps {
@@ -590,7 +591,8 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio, on
               {activeTab === 'downloads' && (
                 <div className="case-guide-downloads-pane">
                   <div className="case-guide-download-list">
-                    {ALL_DOWNLOADABLE_STLS.map((part) => (
+                    {/* Standard Enclosure Components */}
+                    {STANDARD_STLS.map((part) => (
                       <div key={part.id} className="case-guide-download-card">
                         <div className="case-guide-download-info">
                           <Box size={20} className="case-guide-part-icon" />
@@ -611,6 +613,57 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio, on
                         </a>
                       </div>
                     ))}
+
+                    {/* Combined Rotary Encoder Knob Group with Subtitles & Explanations */}
+                    <div className="case-guide-download-group-card">
+                      <div className="case-guide-group-header">
+                        <div className="case-guide-group-title-row">
+                          <div className="case-guide-group-icon-wrap">
+                            <Disc size={20} className="case-guide-part-icon" />
+                          </div>
+                          <div>
+                            <div className="case-guide-group-heading-line">
+                              <h4>Rotary Encoder Knob Variants</h4>
+                              <span className="case-guide-badge-pill">Choose 1 of 2 to Print</span>
+                            </div>
+                            <p className="case-guide-group-desc">
+                              The 3D enclosure supports two different EC11 / HW-040 rotary encoder mounting methods.
+                              Choose and print the knob STL that matches your hardware setup:
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="case-guide-knob-variants-grid">
+                        {KNOB_VARIANTS.map((knob) => (
+                          <div key={knob.id} className="case-guide-knob-variant-box">
+                            <div className="case-guide-knob-variant-header">
+                              <div className="case-guide-knob-sub-title">
+                                <span className="knob-variant-tag">{knob.tag}</span>
+                                <h5>{knob.subTitle}</h5>
+                              </div>
+                              <div className="case-guide-knob-meta">
+                                <code>{knob.filename}</code>
+                                <span className="case-guide-file-size">({knob.size})</span>
+                              </div>
+                            </div>
+
+                            <p className="case-guide-knob-explain">{knob.description}</p>
+
+                            <div className="case-guide-knob-footer">
+                              <a
+                                href={knob.file}
+                                download={knob.filename}
+                                className="primary case-guide-download-btn"
+                              >
+                                <Download size={14} />
+                                <span>{knob.btnLabel}</span>
+                              </a>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}

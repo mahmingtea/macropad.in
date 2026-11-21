@@ -10,7 +10,7 @@ export interface PartDefinition {
   description: string;
 }
 
-export const ALL_DOWNLOADABLE_STLS = [
+export const STANDARD_STLS = [
   {
     id: 'base',
     name: 'Base Enclosure',
@@ -43,22 +43,36 @@ export const ALL_DOWNLOADABLE_STLS = [
     size: '~1.4 KB',
     description: 'Optical light cover window. Must be printed in white translucent / clear natural filament.',
   },
+];
+
+export const KNOB_VARIANTS = [
   {
     id: 'knob-long',
-    name: 'Knob Long (External Nut Bushing Module)',
+    tag: 'Variant A • 16mm',
+    subTitle: 'External Hex Nut Bushing Mount',
+    name: 'Knob Long (External Nut Bushing)',
     file: '/models/3x3/knob-long.stl',
     filename: '3x3-mini-knob-long.stl',
     size: '~143 KB',
-    description: '16mm tall fluted knob for EC11 modules secured with an external hex nut.',
+    btnLabel: 'Download Long Knob (16mm)',
+    description: 'Designed for standard EC11 breakout boards tightened with an external hex nut & washer from the outside of the faceplate. Features a recessed underside cavity that clears the 11mm hex nut.',
   },
   {
     id: 'knob-short',
-    name: 'Knob Short (M2 Internal Heat-Set Module)',
+    tag: 'Variant B • 13mm',
+    subTitle: 'Internal M2 Heat-Set Mount',
+    name: 'Knob Short (M2 Internal Heat-Set)',
     file: '/models/3x3/knob.stl',
     filename: '3x3-mini-knob-short.stl',
     size: '~140 KB',
-    description: '13mm compact knob for EC11 modules screwed internally using M2 heat-set brass inserts.',
+    btnLabel: 'Download Short Knob (13mm)',
+    description: 'Designed for the default kit setup where the HW-040 encoder PCB is screwed internally from the underside into 2× M2 brass heat-set inserts (no outer hex nut). Sits low-profile and flush against the plate.',
   },
+];
+
+export const ALL_DOWNLOADABLE_STLS = [
+  ...STANDARD_STLS,
+  ...KNOB_VARIANTS,
 ];
 
 export const CASE_PARTS: PartDefinition[] = [

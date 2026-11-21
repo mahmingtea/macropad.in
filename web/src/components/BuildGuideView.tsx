@@ -29,21 +29,26 @@ interface BuildGuideViewProps {
 }
 
 const SCHEMATIC_KEYS = [
-  { id: 'k1', keyNum: 1, x: 90, y: 168, r: 0, c: 0, rowY: 222, colX: 152 },
+  // Left Column (Backside View): Column 2 (Keys 3, 6, 9)
+  { id: 'k3', keyNum: 3, x: 90, y: 168, r: 0, c: 2, rowY: 222, colX: 152 },
+  { id: 'k6', keyNum: 6, x: 90, y: 288, r: 1, c: 2, rowY: 342, colX: 152 },
+  { id: 'k9', keyNum: 9, x: 90, y: 408, r: 2, c: 2, rowY: 462, colX: 152 },
+
+  // Middle Column: Column 1 (Keys 2, 5, 8)
   { id: 'k2', keyNum: 2, x: 290, y: 168, r: 0, c: 1, rowY: 222, colX: 352 },
-  { id: 'k3', keyNum: 3, x: 490, y: 168, r: 0, c: 2, rowY: 222, colX: 552 },
-  { id: 'k4', keyNum: 4, x: 90, y: 288, r: 1, c: 0, rowY: 342, colX: 152 },
   { id: 'k5', keyNum: 5, x: 290, y: 288, r: 1, c: 1, rowY: 342, colX: 352 },
-  { id: 'k6', keyNum: 6, x: 490, y: 288, r: 1, c: 2, rowY: 342, colX: 552 },
-  { id: 'k7', keyNum: 7, x: 90, y: 408, r: 2, c: 0, rowY: 462, colX: 152 },
   { id: 'k8', keyNum: 8, x: 290, y: 408, r: 2, c: 1, rowY: 462, colX: 352 },
-  { id: 'k9', keyNum: 9, x: 490, y: 408, r: 2, c: 2, rowY: 462, colX: 552 },
+
+  // Right Column (Backside View): Column 0 (Keys 1, 4, 7)
+  { id: 'k1', keyNum: 1, x: 490, y: 168, r: 0, c: 0, rowY: 222, colX: 552 },
+  { id: 'k4', keyNum: 4, x: 490, y: 288, r: 1, c: 0, rowY: 342, colX: 552 },
+  { id: 'k7', keyNum: 7, x: 490, y: 408, r: 2, c: 0, rowY: 462, colX: 552 },
 ];
 
 const SCHEMATIC_COLS = [
-  { id: 'c0', name: 'Col 0 (GP3)', colX: 152, badgeX: 107 },
+  { id: 'c2', name: 'Col 2 (GP5)', colX: 152, badgeX: 107 },
   { id: 'c1', name: 'Col 1 (GP4)', colX: 352, badgeX: 307 },
-  { id: 'c2', name: 'Col 2 (GP5)', colX: 552, badgeX: 507 },
+  { id: 'c0', name: 'Col 0 (GP3)', colX: 552, badgeX: 507 },
 ];
 
 const SCHEMATIC_ROWS = [
@@ -877,11 +882,11 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
             <h5>Interlink Rows &amp; Connect GPIO</h5>
             <div className="diode-diagram-box">
               <svg viewBox="0 0 340 115" className="diode-svg" role="img" aria-label="Interlinking L-Shape Diodes into Continuous Row Bus with GPIO Connection on Right End">
-                {/* 3 Switches in a Row (Flipped) */}
+                {/* 3 Switches in a Row (Backside View: Col 2 on left, Col 0 on right) */}
                 {[
-                  { id: 'sw1', label: 'Key 1', x: 25 },
-                  { id: 'sw2', label: 'Key 2', x: 115 },
-                  { id: 'sw3', label: 'Key 3', x: 205 },
+                  { id: 'sw3', label: 'Key 3 (C2)', x: 25 },
+                  { id: 'sw2', label: 'Key 2 (C1)', x: 115 },
+                  { id: 'sw1', label: 'Key 1 (C0)', x: 205 },
                 ].map((sw) => (
                   <g key={sw.id}>
                     <rect x={sw.x} y="10" width="64" height="74" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1" />
@@ -898,11 +903,11 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
                 ))}
 
                 {/* Horizontal Interlinked Row Bus (RED) */}
-                {/* SW1 L-shape: down from 41,30 to 41,64, then right to 131 */}
+                {/* SW3 L-shape: down from 41,30 to 41,64, then right to 131 */}
                 <path d="M 41 30 L 41 64 L 131 64" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
                 {/* SW2 L-shape: down from 131,30 to 131,64, then right to 221 */}
                 <path d="M 131 30 L 131 64 L 221 64" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
-                {/* SW3 L-shape: down from 221,30 to 221,64, then right to 295 */}
+                {/* SW1 L-shape: down from 221,30 to 221,64, then right to 295 */}
                 <path d="M 221 30 L 221 64 L 295 64" fill="none" stroke="#ef4444" strokeWidth="2.5" strokeLinecap="round" />
 
                 {/* Solder Bridge Dots */}
@@ -926,7 +931,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
               </svg>
             </div>
             <p className="diode-step-desc">
-              Repeat for all switches in the row. Solder the overlapping horizontal cathode legs together to make one continuous <strong>row of diodes</strong>. On the <strong>right end</strong>, solder a wire to the RP2040 Row GPIO (GP0, GP1, or GP2). Repeat for all rows!
+              Repeat for all switches in the row. In this backside view, Column 0 is on the right, so the diodes interlink from left to right: <strong>Key 3 (C2) ➔ Key 2 (C1) ➔ Key 1 (C0)</strong>. On the <strong>right end (Key 1)</strong>, solder a wire to the RP2040 Row GPIO (GP0, GP1, or GP2). Repeat for all 3 rows!
             </p>
           </div>
         </div>
@@ -987,50 +992,47 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
             {/* Top Modules Container */}
             <rect x="20" y="20" width="780" height="88" rx="8" fill="var(--bg-panel)" stroke="var(--border-color)" strokeWidth="1.5" />
 
-            {/* Mode Key */}
+            {/* HW-040 Rotary Encoder Module (Top-Left in Backside View) */}
             <g className={`matrix-interactive-group ${activeSchematicFilter === 'gnd' ? 'active' : ''}`}>
-              <rect x="36" y="32" width="130" height="64" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.5" />
-              <rect x="46" y="40" width="22" height="22" rx="4" fill="#a855f7" opacity="0.2" />
-              <text x="57" y="55" fontSize="11" fontWeight="bold" fill="#a855f7" textAnchor="middle">M</text>
-              <text x="76" y="48" fontSize="11" fontWeight="bold" fill="var(--text-main)">Mode Key</text>
-              <text x="76" y="62" fontSize="9" fill="var(--text-muted)">GP6 • Direct</text>
-              <text x="76" y="74" fontSize="8" fill="#10b981">NO DIODE</text>
-              <line x1="166" y1="64" x2="195" y2="64" stroke="#64748b" strokeWidth="2.5" />
+              <rect x="36" y="32" width="220" height="64" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.5" />
+              <circle cx="65" cy="64" r="18" fill="var(--bg-panel)" stroke="var(--accent)" strokeWidth="2" />
+              <circle cx="65" cy="64" r="6" fill="var(--accent)" />
+              <text x="96" y="50" fontSize="11" fontWeight="bold" fill="var(--text-main)">HW-040 Encoder Module</text>
+              <text x="96" y="64" fontSize="9" fill="var(--text-muted)">CLK: GP7 • DT: GP8 • SW: GP9</text>
+              <text x="96" y="76" fontSize="8" fill="var(--accent)">Top-Left Position (Backside)</text>
             </g>
 
-            {/* Dual Status LEDs */}
+            {/* Dual Status LEDs (Center) */}
             <g className={`matrix-interactive-group ${activeSchematicFilter === 'gnd' ? 'active' : ''}`}>
-              <rect x="230" y="32" width="250" height="64" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.5" />
-              <text x="242" y="50" fontSize="11" fontWeight="bold" fill="var(--text-main)">Dual ARGB Strip (WS2812B)</text>
-              <text x="242" y="64" fontSize="9" fill="var(--text-muted)">Cut 2-LED segment • Self-Adhesive Tape</text>
-              <text x="242" y="78" fontSize="8" fill="#10b981">5V Power • No capacitor needed</text>
+              <rect x="275" y="32" width="270" height="64" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.5" />
+              <text x="287" y="50" fontSize="11" fontWeight="bold" fill="var(--text-main)">Dual ARGB Strip (WS2812B)</text>
+              <text x="287" y="64" fontSize="9" fill="var(--text-muted)">Cut 2-LED segment • Self-Adhesive Tape</text>
+              <text x="287" y="78" fontSize="8" fill="#10b981">5V Power • No capacitor needed</text>
 
-              <circle cx="410" cy="64" r="14" fill="#38bdf8" opacity="0.25" stroke="#38bdf8" strokeWidth="2" />
-              <text x="410" y="68" fontSize="9" fontWeight="bold" fill="#38bdf8" textAnchor="middle">OS</text>
+              <circle cx="485" cy="64" r="14" fill="#38bdf8" opacity="0.25" stroke="#38bdf8" strokeWidth="2" />
+              <text x="485" y="68" fontSize="9" fontWeight="bold" fill="#38bdf8" textAnchor="middle">OS</text>
 
-              <line x1="428" y1="64" x2="438" y2="64" stroke="var(--text-muted)" strokeWidth="2" />
-
-              <circle cx="456" cy="64" r="14" fill="#ff3366" opacity="0.25" stroke="#ff3366" strokeWidth="2" />
-              <text x="456" y="68" fontSize="9" fontWeight="bold" fill="#ff3366" textAnchor="middle">PRF</text>
+              <circle cx="522" cy="64" r="14" fill="#ff3366" opacity="0.25" stroke="#ff3366" strokeWidth="2" />
+              <text x="522" y="68" fontSize="9" fontWeight="bold" fill="#ff3366" textAnchor="middle">PRF</text>
             </g>
 
-            {/* HW-040 Rotary Encoder Module */}
+            {/* Mode Key (Top-Right in Backside View) */}
             <g className={`matrix-interactive-group ${activeSchematicFilter === 'gnd' ? 'active' : ''}`}>
-              <rect x="535" y="32" width="250" height="64" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.5" />
-              <circle cx="565" cy="64" r="18" fill="var(--bg-panel)" stroke="var(--accent)" strokeWidth="2" />
-              <circle cx="565" cy="64" r="6" fill="var(--accent)" />
-              <text x="596" y="50" fontSize="11" fontWeight="bold" fill="var(--text-main)">HW-040 Encoder Module</text>
-              <text x="596" y="64" fontSize="9" fill="var(--text-muted)">CLK: GP7 • DT: GP8 • SW: GP9</text>
-              <text x="596" y="76" fontSize="8" fill="var(--accent)">2× M2 Screws into Cover Inserts</text>
+              <rect x="565" y="32" width="215" height="64" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.5" />
+              <rect x="575" y="40" width="22" height="22" rx="4" fill="#a855f7" opacity="0.2" />
+              <text x="586" y="55" fontSize="11" fontWeight="bold" fill="#a855f7" textAnchor="middle">M</text>
+              <text x="606" y="48" fontSize="11" fontWeight="bold" fill="var(--text-main)">Mode Key</text>
+              <text x="606" y="62" fontSize="9" fill="var(--text-muted)">GP6 • Direct</text>
+              <text x="606" y="74" fontSize="8" fill="#10b981">NO DIODE (Backside Right)</text>
             </g>
 
             {/* Shared Common Ground Rail */}
             <g className={`matrix-ground-rail ${activeSchematicFilter === 'gnd' ? 'active-rail' : ''}`}>
-              <line x1="166" y1="84" x2="740" y2="84" stroke="#64748b" strokeWidth="3" strokeDasharray="4 4" />
-              <circle cx="166" cy="84" r="3.5" fill="#64748b" />
-              <circle cx="340" cy="84" r="3.5" fill="#64748b" />
-              <circle cx="680" cy="84" r="3.5" fill="#64748b" />
-              <text x="450" y="98" fontSize="9" fontWeight="bold" fill="#64748b" textAnchor="middle">
+              <line x1="175" y1="84" x2="690" y2="84" stroke="#64748b" strokeWidth="3" strokeDasharray="4 4" />
+              <circle cx="175" cy="84" r="3.5" fill="#64748b" />
+              <circle cx="390" cy="84" r="3.5" fill="#64748b" />
+              <circle cx="670" cy="84" r="3.5" fill="#64748b" />
+              <text x="420" y="98" fontSize="9" fontWeight="bold" fill="#64748b" textAnchor="middle">
                 SHARED COMMON GROUND (GND) BUS ──▶ TO RP2040 GND
               </text>
             </g>

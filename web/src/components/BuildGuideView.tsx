@@ -2,12 +2,10 @@ import React, { useState } from 'react';
 import {
   ArrowLeft,
   CheckCircle2,
-  Circle,
   ExternalLink,
   Flame,
   Info,
   Layers,
-  Lightbulb,
   Maximize2,
   ShieldCheck,
   Sliders,
@@ -400,123 +398,6 @@ const BOM_PARTS: BomPart[] = [
   },
 ];
 
-const ASSEMBLY_STEPS = [
-  {
-    step: 1,
-    title: 'M2 Heat-Set Brass Inserts Installation',
-    tag: 'Hardware Prep',
-    summary: 'Melt M2 brass threaded inserts into the plastic bosses using a soldering iron.',
-    details: [
-      'Set your soldering iron temperature to ~220°C–240°C (slightly above your filament glass transition temperature).',
-      'Case Mounting: Place 1× M2 brass insert squarely over each of the 2 corner standoffs inside base.stl.',
-      'HW-040 Encoder Mounting: Place 1× M2 brass insert squarely over each of the 2 mounting bosses on the underside of cover.stl.',
-      'Gently press the iron tip into the insert bore until it sinks flush with the plastic rim. Let cool for 60 seconds before threading screws.',
-    ],
-    proTip: 'Never push inserts forcibly. Let the heat soften the plastic gently so it seats perpendicular and flush.',
-  },
-  {
-    step: 2,
-    title: 'Switch Seating in Faceplate (cover.stl)',
-    tag: 'Mechanical',
-    summary: 'Orient and snap all 10 MX switches into the 3D-printed faceplate.',
-    details: [
-      'Lay cover.stl face down on a flat surface.',
-      'Snap all 9 macro matrix switches into the 3x3 grid cutouts. Any MX-compatible switches work (Linear, Tactile, or Clicky). Orient them in the same direction (pins at the top).',
-      'Snap the 10th mechanical switch into the top-left Mode key cutout.',
-      'Ensure all switch clips click firmly into the 1.5mm plate rim without tilting.',
-    ],
-    proTip: 'Look at the backside: all switch pins should be neatly aligned in rows for easier diode soldering.',
-  },
-  {
-    step: 3,
-    title: '1N4148 Diode L-Shape Soldering & Row Bus (COL2ROW)',
-    tag: 'Soldering',
-    summary: 'Solder diode anodes to the higher left pin pointing straight down, bend 90° right into an L-shape, and interlink into rows.',
-    details: [
-      'Inspect Flipped Pins: Flip cover.stl face down. Looking at the back of each seated MX switch, notice the two metal pins: the left pin is slightly higher than the right pin.',
-      'Solder Anode to Higher Left Pin: Take a 1N4148 diode by its plain orange anode lead. Solder it cleanly to the higher left pin so the glass diode body points straight down vertically.',
-      'Bend 90° Right (L-Shape): At the bottom cathode end (black ring side), bend the lead 90° towards the right side across the middle of the switch, creating a clean L-shape.',
-      'Interlink into Continuous Row: Repeat for all 3 switches across the row. Solder the overlapping horizontal L-legs together to form a continuous, rigid horizontal row bus.',
-      'Connect Right End to GPIO: In this backside view (Col 0 on right), solder an insulated hookup wire from the right end of each continuous row bus (Key 1, Key 4, Key 7) directly to its RP2040 GPIO (Row 0 ➔ GP0, Row 1 ➔ GP1, Row 2 ➔ GP2).',
-      'Mode Key Exception: The top-right Mode switch (backside view) does NOT get a diode (wires directly between GP6 and GND).',
-    ],
-    proTip: 'Starting from the left (Col 2) and bending rightward creates an intuitive, ultra-clean bus with all Row GPIO wires exiting on the right side.',
-  },
-  {
-    step: 4,
-    title: 'Matrix Column Bus Wiring',
-    tag: 'Matrix Circuit',
-    summary: 'Link the lower right pins of each switch vertically into 3 Columns and connect to GP3–GP5.',
-    details: [
-      'Backside Column Alignment: In this flipped underside view, Column 2 is on the left, Column 1 is center, and Column 0 is on the right.',
-      'Col 0 (Right): Connect the lower right pins of Keys 1, 4, and 7 vertically, terminating at Key 7 pin. Wire to RP2040 GP3.',
-      'Col 1 (Center): Connect the lower right pins of Keys 2, 5, and 8 vertically, terminating at Key 8 pin. Wire to RP2040 GP4.',
-      'Col 2 (Left): Connect the lower right pins of Keys 3, 6, and 9 vertically, terminating at Key 9 pin. Wire to RP2040 GP5.',
-      'Stops at Bottom Pin: Column wires jump over Row 0 and Row 1 red row lines, and terminate directly on each bottom switch pin without crossing the bottom (Row 2) red line.',
-    ],
-    proTip: 'Use silicone-insulated 30 AWG wire for columns with half-circle jumpers over the bare horizontal row buses to prevent shorts. Remember column lines stop directly at the bottom switch pins.',
-  },
-  {
-    step: 5,
-    title: 'Unified Single Common Ground Bus',
-    tag: 'Grounding',
-    summary: 'Daisy-chain the Mode switch, HW-040 encoder GND, and LED strip GND into 1 single ground rail.',
-    details: [
-      'The top-left Mode switch, the HW-040 encoder module GND pin, and the WS2812B LED strip GND pad MUST all share 1 common ground wire.',
-      'Solder a ground wire from Mode switch Pin 2 ➔ HW-040 GND pin ➔ WS2812B GND pad.',
-      'Connect this unified ground rail to any RP2040-Zero GND pin.',
-      'Wire Mode switch Pin 1 directly to RP2040 GP6 (uses active-low internal pull-up resistor).',
-    ],
-    proTip: 'A single daisy-chained ground rail eliminates wire clutter inside the shallow base.stl housing.',
-  },
-  {
-    step: 6,
-    title: 'Individual LED Mounting & Data Direction (WS2812B)',
-    tag: 'Lighting',
-    summary: 'Cut 2 LEDs individually, stick them under the casing holes, and bridge together following the data arrow.',
-    details: [
-      'Cut 2 LEDs Individually: Strip pitch varies across vendors. Cut 2 LEDs separately across the copper pads (see the red circle in the photo) so each fits squarely under its casing hole.',
-      'Stick in Place: Peel the pre-applied 3M adhesive backing and stick each LED individually inside the casing cavity directly under the status holes.',
-      'Bridge Leads (+5V, GND): Solder short jumper wires bridging +5V to +5V, and GND to GND.',
-      'Bridge Data (DO ➔ DIN): Solder a wire from LED 0 DO (Data Out) to LED 1 DIN (Data In). Follow the printed white arrow on the strip. DO NOT CONNECT IN REVERSE!',
-      'Connect to RP2040: Wire LED 0 DIN to GP10, +5V to the RP2040 5V pin, and GND to the unified common ground rail.',
-      'NO CAPACITOR NEEDED: Running 2 LEDs draws minimal current directly from 5V; an extra capacitor is not needed and omitted for casing clearance.',
-      'Insert Diffuser: Press the 3D-printed translucent led.stl optical window into the rectangular cover cutout until flush.',
-    ],
-    proTip: 'LED #0 is the left hole (OS Mode indicator: Mac White / Win Blue), and LED #1 is the right hole (Active Profile color). Always verify the white arrow on the PCB points from left to right!',
-  },
-  {
-    step: 7,
-    title: 'HW-040 Rotary Encoder Module Mounting',
-    tag: 'Encoder',
-    summary: 'Secure the breakout PCB with 2× M2 6mm screws and solder the 5 control leads.',
-    details: [
-      'Position the HW-040 module under the encoder cutout in cover.stl with its D-shaft protruding upward.',
-      'Secure the PCB through its two mounting holes into the cover brass inserts using 2× M2 6mm screws.',
-      'Wire CLK to RP2040 GP7 (Phase A).',
-      'Wire DT to RP2040 GP8 (Phase B).',
-      'Wire SW to RP2040 GP9 (Knob push button).',
-      'Wire + to RP2040 3.3V rail.',
-      'Wire GND to the unified common ground rail.',
-    ],
-    proTip: 'Press knob.stl (compact knob) firmly onto the D-shaft, leaving 1mm clearance above the plate.',
-  },
-  {
-    step: 8,
-    title: 'RP2040-Zero Seating, Final Closure & Testing',
-    tag: 'Final Assembly',
-    summary: 'Seat the MCU in base.stl, close the enclosure with 2× M2 screws, and test in Web Studio.',
-    details: [
-      'Seat the RP2040-Zero into the rear tray of base.stl with its USB-C port aligned with the casing cutout.',
-      'Wrap side.stl accent bumper around the casing perimeter.',
-      'Fasten cover.stl to base.stl using 2× M2 machine screws (6mm to 10mm length) into the base corner brass inserts.',
-      'Install your preferred 1U keycaps (any profile such as XDA, DSA, Cherry, OEM; any color or legends) across all 10 switches.',
-      'Plug into your PC via USB-C, open Web Studio, and verify all keys, encoder rotation, and LED indicators!',
-    ],
-    proTip: 'Hold down the encoder knob while plugging in USB to enter CIRCUITPY flash mode anytime you want to inspect files.',
-  },
-];
-
 export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
   onBackToStudio,
   onOpen3DViewer,
@@ -528,14 +409,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
     subtitle: string;
     details: string[];
   } | null>(null);
-  const [completedSteps, setCompletedSteps] = useState<number[]>([]);
   const [activeSchematicFilter, setActiveSchematicFilter] = useState<string | null>(null);
-
-  const toggleStepCompleted = (stepNum: number) => {
-    setCompletedSteps((prev) =>
-      prev.includes(stepNum) ? prev.filter((s) => s !== stepNum) : [...prev, stepNum]
-    );
-  };
 
   const filteredParts = BOM_PARTS.filter(
     (part) => activeCategory === 'all' || part.category === activeCategory
@@ -581,24 +455,12 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
             <Sparkles size={14} />
             <span>Maker Build Handbook</span>
           </div>
-          <h2>Step-by-Step Photographic Assembly</h2>
+          <h2>Hardware Assembly &amp; Wiring Manual</h2>
           <p>
             Welcome to the official build manual for the <strong>MacroPad 3×3 Mini</strong>.
-            Follow this guide to assemble your custom keypad using real component photos, COL2ROW diode soldering steps,
-            and precise fastener guidelines for the <strong>Waveshare RP2040-Zero</strong> and <strong>HW-040 rotary encoder module</strong>.
+            Follow this guide to assemble your custom keypad using verified component specifications, COL2ROW diode soldering visuals,
+            backside matrix wiring schematics, and accurate pinout mapping for the <strong>Waveshare RP2040-Zero</strong>.
           </p>
-          <div className="build-guide-progress-bar-wrap">
-            <div className="build-guide-progress-info">
-              <span>Assembly Progress:</span>
-              <strong>{completedSteps.length} of {ASSEMBLY_STEPS.length} Steps Completed ({Math.round((completedSteps.length / ASSEMBLY_STEPS.length) * 100)}%)</strong>
-            </div>
-            <div className="build-guide-progress-track">
-              <div
-                className="build-guide-progress-fill"
-                style={{ width: `${(completedSteps.length / ASSEMBLY_STEPS.length) * 100}%` }}
-              />
-            </div>
-          </div>
         </div>
       </div>
 
@@ -859,71 +721,11 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
         </div>
       </section>
 
-      {/* SECTION 3: STEP-BY-STEP PHOTOGRAPHIC ASSEMBLY INSTRUCTIONS */}
-      <section className="build-guide-section" id="steps">
-        <div className="build-section-header">
-          <div>
-            <div className="build-section-tag">Part 3</div>
-            <h3 className="build-section-title">Step-by-Step Assembly Checklist</h3>
-            <p className="build-section-desc">
-              Click the checkmark next to each step as you complete it to track your assembly progress.
-            </p>
-          </div>
-        </div>
-
-        <div className="build-steps-list">
-          {ASSEMBLY_STEPS.map((step) => {
-            const isDone = completedSteps.includes(step.step);
-            return (
-              <div key={step.step} className={`build-step-card ${isDone ? 'is-completed' : ''}`}>
-                <div className="build-step-top">
-                  <button
-                    type="button"
-                    className={`build-step-check-btn ${isDone ? 'checked' : ''}`}
-                    onClick={() => toggleStepCompleted(step.step)}
-                    title={isDone ? 'Mark as incomplete' : 'Mark as completed'}
-                  >
-                    {isDone ? <CheckCircle2 size={20} /> : <Circle size={20} />}
-                  </button>
-
-                  <div className="build-step-header-text">
-                    <div className="build-step-tag-row">
-                      <span className="build-step-number">Step {step.step}</span>
-                      <span className="build-step-tag">{step.tag}</span>
-                    </div>
-                    <h4 className="build-step-title">{step.title}</h4>
-                  </div>
-                </div>
-
-                <p className="build-step-summary">{step.summary}</p>
-
-                <div className="build-step-details-list">
-                  {step.details.map((detail, dIdx) => (
-                    <div key={dIdx} className="build-step-detail-row">
-                      <span className="build-step-bullet">•</span>
-                      <span>{detail}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="build-step-pro-tip">
-                  <Lightbulb size={16} className="build-tip-icon" />
-                  <div>
-                    <strong>Pro Tip:</strong>
-                    <span>{step.proTip}</span>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* SECTION 4: ILLUSTRATED DIODE INSTALLATION (COL2ROW) */}
+      {/* SECTION 3: ILLUSTRATED DIODE INSTALLATION (COL2ROW) */}
       <section className="build-guide-section" id="diodes">
         <div className="build-section-header">
           <div>
-            <div className="build-section-tag">Part 4 • Backside View</div>
+            <div className="build-section-tag">Part 3 • Backside View</div>
             <h3 className="build-section-title">Diode Installation &amp; Bending (COL2ROW — Backside View)</h3>
             <p className="build-section-desc">
               Anti-ghosting diodes must be soldered with correct polarity so key combinations register cleanly without backfeed. All illustrations represent the flipped backside view (underside soldering perspective).
@@ -1089,11 +891,11 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
         </div>
       </section>
 
-      {/* SECTION 5: INTERACTIVE MASTER KEY MATRIX SCHEMATIC */}
+      {/* SECTION 4: INTERACTIVE MASTER KEY MATRIX SCHEMATIC */}
       <section className="build-guide-section" id="schematic">
         <div className="build-section-header">
           <div>
-            <div className="build-section-tag">Part 5 • Backside View</div>
+            <div className="build-section-tag">Part 4 • Backside View</div>
             <h3 className="build-section-title">Master Interactive Key Matrix Schematic (Backside View)</h3>
             <p className="build-section-desc">
               Drawn from the <strong>backside (underside soldering perspective)</strong>, matching how the macropad lies on your desk while wiring. Notice that <strong>Column 0 (GP3) is on the right</strong> and <strong>Column 2 (GP5) is on the left</strong> due to the horizontal flip. Hover over or click filter pills to highlight signal paths across rows, columns, and the common ground rail.
@@ -1351,11 +1153,11 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
         </div>
       </section>
 
-      {/* SECTION 6: ELECTRICAL PINOUT TABLE */}
+      {/* SECTION 5: ELECTRICAL PINOUT TABLE */}
       <section className="build-guide-section" id="pinout">
         <div className="build-section-header">
           <div>
-            <div className="build-section-tag">Part 6</div>
+            <div className="build-section-tag">Part 5</div>
             <h3 className="build-section-title">Complete RP2040-Zero Electrical Pinout Table</h3>
             <p className="build-section-desc">
               Reference pinout mapping between microcontroller edge pads and keypad hardware modules.

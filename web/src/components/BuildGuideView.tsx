@@ -64,7 +64,8 @@ const BOM_PARTS: BomPart[] = [
       { pin: 'GP6', target: 'Mode Mechanical Key', note: 'Direct to Switch Pin 1 (Active Low, No Diode)' },
       { pin: 'GP7–GP9', target: 'EC11 CLK, DT, SW', note: 'Quadrature Phase A, B & Push Switch' },
       { pin: 'GP10', target: 'WS2812B DIN', note: '800kHz Single-wire Addressable Data' },
-      { pin: '3V3', target: 'LED VCC & Encoder +', note: 'Direct 3.3V Power Rail (~35mA draw)' },
+      { pin: '5V', target: 'WS2812B LED +5V', note: 'Direct 5V USB Power Rail (No capacitor needed)' },
+      { pin: '3V3', target: 'HW-040 Encoder +', note: '3.3V Logic Pull-Up Supply' },
       { pin: 'GND', target: 'Common Ground Bus', note: 'Single Shared Rail across Mode, Encoder, LEDs' },
     ],
   },
@@ -151,7 +152,7 @@ const BOM_PARTS: BomPart[] = [
     moduleName: 'Dual NeoPixel Status LEDs',
     category: 'electronics',
     qty: '2 individual cut LEDs',
-    spec: 'WS2812B 5V/3.3V Addressable RGB Strip with Pre-applied 3M Adhesive Tape',
+    spec: 'WS2812B 5V Addressable RGB Strip with Pre-applied 3M Adhesive Tape',
     description: 'Two addressable RGB LEDs cut individually from a WS2812B strip, adhered into the casing cavities directly under the translucent led.stl optical diffuser.',
     image: '/guide/ws2812b-led-strip.jpg',
     isRealPhoto: true,
@@ -160,13 +161,13 @@ const BOM_PARTS: BomPart[] = [
       'Stick Individually: Peel the pre-applied 3M backing tape and stick each LED squarely under its respective hole in the case.',
       'Data Arrow Direction (DO ➔ DIN): Solder short jumper wires bridging the two LEDs together. Pay close attention to the printed white arrow: DIN is Data In, DO is Data Out. DO NOT CONNECT IN REVERSE!',
       'Wiring: LED 0 DIN connects to RP2040 GP10. LED 0 DO connects to LED 1 DIN.',
-      'Power & Ground: +5V connects to RP2040 3.3V rail. GND connects to the unified common ground rail.',
-      'No Capacitor Needed: Draws only ~35mA directly from 3.3V, saving vertical enclosure space.',
+      'Power & Ground: +5V connects to RP2040 5V rail (USB VBUS). GND connects to the unified common ground rail.',
+      'No Capacitor Needed: With only 2 LEDs, power draw is minimal and no capacitor is required, saving enclosure space.',
     ],
     pinout: [
       { pin: 'DIN (LED 0)', target: 'RP2040 GP10', note: 'Data Input from Microcontroller' },
       { pin: 'DO (LED 0)', target: 'DIN (LED 1)', note: 'Forward Data (Follow Printed Arrow ↑)' },
-      { pin: '+5V (Both)', target: 'RP2040 3V3', note: 'Direct 3.3V Power Rail (~35mA draw)' },
+      { pin: '+5V (Both)', target: 'RP2040 5V Pin', note: 'Direct 5V USB Power Rail (No capacitor needed)' },
       { pin: 'GND (Both)', target: 'Shared Ground Bus', note: 'Daisy-chained with Mode Key & Encoder GND' },
     ],
   },
@@ -301,8 +302,8 @@ const ASSEMBLY_STEPS = [
       'Stick in Place: Peel the pre-applied 3M adhesive backing and stick each LED individually inside the casing cavity directly under the status holes.',
       'Bridge Leads (+5V, GND): Solder short jumper wires bridging +5V to +5V, and GND to GND.',
       'Bridge Data (DO ➔ DIN): Solder a wire from LED 0 DO (Data Out) to LED 1 DIN (Data In). Follow the printed white arrow on the strip. DO NOT CONNECT IN REVERSE!',
-      'Connect to RP2040: Wire LED 0 DIN to GP10, +5V to the RP2040 3.3V rail, and GND to the unified common ground rail.',
-      'NO CAPACITOR NEEDED: Running 2 LEDs draws ~35mA; a capacitor is not needed and omitted for casing clearance.',
+      'Connect to RP2040: Wire LED 0 DIN to GP10, +5V to the RP2040 5V pin, and GND to the unified common ground rail.',
+      'NO CAPACITOR NEEDED: Running 2 LEDs draws minimal current directly from 5V; an extra capacitor is not needed and omitted for casing clearance.',
       'Insert Diffuser: Press the 3D-printed translucent led.stl optical window into the rectangular cover cutout until flush.',
     ],
     proTip: 'LED #0 is the left hole (OS Mode indicator: Mac White / Win Blue), and LED #1 is the right hole (Active Profile color). Always verify the white arrow on the PCB points from left to right!',
@@ -442,7 +443,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
             <span>No Capacitor Required</span>
           </div>
           <p>
-            Unlike long LED strip runs, this 2-LED segment is powered directly from the RP2040-Zero 3.3V rail drawing only ~35mA. <strong>No decoupling or electrolytic capacitor is needed</strong>, leaving maximum clearance inside the low-profile enclosure.
+            The 2-LED segment is powered directly from the RP2040-Zero <strong>5V rail</strong>. Because it is only 2 LEDs, <strong>no decoupling or electrolytic capacitor is needed</strong>, leaving maximum clearance inside the low-profile enclosure.
           </p>
         </div>
       </div>
@@ -910,7 +911,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
               <rect x="230" y="32" width="250" height="64" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.5" />
               <text x="242" y="50" fontSize="11" fontWeight="bold" fill="var(--text-main)">Dual ARGB Strip (WS2812B)</text>
               <text x="242" y="64" fontSize="9" fill="var(--text-muted)">Cut 2-LED segment • Self-Adhesive Tape</text>
-              <text x="242" y="78" fontSize="8" fill="#10b981">No capacitor needed (3.3V)</text>
+              <text x="242" y="78" fontSize="8" fill="#10b981">5V Power • No capacitor needed</text>
 
               <circle cx="410" cy="64" r="14" fill="#38bdf8" opacity="0.25" stroke="#38bdf8" strokeWidth="2" />
               <text x="410" y="68" fontSize="9" fontWeight="bold" fill="#38bdf8" textAnchor="middle">OS</text>
@@ -1106,10 +1107,16 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
                 <td>DIN of LED 0 ➔ DOUT to DIN of LED 1 (800 kHz serial)</td>
               </tr>
               <tr>
+                <td><code>5V</code></td>
+                <td><strong>Power VCC (5V)</strong></td>
+                <td>Dual WS2812B LEDs</td>
+                <td>Direct 5V USB power rail (No capacitor required)</td>
+              </tr>
+              <tr>
                 <td><code>3V3</code></td>
-                <td><strong>Power VCC (3.3V)</strong></td>
-                <td>LEDs &amp; HW-040 +</td>
-                <td>Direct 3.3V rail (~35mA draw, No capacitor required)</td>
+                <td><strong>Power 3.3V</strong></td>
+                <td>HW-040 Encoder +</td>
+                <td>3.3V logic supply for encoder breakout pull-ups</td>
               </tr>
               <tr>
                 <td><code>GND</code></td>

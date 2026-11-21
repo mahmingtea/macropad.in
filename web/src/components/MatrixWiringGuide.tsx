@@ -71,7 +71,7 @@ export const MatrixWiringGuide: React.FC<MatrixWiringGuideProps> = ({
             <span>No Capacitor Required</span>
           </div>
           <p>
-            Unlike long LED installations, this 2-LED segment is powered directly from the RP2040-Zero 3.3V rail drawing only ~35mA. <strong>No electrolytic or decoupling capacitor is needed</strong>, leaving maximum vertical clearance inside <code>base.stl</code>.
+            The 2-LED segment is powered directly from the RP2040-Zero <strong>5V rail</strong>. Because it is only 2 LEDs, <strong>no electrolytic or decoupling capacitor is needed</strong>, leaving maximum vertical clearance inside <code>base.stl</code>.
           </p>
         </div>
       </div>
@@ -275,7 +275,7 @@ export const MatrixWiringGuide: React.FC<MatrixWiringGuideProps> = ({
               <rect x="230" y="32" width="250" height="64" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.5" />
               <text x="242" y="50" fontSize="11" fontWeight="bold" fill="var(--text-main)">Dual ARGB Strip (WS2812B)</text>
               <text x="242" y="64" fontSize="9" fill="var(--text-muted)">Cut 2-LED segment • Self-Adhesive Tape</text>
-              <text x="242" y="78" fontSize="8" fill="#10b981">No capacitor needed (3.3V)</text>
+              <text x="242" y="78" fontSize="8" fill="#10b981">5V Power • No capacitor needed</text>
 
               {/* LED 0 Circle */}
               <circle cx="410" cy="64" r="14" fill="#38bdf8" opacity="0.25" stroke="#38bdf8" strokeWidth="2" />
@@ -489,10 +489,16 @@ export const MatrixWiringGuide: React.FC<MatrixWiringGuideProps> = ({
                 <td>DIN of LED 0 ➔ DO of LED 0 to DIN of LED 1 (Observe arrow ↑, do not reverse)</td>
               </tr>
               <tr>
+                <td><code>5V</code></td>
+                <td><strong>Power VCC (5V)</strong></td>
+                <td>Dual WS2812B LEDs</td>
+                <td>Direct 5V USB rail (No capacitor needed)</td>
+              </tr>
+              <tr>
                 <td><code>3V3</code></td>
-                <td><strong>Power VCC (3.3V)</strong></td>
-                <td>WS2812B &amp; Encoder +</td>
-                <td>Powers the 2 status LEDs directly (No capacitor needed)</td>
+                <td><strong>Power 3.3V</strong></td>
+                <td>EC11 Encoder +</td>
+                <td>3.3V breakout pull-up supply</td>
               </tr>
               <tr>
                 <td><code>GND</code></td>

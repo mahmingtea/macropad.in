@@ -356,22 +356,20 @@ export default function App() {
   // AI Preset Generator Modal State
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
 
-  // Multi-Tier View Mode: 'device', 'build' (photo manual & visual BOM), 'guide' (3D case & STLs), 'pc_library'
-  const [viewMode, setViewMode] = useState<'device' | 'pc_library' | 'guide' | 'build'>('device');
-  const [guideInitialTab, setGuideInitialTab] = useState<'assembly' | 'wiring' | 'slicer' | 'bom' | 'downloads'>('assembly');
+  // Multi-Tier View Mode: 'device', 'build' (photo manual & visual BOM), 'case' (3D case model & STLs), 'pc_library'
+  const [viewMode, setViewMode] = useState<'device' | 'pc_library' | 'case' | 'build'>('device');
+  const [caseInitialTab, setCaseInitialTab] = useState<'assembly' | 'slicer' | 'downloads'>('assembly');
   const [pcLibrary, setPcLibrary] = useState(() => getPcLibrary());
 
-  // URL Hash Sync for shareable view routes (#/build, #/guide, #/wiring, #/library, #/device)
+  // URL Hash Sync for shareable view routes (#/build, #/3d, #/case, #/library, #/device)
   useEffect(() => {
     const handleHash = () => {
       const hash = window.location.hash.toLowerCase();
-      if (hash === '#/build' || hash === '#build') {
+      if (hash === '#/build' || hash === '#build' || hash === '#/wiring' || hash === '#wiring') {
         setViewMode('build');
-      } else if (hash === '#/wiring' || hash === '#wiring') {
-        setViewMode('build');
-      } else if (hash === '#/guide' || hash === '#guide' || hash === '#/case' || hash === '#case') {
-        setViewMode('guide');
-        setGuideInitialTab('assembly');
+      } else if (hash === '#/3d' || hash === '#3d' || hash === '#/case' || hash === '#case' || hash === '#/guide' || hash === '#guide') {
+        setViewMode('case');
+        setCaseInitialTab('assembly');
       } else if (hash === '#/library' || hash === '#library') {
         setViewMode('pc_library');
       } else if (hash === '#/device' || hash === '#/studio' || hash === '#device') {
@@ -383,12 +381,12 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleHash);
   }, []);
 
-  const handleViewModeChange = useCallback((mode: 'device' | 'pc_library' | 'guide' | 'build') => {
+  const handleViewModeChange = useCallback((mode: 'device' | 'pc_library' | 'case' | 'build') => {
     setViewMode(mode);
     if (mode === 'build') {
       window.location.hash = '#/build';
-    } else if (mode === 'guide') {
-      window.location.hash = '#/guide';
+    } else if (mode === 'case') {
+      window.location.hash = '#/3d';
     } else if (mode === 'pc_library') {
       window.location.hash = '#/library';
     } else {
@@ -1328,10 +1326,10 @@ export default function App() {
           >
             <BuildGuideView
               onBackToStudio={() => handleViewModeChange('device')}
-              onOpen3DViewer={() => handleViewModeChange('guide')}
+              onOpen3DViewer={() => handleViewModeChange('case')}
             />
           </React.Suspense>
-        ) : viewMode === 'guide' ? (
+        ) : viewMode === 'case' ? (
           <React.Suspense
             fallback={
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '440px', gap: '12px' }}>
@@ -1343,7 +1341,7 @@ export default function App() {
             <CaseGuideView
               onBackToStudio={() => handleViewModeChange('device')}
               onOpenBuildGuide={() => handleViewModeChange('build')}
-              initialTab={guideInitialTab}
+              initialTab={caseInitialTab}
             />
           </React.Suspense>
         ) : viewMode === 'pc_library' ? (
@@ -1366,7 +1364,7 @@ export default function App() {
             onConnect={connect}
             isSupported={isSupported}
             onSwitchToLibrary={() => handleViewModeChange('pc_library')}
-            onSwitchToGuide={() => handleViewModeChange('guide')}
+            onSwitchToGuide={() => handleViewModeChange('case')}
           />
         ) : (
           <>

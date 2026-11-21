@@ -3,8 +3,8 @@ import { HardDrive, Laptop, Box, Wrench, Sun, Moon } from 'lucide-react';
 import { PRODUCT_CONFIG } from '../config/product';
 
 export interface HeaderProps {
-  viewMode: 'device' | 'pc_library' | 'guide' | 'build';
-  onChangeViewMode: (mode: 'device' | 'pc_library' | 'guide' | 'build') => void;
+  viewMode: 'device' | 'pc_library' | 'case' | 'build';
+  onChangeViewMode: (mode: 'device' | 'pc_library' | 'case' | 'build') => void;
   pcLibraryCount: number;
   deviceSlotCount: number;
   isConnected: boolean;
@@ -63,10 +63,10 @@ export function Header({
         <button
           type="button"
           role="tab"
-          aria-selected={viewMode === 'guide'}
-          className={`view-mode-btn ${viewMode === 'guide' ? 'active' : ''}`}
-          onClick={() => onChangeViewMode('guide')}
-          title="3D Case Showcase & STL Downloads"
+          aria-selected={viewMode === 'case'}
+          className={`view-mode-btn ${viewMode === 'case' ? 'active' : ''}`}
+          onClick={() => onChangeViewMode('case')}
+          title="Interactive 3D Case Model, Filament Colors & STL Downloads"
         >
           <Box size={15} />
           <span>3D Case</span>

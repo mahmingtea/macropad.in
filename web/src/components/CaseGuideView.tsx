@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ThreeCaseViewer } from './ThreeCaseViewer';
-import { MatrixWiringGuide } from './MatrixWiringGuide';
 import { CASE_PARTS, ALL_DOWNLOADABLE_STLS } from '../config/caseModels';
 import '../styles/case-guide.css';
 import {
@@ -10,7 +9,6 @@ import {
   Download,
   Printer,
   Wrench,
-  Cpu,
   Layers,
   Sparkles,
   ChevronRight,
@@ -23,13 +21,12 @@ import {
   RotateCw,
   Box,
   Flame,
-  Zap,
 } from 'lucide-react';
 
 interface CaseGuideViewProps {
   onBackToStudio: () => void;
   onOpenBuildGuide?: () => void;
-  initialTab?: 'assembly' | 'wiring' | 'slicer' | 'bom' | 'downloads';
+  initialTab?: 'assembly' | 'slicer' | 'downloads';
 }
 
 const COLOR_PRESETS = [
@@ -127,32 +124,12 @@ const ASSEMBLY_STEPS = [
   },
 ];
 
-const BOM_ITEMS = [
-  { item: 'Microcontroller', spec: 'Waveshare RP2040-Zero', qty: '1', purpose: 'KMK Firmware Engine & Web Serial' },
-  { item: 'Mechanical Switches', spec: 'Any MX Compatible (Linear / Tactile / Clicky, 3-Pin or 5-Pin)', qty: '10', purpose: '9 Matrix Keys + 1 Top Mode Key' },
-  { item: '1U Keycaps Set', spec: 'Any 1U MX Keycaps (XDA, DSA, OEM, Cherry, etc. — any color/legends)', qty: '10 pieces', purpose: 'Fits all 10 standard MX switches' },
-  { item: 'Rotary Encoder Module', spec: 'EC11 with Breakout PCB (HW-040)', qty: '1', purpose: 'Volume/Scrub + Mode toggle' },
-  { item: 'Switching Diodes', spec: '1N4148 (Fast Switching)', qty: '9', purpose: 'Anti-ghosting COL2ROW on 3x3 matrix' },
-  { item: 'ARGB LED Strip', spec: 'WS2812B 5V (2-LED Cut)', qty: '1 segment', purpose: 'OS & Profile status with adhesive tape' },
-  { item: 'M2 Case Screws', spec: 'M2 × 6mm to 10mm (Countersunk Flat Head)', qty: '2 pieces', purpose: 'Fasten cover faceplate to base enclosure' },
-  { item: 'M2 Case Brass Inserts', spec: 'M2 × 3mm / 4mm (OD ~3.5mm)', qty: '2 pieces', purpose: 'Heat-set into the 2 base standoffs for case fastening' },
-  { item: 'M2 Encoder Screws', spec: 'M2 × 6mm (Countersunk Flat Head)', qty: '2 pieces (Alt)', purpose: 'For smaller rotary encoder module (without nut)' },
-  { item: 'M2 Encoder Brass Inserts', spec: 'M2 × 3mm / 4mm (OD ~3.5mm)', qty: '2 pieces (Alt)', purpose: 'Heat-set under cover for smaller rotary encoder module' },
-  { item: 'Case Base Enclosure', spec: '3D Printed (base.stl)', qty: '1', purpose: 'Bottom housing with M2 insert bosses' },
-  { item: 'Top Faceplate Plate', spec: '3D Printed (cover.stl)', qty: '1', purpose: 'Mounts 10 MX switches, encoder & LED window' },
-  { item: 'LED Diffuser Window', spec: '3D Printed (led.stl, Translucent)', qty: '1', purpose: 'Optical status window (Clear/Translucent filament)' },
-  { item: 'Side Protective Frame', spec: '3D Printed (side.stl)', qty: '1', purpose: 'Perimeter desk accent bumper' },
-  { item: 'Fluted Knob (Tall)', spec: '3D Printed (knob-long.stl)', qty: '1', purpose: 'For external nut-tightened encoder module' },
-  { item: 'Compact Knob (Short)', spec: '3D Printed (knob.stl)', qty: '1 (Alt)', purpose: 'For internal M2 screw heat-set encoder module' },
-];
-
 export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio, onOpenBuildGuide, initialTab = 'assembly' }) => {
-  const [activeTab, setActiveTab] = useState<'assembly' | 'wiring' | 'slicer' | 'bom' | 'downloads'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'assembly' | 'slicer' | 'downloads'>(initialTab);
   const [currentStep, setCurrentStep] = useState(1);
   const [explodeProgress, setExplodeProgress] = useState(0.0);
   const [isAnimating, setIsAnimating] = useState(false);
   const [knobVariant, setKnobVariant] = useState<'short' | 'long'>('long');
-  const [isWiringExpanded, setIsWiringExpanded] = useState(false);
 
   // Sync initialTab when passed/changed
   useEffect(() => {
@@ -241,8 +218,8 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio, on
             <span>Studio Configurator</span>
           </button>
           <div className="case-guide-title-lockup">
-            <h1 className="case-guide-main-title">3x3 Mini Hardware &amp; Case Guide</h1>
-            <span className="case-guide-sub-badge">3D Assembly • Wiring • Slicer</span>
+            <h1 className="case-guide-main-title">3D Case Showcase &amp; STL Files</h1>
+            <span className="case-guide-sub-badge">3D Model • Filament Colors • Slicer • STLs</span>
           </div>
         </div>
 
@@ -272,7 +249,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio, on
       </div>
 
       {/* Main 2-Column Responsive Workspace */}
-      <div className={`case-guide-split-layout ${activeTab === 'wiring' && isWiringExpanded ? 'wiring-expanded-layout' : ''}`}>
+      <div className="case-guide-split-layout">
         {/* Left Column: Interactive 3D WebGL Canvas */}
         <div className="case-guide-canvas-column">
           <div className="case-guide-canvas-card">
@@ -420,6 +397,47 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio, on
         {/* Right Column: Guide & Walkthrough Tabs */}
         <div className="case-guide-info-column">
           <div className="case-guide-info-card">
+            {/* Cross-Link Banner to Photo Build Guide */}
+            {onOpenBuildGuide && (
+              <div
+                className="case-to-build-banner"
+                onClick={onOpenBuildGuide}
+                style={{
+                  cursor: 'pointer',
+                  background: 'rgba(16, 185, 129, 0.08)',
+                  border: '1px solid rgba(16, 185, 129, 0.25)',
+                  borderRadius: '8px',
+                  padding: '10px 14px',
+                  marginBottom: '14px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '10px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--text-main)' }}>
+                  <Sparkles size={15} style={{ color: '#10b981', flexShrink: 0 }} />
+                  <span>Looking for wiring, soldering steps, or the parts BOM?</span>
+                </div>
+                <button
+                  type="button"
+                  className="ghost"
+                  style={{
+                    fontSize: '11px',
+                    color: '#10b981',
+                    fontWeight: 600,
+                    padding: '4px 8px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                  }}
+                >
+                  <span>Photo Build Guide</span>
+                  <ChevronRight size={13} />
+                </button>
+              </div>
+            )}
+
             {/* Tab Navigation */}
             <div className="case-guide-tabs" role="tablist">
               <button
@@ -429,18 +447,8 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio, on
                 className={`case-guide-tab-btn ${activeTab === 'assembly' ? 'active' : ''}`}
                 onClick={() => setActiveTab('assembly')}
               >
-                <Wrench size={14} />
-                <span>Assembly</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'wiring'}
-                className={`case-guide-tab-btn ${activeTab === 'wiring' ? 'active' : ''}`}
-                onClick={() => setActiveTab('wiring')}
-              >
-                <Zap size={14} />
-                <span>Wiring &amp; Soldering</span>
+                <Layers size={14} />
+                <span>3D Assembly</span>
               </button>
               <button
                 type="button"
@@ -450,17 +458,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio, on
                 onClick={() => setActiveTab('slicer')}
               >
                 <Printer size={14} />
-                <span>3D Print</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'bom'}
-                className={`case-guide-tab-btn ${activeTab === 'bom' ? 'active' : ''}`}
-                onClick={() => setActiveTab('bom')}
-              >
-                <Cpu size={14} />
-                <span>BOM</span>
+                <span>3D Print &amp; Slicer</span>
               </button>
               <button
                 type="button"
@@ -548,17 +546,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio, on
                 </div>
               )}
 
-              {/* TAB 2: COMPREHENSIVE WIRING & SOLDERING GUIDE */}
-              {activeTab === 'wiring' && (
-                <div className="case-guide-wiring-pane">
-                  <MatrixWiringGuide
-                    isExpanded={isWiringExpanded}
-                    onToggleExpand={() => setIsWiringExpanded(!isWiringExpanded)}
-                  />
-                </div>
-              )}
-
-              {/* TAB 3: SLICER & FILAMENT GUIDE */}
+              {/* TAB 2: SLICER & FILAMENT GUIDE */}
               {activeTab === 'slicer' && (
                 <div className="case-guide-slicer-pane">
                   <div className="case-guide-slicer-grid">
@@ -603,33 +591,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio, on
                 </div>
               )}
 
-              {/* TAB 4: BILL OF MATERIALS */}
-              {activeTab === 'bom' && (
-                <div className="case-guide-bom-pane">
-                  <table className="case-guide-table">
-                    <thead>
-                      <tr>
-                        <th>Component</th>
-                        <th>Specification</th>
-                        <th>Qty</th>
-                        <th>Function</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {BOM_ITEMS.map((item, idx) => (
-                        <tr key={idx}>
-                          <td><strong>{item.item}</strong></td>
-                          <td><code>{item.spec}</code></td>
-                          <td><span className="case-guide-qty-badge">{item.qty}</span></td>
-                          <td>{item.purpose}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-
-              {/* TAB 5: DIRECT STL DOWNLOADS */}
+              {/* TAB 3: DIRECT STL DOWNLOADS */}
               {activeTab === 'downloads' && (
                 <div className="case-guide-downloads-pane">
                   <div className="case-guide-download-list">

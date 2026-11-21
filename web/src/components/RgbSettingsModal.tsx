@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { X, Lightbulb, Check, RotateCcw, Sun, Moon, Clock } from 'lucide-react';
 
 const COLOR_PALETTE = [

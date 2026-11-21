@@ -1,23 +1,14 @@
 import React, { useState } from 'react';
 import {
   ArrowLeft,
-  CheckCircle2,
-  ExternalLink,
-  Flame,
-  Info,
-  Layers,
-  Maximize2,
-  ShieldCheck,
-  Sliders,
-  Sparkles,
-  Wrench,
-  X,
-  Zap,
-  ZoomIn,
   Box,
-  Cpu,
-  Scissors,
   Check,
+  CheckCircle2,
+  Cpu,
+  Info,
+  ShieldCheck,
+  X,
+  ZoomIn,
 } from 'lucide-react';
 import '../styles/build-guide.css';
 

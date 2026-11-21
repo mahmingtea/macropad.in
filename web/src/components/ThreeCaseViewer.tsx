@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { RotateCw, Eye, Maximize2, Compass, Layers, Check } from 'lucide-react';
+import { RotateCw, Compass } from 'lucide-react';
 import { CASE_PARTS, PartDefinition } from '../config/caseModels';
 
 export type { PartDefinition };

@@ -1,5 +1,4 @@
-import React from 'react';
-import { Usb, Laptop, Box, ArrowRight, AlertTriangle, ShieldCheck, Sparkles } from 'lucide-react';
+import { Usb, Laptop, Box, ArrowRight, AlertTriangle } from 'lucide-react';
 import { PRODUCT_CONFIG } from '../config/product';
 
 export interface DeviceConnectHeroProps {

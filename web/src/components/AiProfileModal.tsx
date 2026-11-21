@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import {
   Sparkles,
   X,
@@ -8,9 +8,6 @@ import {
   RotateCw,
   AlertTriangle,
   BookmarkPlus,
-  ArrowRight,
-  HelpCircle,
-  Sliders,
   CheckCircle2,
 } from 'lucide-react';
 import {

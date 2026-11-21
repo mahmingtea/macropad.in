@@ -2,14 +2,11 @@ import React, { useState } from 'react';
 import {
   Zap,
   Info,
-  Lightbulb,
   Maximize2,
   Minimize2,
   CheckCircle2,
   Flame,
   ShieldCheck,
-  AlertTriangle,
-  RotateCw,
   Wrench,
 } from 'lucide-react';
 

@@ -30,7 +30,7 @@ import {
   DEFAULT_OS_COLORS,
   DEFAULT_BRIGHTNESS,
 } from './utils/storage';
-import { Download, Upload as FileUpload, CheckCircle, AlertCircle, Sliders, RotateCw, Sparkles, Cpu, Lightbulb, Sun, Moon, Clock, Undo2, Check, Loader2 } from 'lucide-react';
+import { Download, Upload as FileUpload, CheckCircle, AlertCircle, Sliders, RotateCw, Cpu, Lightbulb, Sun, Moon, Undo2, Check, Loader2 } from 'lucide-react';
 
 const MAX_PROFILES = 4;
 const TOTAL_KEYS = 9;
@@ -416,7 +416,7 @@ export default function App() {
   const [toast, setToast] = useState(null);
 
   // Auto-Sync to Hardware State (Hybrid Model: 800ms debounce)
-  const [syncStatus, setSyncStatus] = useState('idle'); // 'idle' | 'pending' | 'syncing' | 'synced' | 'error'
+  const [, setSyncStatus] = useState('idle'); // 'idle' | 'pending' | 'syncing' | 'synced' | 'error'
   const lastSyncedPayloadRef = useRef(null);
   const autoSyncTimerRef = useRef(null);
   const isReceivingDeviceDataRef = useRef(false);
@@ -696,14 +696,12 @@ export default function App() {
     isCheckingFirmware,
     connect,
     disconnect,
-    requestProfiles,
     syncProfiles,
     saveKeyOnDevice,
     saveEncoderOnDevice,
     saveColorOnDevice,
     saveNameOnDevice,
     commitNvmOnDevice,
-    ping,
     setActiveProfileOnDevice,
     setOsModeOnDevice,
     setBrightnessOnDevice,

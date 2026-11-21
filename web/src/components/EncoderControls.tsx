@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Volume2,
   Scroll,
@@ -6,7 +6,6 @@ import {
   ZoomIn,
   Undo2,
   ArrowLeftRight,
-  Sliders,
   Check,
   RotateCcw,
   RotateCw,

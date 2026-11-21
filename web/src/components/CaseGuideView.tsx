@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ThreeCaseViewer } from './ThreeCaseViewer';
-import { CASE_PARTS, ALL_DOWNLOADABLE_STLS } from '../config/caseModels';
+import { ALL_DOWNLOADABLE_STLS } from '../config/caseModels';
 import '../styles/case-guide.css';
 import {
   ArrowLeft,
@@ -14,13 +14,8 @@ import {
   ChevronRight,
   ChevronLeft,
   CheckCircle2,
-  Info,
   Lightbulb,
-  Sliders,
-  ExternalLink,
-  RotateCw,
   Box,
-  Flame,
 } from 'lucide-react';
 
 interface CaseGuideViewProps {

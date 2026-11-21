@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { parseKeyboardEventToKMK } from '../utils/keystrokeRecorder';
 import {
-  Smile, Sparkles, Terminal, Check, Star, Keyboard, Flame, Briefcase,
+  Smile, Sparkles, Check, Keyboard, Flame, Briefcase,
   MessageSquareQuote, Sliders, Type, CircleDot, Clock, Plus, Trash2,
-  Square, Timer, ChevronRight, Zap, ArrowRight, Layers
+  Square, Timer, ChevronRight, Zap, Layers
 } from 'lucide-react';
 
 function generateId() {

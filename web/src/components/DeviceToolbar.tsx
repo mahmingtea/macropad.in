@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   Cpu,
   ArrowUpCircle,
@@ -8,7 +7,6 @@ import {
   Lightbulb,
   BookmarkPlus,
 } from 'lucide-react';
-import { PRODUCT_CONFIG } from '../config/product';
 
 export interface DeviceToolbarProps {
   osMode: 'mac' | 'win';

@@ -1,4 +1,4 @@
-import React, { useState, useId } from 'react';
+import { useState, useId } from 'react';
 import { X } from 'lucide-react';
 import { RotaryKnob } from './RotaryKnob';
 import { PRODUCT_CONFIG } from '../config/product';

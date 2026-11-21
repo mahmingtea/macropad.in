@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { RotateCcw, RotateCw, CircleDot } from 'lucide-react';
 
 function formatEncoderKey(key, isMac = false) {

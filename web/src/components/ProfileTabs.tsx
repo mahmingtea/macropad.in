@@ -1,4 +1,3 @@
-import React from 'react';
 import { Plus, Copy, Trash2 } from 'lucide-react';
 import { DEFAULT_PROFILE_COLORS } from '../utils/storage';
 

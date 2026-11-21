@@ -1,4 +1,3 @@
-import React from 'react';
 import { HardDrive, Laptop, Box, Wrench, Sun, Moon } from 'lucide-react';
 import { PRODUCT_CONFIG } from '../config/product';
 

@@ -129,8 +129,9 @@ const ASSEMBLY_STEPS = [
 
 const BOM_ITEMS = [
   { item: 'Microcontroller', spec: 'Waveshare RP2040-Zero', qty: '1', purpose: 'KMK Firmware Engine & Web Serial' },
-  { item: 'Mechanical Switches', spec: 'Cherry MX / Gateron / Kailh', qty: '10', purpose: '9 Matrix Keys + 1 Top Mode Key' },
-  { item: 'Rotary Encoder Module', spec: 'EC11 with Breakout PCB', qty: '1', purpose: 'Volume/Scrub + Mode toggle' },
+  { item: 'Mechanical Switches', spec: 'MX Tactile Switches (Brown Stem, Clear Top)', qty: '10', purpose: '9 Matrix Keys + 1 Top Mode Key' },
+  { item: 'Keycaps Set', spec: 'XDA Profile 1U (Blank Black)', qty: '10 pieces', purpose: 'Uniform height keycaps for all 10 MX switches' },
+  { item: 'Rotary Encoder Module', spec: 'EC11 with Breakout PCB (HW-040)', qty: '1', purpose: 'Volume/Scrub + Mode toggle' },
   { item: 'Switching Diodes', spec: '1N4148 (Fast Switching)', qty: '9', purpose: 'Anti-ghosting COL2ROW on 3x3 matrix' },
   { item: 'ARGB LED Strip', spec: 'WS2812B 5V/3.3V (2-LED Cut)', qty: '1 segment', purpose: 'OS & Profile status with adhesive tape' },
   { item: 'M2 Case Screws', spec: 'M2 × 6mm to 10mm (Countersunk Flat Head)', qty: '2 pieces', purpose: 'Fasten cover faceplate to base enclosure' },

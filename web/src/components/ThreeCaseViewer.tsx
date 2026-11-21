@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import * as THREE from 'three';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { RotateCw, Compass } from 'lucide-react';
+import { RotateCw, Compass, Maximize2, Minimize2 } from 'lucide-react';
 import { CASE_PARTS, PartDefinition } from '../config/caseModels';
 
 export type { PartDefinition };
@@ -16,6 +16,8 @@ interface ThreeCaseViewerProps {
   knobVariant?: 'short' | 'long';
   onSelectPart?: (partId: string) => void;
   isWireframe?: boolean;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
 }
 
 export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
@@ -25,8 +27,9 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
   accentColor,
   focusedPartId,
   knobVariant = 'long',
-  onSelectPart,
   isWireframe = false,
+  isFullscreen = false,
+  onToggleFullscreen,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -47,14 +50,20 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
 
     const width = container.clientWidth || 600;
     const height = container.clientHeight || 500;
+    const isMobile = width < 640;
 
     // Scene
     const scene = new THREE.Scene();
     sceneRef.current = scene;
 
-    // Camera
-    const camera = new THREE.PerspectiveCamera(40, width / height, 1, 1000);
-    camera.position.set(110, 95, 130);
+    // Camera with mobile-optimized FOV and framing
+    const fov = isMobile ? 48 : 40;
+    const camera = new THREE.PerspectiveCamera(fov, width / height, 1, 1000);
+    if (isMobile) {
+      camera.position.set(130, 110, 155);
+    } else {
+      camera.position.set(110, 95, 130);
+    }
     cameraRef.current = camera;
 
     // Renderer with antialiasing
@@ -66,14 +75,36 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
     rendererRef.current = renderer;
     container.appendChild(renderer.domElement);
 
-    // Controls
+    // OrbitControls with full touch support
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
     controls.maxDistance = 400;
     controls.minDistance = 35;
     controls.target.set(0, 0, 0);
+    controls.touches = {
+      ONE: THREE.TOUCH.ROTATE,
+      TWO: THREE.TOUCH.DOLLY_PAN,
+    };
     controlsRef.current = controls;
+
+    // Double-tap gesture on mobile to reset view
+    let lastTap = 0;
+    const handleTouchEnd = () => {
+      const now = Date.now();
+      if (now - lastTap < 300) {
+        controls.target.set(0, 5, 0);
+        const curMobile = (containerRef.current?.clientWidth || window.innerWidth) < 640;
+        if (curMobile) {
+          camera.position.set(130, 110, 155);
+        } else {
+          camera.position.set(110, 95, 130);
+        }
+        controls.update();
+      }
+      lastTap = now;
+    };
+    container.addEventListener('touchend', handleTouchEnd);
 
     // Lighting setup for hardware studio feel
     const ambientLight = new THREE.AmbientLight(0xffffff, 1.4);
@@ -114,11 +145,9 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
     gridMat.transparent = true;
     scene.add(grid);
 
-    // Root Group rotated so CAD Z-down (modeled upside down) becomes Three.js Y-up (right side up)
+    // Root Group rotated so CAD Z-down becomes Three.js Y-up
     const rootGroup = new THREE.Group();
-    // Rotate +90 deg on X so CAD -Z (top surface, keys, knob) maps to Three.js +Y (Up)
     rootGroup.rotation.x = Math.PI / 2;
-    // Center physical assembly (approx X:26.7, Y:9.5, Z:12.2) to world center (0,0,0)
     rootGroup.position.set(-26.7, 12.2, -9.5);
     scene.add(rootGroup);
     rootGroupRef.current = rootGroup;
@@ -135,7 +164,6 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
 
           let material: THREE.Material;
           if (part.colorType === 'diffuser') {
-            // Translucent frosted diffuser cover for LED
             material = new THREE.MeshPhysicalMaterial({
               color: 0xf8fafc,
               roughness: 0.35,
@@ -173,7 +201,6 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
           mesh.name = part.id;
           mesh.position.set(part.baseOffset[0], part.baseOffset[1], part.baseOffset[2]);
 
-          // Set initial visibility for knob variants
           if (part.id === 'knob-short') {
             mesh.visible = knobVariant === 'short';
           } else if (part.id === 'knob-long') {
@@ -221,6 +248,7 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
     return () => {
       cancelAnimationFrame(reqId);
       resizeObserver.disconnect();
+      container.removeEventListener('touchend', handleTouchEnd);
       if (renderer.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
@@ -251,7 +279,6 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
       const part = CASE_PARTS.find((p) => p.id === id);
       if (!part) return;
 
-      // Handle knob variant visibility
       if (id === 'knob-long') {
         mesh.visible = knobVariant !== 'short';
       } else if (id === 'knob-short') {
@@ -283,29 +310,40 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
     });
   }, [caseColor, knobColor, accentColor, focusedPartId, isWireframe, knobVariant]);
 
-  // View Presets
+  // View Presets with responsive framing
   const setCameraView = useCallback((preset: 'iso' | 'top' | 'front' | 'side') => {
     const camera = cameraRef.current;
     const controls = controlsRef.current;
+    const container = containerRef.current;
     if (!camera || !controls) return;
+
+    const isMobile = (container?.clientWidth || window.innerWidth) < 640;
 
     controls.target.set(0, 5, 0);
     if (preset === 'iso') {
-      camera.position.set(110, 95, 130);
+      if (isMobile) {
+        camera.position.set(130, 110, 155);
+      } else {
+        camera.position.set(110, 95, 130);
+      }
     } else if (preset === 'top') {
-      camera.position.set(0, 160, 0.1);
+      camera.position.set(0, isMobile ? 185 : 160, 0.1);
     } else if (preset === 'front') {
-      camera.position.set(0, 15, 165);
+      camera.position.set(0, 15, isMobile ? 190 : 165);
     } else if (preset === 'side') {
-      camera.position.set(165, 20, 0);
+      camera.position.set(isMobile ? 190 : 165, 20, 0);
     }
     controls.update();
   }, []);
 
+  const isTouchDevice =
+    typeof window !== 'undefined' &&
+    ('ontouchstart' in window || navigator.maxTouchPoints > 0);
+
   return (
-    <div className="three-viewer-wrapper" style={{ position: 'relative', width: '100%', height: '100%', minHeight: '460px' }}>
+    <div className="three-viewer-wrapper">
       {/* Three.js canvas container */}
-      <div ref={containerRef} style={{ width: '100%', height: '100%', minHeight: '460px', touchAction: 'none' }} />
+      <div ref={containerRef} className="three-viewer-canvas-host" style={{ touchAction: 'none' }} />
 
       {/* Loading overlay */}
       {isLoading && (
@@ -327,7 +365,7 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
         </div>
       )}
 
-      {/* Top Floating Camera Presets */}
+      {/* Top Floating Controls Overlay: Camera Presets & Fullscreen */}
       <div className="three-viewer-controls-overlay">
         <div className="three-viewer-preset-group">
           <button
@@ -337,7 +375,8 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
             title="Isometric 3D View"
           >
             <Compass size={13} />
-            <span>Isometric</span>
+            <span className="preset-label-desktop">Isometric</span>
+            <span className="preset-label-mobile">Iso</span>
           </button>
           <button
             type="button"
@@ -372,11 +411,30 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
             <RotateCw size={13} />
           </button>
         </div>
+
+        {/* Fullscreen Expand/Collapse Button */}
+        {onToggleFullscreen && (
+          <div className="three-viewer-actions-group">
+            <button
+              type="button"
+              className="three-viewer-action-pill"
+              onClick={onToggleFullscreen}
+              title={isFullscreen ? 'Exit Fullscreen' : 'Expand 3D View to Fullscreen'}
+            >
+              {isFullscreen ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+              <span>{isFullscreen ? 'Exit' : 'Full'}</span>
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Subtle Hint */}
+      {/* Touch-Friendly Gesture Hint */}
       <div className="three-viewer-hint">
-        <span>Click + Drag to rotate • Scroll to zoom • Shift + Drag to pan</span>
+        {isTouchDevice ? (
+          <span>Drag 1 finger to rotate • Pinch to zoom • Double-tap to reset</span>
+        ) : (
+          <span>Click + Drag to rotate • Scroll to zoom • Shift + Drag to pan</span>
+        )}
       </div>
     </div>
   );

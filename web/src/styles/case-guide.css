@@ -133,18 +133,58 @@
   display: flex;
   flex-direction: column;
   height: 640px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (max-width: 1024px) {
+  .case-guide-canvas-card {
+    height: 580px;
+  }
 }
 
 @media (max-width: 768px) {
   .case-guide-canvas-card {
-    height: 380px;
+    height: 520px;
   }
 }
 
 @media (max-width: 480px) {
   .case-guide-canvas-card {
-    height: 310px;
+    height: 480px;
   }
+}
+
+/* Fullscreen Immersive 3D Mode */
+.case-guide-canvas-card.is-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: 100vw !important;
+  max-height: 100vh !important;
+  z-index: 9999 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  background: var(--bg-panel) !important;
+}
+
+.case-guide-canvas-card.is-fullscreen .case-guide-3d-toolbar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 12px 18px;
+}
+
+[data-theme='light'] .case-guide-canvas-card.is-fullscreen .case-guide-3d-toolbar {
+  background: rgba(255, 255, 255, 0.92);
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 /* Three Viewer Canvas Overlay Styles */
@@ -153,6 +193,13 @@
   position: relative;
   background: radial-gradient(circle at center 40%, var(--bg-subtle) 0%, var(--bg-panel) 85%);
   outline: none;
+  min-height: 220px;
+  overflow: hidden;
+}
+
+.three-viewer-canvas-host {
+  width: 100%;
+  height: 100%;
 }
 
 .three-viewer-loading-overlay {
@@ -192,27 +239,86 @@
 
 .three-viewer-controls-overlay {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 10px;
+  left: 10px;
+  right: 10px;
   z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
 }
 
 .three-viewer-preset-group {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   background: var(--bg-panel);
   backdrop-filter: blur(8px);
-  padding: 4px;
+  padding: 3px;
   border-radius: 8px;
   border: 1px solid var(--border-color);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  pointer-events: auto;
+}
+
+.three-viewer-actions-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  pointer-events: auto;
+}
+
+.three-viewer-action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-panel);
+  color: var(--text-main);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  backdrop-filter: blur(8px);
+}
+
+.three-viewer-action-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--bg-subtle);
+}
+
+.preset-label-mobile {
+  display: none;
+}
+
+.knob-label-mobile {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .preset-label-desktop {
+    display: none;
+  }
+  .preset-label-mobile {
+    display: inline;
+  }
+  .knob-label-desktop {
+    display: none;
+  }
+  .knob-label-mobile {
+    display: inline;
+  }
 }
 
 .three-viewer-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   font-size: 11px;
   font-weight: 500;
   padding: 4px 8px;
@@ -243,8 +349,9 @@
   padding: 2px 8px;
   border-radius: 4px;
   border: 1px solid var(--border-color);
-  opacity: 0.75;
+  opacity: 0.85;
   pointer-events: none;
+  backdrop-filter: blur(6px);
 }
 
 /* Bottom 3D Toolbar */
@@ -376,6 +483,57 @@
   background: var(--bg-panel);
   border-color: var(--accent);
   color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .case-guide-3d-toolbar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .case-guide-slider-row {
+    gap: 10px;
+  }
+
+  .case-guide-slider-label {
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .case-guide-toolbar-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .case-guide-color-presets {
+    width: 100%;
+  }
+
+  .case-guide-color-swatch {
+    width: 24px;
+    height: 24px;
+  }
+
+  .case-guide-part-chips {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .case-guide-part-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .case-guide-chip {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 4px 8px;
+  }
 }
 
 /* Right Column: Guide & Walkthrough Card */
@@ -966,6 +1124,29 @@
   background: var(--bg-panel);
   color: var(--accent);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 640px) {
+  .case-guide-knob-variant-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .case-guide-knob-variant-toggle {
+    width: 100%;
+    display: flex;
+  }
+
+  .case-guide-knob-btn {
+    flex: 1;
+    text-align: center;
+    justify-content: center;
+    padding: 6px 8px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
 }
 
 /* Wiring & Soldering Pane */

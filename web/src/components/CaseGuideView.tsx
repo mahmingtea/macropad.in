@@ -124,6 +124,18 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
   const [explodeProgress, setExplodeProgress] = useState(0.0);
   const [isAnimating, setIsAnimating] = useState(false);
   const [knobVariant, setKnobVariant] = useState<'short' | 'long'>('long');
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  // Exit fullscreen on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isFullscreen) {
+        setIsFullscreen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isFullscreen]);
 
   // Sync initialTab when passed/changed
   useEffect(() => {
@@ -203,7 +215,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
       <div className="case-guide-split-layout">
         {/* Left Column: Interactive 3D WebGL Canvas */}
         <div className="case-guide-canvas-column">
-          <div className="case-guide-canvas-card">
+          <div className={`case-guide-canvas-card ${isFullscreen ? 'is-fullscreen' : ''}`}>
             {/* Live 3D Model Viewport */}
             <ThreeCaseViewer
               explodeProgress={explodeProgress}
@@ -213,6 +225,8 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
               focusedPartId={focusedPartId}
               knobVariant={knobVariant}
               isWireframe={isWireframe}
+              isFullscreen={isFullscreen}
+              onToggleFullscreen={() => setIsFullscreen(!isFullscreen)}
             />
 
             {/* Bottom 3D Toolbar: Explode Slider, Knob Selector & Material Controls */}
@@ -260,7 +274,8 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                     onClick={() => setKnobVariant('long')}
                     title="16mm tall fluted knob for EC11 modules tightened with an external nut & washer"
                   >
-                    Long Knob (External Nut Module)
+                    <span className="knob-label-desktop">Long Knob (External Nut Module)</span>
+                    <span className="knob-label-mobile">Long Knob (Nut)</span>
                   </button>
                   <button
                     type="button"
@@ -268,7 +283,8 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                     onClick={() => setKnobVariant('short')}
                     title="13mm compact knob for EC11 modules mounted inside using M2 screws into heat-set brass inserts"
                   >
-                    Short Knob (M2 Heat-Set Module)
+                    <span className="knob-label-desktop">Short Knob (M2 Heat-Set Module)</span>
+                    <span className="knob-label-mobile">Short Knob (M2)</span>
                   </button>
                 </div>
               </div>

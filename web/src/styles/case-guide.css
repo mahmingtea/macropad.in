@@ -818,39 +818,41 @@
   line-height: 1.5;
 }
 
-.case-guide-knob-variants-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+.case-guide-knob-variants-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-@media (max-width: 640px) {
-  .case-guide-knob-variants-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.case-guide-knob-variant-box {
+.case-guide-knob-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   background: var(--bg-panel);
   border: 1px solid var(--border-color);
   border-radius: 8px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
+  padding: 12px 16px;
+  gap: 16px;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.case-guide-knob-variant-box:hover {
+.case-guide-knob-item-row:hover {
   border-color: var(--accent);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
 }
 
-.case-guide-knob-variant-header {
+.case-guide-knob-item-info {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  flex: 1;
+}
+
+.case-guide-knob-item-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .case-guide-knob-sub-title {
@@ -899,18 +901,26 @@
 .case-guide-knob-explain {
   font-size: 11.5px;
   color: var(--text-muted);
-  line-height: 1.5;
-  margin: 0;
-  flex-grow: 1;
+  line-height: 1.45;
+  margin: 2px 0 0 0;
 }
 
-.case-guide-knob-footer {
-  margin-top: 4px;
+.case-guide-knob-item-action {
+  flex-shrink: 0;
 }
 
-.case-guide-knob-footer .case-guide-download-btn {
-  width: 100%;
-  justify-content: center;
+@media (max-width: 680px) {
+  .case-guide-knob-item-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .case-guide-knob-item-action {
+    width: 100%;
+  }
+  .case-guide-knob-item-action .case-guide-download-btn {
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 /* Knob Variant Row in 3D Toolbar */

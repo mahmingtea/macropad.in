@@ -634,23 +634,25 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onBackToStudio, on
                         </div>
                       </div>
 
-                      <div className="case-guide-knob-variants-grid">
+                      <div className="case-guide-knob-variants-list">
                         {KNOB_VARIANTS.map((knob) => (
-                          <div key={knob.id} className="case-guide-knob-variant-box">
-                            <div className="case-guide-knob-variant-header">
-                              <div className="case-guide-knob-sub-title">
-                                <span className="knob-variant-tag">{knob.tag}</span>
-                                <h5>{knob.subTitle}</h5>
+                          <div key={knob.id} className="case-guide-knob-item-row">
+                            <div className="case-guide-knob-item-info">
+                              <div className="case-guide-knob-item-header">
+                                <div className="case-guide-knob-sub-title">
+                                  <span className="knob-variant-tag">{knob.tag}</span>
+                                  <h5>{knob.subTitle}</h5>
+                                </div>
+                                <div className="case-guide-knob-meta">
+                                  <code>{knob.filename}</code>
+                                  <span className="case-guide-file-size">({knob.size})</span>
+                                </div>
                               </div>
-                              <div className="case-guide-knob-meta">
-                                <code>{knob.filename}</code>
-                                <span className="case-guide-file-size">({knob.size})</span>
-                              </div>
+
+                              <p className="case-guide-knob-explain">{knob.description}</p>
                             </div>
 
-                            <p className="case-guide-knob-explain">{knob.description}</p>
-
-                            <div className="case-guide-knob-footer">
+                            <div className="case-guide-knob-item-action">
                               <a
                                 href={knob.file}
                                 download={knob.filename}

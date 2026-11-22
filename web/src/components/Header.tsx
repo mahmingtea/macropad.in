@@ -33,22 +33,26 @@ export function Header({
   }, [viewMode]);
 
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
+    const handleClickOutside = (e: MouseEvent | TouchEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setIsDropdownOpen(false);
       }
     };
     if (isDropdownOpen) {
       document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('touchstart', handleClickOutside, { passive: true });
     }
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
     };
   }, [isDropdownOpen]);
 
   const handleDiyClick = () => {
     if (!isDiyActive) {
       onChangeViewMode(lastDiyMode);
+    } else {
+      setIsDropdownOpen((prev) => !prev);
     }
   };
 
@@ -92,14 +96,15 @@ export function Header({
             title="Local Presets Library"
           >
             <Laptop size={15} />
-            <span>Local Library</span>
+            <span className="view-mode-label-desktop">Local Library</span>
+            <span className="view-mode-label-mobile">Library</span>
             <span className="view-mode-badge" title={`${pcLibraryCount} presets saved`}>
               {pcLibraryCount}
             </span>
           </button>
 
           {/* DIY Tab with Sub-Options Dropdown */}
-          <div className="diy-tab-wrapper" ref={dropdownRef}>
+          <div className={`diy-tab-wrapper ${isDiyActive ? 'active' : ''}`} ref={dropdownRef}>
             <button
               type="button"
               role="tab"
@@ -110,18 +115,20 @@ export function Header({
             >
               <Hammer size={15} />
               <span>DIY</span>
-              <span
-                role="button"
-                className="diy-dropdown-toggle"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsDropdownOpen((prev) => !prev);
-                }}
-                aria-label="Toggle DIY sub-menu"
-                title="Choose Build Guide or 3D Case"
-              >
-                <ChevronDown size={12} className={`diy-chevron ${isDropdownOpen ? 'open' : ''}`} />
-              </span>
+            </button>
+            <button
+              type="button"
+              className={`diy-dropdown-toggle-btn ${isDropdownOpen ? 'open' : ''} ${isDiyActive ? 'active' : ''}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsDropdownOpen((prev) => !prev);
+              }}
+              aria-haspopup="menu"
+              aria-expanded={isDropdownOpen}
+              aria-label="Toggle DIY sub-menu"
+              title="Choose Build Guide or 3D Case"
+            >
+              <ChevronDown size={13} className={`diy-chevron ${isDropdownOpen ? 'open' : ''}`} />
             </button>
 
             {isDropdownOpen && (

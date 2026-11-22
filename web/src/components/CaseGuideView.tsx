@@ -308,35 +308,14 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
               <div
                 className="case-to-build-banner"
                 onClick={onOpenBuildGuide}
-                style={{
-                  cursor: 'pointer',
-                  background: 'rgba(16, 185, 129, 0.08)',
-                  border: '1px solid rgba(16, 185, 129, 0.25)',
-                  borderRadius: '8px',
-                  padding: '10px 14px',
-                  marginBottom: '14px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '10px',
-                }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--text-main)' }}>
+                <div className="case-to-build-banner-text">
                   <Sparkles size={15} style={{ color: '#10b981', flexShrink: 0 }} />
                   <span>{t.caseGuide.crossLinkBanner.text}</span>
                 </div>
                 <button
                   type="button"
-                  className="ghost"
-                  style={{
-                    fontSize: '11px',
-                    color: '#10b981',
-                    fontWeight: 600,
-                    padding: '4px 8px',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                  }}
+                  className="ghost case-to-build-banner-btn"
                 >
                   <span>{t.caseGuide.crossLinkBanner.button}</span>
                   <ChevronRight size={13} />

@@ -48,8 +48,8 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
     const container = containerRef.current;
     if (!container) return;
 
-    const width = container.clientWidth || 600;
-    const height = container.clientHeight || 500;
+    const width = container.clientWidth || Math.min(window.innerWidth - 32, 600);
+    const height = container.clientHeight || (width < 640 ? 320 : 500);
     const isMobile = width < 640;
 
     // Scene
@@ -68,7 +68,7 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
 
     // Renderer with antialiasing
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    renderer.setSize(width, height);
+    renderer.setSize(width, height, false);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -241,7 +241,7 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
       if (w === 0 || h === 0) return;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setSize(w, h, false);
     });
     resizeObserver.observe(container);
 
@@ -431,7 +431,10 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
       {/* Touch-Friendly Gesture Hint */}
       <div className="three-viewer-hint">
         {isTouchDevice ? (
-          <span>Drag 1 finger to rotate • Pinch to zoom • Double-tap to reset</span>
+          <>
+            <span className="hint-desktop">Drag 1 finger to rotate • Pinch to zoom • Double-tap to reset</span>
+            <span className="hint-mobile">Drag to rotate • Pinch to zoom</span>
+          </>
         ) : (
           <span>Click + Drag to rotate • Scroll to zoom • Shift + Drag to pan</span>
         )}

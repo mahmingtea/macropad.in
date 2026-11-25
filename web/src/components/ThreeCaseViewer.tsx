@@ -13,7 +13,6 @@ interface ThreeCaseViewerProps {
   knobColor: string;
   accentColor: string;
   focusedPartId: string | null;
-  knobVariant?: 'short' | 'long';
   onSelectPart?: (partId: string) => void;
   isWireframe?: boolean;
   isFullscreen?: boolean;
@@ -26,7 +25,6 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
   knobColor,
   accentColor,
   focusedPartId,
-  knobVariant = 'long',
   isWireframe = false,
   isFullscreen = false,
   onToggleFullscreen,
@@ -201,12 +199,6 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
           mesh.name = part.id;
           mesh.position.set(part.baseOffset[0], part.baseOffset[1], part.baseOffset[2]);
 
-          if (part.id === 'knob-short') {
-            mesh.visible = knobVariant === 'short';
-          } else if (part.id === 'knob-long') {
-            mesh.visible = knobVariant !== 'short';
-          }
-
           rootGroup.add(mesh);
           partMeshesRef.current.set(part.id, mesh);
 
@@ -279,16 +271,7 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
       const part = CASE_PARTS.find((p) => p.id === id);
       if (!part) return;
 
-      if (id === 'knob-long') {
-        mesh.visible = knobVariant !== 'short';
-      } else if (id === 'knob-short') {
-        mesh.visible = knobVariant === 'short';
-      }
-
-      const isFocused =
-        !focusedPartId ||
-        focusedPartId === id ||
-        (focusedPartId === 'knob' && (id === 'knob-long' || id === 'knob-short'));
+      const isFocused = !focusedPartId || focusedPartId === id;
       const mat = mesh.material as THREE.MeshStandardMaterial;
 
       mat.wireframe = isWireframe;
@@ -308,7 +291,7 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
       }
       mat.needsUpdate = true;
     });
-  }, [caseColor, knobColor, accentColor, focusedPartId, isWireframe, knobVariant]);
+  }, [caseColor, knobColor, accentColor, focusedPartId, isWireframe]);
 
   // View Presets with responsive framing
   const setCameraView = useCallback((preset: 'iso' | 'top' | 'front' | 'side') => {

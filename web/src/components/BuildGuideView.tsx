@@ -358,7 +358,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
               <li><strong>Inserts:</strong> {t.buildGuide.fasteners.encoder.inserts}</li>
               <li><strong>Location:</strong> {t.buildGuide.fasteners.encoder.location}</li>
               <li><strong>Knob Pairing:</strong> {t.buildGuide.fasteners.encoder.knobPairing}</li>
-              <li><em>{t.buildGuide.fasteners.encoder.note}</em></li>
+              {t.buildGuide.fasteners.encoder.note && <li><em>{t.buildGuide.fasteners.encoder.note}</em></li>}
             </ul>
           </div>
         </div>

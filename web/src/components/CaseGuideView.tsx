@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { ThreeCaseViewer } from './ThreeCaseViewer';
-import { STANDARD_STLS, KNOB_VARIANTS, ALL_DOWNLOADABLE_STLS } from '../config/caseModels';
+import { STANDARD_STLS, ALL_DOWNLOADABLE_STLS } from '../config/caseModels';
 import { useDiyTranslation } from '../hooks/useDiyTranslation';
 import { DiyAssemblyStepLocale } from '../locales';
 import '../styles/case-guide.css';
@@ -16,7 +16,6 @@ import {
   CheckCircle2,
   Lightbulb,
   Box,
-  Disc,
 } from 'lucide-react';
 
 interface CaseGuideViewProps {
@@ -48,7 +47,6 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
   const [currentStep, setCurrentStep] = useState(1);
   const [explodeProgress, setExplodeProgress] = useState(0.0);
   const [isAnimating, setIsAnimating] = useState(false);
-  const [knobVariant, setKnobVariant] = useState<'short' | 'long'>('long');
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const assemblySteps = useMemo(() => {
@@ -162,13 +160,12 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
               knobColor={knobColor}
               accentColor={accentColor}
               focusedPartId={focusedPartId}
-              knobVariant={knobVariant}
               isWireframe={isWireframe}
               isFullscreen={isFullscreen}
               onToggleFullscreen={() => setIsFullscreen(!isFullscreen)}
             />
 
-            {/* Bottom 3D Toolbar: Explode Slider, Knob Selector & Material Controls */}
+            {/* Bottom 3D Toolbar: Explode Slider & Material Controls */}
             <div className="case-guide-3d-toolbar">
               {/* Explode Slider Row */}
               <div className="case-guide-slider-row">
@@ -199,31 +196,6 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                     title={isAnimating ? 'Pause Animation' : 'Auto Play Explode/Assemble'}
                   >
                     {isAnimating ? <Pause size={14} /> : <Play size={14} />}
-                  </button>
-                </div>
-              </div>
-
-              {/* Knob Variant Selector Row */}
-              <div className="case-guide-knob-variant-row">
-                <span className="case-guide-chip-label">{t.caseGuide.controls.encoderVariant}</span>
-                <div className="case-guide-knob-variant-toggle">
-                  <button
-                    type="button"
-                    className={`case-guide-knob-btn ${knobVariant === 'long' ? 'active' : ''}`}
-                    onClick={() => setKnobVariant('long')}
-                    title="16mm tall fluted knob for EC11 modules tightened with an external nut & washer"
-                  >
-                    <span className="knob-label-desktop">{t.caseGuide.controls.longKnobDesktop}</span>
-                    <span className="knob-label-mobile">{t.caseGuide.controls.longKnobMobile}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`case-guide-knob-btn ${knobVariant === 'short' ? 'active' : ''}`}
-                    onClick={() => setKnobVariant('short')}
-                    title="13mm compact knob for EC11 modules mounted inside using M2 screws into heat-set brass inserts"
-                  >
-                    <span className="knob-label-desktop">{t.caseGuide.controls.shortKnobDesktop}</span>
-                    <span className="knob-label-mobile">{t.caseGuide.controls.shortKnobMobile}</span>
                   </button>
                 </div>
               </div>
@@ -284,7 +256,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                     className={`case-guide-chip ${focusedPartId === 'knob' ? 'active' : ''}`}
                     onClick={() => setFocusedPartId(focusedPartId === 'knob' ? null : 'knob')}
                   >
-                    {t.caseGuide.controls.knob} ({knobVariant === 'short' ? 'Short' : 'Long'})
+                    {t.caseGuide.controls.knob}
                   </button>
                   <button
                     type="button"
@@ -455,16 +427,6 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                         <p>{t.caseGuide.slicer.diffuser.alertDesc}</p>
                       </div>
                     </div>
-
-                    <div className="case-guide-slicer-card">
-                      <h3>{t.caseGuide.slicer.knob.title}</h3>
-                      <p>{t.caseGuide.slicer.knob.desc}</p>
-                      <ul>
-                        {t.caseGuide.slicer.knob.items.map((item, idx) => (
-                          <li key={idx}><strong>{item.file}</strong> {item.text}</li>
-                        ))}
-                      </ul>
-                    </div>
                   </div>
                 </div>
               )}
@@ -473,7 +435,6 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
               {activeTab === 'downloads' && (
                 <div className="case-guide-downloads-pane">
                   <div className="case-guide-download-list">
-                    {/* Standard Enclosure Components */}
                     {STANDARD_STLS.map((part) => (
                       <div key={part.id} className="case-guide-download-card">
                         <div className="case-guide-download-info">
@@ -495,58 +456,6 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                         </a>
                       </div>
                     ))}
-
-                    {/* Combined Rotary Encoder Knob Group with Subtitles & Explanations */}
-                    <div className="case-guide-download-group-card">
-                      <div className="case-guide-group-header">
-                        <div className="case-guide-group-title-row">
-                          <div className="case-guide-group-icon-wrap">
-                            <Disc size={20} className="case-guide-part-icon" />
-                          </div>
-                          <div>
-                            <div className="case-guide-group-heading-line">
-                              <h4>{t.caseGuide.downloads.knobGroup.title}</h4>
-                              <span className="case-guide-badge-pill">{t.caseGuide.downloads.knobGroup.badge}</span>
-                            </div>
-                            <p className="case-guide-group-desc">
-                              {t.caseGuide.downloads.knobGroup.desc}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="case-guide-knob-variants-list">
-                        {KNOB_VARIANTS.map((knob) => (
-                          <div key={knob.id} className="case-guide-knob-item-row">
-                            <div className="case-guide-knob-item-info">
-                              <div className="case-guide-knob-item-header">
-                                <div className="case-guide-knob-sub-title">
-                                  <span className="knob-variant-tag">{knob.tag}</span>
-                                  <h5>{knob.subTitle}</h5>
-                                </div>
-                                <div className="case-guide-knob-meta">
-                                  <code>{knob.filename}</code>
-                                  <span className="case-guide-file-size">({knob.size})</span>
-                                </div>
-                              </div>
-
-                              <p className="case-guide-knob-explain">{knob.description}</p>
-                            </div>
-
-                            <div className="case-guide-knob-item-action">
-                              <a
-                                href={knob.file}
-                                download={knob.filename}
-                                className="primary case-guide-download-btn"
-                              >
-                                <Download size={14} />
-                                <span>{t.caseGuide.downloads.downloadBtn}</span>
-                              </a>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
                   </div>
                 </div>
               )}

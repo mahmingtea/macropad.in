@@ -58,7 +58,7 @@
           "description": "Smooth-bushing rotary encoder module mounted on an HW-040 breakout PCB. Features 2× M2 mounting holes for internal fastening directly beneath the cover faceplate.",
           "keyNotes": [
             "Mounting: Screws into 2× M2 heat-set brass inserts under cover.stl using 2× M2 6mm screws.",
-            "Knob Pairing: Requires knob.stl (13mm compact knob) because the bushing is low-profile and has no outer hex nut.",
+            "Knob Pairing: Uses knob.stl designed for the M2-mounted HW-040 encoder module.",
             "Integrated Switch: Pressing the knob triggers GP9 (hold during USB plug-in to mount CIRCUITPY flash drive).",
             "Ground: Pin labeled \"GND\" connects directly to the unified shared common ground bus."
           ],
@@ -163,13 +163,13 @@
           "name": "3D Printed Enclosure & Assembled Chassis",
           "moduleName": "Enclosure Assembly",
           "qty": "5 parts set",
-          "spec": "0.20mm Layer Height, 20% Gyroid Infill, Space Gray / Matte PLA or PETG",
+          "spec": "0.20mm Layer Height, 15% Gyroid Infill, Space Gray / Matte PLA or PETG",
           "description": "Custom low-profile enclosure comprising base.stl, cover.stl, side.stl, translucent led.stl, and knob.stl. Photo shows real internal wiring and hardware seating.",
           "keyNotes": [
             "Base Housing: Features dedicated standoffs for 2× M2 heat-set brass inserts and a rear cradle for the RP2040-Zero.",
             "Cover Faceplate: Holds all 10 MX switches firmly and provides mounting bosses for the HW-040 encoder module.",
             "LED Diffuser: led.stl prints in translucent white/clear filament to diffuse the dual WS2812B LEDs smoothly.",
-            "Knob Pairing: Use knob.stl (13mm compact knob) for the HW-040 M2-screw mounted module."
+            "Knob Pairing: Use knob.stl for the HW-040 M2-screw mounted module."
           ]
         }
       }
@@ -188,12 +188,11 @@
       },
       "encoder": {
         "pill": "HW-040 Encoder Module",
-        "title": "Internal PCB Mounting (Without Nut)",
+        "title": "Internal M2 PCB Mounting",
         "screws": "2× M2 Socket Head Machine Screws (6mm length)",
         "inserts": "2× M2 Brass Threaded Heat-Set Inserts (OD ~3.5mm, length 3mm–4mm)",
         "location": "Melted into the 2 mounting bosses on the underside of cover.stl",
-        "knobPairing": "Uses knob.stl (13mm compact knob) because there is no outer tightening nut.",
-        "note": "Note: If using the alternative external nut module, these 2 screws and inserts are omitted."
+        "knobPairing": "Uses knob.stl paired with the M2-mounted HW-040 encoder module."
       }
     },
     "masterPhoto": {
@@ -376,11 +375,6 @@
     },
     "controls": {
       "explodedView": "Exploded View:",
-      "encoderVariant": "Encoder Module Variant:",
-      "longKnobDesktop": "Long Knob (External Nut Module)",
-      "longKnobMobile": "Long Knob (Nut)",
-      "shortKnobDesktop": "Short Knob (M2 Heat-Set Module)",
-      "shortKnobMobile": "Short Knob (M2)",
       "filament": "Filament:",
       "allParts": "All Parts",
       "cover": "Cover",
@@ -402,11 +396,10 @@
           "step": 1,
           "title": "3D Printing & Filament Prep",
           "highlight": "Slicer & Filament Selection",
-          "summary": "Print the case parts at 0.20mm layer height with 20% gyroid infill. Note the specific filament requirements for the diffuser and knob.",
+          "summary": "Print the 5 case parts at 0.20mm layer height with 15% gyroid infill. Note the specific filament requirement for the LED diffuser.",
           "details": [
-            "Print base.stl, cover.stl, and side.stl in your preferred opaque filament (PETG, PLA, or ABS) — Space Gray or Matte Black recommended.",
-            "CRITICAL: Print led.stl in WHITE TRANSLUCENT or NATURAL CLEAR filament. This optical window diffuses status lighting through the faceplate without harsh pinpoint glare.",
-            "Select your knob variant: print knob-long.stl if using an EC11 module with an external tightening nut, or knob.stl if using an internal M2 heat-set module."
+            "Print base.stl, cover.stl, side.stl, and knob.stl in your preferred opaque filament (PETG, PLA, or ABS) — Space Gray or Matte Black recommended.",
+            "CRITICAL: Print led.stl in WHITE TRANSLUCENT or NATURAL CLEAR filament. This optical window diffuses status lighting through the faceplate without harsh pinpoint glare."
           ],
           "proTip": "For led.stl, slice with 100% concentric infill to create a solid, crystalline refraction block."
         },
@@ -414,12 +407,12 @@
           "step": 2,
           "title": "M2 Heat-Set Brass Inserts Installation",
           "highlight": "Threaded Hardware Fasteners",
-          "summary": "Melt M2 brass threaded heat-set inserts into the mounting bosses of base.stl (and cover.stl if using the compact encoder) using a soldering iron.",
+          "summary": "Melt M2 brass threaded heat-set inserts into the mounting bosses of base.stl and cover.stl using a soldering iron.",
           "details": [
             "Heat your soldering iron to ~220°C–250°C (slightly above your filament printing temperature).",
             "Case Mounting: Place an M2 threaded brass insert (M2 × 3mm or 4mm) squarely over each of the 2 mounting standoffs in base.stl.",
             "Gently press the iron tip into the insert bore until it sinks flush with the standoff rim. Do not overheat.",
-            "Compact Encoder Mounting: If using the compact encoder module (without nut), melt 2 additional M2 inserts into the mounting bosses under cover.stl (2 inserts for case + 2 for encoder = 4 total; or only 2 if using the external nut encoder)."
+            "Encoder Mounting: Melt 2 additional M2 inserts into the mounting bosses under cover.stl (2 inserts for case + 2 for encoder = 4 total)."
           ],
           "proTip": "Let the brass insert cool completely for 60 seconds before testing screw threading so the molten plastic fully hardens."
         },
@@ -453,12 +446,11 @@
         {
           "step": 5,
           "title": "EC11 Rotary Encoder Module & Faceplate",
-          "highlight": "Dual-Mounting Options & Matrix Seating",
-          "summary": "Snap all 10 mechanical switches into cover.stl and secure your rotary encoder module variant.",
+          "highlight": "M2 Mounting & Matrix Seating",
+          "summary": "Snap all 10 mechanical switches into cover.stl and secure the HW-040 rotary encoder module.",
           "details": [
             "Snap all 10 MX mechanical switches firmly into cover.stl (9 for 3x3 matrix + 1 for Mode key).",
-            "For External Nut Module: insert the encoder bushing through the cover hole and tighten the included washer and hex nut from outside.",
-            "For Internal M2 Module (without nut): screw the encoder breakout PCB to the 2 brass heat-set inserts under cover.stl using 2× M2 6mm screws.",
+            "Screw the HW-040 encoder breakout PCB to the 2 brass heat-set inserts under cover.stl using 2× M2 6mm screws.",
             "Wire the encoder module: CLK/A to GP7, DT/B to GP8, SW (knob press) to GP9, + to 3.3V, and GND to common Ground."
           ],
           "proTip": "Test all 10 keys, encoder rotation, and knob click in Web Studio before screwing the casing together."
@@ -466,12 +458,12 @@
         {
           "step": 6,
           "title": "Enclosure Fastening & Keycap Assembly",
-          "highlight": "M2 Screws & Knob-Long Finalization",
+          "highlight": "M2 Screws & Final Assembly",
           "summary": "Fasten cover.stl to base.stl with 2× M2 machine screws (6–10mm), press on the knob, and install your keycaps.",
           "details": [
             "Seat the RP2040-Zero in the base.stl rear tray with its USB-C port aligned with the casing cutout.",
             "Wrap side.stl accent rails around the perimeter, then secure cover.stl to base.stl using 2× M2 screws (6–10mm length) into the 2 base heat-set inserts.",
-            "Press your chosen knob (knob-long.stl or knob.stl) firmly onto the EC11 D-shaft, leaving a 1mm gap above the faceplate.",
+            "Press knob.stl firmly onto the EC11 D-shaft, leaving a 1mm gap above the faceplate.",
             "Install keycaps across all 10 mechanical switches and plug into Web Studio to configure your shortcuts!"
           ],
           "proTip": "Hold down the rotary encoder knob while plugging in USB to enter CIRCUITPY edit mode whenever you want to inspect files."
@@ -483,8 +475,7 @@
       "settings": [
         { "label": "Layer Height:", "value": "0.20mm (standard) or 0.16mm (fine detail)" },
         { "label": "Perimeters / Walls:", "value": "3 walls minimum for rigid screw threading" },
-        { "label": "Infill Density:", "value": "20% Gyroid or Grid" },
-        { "label": "Supports:", "value": "None required (all 5 parts designed support-free)" },
+        { "label": "Infill Density:", "value": "15% Gyroid or Grid" },
         { "label": "Bed Adhesion:", "value": "Smooth PEI sheet or textured PEI plate" }
       ],
       "diffuser": {
@@ -492,24 +483,10 @@
         "desc": "The rectangular cutout in cover.stl holds the led.stl cover window.",
         "alertTitle": "Filament Recommendation:",
         "alertDesc": "Print led.stl in White Translucent, Clear Natural PLA, or Frosted PETG. This diffuses the dual WS2812B LEDs smoothly across the two casing holes without harsh pinpoint glare."
-      },
-      "knob": {
-        "title": "Encoder Knob Variants",
-        "desc": "Select the knob file matching your EC11 breakout module:",
-        "items": [
-          { "file": "knob-long.stl (16mm):", "text": "For EC11 modules tightened with an external hex nut/washer from outside the case." },
-          { "file": "knob.stl (13mm):", "text": "For compact EC11 modules mounted inside using M2 screws into brass heat-set inserts." },
-          { "file": "Print orientation:", "text": "Flat top surface down or base down, 30% infill for weighted tactile feel." }
-        ]
       }
     },
     "downloads": {
-      "downloadBtn": "Download STL",
-      "knobGroup": {
-        "title": "Rotary Encoder Knob Variants",
-        "badge": "Choose 1 of 2 to Print",
-        "desc": "The 3D enclosure supports two different EC11 / HW-040 rotary encoder mounting methods. Choose and print the knob STL that matches your hardware setup:"
-      }
+      "downloadBtn": "Download STL"
     }
   }
 }

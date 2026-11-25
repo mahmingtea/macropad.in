@@ -16,7 +16,7 @@ export const STANDARD_STLS = [
     name: 'Base Enclosure',
     file: '/models/3x3/base.stl',
     filename: '3x3-mini-base.stl',
-    size: '~193 KB',
+    size: '~207 KB',
     description: 'Bottom tray housing RP2040-Zero, USB-C cutout, and matrix wiring cavity.',
   },
   {
@@ -24,7 +24,7 @@ export const STANDARD_STLS = [
     name: 'Top Faceplate',
     file: '/models/3x3/cover.stl',
     filename: '3x3-mini-cover.stl',
-    size: '~75 KB',
+    size: '~73 KB',
     description: 'Switch plate with 10 MX cutouts (9 matrix + 1 Mode key) and rectangular LED window.',
   },
   {
@@ -32,7 +32,7 @@ export const STANDARD_STLS = [
     name: 'Side Rails',
     file: '/models/3x3/side.stl',
     filename: '3x3-mini-side.stl',
-    size: '~42 KB',
+    size: '~46 KB',
     description: 'Perimeter protective bumper and ergonomic desk accent rail.',
   },
   {
@@ -43,35 +43,17 @@ export const STANDARD_STLS = [
     size: '~1.4 KB',
     description: 'Optical light cover window. Must be printed in white translucent / clear natural filament.',
   },
-];
-
-export const KNOB_VARIANTS = [
   {
-    id: 'knob-long',
-    tag: 'Variant A • 16mm',
-    subTitle: 'External Hex Nut Bushing Mount',
-    name: 'Knob Long (External Nut Bushing)',
-    file: '/models/3x3/knob-long.stl',
-    filename: '3x3-mini-knob-long.stl',
-    size: '~143 KB',
-    description: 'Designed for standard EC11 breakout boards tightened with an external hex nut & washer from the outside of the faceplate. Features a recessed underside cavity that clears the 11mm hex nut.',
-  },
-  {
-    id: 'knob-short',
-    tag: 'Variant B • 13mm',
-    subTitle: 'Internal M2 Heat-Set Mount',
-    name: 'Knob Short (M2 Internal Heat-Set)',
+    id: 'knob',
+    name: 'Rotary Encoder Knob',
     file: '/models/3x3/knob.stl',
-    filename: '3x3-mini-knob-short.stl',
-    size: '~140 KB',
-    description: 'Designed for the default kit setup where the HW-040 encoder PCB is screwed internally from the underside into 2× M2 brass heat-set inserts (no outer hex nut). Sits low-profile and flush against the plate.',
+    filename: '3x3-mini-knob.stl',
+    size: '~157 KB',
+    description: 'Fluted rotary knob designed for the M2-mounted HW-040 / EC11 encoder D-shaft.',
   },
 ];
 
-export const ALL_DOWNLOADABLE_STLS = [
-  ...STANDARD_STLS,
-  ...KNOB_VARIANTS,
-];
+export const ALL_DOWNLOADABLE_STLS = [...STANDARD_STLS];
 
 export const CASE_PARTS: PartDefinition[] = [
   {
@@ -111,21 +93,12 @@ export const CASE_PARTS: PartDefinition[] = [
     description: 'Translucent light-pipe cover that presses into the faceplate window for dual status LEDs.',
   },
   {
-    id: 'knob-long',
-    name: 'Knob Long (Nut Module)',
-    file: '/models/3x3/knob-long.stl',
-    colorType: 'knob',
-    explodeDir: [0, 0, -58],
-    baseOffset: [0, 0, 0],
-    description: '16mm tall fluted rotary knob for EC11 modules with external nut bushing.',
-  },
-  {
-    id: 'knob-short',
-    name: 'Knob Short (M2 Module)',
+    id: 'knob',
+    name: 'Rotary Encoder Knob',
     file: '/models/3x3/knob.stl',
     colorType: 'knob',
     explodeDir: [0, 0, -58],
     baseOffset: [0, 0, 0],
-    description: '13mm compact rotary knob for EC11 modules mounted with M2 internal heat-set inserts.',
+    description: 'Fluted rotary knob for the EC11 / HW-040 encoder module.',
   },
 ];

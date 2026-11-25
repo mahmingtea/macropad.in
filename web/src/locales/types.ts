@@ -74,7 +74,7 @@ export interface DiyLocale {
         inserts: string;
         location: string;
         knobPairing: string;
-        note: string;
+        note?: string;
       };
     };
     masterPhoto: {
@@ -167,19 +167,9 @@ export interface DiyLocale {
         alertTitle: string;
         alertDesc: string;
       };
-      knob: {
-        title: string;
-        desc: string;
-        items: { file: string; text: string }[];
-      };
     };
     downloads: {
       downloadBtn: string;
-      knobGroup: {
-        title: string;
-        badge: string;
-        desc: string;
-      };
     };
   };
 }

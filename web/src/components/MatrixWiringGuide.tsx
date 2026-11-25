@@ -297,7 +297,7 @@ export const MatrixWiringGuide: React.FC<MatrixWiringGuideProps> = ({
               <circle cx="565" cy="64" r="6" fill="var(--accent)" />
               <text x="596" y="50" fontSize="11" fontWeight="bold" fill="var(--text-main)">EC11 Rotary Encoder</text>
               <text x="596" y="64" fontSize="9" fill="var(--text-muted)">CLK: GP7 • DT: GP8 • SW: GP9</text>
-              <text x="596" y="76" fontSize="8" fill="var(--accent)">Nut Mount OR M2 Heat-Set</text>
+              <text x="596" y="76" fontSize="8" fill="var(--accent)">M2 Heat-Set Mount</text>
             </g>
 
             {/* ========================================================
@@ -529,14 +529,13 @@ export const MatrixWiringGuide: React.FC<MatrixWiringGuideProps> = ({
 
           <div className="fastener-card">
             <div className="fastener-header">
-              <span className="fastener-pill alt">Compact Encoder Variant</span>
-              <h5>PCB Internal Mounting (Without Nut)</h5>
+              <span className="fastener-pill alt">HW-040 Encoder Module</span>
+              <h5>Internal M2 PCB Mounting</h5>
             </div>
             <ul className="fastener-list">
               <li><strong>Screws:</strong> 2× M2 Socket Head Machine Screws (<strong>6mm</strong> length)</li>
               <li><strong>Inserts:</strong> 2× M2 Brass Threaded Heat-Set Inserts (OD ~3.5mm, length 3mm–4mm)</li>
               <li><strong>Location:</strong> Melted into the 2 mounting bosses on the underside of <code>cover.stl</code></li>
-              <li><em>Note: If using the External Nut encoder module, these 2 screws and inserts are not needed (it secures with its own washer and hex nut).</em></li>
             </ul>
           </div>
         </div>

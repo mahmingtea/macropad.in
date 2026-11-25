@@ -153,11 +153,16 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
     // Load STL files
     const loader = new STLLoader();
     let loaded = 0;
+    let isDisposed = false;
 
     CASE_PARTS.forEach((part) => {
       loader.load(
         part.file,
         (geometry) => {
+          if (isDisposed) {
+            geometry.dispose();
+            return;
+          }
           geometry.computeVertexNormals();
 
           let material: THREE.Material;
@@ -210,6 +215,7 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
         },
         undefined,
         (err) => {
+          if (isDisposed) return;
           console.error(`Failed to load STL: ${part.file}`, err);
           setLoadError(`Failed loading ${part.name}`);
         },
@@ -238,9 +244,28 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
     resizeObserver.observe(container);
 
     return () => {
+      isDisposed = true;
       cancelAnimationFrame(reqId);
       resizeObserver.disconnect();
       container.removeEventListener('touchend', handleTouchEnd);
+      controls.dispose();
+      partMeshesRef.current.forEach((mesh) => {
+        mesh.geometry.dispose();
+        if (Array.isArray(mesh.material)) {
+          mesh.material.forEach((m) => m.dispose());
+        } else {
+          mesh.material.dispose();
+        }
+      });
+      partMeshesRef.current.clear();
+      shadowPlaneGeo.dispose();
+      shadowPlaneMat.dispose();
+      grid.geometry.dispose();
+      if (Array.isArray(grid.material)) {
+        grid.material.forEach((m) => m.dispose());
+      } else {
+        grid.material.dispose();
+      }
       if (renderer.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }

@@ -11,7 +11,7 @@ A compact, display-free [KMK Firmware](http://kmkfw.io/) implementation for a 9-
   * **OS Indicator (Left hole):** Lights white (`#FFFFFF`) on macOS or blue (`#0078D4`) on Windows (fully customizable via Web Studio).
   * **Profile Indicator (Right hole):** Shows each profile's assigned color (Coral, Mint, Purple, Amber, Blue, or custom hex).
 * **Zero-Menu Combos:**
-  * **Tap Mode Key:** Cycles through active profiles `#1`–`#5`.
+  * **Tap Mode Key:** Cycles through active profiles `#1`–`#4`.
   * **Hold Mode Key + Click Knob:** Toggles OS mode (`Mac  ↔ Win ⊞`) and automatically switches shortcuts (`CMD ↔ CTRL`).
 * **Web Studio Configurator ([`web/`](web/)):** Live browser configurator over **Web Serial API** (`navigator.serial`) featuring keystroke recording (for both keys and rotary knob directions/press), quick 2-color LED popover, local preset library, and live key/knob telemetry.
 * **Stealth Mode vs. Edit Mode:** Normal plug-in boots as a clean USB HID keyboard + Web Serial device; hold the rotary knob button while plugging in USB to mount `CIRCUITPY`.
@@ -80,7 +80,7 @@ npx wrangler pages deploy dist --project-name macropad-3x3-studio
 macropad-3x3/
 ├── firmware/           # CircuitPython & KMK firmware (code.py, kb.py, rgb_manager.py, settings_manager.py, etc.)
 ├── web/                # React 18 + Vite Web Studio (Web Serial, Knob Keystroke Recorder, Dual-LED Quick Picker)
-├── case3dfile/         # 3D-printable mini case STL files (base.stl, cover.stl, knob.stl)
+├── case3dfile/         # 3D-printable mini case STL files (base.stl, cover.stl, side.stl, led.stl, knob.stl)
 ├── deploy.sh           # Root firmware deploy helper script
 ├── PINOUT.md           # Hardware pinout & wiring diagram
 └── README.md           # Project documentation

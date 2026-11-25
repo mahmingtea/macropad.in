@@ -1309,6 +1309,7 @@ export default function App() {
         onChangeViewMode={handleViewModeChange}
         pcLibraryCount={pcLibrary.length}
         deviceSlotCount={config.profiles.length}
+        maxDeviceSlots={MAX_PROFILES}
         isConnected={isConnected}
         theme={theme}
         onToggleTheme={toggleTheme}

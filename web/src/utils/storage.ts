@@ -32,7 +32,7 @@ export function generateId() {
 
 // -----------------------------------------------------------------------------
 // 3x3 Mini Starter Presets (9 Keys + Top Mode Key + Dual-RGB + Rotary Knob)
-// First 5 correspond to the default firmware slots in firmware_3x3/profiles.json
+// Default slots correspond to firmware/profiles.json (4 hardware profile slots)
 // -----------------------------------------------------------------------------
 export const STARTER_PRESETS = [
   {

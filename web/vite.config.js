@@ -97,5 +97,14 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom'],
+          'three-vendor': ['three'],
+          'icons-vendor': ['lucide-react'],
+        },
+      },
+    },
   },
 });

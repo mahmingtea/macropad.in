@@ -7,6 +7,7 @@ export interface HeaderProps {
   onChangeViewMode: (mode: 'device' | 'pc_library' | 'case' | 'build') => void;
   pcLibraryCount: number;
   deviceSlotCount: number;
+  maxDeviceSlots?: number;
   isConnected: boolean;
   theme: string;
   onToggleTheme: () => void;
@@ -17,6 +18,7 @@ export function Header({
   onChangeViewMode,
   pcLibraryCount,
   deviceSlotCount,
+  maxDeviceSlots = 4,
   isConnected,
   theme,
   onToggleTheme,
@@ -79,8 +81,8 @@ export function Header({
           >
             <HardDrive size={15} />
             <span>Device</span>
-            <span className="view-mode-badge" title={isConnected ? `${deviceSlotCount} of 3 active profiles` : 'Disconnected'}>
-              {isConnected ? `${deviceSlotCount}/3` : 'Offline'}
+            <span className="view-mode-badge" title={isConnected ? `${deviceSlotCount} of ${maxDeviceSlots} active profiles` : 'Disconnected'}>
+              {isConnected ? `${deviceSlotCount}/${maxDeviceSlots}` : 'Offline'}
             </span>
           </button>
 

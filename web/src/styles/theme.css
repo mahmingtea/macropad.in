@@ -265,7 +265,7 @@ button {
   font-family: var(--font-sans);
 }
 
-button:not(.primary):not(.success):not(.ghost):hover:not(:disabled) {
+button:not(.primary):not(.success):not(.ghost):not(.view-mode-btn):not(.diy-dropdown-toggle-btn):not(.diy-subnav-btn):hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -356,6 +356,7 @@ button:disabled {
   font-weight: 500;
   cursor: pointer;
   transition: all 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .view-mode-btn:hover {
@@ -421,11 +422,17 @@ button:disabled {
   border-bottom-right-radius: 6px;
   border-left: 1px solid light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1));
   transition: all 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.diy-dropdown-toggle-btn:hover {
+.diy-dropdown-toggle-btn:hover,
+.diy-dropdown-toggle-btn:focus-visible,
+.diy-dropdown-toggle-btn.open {
   color: var(--text-main);
   background-color: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.08));
+  border-color: transparent;
+  border-left-color: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.1));
+  outline: none;
 }
 
 .diy-dropdown-toggle-btn.active {
@@ -706,16 +713,6 @@ button:disabled {
   box-shadow: 0 12px 36px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.45));
   position: relative;
   overflow: hidden;
-}
-
-.device-connect-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(90deg, var(--accent), #a855f7, var(--accent));
 }
 
 .device-connect-icon-glow {

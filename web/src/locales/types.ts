@@ -125,6 +125,13 @@ export interface DiyLocale {
       resetView: string;
       proTipTitle: string;
       proTipDesc: string;
+      photoRef: {
+        title: string;
+        subtitle: string;
+        caption: string;
+        zoomOverlay: string;
+        details: string[];
+      };
     };
     pinoutTable: {
       tag: string;

@@ -264,7 +264,20 @@
       "highlightGnd": "Highlight Ground Bus",
       "resetView": "Reset View",
       "proTipTitle": "Backside Soldering Perspective:",
-      "proTipDesc": "You are viewing the underside of the switch matrix as you solder on your workbench. Because the faceplate is flipped upside-down, Column 2 (GP5) is on the left, Column 1 (GP4) is in the center, and Column 0 (GP3) is on the right. All horizontal Row GPIO lines (GP0, GP1, GP2) connect on the right edge."
+      "proTipDesc": "You are viewing the underside of the switch matrix as you solder on your workbench. Because the faceplate is flipped upside-down, Column 2 (GP5) is on the left, Column 1 (GP4) is in the center, and Column 0 (GP3) is on the right. All horizontal Row GPIO lines (GP0, GP1, GP2) connect on the right edge.",
+      "photoRef": {
+        "title": "Real Hardware Reference: Completed Matrix Column Wiring (Backside View)",
+        "subtitle": "3 vertical insulated column wires soldered across lower-right switch pins over the diode row buses",
+        "caption": "Real build photo after soldering the 3 vertical white column wires (Col 2 / GP5 on left, Col 1 / GP4 center, Col 0 / GP3 on right). Wire insulation prevents shorts where columns cross over the horizontal diode rows.",
+        "zoomOverlay": "Click to Inspect Real Column & Row Matrix Wiring",
+        "details": [
+          "Insulated Crossing: White insulated wire spans cleanly over the bare horizontal diode row rails without shorting.",
+          "Column Mapping (Backside): Left column connects to GP5 (Col 2), center to GP4 (Col 1), and right to GP3 (Col 0).",
+          "Pin Assignment: Each vertical column wire strips and solders onto the lower-right pin of all 3 switches in that column.",
+          "Row Leads: The 3 blue row wires (GP0, GP1, GP2) remain connected on the right ends of the diode buses.",
+          "Top Routing: All 3 white column wires exit upward toward the RP2040-Zero cavity."
+        ]
+      }
     },
     "pinoutTable": {
       "tag": "Part 5",

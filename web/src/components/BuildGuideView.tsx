@@ -874,6 +874,39 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
             </g>
           </svg>
         </div>
+
+        {/* Real Hardware Photo Reference for Column + Row Matrix Wiring */}
+        <div className="build-master-reference-card diode-real-photo-card">
+          <div className="diode-real-photo-header">
+            <div>
+              <h5>{t.buildGuide.schematic.photoRef.title}</h5>
+              <p>{t.buildGuide.schematic.photoRef.caption}</p>
+            </div>
+          </div>
+
+          <div
+            className="build-master-photo-box diode-real-photo-box"
+            onClick={() =>
+              setSelectedPhoto({
+                src: '/guide/matrix-columns-backside.jpg',
+                title: t.buildGuide.schematic.photoRef.title,
+                subtitle: t.buildGuide.schematic.photoRef.subtitle,
+                details: t.buildGuide.schematic.photoRef.details,
+              })
+            }
+            title={t.buildGuide.schematic.photoRef.zoomOverlay}
+          >
+            <img
+              src="/guide/matrix-columns-backside.jpg"
+              alt={t.buildGuide.schematic.photoRef.title}
+              className="build-master-image"
+            />
+            <div className="build-master-zoom-overlay">
+              <ZoomIn size={16} />
+              <span>{t.buildGuide.schematic.photoRef.zoomOverlay}</span>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* SECTION 5: ELECTRICAL PINOUT TABLE */}

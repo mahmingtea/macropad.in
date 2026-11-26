@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useDiyTranslation } from '../hooks/useDiyTranslation';
 import { DiyBomPartLocale, DiyPinoutRowLocale } from '../locales';
+import { DEVICE_SHORTCUTS } from '../config/deviceShortcuts';
 import '../styles/build-guide.css';
 
 interface BuildGuideViewProps {
@@ -1156,6 +1157,32 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
                   </button>
                 </div>
               )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ON-DEVICE SHORTCUTS & HARDWARE COMBOS */}
+      <section className="build-guide-section" id="device-shortcuts">
+        <div className="build-section-header">
+          <div>
+            <div className="build-section-tag">{t.buildGuide.deviceShortcuts.tag}</div>
+            <h3 className="build-section-title">{t.buildGuide.deviceShortcuts.title}</h3>
+            <p className="build-section-desc">{t.buildGuide.deviceShortcuts.desc}</p>
+          </div>
+        </div>
+
+        <div className="build-shortcuts-grid">
+          {DEVICE_SHORTCUTS.map((item) => (
+            <div key={item.id} className="build-shortcut-card">
+              <div className="build-shortcut-top">
+                <kbd className="device-shortcut-combo">{item.combo}</kbd>
+                <span className={`device-shortcut-cat cat-${item.category}`}>
+                  {t.buildGuide.deviceShortcuts.categories[item.category]}
+                </span>
+              </div>
+              <h5>{item.action}</h5>
+              <p>{item.detail}</p>
             </div>
           ))}
         </div>

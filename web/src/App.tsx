@@ -4,6 +4,7 @@ import { ProfileTabs } from './components/ProfileTabs';
 import { DeviceToolbar } from './components/DeviceToolbar';
 import { DeviceConnectHero } from './components/DeviceConnectHero';
 import { PhysicalDevice3x3 } from './components/PhysicalDevice3x3';
+import { DeviceShortcutsCard } from './components/DeviceShortcutsCard';
 import { EncoderControls } from './components/EncoderControls';
 import { KeyEditor } from './components/KeyEditor';
 import { RgbSettingsModal } from './components/RgbSettingsModal';
@@ -1440,6 +1441,7 @@ export default function App() {
                 onChangeOsColor={handleChangeOsColor}
                 onChangeProfileColor={(c) => handleUpdateProfileField('color', c)}
               />
+              <DeviceShortcutsCard />
             </div>
 
             {/* Right Column: Studio Inspector */}

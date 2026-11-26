@@ -4126,3 +4126,172 @@ dialog.ai-profile-dialog {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Hardware Shortcuts Reference Card (Studio & Shared Badges) */
+.device-shortcuts-card {
+  width: 100%;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.device-shortcuts-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.device-shortcuts-toggle:hover {
+  background: var(--bg-hover);
+  color: var(--text-main);
+}
+
+.device-shortcuts-toggle-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.device-shortcuts-icon {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.device-shortcuts-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.device-shortcuts-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.device-shortcuts-subtitle {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.device-shortcuts-toggle-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.device-shortcuts-count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-family: var(--font-mono, monospace);
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+}
+
+.device-shortcuts-chevron {
+  color: var(--text-muted);
+  transition: transform 0.18s ease;
+}
+
+.device-shortcuts-card.is-open .device-shortcuts-chevron {
+  transform: rotate(180deg);
+}
+
+.device-shortcuts-body {
+  border-top: 1px solid var(--border-color);
+  padding: 10px 12px 12px;
+  background: var(--bg-subtle);
+}
+
+.device-shortcuts-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.device-shortcuts-item {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.device-shortcuts-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.device-shortcut-combo {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: var(--bg-elevated, var(--bg-subtle));
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+}
+
+.device-shortcut-cat {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  background: var(--bg-panel);
+}
+
+.device-shortcut-cat.cat-mode {
+  color: var(--accent);
+}
+
+.device-shortcut-cat.cat-lighting {
+  color: #f59e0b;
+}
+
+.device-shortcut-cat.cat-boot {
+  color: #10b981;
+}
+
+.device-shortcut-action {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.device-shortcut-detail {
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}

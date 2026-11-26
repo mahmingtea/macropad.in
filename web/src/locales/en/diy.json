@@ -464,6 +464,16 @@
           "desc": "Unplug and replug USB (or press RESET without holding the rotary knob / GP9) so boot.py switches into stealth HID mode. Then go to the Device tab and click Connect Device to verify it reports up to date."
         }
       ]
+    },
+    "deviceShortcuts": {
+      "tag": "On-Device Reference",
+      "title": "Hardcoded Hardware Combos",
+      "desc": "These built-in firmware combos work directly on the keypad at any time without needing Web Studio open.",
+      "categories": {
+        "mode": "Profile & OS",
+        "lighting": "LED Lighting",
+        "boot": "USB Boot"
+      }
     }
   },
   "caseGuide": {

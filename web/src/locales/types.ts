@@ -190,6 +190,16 @@ export interface DiyLocale {
         action?: 'circuitpython' | 'flasher';
       }[];
     };
+    deviceShortcuts: {
+      tag: string;
+      title: string;
+      desc: string;
+      categories: {
+        mode: string;
+        lighting: string;
+        boot: string;
+      };
+    };
   };
   caseGuide: {
     title: string;

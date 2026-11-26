@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { X, Lightbulb, Check, RotateCcw, Sun, Moon, Clock } from 'lucide-react';
+import { DEVICE_SHORTCUTS } from '../config/deviceShortcuts';
 
 const COLOR_PALETTE = [
   '#FF0000', // Red (General default)
@@ -469,9 +470,11 @@ export function RgbSettingsModal({
                 <span>💡 Hardware Quick Shortcuts (on the pad):</span>
               </div>
               <ul style={{ margin: 0, paddingLeft: '18px', lineHeight: 1.6, color: 'var(--text-muted)' }}>
-                <li><strong style={{ color: 'var(--accent)' }}>Hold Mode + K1</strong>: Switch to 5 min Idle Timeout</li>
-                <li><strong style={{ color: 'var(--accent)' }}>Hold Mode + K2</strong>: Switch to Always On (never sleep)</li>
-                <li><strong style={{ color: 'var(--accent)' }}>Hold Mode + K3</strong>: Switch to Always Off (momentary wake on change)</li>
+                {DEVICE_SHORTCUTS.filter((s) => s.category === 'lighting').map((s) => (
+                  <li key={s.id}>
+                    <strong style={{ color: 'var(--accent)' }}>{s.combo}</strong>: {s.action}
+                  </li>
+                ))}
               </ul>
             </div>
           </div>

@@ -335,7 +335,8 @@ export function FirmwareUpdateModal({
               <div className="fw-progress-meta">
                 <span>
                   {progress.phase === 'starting' && 'Preparing update...'}
-                  {progress.phase === 'uploading' && 'Installing firmware update...'}
+                  {progress.phase === 'uploading' &&
+                    (progress.fileName ? `Installing ${progress.fileName}...` : 'Installing firmware update...')}
                   {progress.phase === 'rebooting' && 'Rebooting device...'}
                 </span>
                 <strong>{progress.percent ?? 0}%</strong>

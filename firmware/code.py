@@ -8,40 +8,40 @@ import sys
 
 gc.collect()
 
-# -----------------------------------------------------------------------------
-# 1. Custom Firmware Modules FIRST on 100% clean, virgin heap!
-# Large application modules (profiles, serial_manager, settings_manager, rgb_manager)
-# compile into bytecode on the maximum contiguous free heap before any fragmentation.
-# -----------------------------------------------------------------------------
-from profiles import (
-    load_all_config,
-    build_profile_keymaps,
-    get_saved_os_mode,
-    get_saved_active_profile,
-    get_saved_led_sleep,
-)
-from serial_manager import SerialManager
-from settings_manager import HeadlessSettingsManager
-from rgb_manager import DualRgbManager
-from ota_helper import OtaManager
-gc.collect()
-
-# -----------------------------------------------------------------------------
-# 2. Hardware Abstraction & KMK Core Modules
-# -----------------------------------------------------------------------------
-import board
-from kb import MacroPad3x3
-from kmk.keys import KC
-from kmk.modules.layers import Layers
-from kmk.modules.encoder import EncoderHandler
-from kmk.modules.holdtap import HoldTap
-from kmk.modules.macros import Macros
-from kmk.extensions.media_keys import MediaKeys
-gc.collect()
-
 def main():
     rgb = None
     try:
+        # -------------------------------------------------------------------------
+        # 1. Custom Firmware Modules FIRST on 100% clean, virgin heap!
+        # Large application modules (profiles, serial_manager, settings_manager, rgb_manager)
+        # compile into bytecode on the maximum contiguous free heap before any fragmentation.
+        # -------------------------------------------------------------------------
+        from profiles import (
+            load_all_config,
+            build_profile_keymaps,
+            get_saved_os_mode,
+            get_saved_active_profile,
+            get_saved_led_sleep,
+        )
+        from serial_manager import SerialManager
+        from settings_manager import HeadlessSettingsManager
+        from rgb_manager import DualRgbManager
+        from ota_helper import OtaManager
+        gc.collect()
+
+        # -------------------------------------------------------------------------
+        # 2. Hardware Abstraction & KMK Core Modules
+        # -------------------------------------------------------------------------
+        import board
+        from kb import MacroPad3x3
+        from kmk.keys import KC
+        from kmk.modules.layers import Layers
+        from kmk.modules.encoder import EncoderHandler
+        from kmk.modules.holdtap import HoldTap
+        from kmk.modules.macros import Macros
+        from kmk.extensions.media_keys import MediaKeys
+        gc.collect()
+
         # -------------------------------------------------------------------------
         # 3. Hardware Abstraction & Early Boot Flash
         # -------------------------------------------------------------------------

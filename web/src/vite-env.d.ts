@@ -22,6 +22,19 @@ declare module 'virtual:firmware-bundle' {
   export const FIRMWARE_BUNDLE: FirmwareBundle;
 }
 
+declare module 'virtual:firmware-drive-bundle' {
+  export interface DriveAssetFile {
+    path: string;
+    size: number;
+    base64: string;
+  }
+
+  export const FIRMWARE_DRIVE_ASSETS: {
+    libFiles: DriveAssetFile[];
+    defaultProfiles: DriveAssetFile | null;
+  };
+}
+
 declare namespace React {
   interface ButtonHTMLAttributes<T> {
     popovertarget?: string;

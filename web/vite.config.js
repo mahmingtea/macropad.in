@@ -36,16 +36,68 @@ function crc32Hex(buf) {
   return ((crc ^ 0xffffffff) >>> 0).toString(16).padStart(8, '0');
 }
 
+function walkDirFiles(rootDir, currentDir = rootDir) {
+  if (!fs.existsSync(currentDir)) return [];
+  const entries = fs.readdirSync(currentDir, { withFileTypes: true });
+  const results = [];
+  for (const entry of entries) {
+    if (entry.name === '.DS_Store' || entry.name === '__pycache__' || entry.name.startsWith('.git')) {
+      continue;
+    }
+    const fullPath = path.join(currentDir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...walkDirFiles(rootDir, fullPath));
+    } else if (entry.isFile()) {
+      const relPath = path.relative(rootDir, fullPath).split(path.sep).join('/');
+      results.push({ relPath, fullPath });
+    }
+  }
+  return results;
+}
+
 function firmwareBundlePlugin() {
   const virtualId = 'virtual:firmware-bundle';
   const resolvedId = '\0' + virtualId;
+  const virtualDriveId = 'virtual:firmware-drive-bundle';
+  const resolvedDriveId = '\0' + virtualDriveId;
 
   return {
     name: 'macropad-firmware-bundle',
     resolveId(id) {
       if (id === virtualId) return resolvedId;
+      if (id === virtualDriveId) return resolvedDriveId;
     },
     load(id) {
+      if (id === resolvedDriveId) {
+        const libDir = path.join(FIRMWARE_DIR, 'lib');
+        const libFiles = walkDirFiles(libDir).map(({ relPath, fullPath }) => {
+          this.addWatchFile(fullPath);
+          const buf = fs.readFileSync(fullPath);
+          return {
+            path: `lib/${relPath}`,
+            size: buf.length,
+            base64: buf.toString('base64'),
+          };
+        });
+
+        const profilesPath = path.join(FIRMWARE_DIR, 'profiles.json');
+        let defaultProfiles = null;
+        if (fs.existsSync(profilesPath)) {
+          this.addWatchFile(profilesPath);
+          const buf = fs.readFileSync(profilesPath);
+          defaultProfiles = {
+            path: 'profiles.json',
+            size: buf.length,
+            base64: buf.toString('base64'),
+          };
+        }
+
+        return `export const FIRMWARE_DRIVE_ASSETS = ${JSON.stringify({
+          libFiles,
+          defaultProfiles,
+        })};`;
+      }
+
       if (id !== resolvedId) return;
       const versionSrc = fs.readFileSync(path.join(FIRMWARE_DIR, 'version.py'), 'utf8');
       const version = versionSrc.match(/FW_VERSION\s*=\s*["']([^"']+)["']/)?.[1] || '0.0.0';
@@ -81,8 +133,10 @@ function firmwareBundlePlugin() {
     handleHotUpdate({ file, server }) {
       if (file.startsWith(FIRMWARE_DIR)) {
         const mod = server.moduleGraph.getModuleById(resolvedId);
-        if (mod) {
-          server.moduleGraph.invalidateModule(mod);
+        const driveMod = server.moduleGraph.getModuleById(resolvedDriveId);
+        if (mod) server.moduleGraph.invalidateModule(mod);
+        if (driveMod) server.moduleGraph.invalidateModule(driveMod);
+        if (mod || driveMod) {
           server.ws.send({ type: 'full-reload' });
         }
       }

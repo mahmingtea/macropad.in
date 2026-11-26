@@ -82,8 +82,38 @@ export function computeFirmwareDiff(deviceInfo) {
   };
 }
 
+function decodeBase64ToBytes(base64: string): Uint8Array<ArrayBuffer> {
+  const binStr = atob(base64);
+  const bytes = new Uint8Array(binStr.length);
+  for (let j = 0; j < binStr.length; j++) {
+    bytes[j] = binStr.charCodeAt(j);
+  }
+  return bytes;
+}
+
+async function writeRelativeFile(
+  rootHandle: FileSystemDirectoryHandle,
+  relPath: string,
+  base64: string,
+) {
+  const parts = relPath.split('/').filter(Boolean);
+  const fileName = parts.pop();
+  if (!fileName) return;
+
+  let currentDir = rootHandle;
+  for (const folder of parts) {
+    currentDir = await currentDir.getDirectoryHandle(folder, { create: true });
+  }
+
+  const fileHandle = await currentDir.getFileHandle(fileName, { create: true });
+  const writable = await fileHandle.createWritable();
+  await writable.write(decodeBase64ToBytes(base64));
+  await writable.close();
+}
+
 /**
- * Flash all firmware bundle files directly to a user-selected CIRCUITPY drive
+ * Flash all firmware bundle files, required libraries (lib/kmk, lib/neopixel.py),
+ * and default profiles.json (if absent) directly to a user-selected CIRCUITPY drive
  * via the native Web File System Access API (window.showDirectoryPicker).
  * Requires zero terminal commands and runs 100% in the web browser.
  */
@@ -97,33 +127,48 @@ export async function flashViaFileSystemAccess(onProgress) {
     mode: 'readwrite',
   });
 
-  const files = FIRMWARE_BUNDLE.files;
-  const total = files.length;
+  const { FIRMWARE_DRIVE_ASSETS } = await import('virtual:firmware-drive-bundle');
+  const libFiles = FIRMWARE_DRIVE_ASSETS?.libFiles || [];
+  const defaultProfiles = FIRMWARE_DRIVE_ASSETS?.defaultProfiles || null;
 
+  // Write libraries first, then optional default profiles.json, then firmware scripts
+  // (with code.py and version.py last so CircuitPython auto-reload runs after lib/ is ready)
+  const rootFirmwareFiles = [...FIRMWARE_BUNDLE.files].sort((a, b) => {
+    const order = (name: string) => (name === 'version.py' ? 2 : name === 'code.py' ? 1 : 0);
+    return order(a.name) - order(b.name);
+  });
+
+  let installDefaultProfiles = false;
+  if (defaultProfiles) {
+    try {
+      await dirHandle.getFileHandle(defaultProfiles.path);
+    } catch {
+      installDefaultProfiles = true;
+    }
+  }
+
+  const writeQueue = [
+    ...libFiles.map((f) => ({ path: f.path, base64: f.base64 })),
+    ...(installDefaultProfiles && defaultProfiles
+      ? [{ path: defaultProfiles.path, base64: defaultProfiles.base64 }]
+      : []),
+    ...rootFirmwareFiles.map((f) => ({ path: f.name, base64: f.base64 })),
+  ];
+
+  const total = writeQueue.length;
   for (let i = 0; i < total; i++) {
-    const f = files[i];
+    const item = writeQueue[i];
     if (onProgress) {
       onProgress({
         phase: 'writing',
-        fileName: f.name,
+        fileName: item.path,
         fileIndex: i,
         totalFiles: total,
         percent: Math.round((i / total) * 100),
       });
     }
 
-    const fileHandle = await dirHandle.getFileHandle(f.name, { create: true });
-    const writable = await fileHandle.createWritable();
-
-    // Decode base64 to binary
-    const binStr = atob(f.base64);
-    const bytes = new Uint8Array(binStr.length);
-    for (let j = 0; j < binStr.length; j++) {
-      bytes[j] = binStr.charCodeAt(j);
-    }
-
-    await writable.write(bytes);
-    await writable.close();
+    await writeRelativeFile(dirHandle, item.path, item.base64);
   }
 
   if (onProgress) {

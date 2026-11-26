@@ -1328,6 +1328,7 @@ export default function App() {
             <BuildGuideView
               onBackToStudio={() => handleViewModeChange('device')}
               onOpen3DViewer={() => handleViewModeChange('case')}
+              onOpenFirmwareModal={() => setIsFwModalOpen(true)}
             />
           </React.Suspense>
         ) : viewMode === 'case' ? (

@@ -3,6 +3,8 @@ import {
   Check,
   CheckCircle2,
   Cpu,
+  Download,
+  HardDrive,
   Info,
   ShieldCheck,
   X,
@@ -15,6 +17,7 @@ import '../styles/build-guide.css';
 interface BuildGuideViewProps {
   onBackToStudio?: () => void;
   onOpen3DViewer?: () => void;
+  onOpenFirmwareModal?: () => void;
 }
 
 const SCHEMATIC_KEYS = [
@@ -133,7 +136,7 @@ const BOM_STATIC: BomStaticPart[] = [
   },
 ];
 
-export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
+export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareModal }) => {
   const { t } = useDiyTranslation();
   const [activeCategory, setActiveCategory] = useState<'all' | 'electronics' | 'hardware' | 'printed'>('all');
   const [selectedPhoto, setSelectedPhoto] = useState<{
@@ -905,6 +908,69 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = () => {
               </tbody>
             </table>
           </div>
+        </div>
+      </section>
+
+      {/* SECTION 6: FRESH MCU FIRMWARE SETUP & FACTORY RESET */}
+      <section className="build-guide-section" id="firmware-setup">
+        <div className="build-section-header">
+          <div>
+            <div className="build-section-tag">{t.buildGuide.firmwareSetup.tag}</div>
+            <h3 className="build-section-title">{t.buildGuide.firmwareSetup.title}</h3>
+            <p className="build-section-desc">{t.buildGuide.firmwareSetup.desc}</p>
+          </div>
+        </div>
+
+        <div className="build-firmware-steps">
+          {t.buildGuide.firmwareSetup.steps.map((item) => (
+            <div key={item.step} className="build-firmware-step-card">
+              <div className="build-firmware-step-top">
+                <span className="diode-step-num">{item.step}</span>
+                {item.badge && <span className="build-firmware-optional-pill">{item.badge}</span>}
+              </div>
+              <h5>{item.title}</h5>
+              <p>{item.desc}</p>
+
+              {item.action === 'nuke' && (
+                <div className="build-firmware-actions">
+                  <a
+                    href="/firmware/flash_nuke.uf2"
+                    download="flash_nuke.uf2"
+                    className="build-firmware-btn"
+                  >
+                    <Download size={14} />
+                    <span>{t.buildGuide.firmwareSetup.downloadNukeBtn}</span>
+                  </a>
+                </div>
+              )}
+
+              {item.action === 'circuitpython' && (
+                <div className="build-firmware-actions">
+                  <a
+                    href="/firmware/circuitpython-rp2040-zero.uf2"
+                    download="circuitpython-rp2040-zero.uf2"
+                    className="build-firmware-btn"
+                  >
+                    <Download size={14} />
+                    <span>{t.buildGuide.firmwareSetup.downloadCpBtn}</span>
+                  </a>
+                </div>
+              )}
+
+              {item.action === 'flasher' && onOpenFirmwareModal && (
+                <div className="build-firmware-actions">
+                  <button
+                    type="button"
+                    className="primary build-firmware-flash-btn"
+                    onClick={onOpenFirmwareModal}
+                  >
+                    <HardDrive size={14} />
+                    <span>{t.buildGuide.firmwareSetup.openFlasherBtn}</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       </section>
 

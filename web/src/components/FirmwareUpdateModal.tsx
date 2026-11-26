@@ -28,6 +28,7 @@ export function FirmwareUpdateModal({
   onSoftReboot,
 }) {
   const dialogRef = useRef(null);
+  const prevConnectedRef = useRef(isConnected);
   const [progress, setProgress] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);
   const [showAllVersions, setShowAllVersions] = useState(false);
@@ -38,13 +39,14 @@ export function FirmwareUpdateModal({
     progress?.phase === 'rebooting';
   const hasRebooted = progress?.phase === 'rebooted';
 
-  // Automatically close dialog if the device disconnects
+  // Automatically close dialog only when an active serial connection drops
   useEffect(() => {
-    if (!isConnected && isOpen) {
+    if (prevConnectedRef.current && !isConnected && isOpen) {
       setProgress(null);
       setErrorMsg(null);
       onClose();
     }
+    prevConnectedRef.current = isConnected;
   }, [isConnected, isOpen, onClose]);
 
   useEffect(() => {

@@ -61,9 +61,17 @@ npx wrangler pages deploy dist --project-name macropad-3x3-studio
 
 ## ⚙️ Firmware Setup & Deployment (`firmware/`)
 
-1. Flash CircuitPython onto your Waveshare RP2040-Zero.
+### Option A: Browser Setup (Fresh Board or Factory Reset)
+1. Hold **BOOT** on the Waveshare RP2040-Zero while plugging in USB (or hold **BOOT** + tap **RESET**) to mount `RPI-RP2`.
+2. *(Optional factory wipe)* Drag `firmware/flash_nuke.uf2` onto `RPI-RP2` to clear flash and NVRAM; it will reboot back into `RPI-RP2`.
+3. Drag `firmware/circuitpython-rp2040-zero.uf2` onto `RPI-RP2` and wait for `CIRCUITPY` to mount.
+4. In the Web Studio (**Build Guide → Part 6** or **Firmware Update**), click **flash via CIRCUITPY drive** and select `CIRCUITPY` (copies `lib/`, default `profiles.json`, and all firmware scripts).
+5. Unplug and replug USB (without holding `GP9`) so `boot.py` runs in stealth HID mode.
+
+### Option B: CLI Deployment
+1. Flash `firmware/circuitpython-rp2040-zero.uf2` onto your Waveshare RP2040-Zero.
 2. Hold the **rotary knob button (`GP9`)** while plugging in USB to mount `/Volumes/CIRCUITPY`.
-3. Download KMK & NeoPixel libraries into `firmware/lib/`:
+3. Download KMK & NeoPixel libraries into `firmware/lib/` (if not already present):
    ```bash
    cd firmware && ./install_libs.sh
    ```

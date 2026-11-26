@@ -31,7 +31,7 @@ import {
   DEFAULT_OS_COLORS,
   DEFAULT_BRIGHTNESS,
 } from './utils/storage';
-import { Download, Upload as FileUpload, CheckCircle, AlertCircle, Sliders, RotateCw, Cpu, Lightbulb, Sun, Moon, Undo2, Check, Loader2 } from 'lucide-react';
+import { Download, Upload as FileUpload, CheckCircle, AlertCircle, Sliders, RotateCw, Cpu, Lightbulb, Sun, Moon, Undo2, Check, Loader2, Heart, ExternalLink } from 'lucide-react';
 
 const MAX_PROFILES = 4;
 const TOTAL_KEYS = 9;
@@ -1720,6 +1720,35 @@ export default function App() {
           />
         )}
       </main>
+
+      <footer className="app-footer">
+        <div className="app-footer-inner">
+          <span className="app-footer-brand">
+            <strong>{PRODUCT_CONFIG.title}</strong> · Open-Source 3×3 Macro Pad
+          </span>
+          <div className="app-footer-links">
+            <a
+              href={PRODUCT_CONFIG.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="app-footer-link"
+            >
+              <span>GitHub</span>
+              <ExternalLink size={12} />
+            </a>
+            <span className="app-footer-sep" aria-hidden="true">·</span>
+            <a
+              href={PRODUCT_CONFIG.supportUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="app-footer-link app-footer-support"
+            >
+              <Heart size={13} />
+              <span>Support via Razorpay</span>
+            </a>
+          </div>
+        </div>
+      </footer>
 
       <RgbSettingsModal
         isOpen={isRgbModalOpen}

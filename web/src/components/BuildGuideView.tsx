@@ -13,6 +13,7 @@ import {
 import { useDiyTranslation } from '../hooks/useDiyTranslation';
 import { DiyBomPartLocale, DiyPinoutRowLocale } from '../locales';
 import { DEVICE_SHORTCUTS } from '../config/deviceShortcuts';
+import { SupportBanner } from './SupportBanner';
 import '../styles/build-guide.css';
 
 interface BuildGuideViewProps {
@@ -1186,6 +1187,10 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
             </div>
           ))}
         </div>
+
+        <SupportBanner
+          description="All wiring diagrams, firmware files, and Web Studio tools are free and open-source. If this build guide helped you, tips help fund new hardware revisions."
+        />
       </section>
 
       {/* HIGH RESOLUTION PHOTO LIGHTBOX MODAL */}

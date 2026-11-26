@@ -8,4 +8,5 @@ export const PRODUCT_CONFIG = {
   connectedStatus: 'Device Connected',
   defaultExportPrefix: 'hmehkhep',
   repoUrl: 'https://github.com/mahmingtea/hmehkhep',
+  supportUrl: 'https://razorpay.me/@mahmingtea',
 };

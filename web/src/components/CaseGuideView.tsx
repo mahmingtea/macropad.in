@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { ThreeCaseViewer } from './ThreeCaseViewer';
 import { STANDARD_STLS, ALL_DOWNLOADABLE_STLS } from '../config/caseModels';
+import { SupportBanner } from './SupportBanner';
 import { useDiyTranslation } from '../hooks/useDiyTranslation';
 import { DiyAssemblyStepLocale } from '../locales';
 import '../styles/case-guide.css';
@@ -457,6 +458,10 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                       </div>
                     ))}
                   </div>
+                  <SupportBanner
+                    title="Liked the 3D case files?"
+                    description="These STL files are free to print and modify. Tips via Razorpay help support future hardware and case designs."
+                  />
                 </div>
               )}
             </div>

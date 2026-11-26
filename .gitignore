@@ -15,8 +15,9 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# Firmware Binaries (distribute via GitHub Releases if needed)
+# Firmware Binaries (keep web/public/firmware/*.uf2 for Build Guide downloads)
 *.uf2
+!web/public/firmware/*.uf2
 
 # macOS Metadata
 .DS_Store

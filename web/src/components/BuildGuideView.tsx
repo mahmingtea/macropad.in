@@ -318,7 +318,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
               <div className="build-bom-card-body">
                 <div className="build-bom-card-header">
                   <h4 className="build-bom-part-name">{part.name}</h4>
-                  <span className="build-bom-spec">{part.spec}</span>
+                  {part.spec && <span className="build-bom-spec">{part.spec}</span>}
                 </div>
 
                 <p className="build-bom-desc">{part.description}</p>
@@ -1217,7 +1217,9 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
 
               <div className="build-lightbox-details">
                 <h3>{selectedPhoto.title}</h3>
-                <p className="build-lightbox-spec">{selectedPhoto.subtitle}</p>
+                {selectedPhoto.subtitle && (
+                  <p className="build-lightbox-spec">{selectedPhoto.subtitle}</p>
+                )}
 
                 <div className="build-lightbox-notes">
                   <h4>{t.buildGuide.masterPhoto.notesHeading}</h4>

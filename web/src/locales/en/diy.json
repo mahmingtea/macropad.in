@@ -173,7 +173,6 @@
           "name": "3D Printed Enclosure & Assembled Chassis",
           "moduleName": "Enclosure Assembly",
           "qty": "5 parts set",
-          "spec": "0.20mm Layer Height, 15% Gyroid Infill, Space Gray / Matte PLA or PETG",
           "description": "Custom low-profile enclosure comprising base.stl, cover.stl, side.stl, translucent led.stl, and knob.stl. Includes 4 recessed bottom holes on base.stl for optional hot-glue non-slip feet.",
           "keyNotes": [
             "Base Housing: Features standoffs for 2× M2 heat-set inserts, a rear cradle for the RP2040-Zero, and 4 underside recesses for optional hot-glue non-slip feet.",

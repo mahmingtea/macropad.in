@@ -2,7 +2,7 @@ export interface DiyBomPartLocale {
   name: string;
   moduleName: string;
   qty: string;
-  spec: string;
+  spec?: string;
   description: string;
   keyNotes: string[];
   pinout?: { pin: string; target: string; note: string }[];

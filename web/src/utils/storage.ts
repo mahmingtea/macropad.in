@@ -16,7 +16,7 @@ export const DEFAULT_BRIGHTNESS = 10;
 export const DEFAULT_PROFILE_COLORS = [
   '#FF0000', // Slot 1: Red
   '#00FF00', // Slot 2: Green
-  '#9D4EDD', // Slot 3: Vibrant Purple
+  '#0000FF', // Slot 3: Pure Blue
   '#FF9E00', // Slot 4: Warm Amber
 ];
 
@@ -104,7 +104,7 @@ export const STARTER_PRESETS = [
   {
     id: 'starter_3x3_media',
     name: 'Media',
-    color: '#9D4EDD',
+    color: '#0000FF',
     icon: 'work',
     encoder_label: 'Master Volume',
     encoder_mac: ['VOL-', 'VOL+', 'MUTE'],

@@ -50,7 +50,7 @@ DEFAULT_OS_COLORS = {
 DEFAULT_PROFILE_COLORS = [
     (255, 0, 0),      # Slot 1 (General): #FF0000 Red
     (0, 255, 0),      # Slot 2 (Numpad): #00FF00 Green
-    (157, 78, 221),   # Slot 3 (Media): #9D4EDD Vibrant Purple
+    (0, 0, 255),      # Slot 3 (Media): #0000FF Pure Blue
     (255, 158, 0),    # Slot 4 (Timeline): #FF9E00 Warm Amber
     (0, 0, 255),      # Slot 5 (Gaming): #0000FF Blue
 ]

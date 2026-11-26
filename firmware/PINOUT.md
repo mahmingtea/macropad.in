@@ -67,7 +67,7 @@ The design places two WS2812B LEDs directly beneath **two small round holes in a
 2. **Hole 2 (Right LED #1) - Active Profile / Layer**:
    - **Slot 1 (Dev)**: Neon Coral (`#FF3366`)
    - **Slot 2 (Numpad)**: Neon Mint (`#00E676`)
-   - **Slot 3 (Media)**: Vibrant Purple (`#9D4EDD`)
+   - **Slot 3 (Media)**: Pure Blue (`#0000FF`)
    - **Slot 4 (Timeline)**: Warm Amber (`#FF9E00`)
    - **Slot 5 (Gaming)**: Ocean Blue (`#00B4D8`)
    - **Feedback**: Pulses white for 200ms when cycling to a new profile.

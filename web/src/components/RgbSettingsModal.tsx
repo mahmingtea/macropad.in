@@ -4,12 +4,12 @@ import { X, Lightbulb, Check, RotateCcw, Sun, Moon, Clock } from 'lucide-react';
 const COLOR_PALETTE = [
   '#FF0000', // Red (General default)
   '#00FF00', // Green (Numpad default)
-  '#0000FF', // Blue (Gaming default)
+  '#0000FF', // Pure Blue (Media default)
   '#FF3366', // Coral
   '#00E676', // Mint
   '#38BDF8', // Cyan
   '#0078D4', // Azure
-  '#9D4EDD', // Purple (Media default)
+  '#9D4EDD', // Purple
   '#8B5CF6', // Violet
   '#FF9E00', // Amber (Timeline default)
   '#F59E0B', // Golden

@@ -71,7 +71,7 @@
     },
     {
       "name": "Media",
-      "color": "#9D4EDD",
+      "color": "#0000FF",
       "encoder_label": "Master Vol",
       "encoder_mac": ["VOL-", "VOL+", "MUTE"],
       "encoder_win": ["VOL-", "VOL+", "MUTE"],

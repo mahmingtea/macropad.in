@@ -72,7 +72,7 @@ def get_default_3x3_profiles():
     },
     {
         "name": "Media",
-        "color": "#9D4EDD",  # Vibrant Purple
+        "color": "#0000FF",  # Pure Blue
         "encoder_label": "Master Volume",
         "raw_encoder_mac": ["VOL-", "VOL+", "MUTE"],
         "raw_encoder_win": ["VOL-", "VOL+", "MUTE"],
@@ -743,7 +743,7 @@ def parse_profiles_list(raw_profiles_list, os_mode="mac"):
         raw_profiles_list = get_default_3x3_profiles()
 
     parsed_profiles = []
-    default_colors = ["#FF0000", "#00FF00", "#9D4EDD", "#FF9E00"]
+    default_colors = ["#FF0000", "#00FF00", "#0000FF", "#FF9E00"]
     active_is_win = str(os_mode).lower().startswith("w")
 
     for p_idx, p_data in enumerate(raw_profiles_list[:MAX_PROFILES]):

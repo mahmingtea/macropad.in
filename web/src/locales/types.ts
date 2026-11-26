@@ -139,14 +139,12 @@ export interface DiyLocale {
       title: string;
       desc: string;
       openFlasherBtn: string;
-      downloadNukeBtn: string;
       downloadCpBtn: string;
       steps: {
         step: string;
-        badge?: string;
         title: string;
         desc: string;
-        action?: 'nuke' | 'circuitpython' | 'flasher';
+        action?: 'circuitpython' | 'flasher';
       }[];
     };
   };

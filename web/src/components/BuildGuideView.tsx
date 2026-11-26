@@ -926,23 +926,9 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
             <div key={item.step} className="build-firmware-step-card">
               <div className="build-firmware-step-top">
                 <span className="diode-step-num">{item.step}</span>
-                {item.badge && <span className="build-firmware-optional-pill">{item.badge}</span>}
               </div>
               <h5>{item.title}</h5>
               <p>{item.desc}</p>
-
-              {item.action === 'nuke' && (
-                <div className="build-firmware-actions">
-                  <a
-                    href="/firmware/flash_nuke.uf2"
-                    download="flash_nuke.uf2"
-                    className="build-firmware-btn"
-                  >
-                    <Download size={14} />
-                    <span>{t.buildGuide.firmwareSetup.downloadNukeBtn}</span>
-                  </a>
-                </div>
-              )}
 
               {item.action === 'circuitpython' && (
                 <div className="build-firmware-actions">

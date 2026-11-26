@@ -362,10 +362,9 @@
     },
     "firmwareSetup": {
       "tag": "Part 6",
-      "title": "Fresh RP2040-Zero Firmware Setup & Factory Reset",
-      "desc": "Follow these steps to flash a brand-new Waveshare RP2040-Zero from scratch, or wipe an existing board's flash and NVRAM back to factory defaults.",
+      "title": "Fresh RP2040-Zero Firmware Setup",
+      "desc": "Follow these steps to install CircuitPython and the MacroPad KMK firmware onto a brand-new Waveshare RP2040-Zero.",
       "openFlasherBtn": "Open Firmware Flasher",
-      "downloadNukeBtn": "Download flash_nuke.uf2 (112 KB)",
       "downloadCpBtn": "Download CircuitPython 10.3.2 (.uf2 • 1.7 MB)",
       "steps": [
         {
@@ -375,25 +374,18 @@
         },
         {
           "step": "Step 2",
-          "badge": "Reset Only",
-          "title": "Wipe Flash & NVRAM (Optional)",
-          "desc": "Skip this on a brand-new chip. To reset an already-configured board to default, drag flash_nuke.uf2 onto RPI-RP2. It erases flash + NVRAM and automatically reboots back into RPI-RP2 in ~2 seconds.",
-          "action": "nuke"
-        },
-        {
-          "step": "Step 3",
           "title": "Install CircuitPython",
           "desc": "Drag circuitpython-rp2040-zero.uf2 onto RPI-RP2. After a few seconds, the drive disconnects and mounts as CIRCUITPY.",
           "action": "circuitpython"
         },
         {
-          "step": "Step 4",
+          "step": "Step 3",
           "title": "Flash MacroPad Firmware from Web Studio",
           "desc": "Open the Firmware Flasher (Chrome/Edge desktop), click flash via CIRCUITPY drive, and select the mounted CIRCUITPY folder. Web Studio installs lib/ (KMK + NeoPixel), default profiles.json, and all firmware scripts automatically.",
           "action": "flasher"
         },
         {
-          "step": "Step 5",
+          "step": "Step 4",
           "title": "Cold-Boot & Verify",
           "desc": "Unplug and replug USB (or press RESET without holding the rotary knob / GP9) so boot.py switches into stealth HID mode. Then go to the Device tab and click Connect Device to verify it reports up to date."
         }

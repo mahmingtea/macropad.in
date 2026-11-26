@@ -61,12 +61,11 @@ npx wrangler pages deploy dist --project-name macropad-3x3-studio
 
 ## ⚙️ Firmware Setup & Deployment (`firmware/`)
 
-### Option A: Browser Setup (Fresh Board or Factory Reset)
+### Option A: Browser Setup (Fresh Board)
 1. Hold **BOOT** on the Waveshare RP2040-Zero while plugging in USB (or hold **BOOT** + tap **RESET**) to mount `RPI-RP2`.
-2. *(Optional factory wipe)* Drag `firmware/flash_nuke.uf2` onto `RPI-RP2` to clear flash and NVRAM; it will reboot back into `RPI-RP2`.
-3. Drag `firmware/circuitpython-rp2040-zero.uf2` onto `RPI-RP2` and wait for `CIRCUITPY` to mount.
-4. In the Web Studio (**Build Guide → Part 6** or **Firmware Update**), click **flash via CIRCUITPY drive** and select `CIRCUITPY` (copies `lib/`, default `profiles.json`, and all firmware scripts).
-5. Unplug and replug USB (without holding `GP9`) so `boot.py` runs in stealth HID mode.
+2. Drag `firmware/circuitpython-rp2040-zero.uf2` onto `RPI-RP2` and wait for `CIRCUITPY` to mount.
+3. In the Web Studio (**Build Guide → Part 6** or **Firmware Update**), click **flash via CIRCUITPY drive** and select `CIRCUITPY` (copies `lib/`, default `profiles.json`, and all firmware scripts).
+4. Unplug and replug USB (without holding `GP9`) so `boot.py` runs in stealth HID mode.
 
 ### Option B: CLI Deployment
 1. Flash `firmware/circuitpython-rp2040-zero.uf2` onto your Waveshare RP2040-Zero.

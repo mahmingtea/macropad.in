@@ -450,10 +450,16 @@
   flex-shrink: 0;
 }
 
-.case-guide-play-btn.active,
 .case-guide-play-btn:hover {
+  background: var(--bg-panel);
+  color: var(--text-main);
+  border-color: var(--text-muted);
+}
+
+.case-guide-play-btn.active,
+.case-guide-play-btn.active:hover {
   background: var(--accent);
-  color: #fff;
+  color: light-dark(#ffffff, #0b1117);
   border-color: var(--accent);
 }
 
@@ -1488,21 +1494,16 @@
 }
 
 .matrix-pill:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: rgba(56, 189, 248, 0.08);
+  border-color: var(--text-muted);
+  color: var(--text-main);
+  background: var(--bg-panel);
 }
 
-.matrix-pill.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-
+.matrix-pill.active,
 .matrix-pill.active:hover {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: light-dark(#ffffff, #0b1117);
 }
 
 .matrix-master-schematic-container {

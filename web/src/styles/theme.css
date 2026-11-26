@@ -248,8 +248,8 @@ body {
   50% { opacity: 0.5; transform: scale(0.9); }
 }
 
-/* Buttons */
-button {
+/* Buttons (wrapped in :where so component classes always take precedence over base rules) */
+:where(button) {
   background: var(--bg-panel);
   color: var(--text-main);
   border: 1px solid var(--border-color);
@@ -265,7 +265,7 @@ button {
   font-family: var(--font-sans);
 }
 
-button:not(.primary):not(.success):not(.ghost):not(.view-mode-btn):not(.diy-dropdown-toggle-btn):not(.diy-subnav-btn):hover:not(:disabled) {
+:where(button:not(.primary):not(.success):not(.ghost):hover:not(:disabled)) {
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -3832,9 +3832,10 @@ dialog.fw-modal-dialog {
   border-color: var(--accent);
 }
 
-.brightness-preset-btn.active {
+.brightness-preset-btn.active,
+.brightness-preset-btn.active:hover {
   background: var(--accent);
-  color: #ffffff;
+  color: light-dark(#ffffff, #0b1117);
   border-color: var(--accent);
   font-weight: 700;
 }

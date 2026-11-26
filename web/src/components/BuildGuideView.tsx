@@ -188,8 +188,32 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
       {/* Hero Welcome Card */}
       <div className="build-guide-hero-banner">
         <div className="build-guide-hero-content">
+          <span className="build-guide-hero-badge">{t.buildGuide.hero.badge}</span>
           <h2>{t.buildGuide.hero.title}</h2>
           <p>{t.buildGuide.hero.description}</p>
+        </div>
+
+        <div
+          className="build-guide-hero-photo"
+          onClick={() =>
+            setSelectedPhoto({
+              src: '/guide/finished-macropad-on.jpg',
+              title: t.buildGuide.hero.photoTitle,
+              subtitle: t.buildGuide.hero.photoSubtitle,
+              details: t.buildGuide.hero.details,
+            })
+          }
+          title={t.buildGuide.hero.zoomOverlay}
+        >
+          <img
+            src="/guide/finished-macropad-on.jpg"
+            alt={t.buildGuide.hero.photoTitle}
+            className="build-guide-hero-img"
+          />
+          <div className="build-master-zoom-overlay build-hero-zoom-pill">
+            <ZoomIn size={14} />
+            <span>{t.buildGuide.hero.zoomOverlay}</span>
+          </div>
         </div>
       </div>
 

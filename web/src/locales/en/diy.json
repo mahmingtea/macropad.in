@@ -1,8 +1,18 @@
 {
   "buildGuide": {
     "hero": {
+      "badge": "Completed Build • Powered On",
       "title": "Hardware Assembly & Wiring Manual",
-      "description": "Welcome to the official build manual for the MacroPad 3×3 Mini. Follow this guide to assemble your custom keypad using verified component specifications, COL2ROW diode soldering visuals, backside matrix wiring schematics, and accurate pinout mapping for the Waveshare RP2040-Zero."
+      "description": "Welcome to the official build manual for the MacroPad 3×3 Mini. Follow this guide to assemble your custom keypad using verified component specifications, COL2ROW diode soldering visuals, backside matrix wiring schematics, and accurate pinout mapping for the Waveshare RP2040-Zero.",
+      "photoTitle": "MacroPad 3×3 Mini — Completed & Powered On",
+      "photoSubtitle": "Finished two-tone 3D-printed unit running KMK firmware via USB-C with active Dual-RGB status window",
+      "zoomOverlay": "Zoom Finished Build",
+      "details": [
+        "Dual Status LED Window: Left LED shows OS Mode (White = macOS, Blue = Windows); right LED shows Active Profile color (Red = Profile 1).",
+        "Two-Tone 3D Shell: Matte black cover.stl & base.stl paired with contrasting blue side.stl bumper frame and matching 3D-printed knob.stl.",
+        "Switch & Keycap Layout: Orange dedicated Mode switch (top-left) above the translucent led.stl diffuser, rotary knob (top-right), and 3×3 keycap matrix.",
+        "Single USB-C Cable: Powers the RP2040-Zero, HID keypad, rotary encoder, and dual WS2812B LEDs over one rear USB-C connection."
+      ]
     },
     "criticalCallouts": {
       "groundBus": {

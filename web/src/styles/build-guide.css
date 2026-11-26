@@ -114,6 +114,10 @@
   padding: 24px 28px;
   position: relative;
   overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  align-items: center;
+  gap: 24px;
 }
 
 .build-guide-hero-content {
@@ -121,6 +125,51 @@
   flex-direction: column;
   gap: 10px;
   max-width: 900px;
+}
+
+.build-guide-hero-photo {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 260px;
+}
+
+.build-guide-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+.build-guide-hero-photo:hover .build-guide-hero-img {
+  transform: scale(1.03);
+}
+
+.build-hero-zoom-pill {
+  bottom: 10px;
+  right: 10px;
+  font-size: 11px;
+  padding: 4px 10px;
+}
+
+@media (max-width: 768px) {
+  .build-guide-hero-banner {
+    grid-template-columns: 1fr;
+    padding: 18px 16px;
+    gap: 16px;
+  }
+
+  .build-guide-hero-photo {
+    height: 240px;
+  }
 }
 
 .build-guide-hero-badge {

@@ -27,8 +27,13 @@ export interface DiyAssemblyStepLocale {
 export interface DiyLocale {
   buildGuide: {
     hero: {
+      badge: string;
       title: string;
       description: string;
+      photoTitle: string;
+      photoSubtitle: string;
+      zoomOverlay: string;
+      details: string[];
     };
     criticalCallouts: {
       groundBus: {

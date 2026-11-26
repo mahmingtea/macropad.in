@@ -909,6 +909,42 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
         </div>
       </section>
 
+      {/* REAL HARDWARE REFERENCE: DUAL LED MOUNTING WITH TRIMMED DIODE LEGS */}
+      <section className="build-guide-section" id="led-mounting">
+        <div className="build-section-header">
+          <div>
+            <div className="build-section-tag">{t.buildGuide.ledInstall.tag}</div>
+            <h3 className="build-section-title">{t.buildGuide.ledInstall.title}</h3>
+            <p className="build-section-desc">{t.buildGuide.ledInstall.desc}</p>
+          </div>
+        </div>
+
+        <div className="build-master-reference-card diode-real-photo-card">
+          <div
+            className="build-master-photo-box diode-real-photo-box"
+            onClick={() =>
+              setSelectedPhoto({
+                src: '/guide/led-diode-leg-bridge.jpg',
+                title: t.buildGuide.ledInstall.photoTitle,
+                subtitle: t.buildGuide.ledInstall.photoSubtitle,
+                details: t.buildGuide.ledInstall.details,
+              })
+            }
+            title={t.buildGuide.ledInstall.zoomOverlay}
+          >
+            <img
+              src="/guide/led-diode-leg-bridge.jpg"
+              alt={t.buildGuide.ledInstall.photoTitle}
+              className="build-master-image"
+            />
+            <div className="build-master-zoom-overlay">
+              <ZoomIn size={16} />
+              <span>{t.buildGuide.ledInstall.zoomOverlay}</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* SECTION 5: ELECTRICAL PINOUT TABLE */}
       <section className="build-guide-section" id="pinout">
         <div className="build-section-header">

@@ -121,8 +121,8 @@
           "description": "Two addressable RGB LEDs cut individually from a WS2812B strip, adhered into the casing cavities directly under the translucent led.stl optical diffuser.",
           "keyNotes": [
             "Cut Individually: Strip pitches vary between manufacturers (30/60/144 LEDs/m). Cut 2 LEDs separately across the copper pads (see red circle in photo) to perfectly match the hole spacing.",
-            "Stick Individually: Peel the pre-applied 3M backing tape and stick each LED squarely under its respective hole in the case.",
-            "Data Arrow Direction (DO ➔ DIN): Solder short jumper wires bridging the two LEDs together. Pay close attention to the printed white arrow: DIN is Data In, DO is Data Out. DO NOT CONNECT IN REVERSE!",
+            "Stick Individually: Peel the pre-applied 3M backing tape and stick each LED squarely onto the raised LED platform inside base.stl.",
+            "Bridge with Trimmed Diode Legs: Repurpose the leftover 1N4148 diode leg cutoffs from matrix soldering to bridge +5V, DO ➔ DIN, and GND between the 2 LEDs without extra insulated wire. Follow the printed arrow — never connect data in reverse!",
             "Wiring: LED 0 DIN connects to RP2040 GP10. LED 0 DO connects to LED 1 DIN.",
             "Power & Ground: +5V connects to RP2040 5V rail (USB VBUS). GND connects to the unified common ground rail.",
             "No Capacitor Needed: With only 2 LEDs, power draw is minimal and no capacitor is required, saving enclosure space."
@@ -278,6 +278,20 @@
           "Top Routing: All 3 white column wires exit upward toward the RP2040-Zero cavity."
         ]
       }
+    },
+    "ledInstall": {
+      "tag": "LED Mounting Reference",
+      "title": "Dual WS2812B LED Installation (Repurposed Diode-Leg Bridges)",
+      "desc": "Save the leftover 1N4148 diode legs you trimmed during matrix soldering and reuse them as clean, rigid bridges across +5V, DO ➔ DIN, and GND on the 2 individually cut WS2812B LEDs seated on the base.stl LED platform.",
+      "photoTitle": "MacroPad 3×3 Mini — Dual LEDs Bridged with Trimmed Diode Legs",
+      "photoSubtitle": "2 cut WS2812B LEDs seated on the base.stl platform next to the RP2040-Zero tray, linked via trimmed 1N4148 diode legs",
+      "zoomOverlay": "Click to Inspect Real LED Diode-Leg Bridging",
+      "details": [
+        "Base Platform Seating: Stick the 2 individually cut WS2812B LEDs side-by-side on the raised LED platform inside base.stl.",
+        "Zero Extra Wire Between LEDs: Reuse 3 short cutoffs from your trimmed 1N4148 diode legs to bridge the top rail, center data pads (DO ➔ DIN), and bottom rail.",
+        "Tidy Center Data Bridge: A small bent diode-leg cutoff links DO of the first LED cleanly to DIN of the second LED without bulky insulation.",
+        "Final Leads to RP2040: Solder GP10 (DIN), 5V, and GND wires to the outer pads once both LEDs are bridged together."
+      ]
     },
     "pinoutTable": {
       "tag": "Part 5",
@@ -494,8 +508,8 @@
           "summary": "Cut 2 LEDs individually from your WS2812B strip, stick them under the casing holes, and bridge together following the data arrow.",
           "details": [
             "Cut 2 LEDs Individually: LED strip pitches vary across manufacturers. Cut 2 LEDs separately across the copper cut line so each fits squarely under its casing hole.",
-            "Stick Individually: Peel the pre-applied 3M adhesive backing and stick each LED inside the casing cavity directly under the status holes.",
-            "Bridge Leads & Observe Arrow: Solder short jumper wires bridging +5V and GND. Solder DO (Data Out of LED 0) to DIN (Data In of LED 1), strictly following the printed white arrow. Never connect data in reverse!",
+            "Stick Individually: Peel the pre-applied 3M adhesive backing and stick each LED onto the raised LED platform inside base.stl directly under the status holes.",
+            "Bridge with Trimmed Diode Legs: Repurpose the leftover 1N4148 diode legs you trimmed earlier to solder clean, rigid bridges across +5V, DO ➔ DIN, and GND between the 2 LEDs without needing extra wire. Strictly follow the printed arrow!",
             "Wire to RP2040: Connect LED 0 DIN to GP10, +5V to the RP2040 5V pin, and GND to the common Ground rail. (No capacitor needed).",
             "Press the 3D-printed translucent led.stl diffuser window into the rectangular faceplate cutout until flush."
           ],

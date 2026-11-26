@@ -133,6 +133,15 @@ export interface DiyLocale {
         details: string[];
       };
     };
+    ledInstall: {
+      tag: string;
+      title: string;
+      desc: string;
+      photoTitle: string;
+      photoSubtitle: string;
+      zoomOverlay: string;
+      details: string[];
+    };
     pinoutTable: {
       tag: string;
       title: string;

@@ -473,6 +473,11 @@ button:disabled {
   animation: fadeInDown 0.15s ease-out;
 }
 
+.studio-dropdown-menu {
+  left: 0;
+  right: auto;
+}
+
 .diy-dropdown-item {
   display: flex;
   align-items: center;
@@ -554,6 +559,7 @@ button:disabled {
   cursor: pointer;
   transition: all 0.15s ease;
   white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .diy-subnav-btn:hover {
@@ -566,6 +572,11 @@ button:disabled {
   color: var(--accent);
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.diy-subnav-btn.active .view-mode-badge {
+  background-color: var(--accent-subtle);
+  color: var(--accent);
 }
 
 @media (max-width: 768px) {
@@ -621,6 +632,10 @@ button:disabled {
     right: 0;
     min-width: 180px;
     max-width: calc(100vw - 20px);
+  }
+  .studio-dropdown-menu {
+    left: 0;
+    right: auto;
   }
   .view-mode-label-desktop {
     display: none;

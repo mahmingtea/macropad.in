@@ -1724,7 +1724,7 @@ export default function App() {
       <footer className="app-footer">
         <div className="app-footer-inner">
           <span className="app-footer-brand">
-            <strong>{PRODUCT_CONFIG.title}</strong> · Open-Source 3×3 Macro Pad
+            <strong>{PRODUCT_CONFIG.title}</strong> · Open-Source Macro Pad
           </span>
           <div className="app-footer-links">
             <a

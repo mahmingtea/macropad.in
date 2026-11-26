@@ -30,7 +30,7 @@ export const SupportBanner: React.FC<SupportBannerProps> = ({
         className="support-banner-btn"
       >
         <Heart size={14} />
-        <span>Support via Razorpay</span>
+        <span>Support me</span>
       </a>
     </div>
   );

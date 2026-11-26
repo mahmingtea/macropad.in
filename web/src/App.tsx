@@ -1744,7 +1744,7 @@ export default function App() {
               className="app-footer-link app-footer-support"
             >
               <Heart size={13} />
-              <span>Support via Razorpay</span>
+              <span>Support me</span>
             </a>
           </div>
         </div>

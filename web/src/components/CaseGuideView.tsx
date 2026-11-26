@@ -460,7 +460,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                   </div>
                   <SupportBanner
                     title="Liked the 3D case files?"
-                    description="These STL files are free to print and modify. Tips via Razorpay help support future hardware and case designs."
+                    description="These STL files are free to print and modify. Your support helps fund future hardware and case designs."
                   />
                 </div>
               )}

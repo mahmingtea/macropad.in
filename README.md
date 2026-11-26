@@ -102,4 +102,4 @@ macropad-3x3/
 
 All firmware, 3D case STL files, and Web Studio tools are open-source and free to use. If this project helped you build your macropad or saved you time, you can support future updates here:
 
-- [Support via Razorpay](https://razorpay.me/@mahmingtea)
+- [Support me](https://razorpay.me/@mahmingtea)

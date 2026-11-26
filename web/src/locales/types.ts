@@ -107,6 +107,13 @@ export interface DiyLocale {
         title: string;
         desc: string;
       };
+      photoRef: {
+        title: string;
+        subtitle: string;
+        caption: string;
+        zoomOverlay: string;
+        details: string[];
+      };
     };
     schematic: {
       tag: string;

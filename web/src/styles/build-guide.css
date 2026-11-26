@@ -931,6 +931,32 @@
   margin: 0;
 }
 
+.diode-real-photo-card {
+  margin-top: 16px;
+}
+
+.diode-real-photo-header h5 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0 0 4px 0;
+}
+
+.diode-real-photo-header p {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.diode-real-photo-box {
+  max-height: 460px;
+}
+
+.diode-real-photo-box .build-master-image {
+  max-height: 440px;
+}
+
 /* Part 5: Interactive SVG Schematic & Filters */
 .matrix-filter-pills {
   display: flex;

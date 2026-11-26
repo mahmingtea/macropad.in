@@ -582,6 +582,39 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
             </p>
           </div>
         </div>
+
+        {/* Real Hardware Photo Reference for Diode Rows */}
+        <div className="build-master-reference-card diode-real-photo-card">
+          <div className="diode-real-photo-header">
+            <div>
+              <h5>{t.buildGuide.diodeGuide.photoRef.title}</h5>
+              <p>{t.buildGuide.diodeGuide.photoRef.caption}</p>
+            </div>
+          </div>
+
+          <div
+            className="build-master-photo-box diode-real-photo-box"
+            onClick={() =>
+              setSelectedPhoto({
+                src: '/guide/diode-rows-backside.jpg',
+                title: t.buildGuide.diodeGuide.photoRef.title,
+                subtitle: t.buildGuide.diodeGuide.photoRef.subtitle,
+                details: t.buildGuide.diodeGuide.photoRef.details,
+              })
+            }
+            title={t.buildGuide.diodeGuide.photoRef.zoomOverlay}
+          >
+            <img
+              src="/guide/diode-rows-backside.jpg"
+              alt={t.buildGuide.diodeGuide.photoRef.title}
+              className="build-master-image"
+            />
+            <div className="build-master-zoom-overlay">
+              <ZoomIn size={16} />
+              <span>{t.buildGuide.diodeGuide.photoRef.zoomOverlay}</span>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* SECTION 4: INTERACTIVE MASTER KEY MATRIX SCHEMATIC */}

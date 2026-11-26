@@ -239,6 +239,20 @@
         "num": "Step 3",
         "title": "Interlink Rows & Connect GPIO (Backside)",
         "desc": "In the backside view, Key 3 is on the left and Key 1 is on the right. Overlap the 3 bent horizontal cathode leads into one continuous row bus. Connect the right end of each row to the RP2040: Row 0 to GP0, Row 1 to GP1, Row 2 to GP2."
+      },
+      "photoRef": {
+        "title": "Real Hardware Reference: Completed Diode Rows (Backside View)",
+        "subtitle": "Actual soldered 1N4148 L-bend diode rows on the underside of cover.stl before column wiring",
+        "caption": "Real build photo showing all 9 matrix diodes soldered to the higher left pins with black cathode bands at the bottom, bent 90° right into 3 horizontal row buses, and blue GPIO wires exiting from the right side.",
+        "zoomOverlay": "Click to Inspect Real Diode Row Soldering",
+        "details": [
+          "Anode Lead: Soldered to the higher left switch pin on each of the 9 matrix switches.",
+          "Cathode Polarity: Black band faces downward before the 90° right-hand L-bend.",
+          "Row Buses: Bent cathode legs overlap across each row to form 3 continuous horizontal row rails.",
+          "Row GPIO Wires: Blue wire soldered to the right end of each row bus (to GP0, GP1, GP2).",
+          "Column Pins Ready: Lower right switch pins remain open for vertical column wiring (GP3–GP5).",
+          "Top-Left / Top-Right: 2× M2 brass inserts installed for the encoder, white led.stl diffuser seated, and Mode switch left undioded."
+        ]
       }
     },
     "schematic": {

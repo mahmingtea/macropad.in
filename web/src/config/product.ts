@@ -7,4 +7,5 @@ export const PRODUCT_CONFIG = {
   connectTitle: 'Connect device via Web Serial',
   connectedStatus: 'Device Connected',
   defaultExportPrefix: 'hmehkhep',
+  repoUrl: 'https://github.com/mahmingtea/hmehkhep',
 };

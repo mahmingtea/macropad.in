@@ -41,6 +41,14 @@ export function Header({
       <div className="app-header-main">
         {/* Brand Title / Logo */}
         <div className="brand-area">
+          <img
+            src="/favicon.svg"
+            alt=""
+            className="brand-mark-icon"
+            width={28}
+            height={28}
+            aria-hidden="true"
+          />
           <h1 className="brand-title">{PRODUCT_CONFIG.title}</h1>
         </div>
 

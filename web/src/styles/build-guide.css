@@ -957,6 +957,18 @@
   max-height: 440px;
 }
 
+.build-enclosure-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 768px) {
+  .build-enclosure-photo-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Part 5: Interactive SVG Schematic & Filters */
 .matrix-filter-pills {
   display: flex;

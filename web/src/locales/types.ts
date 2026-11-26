@@ -88,6 +88,21 @@ export interface DiyLocale {
       details: string[];
       callouts: { label: string; text: string }[];
     };
+    enclosureFinish: {
+      tag: string;
+      title: string;
+      desc: string;
+      assembledTitle: string;
+      assembledSubtitle: string;
+      assembledCaption: string;
+      assembledZoom: string;
+      assembledDetails: string[];
+      nonSlipTitle: string;
+      nonSlipSubtitle: string;
+      nonSlipCaption: string;
+      nonSlipZoom: string;
+      nonSlipDetails: string[];
+    };
     diodeGuide: {
       tag: string;
       title: string;

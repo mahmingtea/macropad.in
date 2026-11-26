@@ -131,7 +131,7 @@ const BOM_STATIC: BomStaticPart[] = [
   {
     id: 'case_parts',
     category: 'printed',
-    image: '/guide/assembled-inside.jpg',
+    image: '/guide/case-assembled.jpg',
     isRealPhoto: true,
   },
 ];
@@ -363,6 +363,81 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
               <li><strong>Knob Pairing:</strong> {t.buildGuide.fasteners.encoder.knobPairing}</li>
               {t.buildGuide.fasteners.encoder.note && <li><em>{t.buildGuide.fasteners.encoder.note}</em></li>}
             </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ASSEMBLED ENCLOSURE & OPTIONAL HOT-GLUE NON-SLIP BOTTOM */}
+      <section className="build-guide-section" id="enclosure-finish">
+        <div className="build-section-header">
+          <div>
+            <div className="build-section-tag">{t.buildGuide.enclosureFinish.tag}</div>
+            <h3 className="build-section-title">{t.buildGuide.enclosureFinish.title}</h3>
+            <p className="build-section-desc">{t.buildGuide.enclosureFinish.desc}</p>
+          </div>
+        </div>
+
+        <div className="build-enclosure-photo-grid">
+          <div className="build-master-reference-card">
+            <div className="diode-real-photo-header">
+              <div>
+                <h5>{t.buildGuide.enclosureFinish.assembledTitle}</h5>
+                <p>{t.buildGuide.enclosureFinish.assembledCaption}</p>
+              </div>
+            </div>
+            <div
+              className="build-master-photo-box diode-real-photo-box"
+              onClick={() =>
+                setSelectedPhoto({
+                  src: '/guide/case-assembled.jpg',
+                  title: t.buildGuide.enclosureFinish.assembledTitle,
+                  subtitle: t.buildGuide.enclosureFinish.assembledSubtitle,
+                  details: t.buildGuide.enclosureFinish.assembledDetails,
+                })
+              }
+              title={t.buildGuide.enclosureFinish.assembledZoom}
+            >
+              <img
+                src="/guide/case-assembled.jpg"
+                alt={t.buildGuide.enclosureFinish.assembledTitle}
+                className="build-master-image"
+              />
+              <div className="build-master-zoom-overlay">
+                <ZoomIn size={16} />
+                <span>{t.buildGuide.enclosureFinish.assembledZoom}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="build-master-reference-card">
+            <div className="diode-real-photo-header">
+              <div>
+                <h5>{t.buildGuide.enclosureFinish.nonSlipTitle}</h5>
+                <p>{t.buildGuide.enclosureFinish.nonSlipCaption}</p>
+              </div>
+            </div>
+            <div
+              className="build-master-photo-box diode-real-photo-box"
+              onClick={() =>
+                setSelectedPhoto({
+                  src: '/guide/base-nonslip-holes.jpg',
+                  title: t.buildGuide.enclosureFinish.nonSlipTitle,
+                  subtitle: t.buildGuide.enclosureFinish.nonSlipSubtitle,
+                  details: t.buildGuide.enclosureFinish.nonSlipDetails,
+                })
+              }
+              title={t.buildGuide.enclosureFinish.nonSlipZoom}
+            >
+              <img
+                src="/guide/base-nonslip-holes.jpg"
+                alt={t.buildGuide.enclosureFinish.nonSlipTitle}
+                className="build-master-image"
+              />
+              <div className="build-master-zoom-overlay">
+                <ZoomIn size={16} />
+                <span>{t.buildGuide.enclosureFinish.nonSlipZoom}</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>

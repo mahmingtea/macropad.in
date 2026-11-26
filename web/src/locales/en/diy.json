@@ -164,12 +164,12 @@
           "moduleName": "Enclosure Assembly",
           "qty": "5 parts set",
           "spec": "0.20mm Layer Height, 15% Gyroid Infill, Space Gray / Matte PLA or PETG",
-          "description": "Custom low-profile enclosure comprising base.stl, cover.stl, side.stl, translucent led.stl, and knob.stl. Photo shows real internal wiring and hardware seating.",
+          "description": "Custom low-profile enclosure comprising base.stl, cover.stl, side.stl, translucent led.stl, and knob.stl. Includes 4 recessed bottom holes on base.stl for optional hot-glue non-slip feet.",
           "keyNotes": [
-            "Base Housing: Features dedicated standoffs for 2× M2 heat-set brass inserts and a rear cradle for the RP2040-Zero.",
+            "Base Housing: Features standoffs for 2× M2 heat-set inserts, a rear cradle for the RP2040-Zero, and 4 underside recesses for optional hot-glue non-slip feet.",
             "Cover Faceplate: Holds all 10 MX switches firmly and provides mounting bosses for the HW-040 encoder module.",
-            "LED Diffuser: led.stl prints in translucent white/clear filament to diffuse the dual WS2812B LEDs smoothly.",
-            "Knob Pairing: Use knob.stl for the HW-040 M2-screw mounted module."
+            "Side Bumper Rail: side.stl wraps cleanly around the cover perimeter for a two-tone border.",
+            "LED Diffuser & Knob: led.stl prints in translucent white/clear filament; pair with knob.stl for the M2-mounted encoder."
           ]
         }
       }
@@ -198,27 +198,50 @@
     "masterPhoto": {
       "tag": "Master Photo Reference",
       "title": "Fully Assembled Interior Wiring Reference",
-      "desc": "Real hardware photograph of the opened MacroPad 3×3 Mini showing physical wire routing, M2 heat-set insert depth, switch diode orientation, and component placement. Click to zoom high-resolution view.",
-      "photoTitle": "MacroPad 3×3 Mini — Assembled Interior Wiring Reference",
-      "photoSubtitle": "Real hardware photo showing RP2040-Zero, HW-040 encoder, WS2812B dual LEDs, M2 inserts, and matrix diodes",
+      "desc": "Real hardware photograph of the opened MacroPad 3×3 Mini after completing all soldering — showing RP2040-Zero seating, diode-leg LED bridges, diode rows, insulated column wires, and Mode/encoder routing. Click to zoom.",
+      "photoTitle": "MacroPad 3×3 Mini — Completed Interior Wiring Reference",
+      "photoSubtitle": "Final soldered interior showing RP2040-Zero, HW-040 encoder, dual WS2812B LEDs, M2 inserts, and 3×3 matrix wiring",
       "zoomOverlay": "Click for High-Res Zoom & Annotation Notes",
       "notesHeading": "Assembly Notes:",
       "details": [
-        "Base Standoffs: 2× M2 brass heat-set inserts melted flush into the standoffs.",
-        "Microcontroller: RP2040-Zero seated squarely at top center with USB-C port facing the cutout.",
-        "Dual LEDs: 2 WS2812B LEDs cut individually, stuck in place, and bridged with jumper wires.",
-        "HW-040 Encoder: Mounted to faceplate bosses with 2× M2 6mm screws.",
-        "Mode Switch: Top-right switch wired with green wire to GP6 and black wire to common ground.",
-        "Diode Matrix: 1N4148 diodes soldered to Switch Pin 1 with black cathode rings facing row buses.",
-        "Clean Wire Harness: Color-coded wires routed neatly without pinching."
+        "Base Standoffs: 2× M2 brass heat-set inserts melted flush into the base standoffs.",
+        "Microcontroller: RP2040-Zero seated squarely at top center with USB-C port aligned to the rear cutout.",
+        "Dual LEDs: 2 individually cut WS2812B LEDs on the raised base platform bridged with trimmed 1N4148 diode legs.",
+        "HW-040 Encoder: Mounted to cover.stl bosses with 2× M2 screws.",
+        "Mode Switch: Wired with yellow wire to GP6 and black wire to common ground.",
+        "Matrix Rows & Columns: 1N4148 L-bend diode rows with blue row wires (GP0–GP2) and white insulated column wires (GP3–GP5).",
+        "Clean Wire Harness: Silicone wires routed cleanly with slack to hinge cover.stl open without stressing joints."
       ],
       "callouts": [
         { "label": "RP2040-Zero:", "text": "Top center USB-C cradle" },
         { "label": "M2 Brass Inserts:", "text": "2× base standoffs" },
-        { "label": "Dual LEDs:", "text": "Cut & bridged under diffuser" },
+        { "label": "Dual LEDs:", "text": "Diode-leg bridged platform" },
         { "label": "HW-040 Encoder:", "text": "M2 mounted under cover" },
-        { "label": "COL2ROW Matrix:", "text": "Diodes on Switch Pin 1" },
-        { "label": "Single Ground Bus:", "text": "Black wire daisy-chain" }
+        { "label": "COL2ROW Matrix:", "text": "Blue rows & white columns" },
+        { "label": "Mode Key:", "text": "Yellow GP6 & black GND" }
+      ]
+    },
+    "enclosureFinish": {
+      "tag": "Enclosure & Grip",
+      "title": "Assembled 3D Case & Optional Hot-Glue Non-Slip Feet",
+      "desc": "See how the printed shell parts lock together and how to use the 4 bottom recesses on base.stl to add quick DIY non-slip grip with hot glue.",
+      "assembledTitle": "Assembled 3D Printed Shell",
+      "assembledSubtitle": "base.stl + cover.stl with contrasting blue side.stl bumper frame",
+      "assembledCaption": "Two-tone assembled 3D enclosure showing base.stl, cover.stl, and the wraparound side.stl bumper rail before installing switches and keycaps.",
+      "assembledZoom": "Click to Inspect Assembled Shell",
+      "assembledDetails": [
+        "Three-Part Fit: base.stl tray, cover.stl switch plate, and perimeter side.stl frame interlock cleanly.",
+        "Two-Tone Contrast: Print side.stl in an accent color to frame the top switch plate.",
+        "Top Cutouts: Left slot fits the Mode switch above the LED window; right hole clears the rotary encoder shaft."
+      ],
+      "nonSlipTitle": "Optional Non-Slip Bottom (Hot-Glue Feet)",
+      "nonSlipSubtitle": "4 corner recesses molded into the underside of base.stl",
+      "nonSlipCaption": "4 recessed holes on the bottom corners of base.stl — squeeze a small drop of hot glue into each hole and let cool flat on parchment/silicone for zero-cost non-slip feet.",
+      "nonSlipZoom": "Click to Inspect Bottom Grip Recesses",
+      "nonSlipDetails": [
+        "4 Corner Holes: Built into the underside of base.stl (two at top near countersunk screw holes, two at bottom corners).",
+        "Hot-Glue Grip Hack: Squeeze warm hot glue slightly proud of each recess so it sets into a grippy rubber-like foot.",
+        "Flush Option: Press gently onto baking/parchment paper while still warm so all 4 feet level evenly on your desk."
       ]
     },
     "diodeGuide": {
@@ -536,6 +559,7 @@
             "Seat the RP2040-Zero in the base.stl rear tray with its USB-C port aligned with the casing cutout.",
             "Wrap side.stl accent rails around the perimeter, then secure cover.stl to base.stl using 2× M2 screws (6–10mm length) into the 2 base heat-set inserts.",
             "Press knob.stl firmly onto the EC11 D-shaft, leaving a 1mm gap above the faceplate.",
+            "Optional Non-Slip Feet: Squeeze a small dab of hot glue into the 4 recessed corner holes on the bottom of base.stl if you want extra desk grip.",
             "Install keycaps across all 10 mechanical switches and plug into Web Studio to configure your shortcuts!"
           ],
           "proTip": "Hold down the rotary encoder knob while plugging in USB to enter CIRCUITPY edit mode whenever you want to inspect files."

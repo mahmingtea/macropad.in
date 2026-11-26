@@ -1834,7 +1834,7 @@ export default function App() {
       {toast && (
         <div style={{
           position: 'fixed',
-          bottom: '24px',
+          bottom: '58px',
           right: '24px',
           backgroundColor: toast.isError ? 'var(--danger)' : 'var(--success)',
           color: '#ffffff',

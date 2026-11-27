@@ -24,7 +24,7 @@ export const STANDARD_STLS = [
     name: 'Top Faceplate',
     file: '/models/3x3/cover.stl',
     filename: '3x3-mini-cover.stl',
-    size: '~73 KB',
+    size: '~78 KB',
     description: 'Switch plate with 10 MX cutouts (9 matrix + 1 Mode key) and rectangular LED window.',
   },
   {

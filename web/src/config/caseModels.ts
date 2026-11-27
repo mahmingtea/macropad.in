@@ -16,7 +16,7 @@ export const STANDARD_STLS = [
     name: 'Base Enclosure',
     file: '/models/3x3/base.stl',
     filename: '3x3-mini-base.stl',
-    size: '~229 KB',
+    size: '~224 KB',
     description: 'Bottom tray housing RP2040-Zero, USB-C cutout, and matrix wiring cavity.',
   },
   {

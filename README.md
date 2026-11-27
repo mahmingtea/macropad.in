@@ -1,6 +1,8 @@
-# 3x3 Mini Macro-Pad (Dual-RGB, Headless) with RP2040-Zero
+# hmehkhep
 
-A compact, display-free [KMK Firmware](http://kmkfw.io/) implementation for a 9-key (3x3) macropad using the **Waveshare RP2040-Zero**, a dedicated **Mode switch**, an **EC11 rotary encoder**, and **dual WS2812B indicator LEDs** visible through two casing holes directly beneath the Mode key — paired with a dedicated **React + Vite Web Studio** ([`hmehkhep`](https://github.com/mahmingtea/hmehkhep)).
+Open-source macro pad hardware, [KMK Firmware](http://kmkfw.io/), 3D-printable enclosure, and **React + Vite Web Studio** ([`github.com/mahmingtea/hmehkhep`](https://github.com/mahmingtea/hmehkhep)).
+
+Currently includes the **3x3 Mini Macro-Pad (Dual-RGB, Headless)** built on the **Waveshare RP2040-Zero**, a dedicated **Mode switch**, an **EC11 rotary encoder**, and **dual WS2812B indicator LEDs** visible through two casing holes directly beneath the Mode key.
 
 ---
 
@@ -39,7 +41,8 @@ Full wiring diagrams are in [**`PINOUT.md`**](PINOUT.md).
 
 ### Running Locally
 ```bash
-cd web
+git clone https://github.com/mahmingtea/hmehkhep.git
+cd hmehkhep/web
 npm install
 npm run dev
 # Opens at http://localhost:3000
@@ -56,7 +59,7 @@ Or deploy manually via Wrangler:
 ```bash
 cd web
 npm run build
-npx wrangler pages deploy dist --project-name macropad-3x3-studio
+npx wrangler pages deploy dist --project-name hmehkhep
 ```
 
 ---
@@ -86,7 +89,7 @@ npx wrangler pages deploy dist --project-name macropad-3x3-studio
 ## Repository Structure
 
 ```text
-macropad-3x3/
+hmehkhep/
 ├── .github/            # GitHub sponsor / funding metadata
 ├── firmware/           # CircuitPython & KMK firmware (code.py, kb.py, rgb_manager.py, settings_manager.py, etc.)
 ├── web/                # React 18 + Vite Web Studio (Web Serial, Knob Keystroke Recorder, Dual-LED Quick Picker)

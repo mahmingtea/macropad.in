@@ -465,6 +465,37 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
               </div>
             </div>
           </div>
+
+          <div className="build-master-reference-card">
+            <div className="diode-real-photo-header">
+              <div>
+                <h5>{t.buildGuide.enclosureFinish.mcuLockTitle}</h5>
+                <p>{t.buildGuide.enclosureFinish.mcuLockCaption}</p>
+              </div>
+            </div>
+            <div
+              className="build-master-photo-box diode-real-photo-box"
+              onClick={() =>
+                setSelectedPhoto({
+                  src: '/guide/mcu-filament-lock.jpg',
+                  title: t.buildGuide.enclosureFinish.mcuLockTitle,
+                  subtitle: t.buildGuide.enclosureFinish.mcuLockSubtitle,
+                  details: t.buildGuide.enclosureFinish.mcuLockDetails,
+                })
+              }
+              title={t.buildGuide.enclosureFinish.mcuLockZoom}
+            >
+              <img
+                src="/guide/mcu-filament-lock.jpg"
+                alt={t.buildGuide.enclosureFinish.mcuLockTitle}
+                className="build-master-image"
+              />
+              <div className="build-master-zoom-overlay">
+                <ZoomIn size={16} />
+                <span>{t.buildGuide.enclosureFinish.mcuLockZoom}</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

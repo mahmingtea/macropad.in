@@ -175,7 +175,7 @@
           "qty": "5 parts set",
           "description": "Custom low-profile enclosure comprising base.stl, cover.stl, side.stl, translucent led.stl, and knob.stl. Includes 4 recessed bottom holes on base.stl for optional hot-glue non-slip feet.",
           "keyNotes": [
-            "Base Housing: Features standoffs for 2× M2 heat-set inserts, a rear cradle for the RP2040-Zero, and 4 underside recesses for optional hot-glue non-slip feet.",
+            "Base Housing: Features standoffs for 2× M2 heat-set inserts, a rear RP2040-Zero bay with a 1.75mm filament retention pin hole, and 4 underside recesses for optional hot-glue non-slip feet.",
             "Cover Faceplate: Holds all 10 MX switches firmly and provides mounting bosses for the HW-040 encoder module.",
             "Side Bumper Rail: side.stl wraps cleanly around the cover perimeter for a two-tone border.",
             "LED Diffuser & Knob: led.stl prints in translucent white/clear filament; pair with knob.stl for the M2-mounted encoder."
@@ -232,8 +232,8 @@
     },
     "enclosureFinish": {
       "tag": "Enclosure & Grip",
-      "title": "Assembled 3D Case & Optional Hot-Glue Non-Slip Feet",
-      "desc": "See how the printed shell parts lock together and how to use the 4 bottom recesses on base.stl to add quick DIY non-slip grip with hot glue.",
+      "title": "Assembled 3D Case, MCU Filament Lock & Optional Hot-Glue Feet",
+      "desc": "See how the printed shell parts lock together, how a scrap piece of 1.75mm filament secures the RP2040-Zero inside base.stl, and how to use the 4 bottom recesses for optional hot-glue grip.",
       "assembledTitle": "Assembled 3D Printed Shell",
       "assembledSubtitle": "base.stl + cover.stl with contrasting blue side.stl bumper frame",
       "assembledCaption": "Two-tone assembled 3D enclosure showing base.stl, cover.stl, and the wraparound side.stl bumper rail before installing switches and keycaps.",
@@ -251,6 +251,15 @@
         "4 Corner Holes: Built into the underside of base.stl (two at top near countersunk screw holes, two at bottom corners).",
         "Hot-Glue Grip Hack: Squeeze warm hot glue slightly proud of each recess so it sets into a grippy rubber-like foot.",
         "Flush Option: Press gently onto baking/parchment paper while still warm so all 4 feet level evenly on your desk."
+      ],
+      "mcuLockTitle": "MCU Retention Lock (1.75mm Filament Pin)",
+      "mcuLockSubtitle": "Built-in cross-hole directly below the RP2040-Zero bay in base.stl",
+      "mcuLockCaption": "After seating the RP2040-Zero in its rear cradle, insert a short piece of normal 1.75mm filament into the small hole below the MCU to hold it securely in place without screws or glue.",
+      "mcuLockZoom": "Click to Inspect MCU Filament Lock",
+      "mcuLockDetails": [
+        "Built-In Cross-Hole: base.stl has a small 1.75mm filament channel right under the lower edge of the RP2040-Zero pocket.",
+        "Zero-Hardware Lock: Push a short piece of standard 1.75mm PLA or PETG filament through the slot so it braces the bottom edge of the PCB.",
+        "Serviceable Anytime: Slide the filament pin back out whenever you want to remove or swap the RP2040-Zero."
       ]
     },
     "diodeGuide": {
@@ -575,7 +584,7 @@
           "highlight": "M2 Screws & Final Assembly",
           "summary": "Fasten cover.stl to base.stl with 2× M2 machine screws (6–10mm), press on the knob, and install your keycaps.",
           "details": [
-            "Seat the RP2040-Zero in the base.stl rear tray with its USB-C port aligned with the casing cutout.",
+            "Seat the RP2040-Zero in the base.stl rear tray with its USB-C port aligned with the casing cutout, then push a short piece of 1.75mm filament through the small retention hole under the MCU to lock it in place.",
             "Wrap side.stl accent rails around the perimeter, then secure cover.stl to base.stl using 2× M2 screws (6–10mm length) into the 2 base heat-set inserts.",
             "Press knob.stl firmly onto the EC11 D-shaft, leaving a 1mm gap above the faceplate.",
             "Optional Non-Slip Feet: Squeeze a small dab of hot glue into the 4 recessed corner holes on the bottom of base.stl if you want extra desk grip.",

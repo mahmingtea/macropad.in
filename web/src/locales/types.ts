@@ -107,6 +107,11 @@ export interface DiyLocale {
       nonSlipCaption: string;
       nonSlipZoom: string;
       nonSlipDetails: string[];
+      mcuLockTitle: string;
+      mcuLockSubtitle: string;
+      mcuLockCaption: string;
+      mcuLockZoom: string;
+      mcuLockDetails: string[];
     };
     diodeGuide: {
       tag: string;

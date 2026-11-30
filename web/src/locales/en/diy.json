@@ -144,6 +144,19 @@
             { "pin": "GND (Both)", "target": "Shared Ground Bus", "note": "Daisy-chained with Mode Key & Encoder GND" }
           ]
         },
+        "led_module": {
+          "name": "WS2812B RGB Addressable LED Module (Alt)",
+          "moduleName": "Standalone 5050 LED Breakout",
+          "qty": "2 modules (Alt to strip)",
+          "spec": "Individual WS2812B 5V Addressable RGB PCB Module (No Adhesive Backing)",
+          "description": "Alternative to LED strips: single pre-mounted WS2812B breakout PCB modules. Works identically in firmware, but requires double-sided tape underneath to mount securely.",
+          "keyNotes": [
+            "Alternative to Strip LEDs: Use 2 standalone WS2812B breakout modules if you did not buy a WS2812B LED strip.",
+            "Double-Sided Tape Required: Unlike LED strips, standalone modules have bare PCB backs — stick a small square of double-sided tape underneath each module to secure it to the base.stl LED platform.",
+            "Same Chain Wiring: Connect GP10 ➔ Module 0 IN (DI), Module 0 OUT (DO) ➔ Module 1 IN (DI), plus +5V and shared GND across both modules.",
+            "Align Center Under Window: Center each LED chip squarely under its casing status hole before pressing down onto the double-sided tape."
+          ]
+        },
         "m2_screws": {
           "name": "M2 Flat-Head Machine Screws",
           "moduleName": "Countersunk Fasteners",
@@ -322,9 +335,9 @@
     },
     "ledInstall": {
       "tag": "LED Mounting Reference",
-      "title": "Dual WS2812B LED Installation (Repurposed Diode-Leg Bridges)",
-      "desc": "Save the leftover 1N4148 diode legs you trimmed during matrix soldering and reuse them as clean, rigid bridges across +5V, DO ➔ DIN, and GND on the 2 individually cut WS2812B LEDs seated on the base.stl LED platform.",
-      "photoTitle": "MacroPad 3×3 Mini — Dual LEDs Bridged with Trimmed Diode Legs",
+      "title": "Dual WS2812B LED Installation (Strip or Standalone Module)",
+      "desc": "Mount 2 WS2812B LEDs on the raised base.stl platform — either cut from an adhesive strip (bridged with trimmed 1N4148 diode legs) or individual WS2812B PCB modules secured with double-sided tape.",
+      "photoTitle": "Option A: Strip LEDs Bridged with Trimmed Diode Legs",
       "photoSubtitle": "2 cut WS2812B LEDs seated on the base.stl platform next to the RP2040-Zero tray, linked via trimmed 1N4148 diode legs",
       "zoomOverlay": "Click to Inspect Real LED Diode-Leg Bridging",
       "details": [
@@ -332,6 +345,15 @@
         "Zero Extra Wire Between LEDs: Reuse 3 short cutoffs from your trimmed 1N4148 diode legs to bridge the top rail, center data pads (DO ➔ DIN), and bottom rail.",
         "Tidy Center Data Bridge: A small bent diode-leg cutoff links DO of the first LED cleanly to DIN of the second LED without bulky insulation.",
         "Final Leads to RP2040: Solder GP10 (DIN), 5V, and GND wires to the outer pads once both LEDs are bridged together."
+      ],
+      "moduleTitle": "Option B: Standalone WS2812B RGB LED Module",
+      "moduleSubtitle": "Single WS2812B PCB module (if not using an adhesive LED strip)",
+      "moduleCaption": "Bought individual WS2812B addressable LED modules instead of an LED strip? Place a small piece of double-sided tape underneath each module to secure it flat on the base.stl LED platform.",
+      "moduleZoom": "Click to Inspect Standalone WS2812B Module",
+      "moduleDetails": [
+        "Double-Sided Tape Under PCB: Individual WS2812B breakout modules do not come with adhesive backing — stick double-sided tape underneath each module before mounting.",
+        "Follow Data Pads (DI ➔ DO): Wire GP10 to Module 0 IN/DI, then link Module 0 OUT/DO to Module 1 IN/DI.",
+        "Shared Power & Ground: Wire 5V and GND from the RP2040-Zero across both modules cleanly."
       ]
     },
     "pinoutTable": {
@@ -559,7 +581,7 @@
           "summary": "Cut 2 LEDs individually from your WS2812B strip, stick them under the casing holes, and bridge together following the data arrow.",
           "details": [
             "Cut 2 LEDs Individually: LED strip pitches vary across manufacturers. Cut 2 LEDs separately across the copper cut line so each fits squarely under its casing hole.",
-            "Stick Individually: Peel the pre-applied 3M adhesive backing and stick each LED onto the raised LED platform inside base.stl directly under the status holes.",
+            "Stick Individually: Peel the pre-applied 3M adhesive backing and stick each LED onto the raised LED platform inside base.stl directly under the status holes (or use double-sided tape underneath if you bought standalone WS2812B LED modules instead of a strip).",
             "Bridge with Trimmed Diode Legs: Repurpose the leftover 1N4148 diode legs you trimmed earlier to solder clean, rigid bridges across +5V, DO ➔ DIN, and GND between the 2 LEDs without needing extra wire. Strictly follow the printed arrow!",
             "Wire to RP2040: Connect LED 0 DIN to GP10, +5V to the RP2040 5V pin, and GND to the common Ground rail. (No capacitor needed).",
             "Press the 3D-printed translucent led.stl diffuser window into the rectangular faceplate cutout until flush."

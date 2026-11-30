@@ -119,6 +119,12 @@ const BOM_STATIC: BomStaticPart[] = [
     isRealPhoto: true,
   },
   {
+    id: 'led_module',
+    category: 'electronics',
+    image: '/guide/ws2812b-led-module.jpg',
+    isRealPhoto: true,
+  },
+  {
     id: 'm2_screws',
     category: 'hardware',
     image: '/guide/m2-screws.jpg',
@@ -1051,27 +1057,66 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
           </div>
         </div>
 
-        <div className="build-master-reference-card diode-real-photo-card">
-          <div
-            className="build-master-photo-box diode-real-photo-box"
-            onClick={() =>
-              setSelectedPhoto({
-                src: '/guide/led-diode-leg-bridge.jpg',
-                title: t.buildGuide.ledInstall.photoTitle,
-                subtitle: t.buildGuide.ledInstall.photoSubtitle,
-                details: t.buildGuide.ledInstall.details,
-              })
-            }
-            title={t.buildGuide.ledInstall.zoomOverlay}
-          >
-            <img
-              src="/guide/led-diode-leg-bridge.jpg"
-              alt={t.buildGuide.ledInstall.photoTitle}
-              className="build-master-image"
-            />
-            <div className="build-master-zoom-overlay">
-              <ZoomIn size={16} />
-              <span>{t.buildGuide.ledInstall.zoomOverlay}</span>
+        <div className="build-enclosure-photo-grid">
+          <div className="build-master-reference-card diode-real-photo-card">
+            <div className="diode-real-photo-header">
+              <div>
+                <h5>{t.buildGuide.ledInstall.photoTitle}</h5>
+                <p>{t.buildGuide.ledInstall.photoSubtitle}</p>
+              </div>
+            </div>
+            <div
+              className="build-master-photo-box diode-real-photo-box"
+              onClick={() =>
+                setSelectedPhoto({
+                  src: '/guide/led-diode-leg-bridge.jpg',
+                  title: t.buildGuide.ledInstall.photoTitle,
+                  subtitle: t.buildGuide.ledInstall.photoSubtitle,
+                  details: t.buildGuide.ledInstall.details,
+                })
+              }
+              title={t.buildGuide.ledInstall.zoomOverlay}
+            >
+              <img
+                src="/guide/led-diode-leg-bridge.jpg"
+                alt={t.buildGuide.ledInstall.photoTitle}
+                className="build-master-image"
+              />
+              <div className="build-master-zoom-overlay">
+                <ZoomIn size={16} />
+                <span>{t.buildGuide.ledInstall.zoomOverlay}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="build-master-reference-card diode-real-photo-card">
+            <div className="diode-real-photo-header">
+              <div>
+                <h5>{t.buildGuide.ledInstall.moduleTitle}</h5>
+                <p>{t.buildGuide.ledInstall.moduleCaption}</p>
+              </div>
+            </div>
+            <div
+              className="build-master-photo-box diode-real-photo-box"
+              onClick={() =>
+                setSelectedPhoto({
+                  src: '/guide/ws2812b-led-module.jpg',
+                  title: t.buildGuide.ledInstall.moduleTitle,
+                  subtitle: t.buildGuide.ledInstall.moduleSubtitle,
+                  details: t.buildGuide.ledInstall.moduleDetails,
+                })
+              }
+              title={t.buildGuide.ledInstall.moduleZoom}
+            >
+              <img
+                src="/guide/ws2812b-led-module.jpg"
+                alt={t.buildGuide.ledInstall.moduleTitle}
+                className="build-master-image"
+              />
+              <div className="build-master-zoom-overlay">
+                <ZoomIn size={16} />
+                <span>{t.buildGuide.ledInstall.moduleZoom}</span>
+              </div>
             </div>
           </div>
         </div>

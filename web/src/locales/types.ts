@@ -166,6 +166,11 @@ export interface DiyLocale {
       photoSubtitle: string;
       zoomOverlay: string;
       details: string[];
+      moduleTitle: string;
+      moduleSubtitle: string;
+      moduleCaption: string;
+      moduleZoom: string;
+      moduleDetails: string[];
     };
     pinoutTable: {
       tag: string;

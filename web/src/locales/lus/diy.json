@@ -1,0 +1,638 @@
+{
+  "buildGuide": {
+    "hero": {
+      "badge": "Siam Zo Tawh • On Lai",
+      "title": "Hardware Assembly leh Wiring Guide",
+      "description": "MacroPad 3×3 Mini official build manual-ah kan lo lawm a che. Waveshare RP2040-Zero hmangin he keypad siam chhuak turin component specification dik te, COL2ROW diode solder dan thlalak te, hnung lam aṭanga matrix wiring schematic te, leh pinout dik takte zui la siam ve rawh le.",
+      "photoTitle": "MacroPad 3×3 Mini — Siam Zo Tawh leh On Lai",
+      "photoSubtitle": "KMK firmware USB-C hmanga hmang lai leh Dual-RGB status window eng lai",
+      "zoomOverlay": "Siam Zo En Chiang Rawh",
+      "details": [
+        "Dual Status LED Window: Veilam LED hian OS Mode (Var = macOS, Pawl = Windows) a lantir a; dinglam LED hian Active Profile rawng (Sen = Profile 1) a lantir.",
+        "Two-Tone 3D Shell: Matte black cover.stl & base.stl leh a sir border rawng pawl side.stl te, chumi ruala 3D-print knob.stl te a inrem thlap.",
+        "Switch & Keycap Layout: LED diffuser chunga veilam chung bera orange Mode switch, dinglam chung bera rotary knob, leh 3×3 keycap matrix.",
+        "USB-C Cable Pakhat Chauh: Hnung lam USB-C port pakhat hmangin RP2040-Zero, HID keypad, rotary encoder, leh WS2812B LED pahnihte a chawm vek."
+      ]
+    },
+    "criticalCallouts": {
+      "groundBus": {
+        "badge": "Pawimawh: Unified Common Ground Bus",
+        "desc": "Dual WS2812B LED te, HW-040 Rotary Encoder te, leh Mode Mechanical Switch te hian RP2040-Zero GND pin pakhat chhunga lut tur common ground rail pakhat an inṭawm vek tur a ni. An ground wire te a indawta zawm (daisy-chain) hian base.stl chhung wire hnawk lutuk tur a veng."
+      },
+      "power5v": {
+        "badge": "Capacitor A Ngai Lo",
+        "desc": "LED 2 te hi RP2040-Zero 5V rail aṭangin direct-in power pek a ni. LED 2 chauh anih avangin decoupling emaw electrolytic capacitor dah belh a ngai lo a, casing chhung tawt lutuk lo turin hmun a zuah."
+      }
+    },
+    "visualBom": {
+      "tag": "Part 1",
+      "title": "Visual Bill of Materials (Parts Mamawh Te)",
+      "desc": "Hardware tak tak thlalak leh component specification te en chiang rawh. En chian i duh chuan zoom badge awmna thlalak kha click mai rawh.",
+      "categories": {
+        "all": "Parts Zawng Zawng",
+        "electronics": "Electronics",
+        "hardware": "Fasteners",
+        "printed": "3D Prints"
+      },
+      "zoomPhoto": "Zoom Photo",
+      "comingSoon": "Thlalak a lo thleng ṭep",
+      "pinoutHeading": "Pinout Zawm Dan:",
+      "parts": {
+        "rp2040": {
+          "name": "Waveshare RP2040-Zero",
+          "moduleName": "Microcontroller Board",
+          "qty": "Pum 1",
+          "spec": "Dual ARM Cortex-M0+ @ 133MHz, 2MB Flash, USB-C, Castellated Pads",
+          "description": "KMK firmware, USB HID keystroke te, media knob controls te, leh Web Serial configurator kengtu ber microcontroller board a ni.",
+          "keyNotes": [
+            "USB-C port hi base.stl hnung lam cutout zawnah dik takin a thu tur a ni.",
+            "GPIO 20 zawng zawngte hi a sir castellated pad aṭangin awlsam taka solder theih an ni.",
+            "Pin hman te: GP0–GP5 (Matrix), GP6 (Mode Key), GP7–GP9 (Encoder), GP10 (RGB LEDs)."
+          ],
+          "pinout": [
+            { "pin": "GP0–GP2", "target": "Rows 0, 1, 2", "note": "Diode Cathode lam (Input Pull-Down)" },
+            { "pin": "GP3–GP5", "target": "Cols 0, 1, 2", "note": "Switch Pin 2-ah direct (Active High)" },
+            { "pin": "GP6", "target": "Mode Mechanical Key", "note": "Switch Pin 1-ah direct (Active Low, Diode ngai lo)" },
+            { "pin": "GP7–GP9", "target": "EC11 CLK, DT, SW", "note": "Quadrature Phase A, B & Push Switch" },
+            { "pin": "GP10", "target": "WS2812B DIN", "note": "800kHz Single-wire Addressable Data" },
+            { "pin": "5V", "target": "WS2812B LED +5V", "note": "Direct 5V USB Power Rail (Capacitor ngai lo)" },
+            { "pin": "3V3", "target": "HW-040 Encoder +", "note": "3.3V Logic Pull-Up Supply" },
+            { "pin": "GND", "target": "Common Ground Bus", "note": "Mode, Encoder leh LED te ground inṭawmna rail" }
+          ]
+        },
+        "hw040": {
+          "name": "M274 / HW-040 360° Rotary Encoder Module",
+          "moduleName": "Encoder Sensor Brick",
+          "qty": "Module 1",
+          "spec": "EC11 Quadrature Encoder, 20 Pulses/Rev, Internal M2 Screw Holes, Push Switch",
+          "description": "HW-040 breakout PCB chunga vuah rotary encoder module. Cover faceplate hnuai lam aṭanga M2 screw 2 hmanga chuktuahna kua a nei sa.",
+          "keyNotes": [
+            "Vuah Dan: M2 6mm screw 2 hmangin cover.stl hnuai M2 heat-set brass insert 2-ah vuah bur tur.",
+            "Knob Rem Dan: M2-mounted HW-040 encoder mil tura duan knob.stl hman tur.",
+            "Integrated Switch: Knob hmeh hian GP9 a trigger a (USB vih luh laia hmeh chuan CIRCUITPY flash drive a rawn lang ang).",
+            "Ground: \"GND\" inziak pin hi unified common ground bus-ah zawm nghal tur."
+          ],
+          "pinout": [
+            { "pin": "CLK", "target": "RP2040 GP7", "note": "Phase A Encoder Output" },
+            { "pin": "DT", "target": "RP2040 GP8", "note": "Phase B Encoder Output" },
+            { "pin": "SW", "target": "RP2040 GP9", "note": "Knob Hmehna (Active Low Pull-Up)" },
+            { "pin": "+", "target": "RP2040 3V3", "note": "Breakout Pull-up Resistor Power" },
+            { "pin": "GND", "target": "Shared Ground Rail", "note": "Mode Key & LEDs GND nen zawm khawm tur" }
+          ]
+        },
+        "switches": {
+          "name": "Mechanical Switches (MX Compatible Engpawh)",
+          "moduleName": "Standard MX Switches",
+          "qty": "Pum 10",
+          "spec": "Any MX-Compatible Mechanical Switches (3-Pin emaw 5-Pin, Linear, Tactile, emaw Clicky)",
+          "description": "Standard MX mechanical switch pum 10 (3×3 shortcut matrix atan 9 + Mode key atan 1). I duh ber brand leh chi (Gateron, Cherry MX, Kailh, Outemu, Akko, etc.) a hman theih. Entirna atan tactile brown switch kan rawn hmang.",
+          "keyNotes": [
+            "Universal MX Cutouts: 14×14mm faceplate kuaah MX switch chi engpawh (Cherry, Gateron, Kailh, Outemu, Akko) a leng vek.",
+            "Switch Chi Engpawh: Linear, Tactile, Clicky emaw Silent switch pawh a hman theih vek.",
+            "Pin Chi Hnih: 3-pin (plate mount) leh 5-pin (PCB mount) switch ve ve cover.stl-ah awlsam takin a vuah theih.",
+            "Dah Inang Vek Tur: Switch 10 zawng zawng hi a inang vekin dah tur (metal pin te chung lamah dah vekin diode solder a awlsam).",
+            "Top-Left Mode Key: MX switch ngai tho a ni a, mahse GP6 leh GND inkarah direct-in zawm tur (DIODE A NGAI LO)."
+          ]
+        },
+        "keycaps": {
+          "name": "1U Keycaps (Profile & Rawng Engpawh)",
+          "moduleName": "1U MX Keycaps",
+          "qty": "Pum 10",
+          "spec": "1U MX Keycaps Engpawh (XDA, DSA, OEM, Cherry, MOA, etc.)",
+          "description": "MX stem tana 1U keycap pum 10 (matrix atan 9 + Mode key atan 1). Profile engpawh (XDA/DSA/MOA emaw Cherry/OEM) leh rawng duh ber a hman theih.",
+          "keyNotes": [
+            "Universal MX Stem: Standard (+) MX stem nei keycap engpawh a mil vek.",
+            "Profile Engpawh: Flat profile (XDA, DSA, MOA) hian san zawng a rual nuam a, sculpted profile (Cherry, OEM, SA) pawh a mawi tho.",
+            "Rawng Leh Style: Blank, legend chhut sa, translucent emaw artisan keycap pawh a hman theih.",
+            "Pum 10 Mamawh: Matrix key 9 atan leh top-left Mode key 1 atan a vaiin 10 a ngai."
+          ]
+        },
+        "diodes": {
+          "name": "1N4148 Switching Diodes",
+          "moduleName": "Anti-Ghosting Diodes",
+          "qty": "Pum 9",
+          "spec": "Fast Switching Glass Diodes (1N4148 / DO-35 Axial Package)",
+          "description": "Key tam tak ruala hmeh pawha electrical signal let (backfeed) leh key ghosting vengtu high-speed glass diode te.",
+          "keyNotes": [
+            "Switch Pin Inchen Lo: Switch hnung lam aṭanga enin veilam pin hi dinglam pin aiin a sang hret.",
+            "Anode Chu Veilam Pin Sang Zawkah Solder Tur: Diode anode (a var/plain lam) hi veilam pin sang zawkah chhuk zawnga kawkin solder tur.",
+            "90° L-Shape-a Kuaibeh: Cathode lam (a dum ring awmna) hi 90°-in switch lai takah dinglam hawiin L-shape-in kuai kawm tur.",
+            "Row Bus-a Zawm Khawm: Row khata L-leg inkawkalh te kha solder khawmin row bus tluang pakhat siam tur.",
+            "GPIO-ah Zawm Dan: Row tawp lam aṭangin RP2040 GPIO-ah zawm tur (Row 0 ➔ GP0, Row 1 ➔ GP1, Row 2 ➔ GP2).",
+            "Dinglam Pin Hnuai Zawk: Hei hi column wiring (GP3–GP5) atana zuah tur a ni.",
+            "Mode Key: GP6 & GND inkarah direct-in zawm tur, DIODE A NGAI LO."
+          ]
+        },
+        "led_strip": {
+          "name": "WS2812B / ARGB Status LED Strip",
+          "moduleName": "Dual NeoPixel Status LEDs",
+          "qty": "LED 2 zai hrang",
+          "spec": "WS2812B 5V Addressable RGB Strip (3M Adhesive Tape Awm Sa)",
+          "description": "WS2812B strip aṭanga LED pahnih mal te tea zai hran, led.stl optical diffuser hnuai chiaha bel tur.",
+          "keyNotes": [
+            "Mal Tea Zai Hran: Strip manufacturer a zirin LED inkar hlat zawng (30/60/144 LEDs/m) a inang lo. Kua mil turin copper pad laiah mal te tein 2 zai hrang rawh.",
+            "Bel Dan: A hnung 3M adhesive tape khek la, base.stl chhung LED platform sang laiah uluk takin bel rawh.",
+            "Trimmed Diode Leg Hman Dan: Matrix solder laia diode ke (leg) tan bang kha hmang ṭangkaiin wire dang ngai loin +5V, DO ➔ DIN leh GND te bridge nan hmang rawh. Printed arrow zui ngei ngei tur!",
+            "Wiring: LED 0 DIN hi RP2040 GP10-ah zawm tur. LED 0 DO hi LED 1 DIN-ah zawm tur.",
+            "Power & Ground: +5V hi RP2040 5V rail-ah, GND hi common ground rail-ah zawm tur.",
+            "Capacitor Ngai Lo: LED 2 chauh anih avangin capacitor dah belh a ngai lo."
+          ],
+          "pinout": [
+            { "pin": "DIN (LED 0)", "target": "RP2040 GP10", "note": "Microcontroller aṭanga Data Lut" },
+            { "pin": "DO (LED 0)", "target": "DIN (LED 1)", "note": "Data Chhuak (Printed Arrow ↑ Zui Tur)" },
+            { "pin": "+5V (Both)", "target": "RP2040 5V Pin", "note": "Direct 5V USB Power Rail (Capacitor ngai lo)" },
+            { "pin": "GND (Both)", "target": "Shared Ground Bus", "note": "Mode Key & Encoder GND nen zawm khawm tur" }
+          ]
+        },
+        "led_module": {
+          "name": "WS2812B RGB Addressable LED Module (A Thlakna)",
+          "moduleName": "Standalone 5050 LED Breakout",
+          "qty": "Module 2 (Strip aiah)",
+          "spec": "Individual WS2812B 5V Addressable RGB PCB Module (Adhesive Awm Lo)",
+          "description": "LED strip i lei loh pawhin heng standalone WS2812B PCB module te chi 2 hi a hman theih vek; mahse bel nghet turin a hnuaiah double-sided tape dah a ngai.",
+          "keyNotes": [
+            "Strip LED Aia Hman Theih: WS2812B strip i neih loh chuan standalone WS2812B breakout module 2 hi hmang mai rawh.",
+            "Double-Sided Tape A Ngai: Strip angin a hnungah adhesive a awm sa lo — module hnuai ve veah double-sided tape tlem belin base.stl LED platform-ah char nghet rawh.",
+            "Wiring Inang Chiah: GP10 ➔ Module 0 IN (DI), Module 0 OUT (DO) ➔ Module 1 IN (DI), leh +5V leh shared GND te zawm khawm tur.",
+            "Kua Zawnah Dik Takin Bel Tur: Double-sided tape-a char hmain casing LED kua zawnah LED chip a awm chiah em tih en fiah hmasa rawh."
+          ]
+        },
+        "m2_screws": {
+          "name": "M2 Flat-Head Machine Screws",
+          "moduleName": "Countersunk Fasteners",
+          "qty": "Pum 4 a vaiin",
+          "spec": "M2 Countersunk Flat-Head Screws (Phillips Cross Drive, Stainless Steel)",
+          "description": "Casing kharna leh HW-040 rotary encoder module chuktuah beh nana screw mamawh te.",
+          "keyNotes": [
+            "Case Kharna: M2 screw 2 (6mm aṭanga 10mm sei) hmangin cover.stl hi base corner brass insert-ah suih beh tur.",
+            "HW-040 Encoder: M2 screw 2 (6mm sei) hmangin cover.stl hnuai boss-ah encoder PCB vuan bet tur.",
+            "Flush Finish: Countersunk flat head hi 3D-printed surface rualin a ṭhu lut a, a bawk chhuak lo."
+          ]
+        },
+        "m2_inserts": {
+          "name": "M2 Brass Threaded Heat-Set Inserts",
+          "moduleName": "Knurled Brass Thread Inserts",
+          "qty": "Pum 4 a vaiin",
+          "spec": "M2 × 3mm / 4mm Length, ~3.5mm Outer Diameter, Knurled Brass",
+          "description": "3D printed plastic chhunga soldering iron hmanga nem luh tur dar (brass) thread insert te, screw vawn nghehna tlo zawk atan.",
+          "keyNotes": [
+            "Base Housing: base.stl corner standoff 2-ah M2 brass insert 2 nem luh tur.",
+            "Cover Faceplate: HW-040 module vuahna atan cover.stl hnuai mounting boss 2-ah M2 brass insert 2 nem luh tur.",
+            "Soldering Iron Lum Dan: 220°C–240°C velah ti lum la, plastic rim nen a rual thleng nem lutin second 60 chhung daih tir rawh.",
+            "Knurled Walls: A pawn lam bawk te hian plastic tui nena invuan nghetin a herh chhuah mai mai loh nan a veng."
+          ]
+        },
+        "case_parts": {
+          "name": "3D Printed Enclosure & Assembled Chassis",
+          "moduleName": "Enclosure Assembly",
+          "qty": "Part 5 set",
+          "description": "base.stl, cover.stl, side.stl, translucent led.stl, leh knob.stl te hmanga siam low-profile casing. base.stl mawngah hot-glue non-slip feet dahna kua 4 a awm sa.",
+          "keyNotes": [
+            "Base Housing: M2 heat-set insert 2 dahna standoff, RP2040-Zero bay (1.75mm filament hmanga hren nghehna kua nei), leh hot-glue non-slip feet dahna kua 4 a nei.",
+            "Cover Faceplate: MX switch 10 te nghet takin a chelh a, HW-040 encoder module vuahna tur a nei bawk.",
+            "Side Bumper Rail: side.stl hian cover kil vel mawi takin a khuh hual.",
+            "LED Diffuser & Knob: led.stl hi translucent var/clear filament-in print tur; encoder atan knob.stl hman tur."
+          ]
+        }
+      }
+    },
+    "fasteners": {
+      "tag": "Part 2",
+      "title": "Screw leh Brass Heat-Set Inserts Hrilhfiahna",
+      "desc": "Enclosure leh HW-040 rotary encoder module tana screw leh heat-set insert mamawh chiang tak.",
+      "case": {
+        "pill": "Case Enclosure",
+        "title": "Cover leh Base Zawm Dan",
+        "screws": "2× M2 Socket Head Machine Screws (6mm aṭanga 10mm sei)",
+        "inserts": "2× M2 Brass Threaded Heat-Set Inserts (OD ~3.5mm, sei 3mm–4mm)",
+        "location": "base.stl chhung corner mounting boss 2-ah nem luh tur",
+        "purpose": "Plastic thread chhe mai loa cover.stl leh side.stl te nghet taka base.stl-a vuan bet turin."
+      },
+      "encoder": {
+        "pill": "HW-040 Encoder Module",
+        "title": "Internal M2 PCB Vawn Behna",
+        "screws": "2× M2 Socket Head Machine Screws (6mm sei)",
+        "inserts": "2× M2 Brass Threaded Heat-Set Inserts (OD ~3.5mm, sei 3mm–4mm)",
+        "location": "cover.stl hnuai lam mounting boss 2-ah nem luh tur",
+        "knobPairing": "M2-mounted HW-040 encoder module rem tur knob.stl hman tur."
+      }
+    },
+    "masterPhoto": {
+      "tag": "Master Photo Reference",
+      "title": "Chhung Lam Wiring Siam Zo Thlalak",
+      "desc": "Solder zawng zawng zawh hnua MacroPad 3×3 Mini hawn chhung thlalak tak tak — RP2040-Zero thu dan, diode-leg LED bridge, diode rows, insulated column wire, leh Mode/encoder wire kal dan te. Zoom turin click rawh.",
+      "photoTitle": "MacroPad 3×3 Mini — Chhung Lam Wiring En Chiangna",
+      "photoSubtitle": "Solder zawh hnu chhung lam thlalak: RP2040-Zero, HW-040 encoder, dual WS2812B LEDs, M2 inserts, leh 3×3 matrix wiring",
+      "zoomOverlay": "Lian Zawka En & Notes Chhiar Nan Click Rawh",
+      "notesHeading": "Siam Dan Notes:",
+      "details": [
+        "Base Standoffs: Base standoff 2-ah M2 brass heat-set insert 2 rual taka nem luh.",
+        "Microcontroller: RP2040-Zero hi top center-ah USB-C port hnung lam cutout nena inmilin a thu.",
+        "Dual LEDs: Base platform sangah WS2812B LED 2 zai hran dah a, 1N4148 diode ke tan bang hmanga bridge.",
+        "HW-040 Encoder: 2× M2 screw hmanga cover.stl hnuaia vuah beh.",
+        "Mode Switch: GP6-ah wire eng (yellow) leh common ground-ah wire dum zawm.",
+        "Matrix Rows & Columns: 1N4148 L-bend diode row te blue row wire (GP0–GP2) leh white insulated column wire (GP3–GP5) hmanga zawm.",
+        "Wire Zalen: Cover.stl hawn dawn pawha solder pawt chhe lo tawk vela silicone wire sei tawk zuah tur."
+      ],
+      "callouts": [
+        { "label": "RP2040-Zero:", "text": "Top center USB-C hmun" },
+        { "label": "M2 Brass Inserts:", "text": "Base standoff 2" },
+        { "label": "Dual LEDs:", "text": "Diode-leg bridge platform" },
+        { "label": "HW-040 Encoder:", "text": "Cover hnuai M2 mount" },
+        { "label": "COL2ROW Matrix:", "text": "Blue rows & white columns" },
+        { "label": "Mode Key:", "text": "Yellow GP6 & black GND" }
+      ]
+    },
+    "enclosureFinish": {
+      "tag": "Enclosure & Grip",
+      "title": "3D Case Inrem Dan, MCU Filament Lock & Hot-Glue Ke (Grip)",
+      "desc": "Print zawh hnu parts te inrem dan te, 1.75mm filament tlem hmanga base.stl chhunga RP2040-Zero hren ngheh dan te, leh mawng lam kua 4-a hot-glue grip siam dan te en rawh.",
+      "assembledTitle": "3D Printed Shell Inrem Zawh",
+      "assembledSubtitle": "base.stl + cover.stl leh side.stl rawng pawl bumper frame",
+      "assembledCaption": "Switch leh keycap vuah hmaa base.stl, cover.stl, leh a sir side.stl bumper rail inrem sa.",
+      "assembledZoom": "Assembled Shell En Chiang Rawh",
+      "assembledDetails": [
+        "Part 3 Inrem Dan: base.stl tray, cover.stl switch plate, leh a sir side.stl frame te fel takin a inchar khawm.",
+        "Rawng Pahnih Contrast: side.stl hi rawng dang (entirnan pawl) hmanga print hian switch plate a ti lang mawi bik.",
+        "Chung Lam Cutouts: Veilam hian LED window chunga Mode switch a leng a; dinglam kua hian rotary encoder shaft a chhuah tir."
+      ],
+      "nonSlipTitle": "Mawng Lam Tawlh Lohna (Hot-Glue Feet)",
+      "nonSlipSubtitle": "base.stl mawng kil 4-a kua khuar siam sa",
+      "nonSlipCaption": "base.stl mawng kil 4-a kua awmah hot glue tlem far lut la, parchment paper chungah nem per rawh — tlawm te leh tawlh lo takin ke a siam nghal.",
+      "nonSlipZoom": "Mawng Lam Grip Kua En Chiang Rawh",
+      "nonSlipDetails": [
+        "Kil 4 Kua: base.stl mawngah siam sa (chung lam screw kua bulah 2, hnuai lam kilah 2).",
+        "Hot-Glue Grip Hack: Kua tinah hot glue lum chu pawng deuh hlekin far lut la, rubber ke angin a nem lo viau ang.",
+        "Rual Taka Siam Dan: A la lum laiin baking/parchment paper chungah nem bet hret la, ke 4 te chu dawhkanah rual takin a ṭhu ang."
+      ],
+      "mcuLockTitle": "MCU Hren Nghehna (1.75mm Filament Pin)",
+      "mcuLockSubtitle": "base.stl chhung RP2040-Zero hmun hnuai chiaha kua tereuhte",
+      "mcuLockCaption": "RP2040-Zero i thut fel hnuah MCU hmun hnuai chiaha kua tereuhteah hian 1.75mm 3D printer filament pangngai tlem rawlh lut la — glue leh screw tel miah loin MCU a che sawn thei tawh lo.",
+      "mcuLockZoom": "MCU Filament Lock En Chiang Rawh",
+      "mcuLockDetails": [
+        "Kua Siam Sa: base.stl-ah RP2040-Zero pocket hnuai edge zawnah 1.75mm filament rawlh tlangna kua tereuhte a awm sa.",
+        "Tool Ngai Lo Lock: Normal 1.75mm PLA/PETG filament tan tawi rawlh luh hian PCB hnuai lam nghet takin a dal bet tlat.",
+        "Thlak Awlsam: RP2040-Zero phawi emaw thlak i duh hunah filament pin hi awlsam takin i pawt chhuak leh mai thei."
+      ]
+    },
+    "diodeGuide": {
+      "tag": "Part 3 • Backside View",
+      "title": "Diode Vuahtu leh Kuai Kawm Dan (COL2ROW — Backside View)",
+      "desc": "Key tam tak hmeh ruala a buai loh nan anti-ghosting diode te hi polarity dik takin solder tur a ni. He lem zawng zawng hi hnung lam (underside soldering view) aṭanga thlir dan vek a ni.",
+      "step1": {
+        "num": "Step 1",
+        "title": "Diode Pianhmang leh Kawh Zawng",
+        "desc": "A dum ring awm lam hi cathode a ni. COL2ROW scanning-ah chuan anode lam switch-ah zawm a, a dum ring awm lam hian horizontal row wire a hawi tur a ni."
+      },
+      "step2": {
+        "num": "Step 2",
+        "title": "Veilam Pin Sang Zawk & L-Bend (Hnung Lam)",
+        "desc": "Hnung lam aṭanga solder tura i en hian veilam switch pin hi dinglam pin aiin a sang hret. Diode anode ke hi veilam pin sang zawkah chhuk zawnga solder la, cathode ke chu 90°-in switch laiah dinglam hawiin L-shape-in kuai kawm rawh."
+      },
+      "step3": {
+        "num": "Step 3",
+        "title": "Row Zawm Khawm leh GPIO Vuahtu (Hnung Lam)",
+        "desc": "Backside view-ah chuan Key 3 hi veilamah a awm a, Key 1 hi dinglamah. Bent cathode ke 3 te kha row bus tluang pakhat siam turin solder zawm rawh. Row dinglam tawp aṭangin RP2040-ah zawm tur: Row 0 -> GP0, Row 1 -> GP1, Row 2 -> GP2."
+      },
+      "photoRef": {
+        "title": "Thlalak Tak: Diode Row Solder Zawh (Backside View)",
+        "subtitle": "Column wiring tih hmaa cover.stl hnuaia 1N4148 L-bend diode row solder zawh sa",
+        "caption": "Matrix diode 9 zawng zawngte veilam pin sang zawkah solder a, a dum cathode band hnuai lam hawiin 90° dinglama L-bend siam a, dinglam aṭanga blue GPIO wire chhuak lai.",
+        "zoomOverlay": "Real Diode Row Solder Dan En Chiang Rawh",
+        "details": [
+          "Anode Ke: Matrix switch 9 tin veilam pin sang zawkah solder.",
+          "Cathode Polarity: 90° dinglam L-bend siam hma chiahin black band hi hnuai lamah a hawi.",
+          "Row Buses: Bent cathode ke te row tinah inzawm pheiin row rail 3 a siam.",
+          "Row GPIO Wires: Row bus dinglam tawp ṭheuhah blue wire solder (GP0, GP1, GP2 atan).",
+          "Column Pins Ready: Switch dinglam hnuai pin te chu vertical column wiring (GP3–GP5) atan a la ruak.",
+          "Chung Veilam / Dinglam: Encoder atan 2× M2 brass insert nem luh tawh, led.stl diffuser vuah tawh, Mode switch chu diode awm lo."
+        ]
+      }
+    },
+    "schematic": {
+      "tag": "Part 4 • Backside View",
+      "title": "Interactive Key Matrix Schematic (Backside View)",
+      "desc": "Wire zawm laia dawhkana i dah dan chiah hnung lam (backside soldering perspective) aṭanga ziah a ni. Horizontal flip avangin Column 0 (GP3) hi dinglamah a awm a, Column 2 (GP5) hi veilamah a awm tih hre reng rawh. Row, column, leh common ground rail kawng en chian nan filter pill te khi hover emaw click rawh.",
+      "highlightRows": "Rows Langsar Tirna",
+      "highlightCols": "Columns Langsar Tirna",
+      "highlightGnd": "Ground Bus Langsar Tirna",
+      "resetView": "Reset View",
+      "proTipTitle": "Hnung Lam Aṭanga Solder Dan:",
+      "proTipDesc": "Workbench chunga switch matrix hnung lam i en mek a ni. Faceplate hi letling (upside-down) anih avangin Column 2 (GP5) hi veilamah, Column 1 (GP4) hi laiah, leh Column 0 (GP3) hi dinglamah a awm. Horizontal Row GPIO wire zawng zawng (GP0, GP1, GP2) te hi dinglam sirah an zawm vek.",
+      "photoRef": {
+        "title": "Thlalak Tak: Matrix Column Wiring Zawh (Backside View)",
+        "subtitle": "Diode row bus chunga insulated column wire var 3 vertical-a solder zawh sa",
+        "caption": "Column wire var 3 vertical-a solder zawh hnu thlalak (Veilamah Col 2 / GP5, Laiah Col 1 / GP4, Dinglamah Col 0 / GP3). Wire insulation hian horizontal diode row a pelh laia short circuit tur a veng.",
+        "zoomOverlay": "Real Column & Row Matrix Wiring En Chiang Rawh",
+        "details": [
+          "Insulated Crossing: Wire var kawr nei (insulated wire) hian bare horizontal diode row rail a kan laia short tur a veng.",
+          "Column Mapping (Backside): Veilam column -> GP5 (Col 2), laiah -> GP4 (Col 1), dinglam -> GP3 (Col 0).",
+          "Pin Zawm Dan: Vertical column wire tin hi column khata switch 3 te dinglam hnuai pin zawnah strip a, solder zel tur.",
+          "Row Leads: Blue row wire 3 (GP0, GP1, GP2) te chu diode bus dinglam tawpah an awm ngaiin an awm.",
+          "Chung Lam Kal Dan: Column wire var 3 zawng zawng hi RP2040-Zero cavity lamah chung zawngin an chho vek."
+        ]
+      }
+    },
+    "ledInstall": {
+      "tag": "LED Vuahtu Reference",
+      "title": "Dual WS2812B LED Vuahtu (Strip emaw Standalone Module)",
+      "desc": "base.stl platform sangah WS2812B LED 2 vuah tur — adhesive strip aṭanga zai hran (1N4148 diode ke tan bang hmanga bridge) emaw double-sided tape hmanga char standalone WS2812B PCB module te.",
+      "photoTitle": "Option A: Strip LED + Trimmed Diode-Leg Bridge",
+      "photoSubtitle": "RP2040-Zero bula base.stl platform chunga LED 2 dah a, 1N4148 diode ke tan bang hmanga bridge",
+      "zoomOverlay": "Real LED Diode-Leg Bridging En Chiang Rawh",
+      "details": [
+        "Platform-a Bel Dan: WS2812B LED 2 zai hran te base.stl chhung platform sangah inbula bel tur.",
+        "Wire Hman Belh A Ngai Lo: Diode ke tan bang tawi te 3 hmangin top rail, center data pad (DO ➔ DIN), leh bottom rail te bridge mai rawh.",
+        "Center Data Bridge Fai: Diode ke tan bang hian LED 1 DO leh LED 2 DIN felfai takin a zawm.",
+        "RP2040-a Wire Kal: LED 2 te i bridge zawh hnuah outer pad aṭangin GP10 (DIN), 5V, leh GND wire te solder rawh."
+      ],
+      "moduleTitle": "Option B: Standalone WS2812B RGB LED Module",
+      "moduleSubtitle": "Single WS2812B PCB module (LED strip hman loh chuan)",
+      "moduleCaption": "LED strip ni loin single WS2812B addressable LED module i lei zawk em ni? Module hnuai ve veah double-sided tape them tlem bel la, base.stl LED platform-ah char nghet rawh.",
+      "moduleZoom": "Standalone WS2812B Module En Chiang Rawh",
+      "moduleDetails": [
+        "PCB Hnuaiah Double-Sided Tape: Standalone WS2812B module te hian adhesive an nei sa lo — bel hmain a hnuaiah double-sided tape bel hmasa rawh.",
+        "Data Pad Zui Tur (DI ➔ DO): GP10 chu Module 0 IN/DI-ah, chuan Module 0 OUT/DO chu Module 1 IN/DI-ah zawm rawh.",
+        "Power & Ground Inṭawm: RP2040-Zero aṭangin 5V leh GND chu module pahnihah felfai takin zawm tur."
+      ]
+    },
+    "pinoutTable": {
+      "tag": "Part 5",
+      "title": "RP2040-Zero Electrical Pinout Table",
+      "desc": "Microcontroller edge pad te leh keypad hardware module te inzawmna pinout kimchang.",
+      "statLabel": "RP2040-Zero Microcontroller Edge Pins",
+      "legend": {
+        "rows": "Rows (GP0–GP2)",
+        "cols": "Columns (GP3–GP5)",
+        "mode": "Mode Key (GP6)",
+        "encoder": "Encoder (GP7–GP9)",
+        "leds": "LEDs (GP10)",
+        "power": "Power (5V & 3.3V)",
+        "ground": "Ground (GND)"
+      },
+      "columns": {
+        "pin": "RP2040 Pin",
+        "signal": "Signal Function",
+        "target": "Target Component",
+        "details": "Wiring & Zawm Dan",
+        "mode": "Electrical Mode"
+      },
+      "rows": {
+        "GP0": {
+          "signal": "Matrix Row 0",
+          "target": "Keys 1, 2, 3 (Top Row)",
+          "details": "Keys 1, 2, 3 Diode black cathode bands (orange horizontal bus; dinglamah wire a chhuak)",
+          "mode": "Input Pull-Down"
+        },
+        "GP1": {
+          "signal": "Matrix Row 1",
+          "target": "Keys 4, 5, 6 (Middle Row)",
+          "details": "Keys 4, 5, 6 Diode black cathode bands (orange horizontal bus; dinglamah wire a chhuak)",
+          "mode": "Input Pull-Down"
+        },
+        "GP2": {
+          "signal": "Matrix Row 2",
+          "target": "Keys 7, 8, 9 (Bottom Row)",
+          "details": "Keys 7, 8, 9 Diode black cathode bands (orange horizontal bus; dinglamah wire a chhuak)",
+          "mode": "Input Pull-Down"
+        },
+        "GP3": {
+          "signal": "Matrix Column 0",
+          "target": "Keys 1, 4, 7 (Backside View Dinglam Column)",
+          "details": "Keys 1, 4, 7 dinglam hnuai switch pin (Row 0 & 1 zuan kanin Key 7 pin-ah a tawp)",
+          "mode": "Active High Output"
+        },
+        "GP4": {
+          "signal": "Matrix Column 1",
+          "target": "Keys 2, 5, 8 (Laia Column)",
+          "details": "Keys 2, 5, 8 dinglam hnuai switch pin (Row 0 & 1 zuan kanin Key 8 pin-ah a tawp)",
+          "mode": "Active High Output"
+        },
+        "GP5": {
+          "signal": "Matrix Column 2",
+          "target": "Keys 3, 6, 9 (Backside View Veilam Column)",
+          "details": "Keys 3, 6, 9 dinglam hnuai switch pin (Row 0 & 1 zuan kanin Key 9 pin-ah a tawp)",
+          "mode": "Active High Output"
+        },
+        "GP6": {
+          "signal": "Mode Key Switch",
+          "target": "Top-Left Physical Switch (Diode Ngai Lo)",
+          "details": "Mode Key pin sang zawkah direct (a lehlam pin chu GND bus-ah; active LOW)",
+          "mode": "Input Pull-Up (Active LOW)"
+        },
+        "GP7": {
+          "signal": "EC11 CLK (Phase A)",
+          "target": "HW-040 Pin CLK",
+          "details": "Quadrature phase A encoder signal (clockwise / counter-clockwise hriatna)",
+          "mode": "Input"
+        },
+        "GP8": {
+          "signal": "EC11 DT (Phase B)",
+          "target": "HW-040 Pin DT",
+          "details": "Quadrature phase B encoder signal (direction sensing atan 90° phase shifted)",
+          "mode": "Input"
+        },
+        "GP9": {
+          "signal": "EC11 Switch (SW)",
+          "target": "HW-040 Pin SW",
+          "details": "Knob lai hmehna switch (USB vih luh laia hmeh beh chuan CIRCUITPY storage a rawn lang)",
+          "mode": "Input Pull-Up (Active LOW)"
+        },
+        "GP10": {
+          "signal": "WS2812B Data In (DIN)",
+          "target": "LED 0 DIN (OS Status)",
+          "details": "LED 0 DOUT chu LED 1 DIN-ah bridge (white printed arrow zui tur; 800 kHz serial)",
+          "mode": "Serial Data Output"
+        },
+        "5V": {
+          "signal": "VBUS (5V USB Rail)",
+          "target": "Dual WS2812B 5V Pads",
+          "details": "Direct USB 5V power rail (LED 2 atan ~35mA chauh; capacitor ngai lo)",
+          "mode": "5V Power Supply"
+        },
+        "3V3": {
+          "signal": "3.3V Logic Rail",
+          "target": "HW-040 Encoder + Pin",
+          "details": "Encoder breakout pull-up resistor chawmtu 3.3V regulated logic supply",
+          "mode": "3.3V Power Supply"
+        },
+        "GND": {
+          "signal": "Common Ground (GND)",
+          "target": "Unified Single Ground Bus",
+          "details": "Mode Key, HW-040 GND, leh LED strip GND inzawm khawmna black ground wire rail",
+          "mode": "Ground Bus"
+        }
+      }
+    },
+    "firmwareSetup": {
+      "tag": "Part 6",
+      "title": "RP2040-Zero Thar Firmware Setup Dan",
+      "desc": "Waveshare RP2040-Zero thar hlakah CircuitPython leh MacroPad KMK firmware dah turin heng step te hi zui rawh.",
+      "openFlasherBtn": "Firmware Flasher Hawng Rawh",
+      "downloadCpBtn": "CircuitPython 10.3.2 (.uf2 • 1.7 MB) Download",
+      "steps": [
+        {
+          "step": "Step 1",
+          "title": "Bootloader Mode (RPI-RP2) Lut Dan",
+          "desc": "USB vih luh laiin RP2040-Zero chunga BOOT button hmet bet tlat rawh (emaw BOOT hmet reng chungin RESET hmet zeuh la BOOT thlah rawh). RPI-RP2 tih USB drive a lo lang ang."
+        },
+        {
+          "step": "Step 2",
+          "title": "CircuitPython Dah Dan",
+          "desc": "circuitpython-rp2040-zero.uf2 file hi RPI-RP2 drive chhungah drag-and-drop rawh. Second reilote hnuah drive a inthlak ang a CIRCUITPY tiin a rawn lang ang.",
+          "action": "circuitpython"
+        },
+        {
+          "step": "Step 3",
+          "title": "Web Studio Aṭanga Firmware Flash Dan",
+          "desc": "Firmware Flasher (Chrome/Edge desktop-ah) hawng la, flash via CIRCUITPY drive kha click-in CIRCUITPY folder thlang rawh. Web Studio hian lib/ (KMK + NeoPixel), default profiles.json, leh firmware script te amahin a dah vek ang.",
+          "action": "flasher"
+        },
+        {
+          "step": "Step 4",
+          "title": "Cold-Boot & Check Dan",
+          "desc": "USB phawiin vit lut leh rawh (rotary knob / GP9 hmet lo in), tichuan boot.py hi stealth HID mode-ah a kal ang. Chumi hnuah Device tab-ah lutin Connect Device click la up to date a report em tih en rawh."
+        }
+      ]
+    },
+    "deviceShortcuts": {
+      "tag": "On-Device Reference",
+      "title": "Keypad Chhunga Hardware Combos Awm Sa Te",
+      "desc": "Web Studio hawn kher ngai loin keypad chhung firmware-ah heng shortcut te hi a awm sa vek.",
+      "categories": {
+        "mode": "Profile & OS",
+        "lighting": "LED Lighting",
+        "boot": "USB Boot"
+      }
+    }
+  },
+  "caseGuide": {
+    "title": "3D Case Enchhinna & STL Files",
+    "badge": "3D Model • Filament Colors • Slicer • STLs",
+    "crossLinkBanner": {
+      "text": "Wiring, solder dan, emaw parts BOM i zawng em ni?",
+      "button": "Photo Build Guide"
+    },
+    "tabs": {
+      "assembly": "3D Assembly",
+      "slicer": "3D Print & Slicer",
+      "downloads": "STLs"
+    },
+    "controls": {
+      "explodedView": "Exploded View:",
+      "filament": "Filament:",
+      "allParts": "Parts Zawng Zawng",
+      "cover": "Cover",
+      "base": "Base",
+      "led": "LED Diffuser",
+      "knob": "Knob",
+      "wireframe": "Wireframe"
+    },
+    "assembly": {
+      "title": "Step-by-Step 3D Hardware Assembly",
+      "stepLabel": "Step",
+      "of": "aṭanga",
+      "proTip": "Pro Tip:",
+      "prevBtn": "Hmasa",
+      "nextBtn": "Step Dawt",
+      "completedBtn": "Zo Fel Ta",
+      "steps": [
+        {
+          "step": 1,
+          "title": "3D Printing & Filament Inbuatsaih",
+          "highlight": "Slicer & Filament Thlan Dan",
+          "summary": "Case part 5 te hi 0.20mm layer height leh 15% gyroid infill-in print rawh. LED diffuser tan filament bik a ngai tih hre reng rawh.",
+          "details": [
+            "base.stl, cover.stl, side.stl, leh knob.stl te hi i duh ber opaque filament (PETG, PLA, emaw ABS)-in print rawh — Space Gray emaw Matte Black a mawi bik.",
+            "PAWIMAWH: led.stl hi WHITE TRANSLUCENT emaw NATURAL CLEAR filament-in print tur. Hei hian dual LED eng chu faceplate-ah mawi takin a tidarh rual."
+          ],
+          "proTip": "led.stl atan chuan 100% concentric infill hmangin slice la, crystal ang maia eng darh nuam a siam ang."
+        },
+        {
+          "step": 2,
+          "title": "M2 Heat-Set Brass Inserts Nem Luh Dan",
+          "highlight": "Threaded Hardware Fasteners",
+          "summary": "Soldering iron hmangin base.stl leh cover.stl mounting boss-ah te M2 brass threaded heat-set inserts nem lut rawh.",
+          "details": [
+            "Soldering iron chu ~220°C–250°C velah ti lum rawh.",
+            "Case Mounting: base.stl chhung standoff 2-ah M2 threaded brass insert (M2 × 3mm emaw 4mm) dik takin nghat rawh.",
+            "Insert chhungah iron tip nem lut riai riai la standoff rim nen a rual thleng nem rawh. Ti lum uchuak suh.",
+            "Encoder Mounting: cover.stl hnuaia mounting boss 2-ah M2 insert 2 dang nem lut leh rawh (base-ah 2 + encoder-ah 2 = a vaiin 4)."
+          ],
+          "proTip": "Screw vuah chhin hmain molten plastic a khal ngheh thleng second 60 chhung brass insert daih tir hmasa rawh."
+        },
+        {
+          "step": 3,
+          "title": "Diode Matrix & Mode Switch Wiring",
+          "highlight": "COL2ROW Matrix & GP6 Mode Key",
+          "summary": "3x3 key matrix-ah anti-ghosting switching diode 9 solder la, Mode mechanical switch wire zawm bawk rawh.",
+          "details": [
+            "Switch pin karah 1N4148 diode 9 solder rawh. Black cathode stripe chu Row wire (GP0, GP1, GP2) lam a hawi ngei tur a ni.",
+            "Cathode tawp te zawm khawmin horizontal Row line 3 siam rawh: Row 0 (Keys 1-3), Row 1 (Keys 4-6), Row 2 (Keys 7-9).",
+            "Switch pin dangah vertical Column line 3 solder rawh: Col 0 (GP3), Col 1 (GP4), Col 2 (GP5).",
+            "Top-left Mode mechanical switch wire dan: terminal pakhat RP2040 GP6-ah, pakhat dang common GND-ah (diode ngai lo)."
+          ],
+          "proTip": "Compact base enclosure chhung wire routing tawt lo nan 30 AWG silicone wire nem chi hman a tha ber."
+        },
+        {
+          "step": 4,
+          "title": "LED Vuahtu & Data Kal Zawng",
+          "highlight": "Adhesive Strip emaw Double-Sided Tape & GP10 DIN",
+          "summary": "WS2812B strip aṭangin LED 2 mal te tein zai hrang la casing kua hnuaiah bel rawh (emaw standalone module tan double-sided tape hmang rawh), chuan data arrow zuiin bridge rawh.",
+          "details": [
+            "LED 2 Mal Tea Zai Hran: Strip pitch a inang lo ṭhin. Casing kua hnuaiah a len chiah nan copper cut line-ah mal te tein 2 zai hrang rawh.",
+            "Bel Dan: Pre-applied 3M backing khek la base.stl LED platform sangah status kua hnuai chiahah bel rawh (strip ni lo standalone WS2812B LED module i hman chuan a hnuaiah double-sided tape bel rawh).",
+            "Diode Ke Tan Bang Hmanga Bridge: Matrix solder laia 1N4148 diode leg tan bang hmangin wire dang ngai loin +5V, DO ➔ DIN leh GND te bridge rawh. Printed arrow zui tlat tur!",
+            "RP2040-ah Zawm Dan: LED 0 DIN -> GP10, +5V -> RP2040 5V pin, leh GND -> common Ground rail (Capacitor ngai lo).",
+            "Faceplate kua rectangular cutout-ah 3D-printed translucent led.stl diffuser window nem lut rawh."
+          ],
+          "proTip": "LED #0 hi veilam kua (OS Mode: Mac Var / Win Pawl) a ni a, LED #1 hi dinglam kua (Active Profile rawng) a ni. White arrow hian LED 0 aṭanga LED 1 a kawk tur a ni!"
+        },
+        {
+          "step": 5,
+          "title": "EC11 Rotary Encoder Module & Faceplate",
+          "highlight": "M2 Mounting & Switch Seating",
+          "summary": "cover.stl-ah mechanical switch 10 te nem lut vek la, HW-040 rotary encoder module suih bet rawh.",
+          "details": [
+            "cover.stl-ah MX mechanical switch 10 zawng zawng nghet takin nem lut rawh (3x3 matrix atan 9 + Mode key atan 1).",
+            "2× M2 6mm screw hmangin cover.stl hnuai brass heat-set insert 2-ah HW-040 encoder breakout PCB vuan bet rawh.",
+            "Encoder module wire dan: CLK/A -> GP7, DT/B -> GP8, SW (knob press) -> GP9, + -> 3.3V, leh GND -> common Ground."
+          ],
+          "proTip": "Case khar hmain Web Studio-ah key 10 te, encoder herh te, leh knob press te a thawk vek em tih test hmasa rawh."
+        },
+        {
+          "step": 6,
+          "title": "Enclosure Kharna & Keycap Vuahtu",
+          "highlight": "M2 Screws & Final Assembly",
+          "summary": "2× M2 machine screw (6–10mm) hmangin cover.stl leh base.stl suih khawm la, knob nem lutin keycaps vuah rawh.",
+          "details": [
+            "base.stl rear tray-ah RP2040-Zero chu USB-C port cutout nena inmilin dah lut la, MCU hnuai kua tereuhteah 1.75mm filament tawi rawlh lutin hreng nghet rawh.",
+            "A sirah side.stl rail hual tir la, base heat-set insert 2-ah 2× M2 screws (6–10mm) hmangin cover.stl leh base.stl suih bet rawh.",
+            "EC11 D-shaft chunga faceplate chung 1mm awl zuahin knob.stl nghet takin nem lut rawh.",
+            "Duh Thlanna Non-Slip Feet: Dawhkana a tawlh loh nan base.stl mawng kil 4 kuaah hot glue tlem far lut theih a ni.",
+            "Switch 10 chungah keycaps vuah vek la, Web Studio-ah vit lutin i shortcuts te setup rawh!"
+          ],
+          "proTip": "Files edit emaw check i duh hunah rotary encoder knob hmet bet chungin USB vit lut la CIRCUITPY edit mode a rawn hawng ang."
+        }
+      ]
+    },
+    "slicer": {
+      "settingsTitle": "Slicer Settings Hman Tur",
+      "settings": [
+        { "label": "Layer Height:", "value": "0.20mm (standard) emaw 0.16mm (mam zawk)" },
+        { "label": "Perimeters / Walls:", "value": "Screw vawn ngheh nan wall 3 tal" },
+        { "label": "Infill Density:", "value": "15% Gyroid emaw Grid" },
+        { "label": "Bed Adhesion:", "value": "Smooth PEI sheet emaw textured PEI plate" }
+      ],
+      "diffuser": {
+        "title": "LED Window Diffuser (led.stl)",
+        "desc": "cover.stl hmai kua rectangular cutout-ah hian led.stl cover window a ṭhu lut.",
+        "alertTitle": "Filament Hman Tur:",
+        "alertDesc": "led.stl hi White Translucent, Clear Natural PLA, emaw Frosted PETG-in print tur. Hei hian dual WS2812B LED eng chu kua 2-ah rual leh nuam takin a chhuah tir."
+      }
+    },
+    "downloads": {
+      "downloadBtn": "Download STL"
+    }
+  }
+}

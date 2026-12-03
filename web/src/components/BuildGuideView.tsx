@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import {
   Check,
   CheckCircle2,
+  ChevronDown,
   Cpu,
   Download,
   HardDrive,
@@ -154,6 +155,11 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
     details: string[];
   } | null>(null);
   const [activeSchematicFilter, setActiveSchematicFilter] = useState<string | null>(null);
+  const [expandedBomIds, setExpandedBomIds] = useState<Record<string, boolean>>({});
+
+  const toggleBomDetails = (id: string) => {
+    setExpandedBomIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   const bomParts = useMemo(() => {
     return BOM_STATIC.map((part) => {
@@ -285,77 +291,107 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
           </div>
         </div>
 
-        {/* Part Cards Grid */}
-        <div className="build-bom-grid">
-          {filteredParts.map((part) => (
-            <div key={part.id} className={`build-bom-card ${part.isRealPhoto ? 'has-real-photo' : ''}`}>
-              {/* Card Photo / Visual Thumbnail */}
-              <div className="build-bom-thumb-container">
-                {part.image ? (
-                  <div
-                    className="build-bom-photo-box"
-                    onClick={() =>
-                      setSelectedPhoto({
-                        src: part.image!,
-                        title: part.name,
-                        subtitle: part.spec,
-                        details: part.keyNotes,
-                      })
-                    }
-                    title={t.buildGuide.visualBom.zoomPhoto}
-                  >
-                    <img src={part.image} alt={part.name} className="build-bom-real-image" />
-                    <div className="build-bom-zoom-pill">
-                      <ZoomIn size={13} />
-                      <span>{t.buildGuide.visualBom.zoomPhoto}</span>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="build-bom-placeholder-box">
-                    <Cpu size={36} className="build-bom-placeholder-icon" />
-                    <span className="build-bom-placeholder-label">{part.moduleName || 'Hardware Part'}</span>
-                    <span className="build-bom-placeholder-sub">{t.buildGuide.visualBom.comingSoon}</span>
-                  </div>
-                )}
-                <div className="build-bom-qty-pill">{part.qty}</div>
-              </div>
+        {/* Clear Scannable BOM List with Small Thumbnail Beside Each Part */}
+        <div className="build-bom-list">
+          {filteredParts.map((part, idx) => {
+            const isExpanded = Boolean(expandedBomIds[part.id]);
+            const hasDetails = part.keyNotes.length > 0 || (part.pinout && part.pinout.length > 0);
 
-              {/* Card Info Details */}
-              <div className="build-bom-card-body">
-                <div className="build-bom-card-header">
-                  <h4 className="build-bom-part-name">{part.name}</h4>
-                  {part.spec && <span className="build-bom-spec">{part.spec}</span>}
+            return (
+              <div key={part.id} className="build-bom-row">
+                <div className="build-bom-row-top">
+                  {/* Left: Clear Part Checklist Details */}
+                  <div className="build-bom-row-main">
+                    <div className="build-bom-row-title-line">
+                      <span className="build-bom-index">{String(idx + 1).padStart(2, '0')}</span>
+                      <h4 className="build-bom-part-name">{part.name}</h4>
+                      <span className="build-bom-qty-badge">{part.qty}</span>
+                      <span className="build-bom-cat-tag">
+                        {t.buildGuide.visualBom.categories[part.category]}
+                      </span>
+                    </div>
+
+                    {part.spec && <div className="build-bom-spec">{part.spec}</div>}
+                    <p className="build-bom-desc">{part.description}</p>
+
+                    {hasDetails && (
+                      <button
+                        type="button"
+                        className={`build-bom-details-toggle ${isExpanded ? 'is-open' : ''}`}
+                        onClick={() => toggleBomDetails(part.id)}
+                        aria-expanded={isExpanded}
+                      >
+                        <span>
+                          {t.buildGuide.masterPhoto.notesHeading.replace(':', '')}
+                          {part.pinout ? ` & ${t.buildGuide.visualBom.pinoutHeading.replace(':', '')}` : ''}
+                        </span>
+                        <ChevronDown size={13} className="build-bom-details-chevron" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Right: Compact Clickable Thumbnail */}
+                  <div className="build-bom-row-thumb">
+                    {part.image ? (
+                      <button
+                        type="button"
+                        className="build-bom-thumb-btn"
+                        onClick={() =>
+                          setSelectedPhoto({
+                            src: part.image!,
+                            title: part.name,
+                            subtitle: part.spec || part.qty,
+                            details: part.keyNotes,
+                          })
+                        }
+                        title={t.buildGuide.visualBom.zoomPhoto}
+                        aria-label={`${t.buildGuide.visualBom.zoomPhoto}: ${part.name}`}
+                      >
+                        <img src={part.image} alt={part.name} className="build-bom-thumb-img" />
+                        <span className="build-bom-thumb-zoom" aria-hidden="true">
+                          <ZoomIn size={11} />
+                        </span>
+                      </button>
+                    ) : (
+                      <div className="build-bom-thumb-placeholder" title={t.buildGuide.visualBom.comingSoon}>
+                        <Cpu size={22} className="build-bom-placeholder-icon" />
+                      </div>
+                    )}
+                  </div>
                 </div>
 
-                <p className="build-bom-desc">{part.description}</p>
+                {/* Optional Expanded Notes & Pinout */}
+                {isExpanded && (
+                  <div className="build-bom-row-details">
+                    {part.keyNotes.length > 0 && (
+                      <div className="build-bom-notes-list">
+                        {part.keyNotes.map((note, nIdx) => (
+                          <div key={nIdx} className="build-bom-note-row">
+                            <Check size={13} className="build-bom-check-icon" />
+                            <span>{note}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
 
-                {/* Key Bullet Notes */}
-                <div className="build-bom-notes-list">
-                  {part.keyNotes.map((note, idx) => (
-                    <div key={idx} className="build-bom-note-row">
-                      <Check size={13} className="build-bom-check-icon" />
-                      <span>{note}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Pinout Snippet if available */}
-                {part.pinout && (
-                  <div className="build-bom-pinout-box">
-                    <span className="build-bom-pinout-label">{t.buildGuide.visualBom.pinoutHeading}</span>
-                    <div className="build-bom-pinout-grid">
-                      {part.pinout.map((pin, pIdx) => (
-                        <div key={pIdx} className="build-bom-pin-cell">
-                          <code>{pin.pin}</code>
-                          <span>➔ {pin.target}</span>
+                    {part.pinout && (
+                      <div className="build-bom-pinout-box">
+                        <span className="build-bom-pinout-label">{t.buildGuide.visualBom.pinoutHeading}</span>
+                        <div className="build-bom-pinout-grid">
+                          {part.pinout.map((pin, pIdx) => (
+                            <div key={pIdx} className="build-bom-pin-cell">
+                              <code>{pin.pin}</code>
+                              <span>➔ {pin.target}</span>
+                            </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 

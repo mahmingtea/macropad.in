@@ -480,7 +480,18 @@
           "title": "Cold-Boot & Verify",
           "desc": "Unplug and replug USB (or press RESET without holding the rotary knob / GP9) so boot.py switches into stealth HID mode. Then go to the Device tab and click Connect Device to verify it reports up to date."
         }
-      ]
+      ],
+      "customBuilder": {
+        "badge": "DIY Option • KMK or QMK",
+        "title": "Prefer to Build Your Own Firmware (KMK or QMK)?",
+        "desc": "Instead of flashing the default Web Studio firmware above, you can write your own custom KMK or QMK firmware. Choose your target and copy this complete pinout reference to paste directly into your AI coding agent.",
+        "kmkTab": "KMK (CircuitPython)",
+        "qmkTab": "QMK (RP2040)",
+        "copyBtn": "Copy Pinout Prompt",
+        "copiedBtn": "Copied to Clipboard",
+        "previewShowBtn": "View Reference",
+        "previewHideBtn": "Hide Reference"
+      }
     },
     "deviceShortcuts": {
       "tag": "On-Device Reference",

@@ -3,6 +3,7 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
+  Copy,
   Cpu,
   Download,
   HardDrive,
@@ -15,6 +16,7 @@ import { useDiyTranslation } from '../hooks/useDiyTranslation';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 import { DiyBomPartLocale, DiyPinoutRowLocale } from '../locales';
 import { DEVICE_SHORTCUTS } from '../config/deviceShortcuts';
+import { buildCustomFirmwarePrompt, CustomFirmwareTarget } from '../config/firmwarePrompts';
 import { SupportBanner } from './SupportBanner';
 import '../styles/build-guide.css';
 
@@ -172,8 +174,33 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
   const [expandedBomIds, setExpandedBomIds] = useState<Record<string, boolean>>({});
   const [hoveredCalloutIdx, setHoveredCalloutIdx] = useState<number | null>(null);
   const [pinnedCalloutIdx, setPinnedCalloutIdx] = useState<number | null>(null);
+  const [customFwTarget, setCustomFwTarget] = useState<CustomFirmwareTarget>('kmk');
+  const [copiedFwPrompt, setCopiedFwPrompt] = useState(false);
+  const [showFwPromptPreview, setShowFwPromptPreview] = useState(false);
 
   const activeCalloutIdx = hoveredCalloutIdx ?? pinnedCalloutIdx;
+  const customFwPrompt = useMemo(() => buildCustomFirmwarePrompt(customFwTarget), [customFwTarget]);
+
+  const handleCopyCustomFwPrompt = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(customFwPrompt);
+      } else {
+        const area = document.createElement('textarea');
+        area.value = customFwPrompt;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        document.body.removeChild(area);
+      }
+      setCopiedFwPrompt(true);
+      window.setTimeout(() => setCopiedFwPrompt(false), 2200);
+    } catch {
+      setShowFwPromptPreview(true);
+    }
+  };
 
   useBodyScrollLock(Boolean(selectedPhoto));
 
@@ -1404,6 +1431,82 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
               )}
             </div>
           ))}
+        </div>
+
+        {/* Custom Firmware Option (KMK / QMK Pinout Reference Prompt for AI Agents) */}
+        <div className="build-custom-firmware-card">
+          <div className="build-custom-fw-header">
+            <div>
+              <span className="build-custom-fw-badge">{t.buildGuide.firmwareSetup.customBuilder.badge}</span>
+              <h5>{t.buildGuide.firmwareSetup.customBuilder.title}</h5>
+              <p>{t.buildGuide.firmwareSetup.customBuilder.desc}</p>
+            </div>
+
+            <div className="build-custom-fw-tabs" role="tablist" aria-label="Custom firmware framework">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={customFwTarget === 'kmk'}
+                className={`build-custom-fw-tab ${customFwTarget === 'kmk' ? 'active' : ''}`}
+                onClick={() => {
+                  setCustomFwTarget('kmk');
+                  setCopiedFwPrompt(false);
+                }}
+              >
+                {t.buildGuide.firmwareSetup.customBuilder.kmkTab}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={customFwTarget === 'qmk'}
+                className={`build-custom-fw-tab ${customFwTarget === 'qmk' ? 'active' : ''}`}
+                onClick={() => {
+                  setCustomFwTarget('qmk');
+                  setCopiedFwPrompt(false);
+                }}
+              >
+                {t.buildGuide.firmwareSetup.customBuilder.qmkTab}
+              </button>
+            </div>
+          </div>
+
+          <div className="build-custom-fw-actions">
+            <button
+              type="button"
+              className={`primary build-custom-fw-copy-btn ${copiedFwPrompt ? 'is-copied' : ''}`}
+              onClick={handleCopyCustomFwPrompt}
+            >
+              {copiedFwPrompt ? <Check size={14} /> : <Copy size={14} />}
+              <span>
+                {copiedFwPrompt
+                  ? t.buildGuide.firmwareSetup.customBuilder.copiedBtn
+                  : t.buildGuide.firmwareSetup.customBuilder.copyBtn}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="build-firmware-btn"
+              onClick={() => setShowFwPromptPreview((prev) => !prev)}
+              aria-expanded={showFwPromptPreview}
+            >
+              <span>
+                {showFwPromptPreview
+                  ? t.buildGuide.firmwareSetup.customBuilder.previewHideBtn
+                  : t.buildGuide.firmwareSetup.customBuilder.previewShowBtn}
+              </span>
+              <ChevronDown
+                size={14}
+                className={`build-bom-details-chevron ${showFwPromptPreview ? 'is-rotated' : ''}`}
+              />
+            </button>
+          </div>
+
+          {showFwPromptPreview && (
+            <pre className="build-custom-fw-preview">
+              <code>{customFwPrompt}</code>
+            </pre>
+          )}
         </div>
       </section>
 

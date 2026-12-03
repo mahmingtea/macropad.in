@@ -199,6 +199,17 @@ export interface DiyLocale {
         desc: string;
         action?: 'circuitpython' | 'flasher';
       }[];
+      customBuilder: {
+        badge: string;
+        title: string;
+        desc: string;
+        kmkTab: string;
+        qmkTab: string;
+        copyBtn: string;
+        copiedBtn: string;
+        previewShowBtn: string;
+        previewHideBtn: string;
+      };
     };
     deviceShortcuts: {
       tag: string;

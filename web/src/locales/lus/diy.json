@@ -480,7 +480,18 @@
           "title": "Cold-Boot & Check Dan",
           "desc": "USB phawiin vit lut leh rawh (rotary knob / GP9 hmet lo in), tichuan boot.py hi stealth HID mode-ah a kal ang. Chumi hnuah Device tab-ah lutin Connect Device click la up to date a report em tih en rawh."
         }
-      ]
+      ],
+      "customBuilder": {
+        "badge": "Duh Thlanna • KMK emaw QMK",
+        "title": "Nangmahin Firmware (KMK emaw QMK) Siam I Duh Zawk Em?",
+        "desc": "Chung lama Web Studio firmware pangngai flash aiah nangma pualin KMK emaw QMK firmware pawh i siam chawp thei. I hman duh zawk thlang la, i AI coding agent-a paste nghal theih turin hardware pinout reference hi copy rawh.",
+        "kmkTab": "KMK (CircuitPython)",
+        "qmkTab": "QMK (RP2040)",
+        "copyBtn": "Copy Pinout Prompt",
+        "copiedBtn": "Copy Tawh",
+        "previewShowBtn": "View Reference",
+        "previewHideBtn": "Hide Reference"
+      }
     },
     "deviceShortcuts": {
       "tag": "On-Device Reference",

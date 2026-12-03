@@ -1536,7 +1536,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
         </div>
 
         <SupportBanner
-          description="All wiring diagrams, firmware files, and Web Studio tools are free and open-source. If this build guide helped you, tips help fund new hardware revisions."
+          description="All wiring diagrams, firmware files, and Web Studio tools are free and open-source. Consider supporting if you like my work or if this guide helped your build."
         />
       </section>
 

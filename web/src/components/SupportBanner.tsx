@@ -11,8 +11,8 @@ interface SupportBannerProps {
  * Low-key support callout displayed at the end of DIY build and STL download flows.
  */
 export const SupportBanner: React.FC<SupportBannerProps> = ({
-  title = 'Support this open-source project',
-  description = 'All firmware, STLs, and Web Studio tools are free to use and remix. If this build saved you time, tips help fund prototypes and updates.',
+  title = 'Like my work? Consider supporting',
+  description = 'All firmware, STLs, and Web Studio tools are free and open-source. Consider supporting if you like my work or if this saved you time.',
 }) => {
   return (
     <div className="support-banner">

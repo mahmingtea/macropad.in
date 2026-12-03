@@ -482,7 +482,7 @@
         }
       ],
       "customBuilder": {
-        "badge": "DIY Option • KMK or QMK",
+        "badge": "DIY Firmware Option",
         "title": "Prefer to Build Your Own Firmware (KMK or QMK)?",
         "desc": "Instead of flashing the default Web Studio firmware above, you can write your own custom KMK or QMK firmware. Choose your target and copy this complete pinout reference to paste directly into your AI coding agent.",
         "kmkTab": "KMK (CircuitPython)",

@@ -482,7 +482,7 @@
         }
       ],
       "customBuilder": {
-        "badge": "Duh Thlanna • KMK emaw QMK",
+        "badge": "DIY Firmware Duh Thlanna",
         "title": "Nangmahin Firmware (KMK emaw QMK) Siam I Duh Zawk Em?",
         "desc": "Chung lama Web Studio firmware pangngai flash aiah nangma pualin KMK emaw QMK firmware pawh i siam chawp thei. I hman duh zawk thlang la, i AI coding agent-a paste nghal theih turin hardware pinout reference hi copy rawh.",
         "kmkTab": "KMK (CircuitPython)",

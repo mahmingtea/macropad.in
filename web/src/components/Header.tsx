@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Sliders, HardDrive, Laptop, Hammer, Wrench, Box, Sun, Moon, Languages } from 'lucide-react';
+import { Sliders, HardDrive, Laptop, Hammer, Wrench, Box, Sun, Moon } from 'lucide-react';
 import { PRODUCT_CONFIG } from '../config/product';
-import { DIY_LANGUAGES } from '../locales';
-import { useDiyTranslation } from '../hooks/useDiyTranslation';
 
 export interface HeaderProps {
   viewMode: 'device' | 'pc_library' | 'case' | 'build';
@@ -29,7 +27,6 @@ export function Header({
   const isDiyActive = viewMode === 'build' || viewMode === 'case';
   const [lastStudioMode, setLastStudioMode] = useState<'device' | 'pc_library'>('device');
   const [lastDiyMode, setLastDiyMode] = useState<'build' | 'case'>('build');
-  const { locale, setLocale } = useDiyTranslation();
 
   useEffect(() => {
     if (viewMode === 'device' || viewMode === 'pc_library') {
@@ -183,22 +180,6 @@ export function Header({
               <Box size={14} />
               <span>3D Case</span>
             </button>
-          </div>
-
-          <div className="diy-lang-segmented" role="group" aria-label="DIY Language">
-            <Languages size={13} className="diy-lang-icon" aria-hidden="true" />
-            {DIY_LANGUAGES.map((lang) => (
-              <button
-                key={lang.code}
-                type="button"
-                className={`diy-lang-btn ${locale === lang.code ? 'active' : ''}`}
-                onClick={() => setLocale(lang.code)}
-                aria-pressed={locale === lang.code}
-                title={`Switch DIY guide language to ${lang.label}`}
-              >
-                {lang.label}
-              </button>
-            ))}
           </div>
         </div>
       )}

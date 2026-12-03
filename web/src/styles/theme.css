@@ -3307,6 +3307,13 @@ dialog.fw-modal-dialog {
   color: var(--text-main);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
   margin: auto;
+  overscroll-behavior: contain;
+}
+
+dialog.fw-modal-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  overscroll-behavior: contain;
 }
 
 .fw-modal-surface {

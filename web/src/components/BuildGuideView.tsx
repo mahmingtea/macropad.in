@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -12,6 +12,7 @@ import {
   ZoomIn,
 } from 'lucide-react';
 import { useDiyTranslation } from '../hooks/useDiyTranslation';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 import { DiyBomPartLocale, DiyPinoutRowLocale } from '../locales';
 import { DEVICE_SHORTCUTS } from '../config/deviceShortcuts';
 import { SupportBanner } from './SupportBanner';
@@ -152,6 +153,19 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
   } | null>(null);
   const [activeSchematicFilter, setActiveSchematicFilter] = useState<string | null>(null);
   const [expandedBomIds, setExpandedBomIds] = useState<Record<string, boolean>>({});
+
+  useBodyScrollLock(Boolean(selectedPhoto));
+
+  useEffect(() => {
+    if (!selectedPhoto) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedPhoto(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedPhoto]);
 
   const toggleBomDetails = (id: string) => {
     setExpandedBomIds((prev) => ({ ...prev, [id]: !prev[id] }));

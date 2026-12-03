@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 import {
   Laptop,
   Search,
@@ -31,6 +32,7 @@ export function PcLibraryView({
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [slotDropdownOpenId, setSlotDropdownOpenId] = useState(null);
   const [saveModalOpen, setSaveModalOpen] = useState(false);
+  useBodyScrollLock(saveModalOpen);
   const [customPresetName, setCustomPresetName] = useState('');
 
   // Filtered PC profiles

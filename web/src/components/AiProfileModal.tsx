@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 import {
   Sparkles,
   X,
@@ -25,6 +26,7 @@ export function AiProfileModal({
   onSaveToLibrary,
 }) {
   const dialogRef = useRef(null);
+  useBodyScrollLock(Boolean(isOpen));
   const [selectedApp, setSelectedApp] = useState('Photoshop');
   const [customDetails, setCustomDetails] = useState('');
   const [pastedText, setPastedText] = useState('');

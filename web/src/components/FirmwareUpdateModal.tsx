@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 import {
   X,
   CheckCircle2,
@@ -28,6 +29,7 @@ export function FirmwareUpdateModal({
   onSoftReboot,
 }) {
   const dialogRef = useRef(null);
+  useBodyScrollLock(Boolean(isOpen));
   const prevConnectedRef = useRef(isConnected);
   const [progress, setProgress] = useState(null);
   const [errorMsg, setErrorMsg] = useState(null);

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { X, Lightbulb, Check, RotateCcw, Sun, Moon, Clock } from 'lucide-react';
 import { DEVICE_SHORTCUTS } from '../config/deviceShortcuts';
+import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 
 const COLOR_PALETTE = [
   '#FF0000', // Red (General default)
@@ -37,6 +38,7 @@ export function RgbSettingsModal({
   onChangeLedSleep,
 }) {
   const dialogRef = useRef(null);
+  useBodyScrollLock(Boolean(isOpen));
 
   // Automatically close dialog if the device disconnects
   useEffect(() => {

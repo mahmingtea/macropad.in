@@ -84,6 +84,23 @@ interface BomStaticPart {
   isRealPhoto?: boolean;
 }
 
+interface MasterHotspot {
+  x: number;
+  y: number;
+  color: 'blue' | 'amber' | 'green' | 'purple' | 'orange' | 'gray';
+  hex: string;
+  extraPoints?: { x: number; y: number }[];
+}
+
+const MASTER_PHOTO_HOTSPOTS: MasterHotspot[] = [
+  { x: 30, y: 29, color: 'blue', hex: '#38bdf8' },
+  { x: 22, y: 56, color: 'amber', hex: '#f59e0b', extraPoints: [{ x: 40, y: 70 }] },
+  { x: 13.5, y: 35, color: 'green', hex: '#10b981' },
+  { x: 62, y: 23, color: 'purple', hex: '#a855f7' },
+  { x: 76, y: 63, color: 'orange', hex: '#f97316' },
+  { x: 86, y: 22, color: 'gray', hex: '#94a3b8' },
+];
+
 const BOM_STATIC: BomStaticPart[] = [
   {
     id: 'rp2040',
@@ -153,6 +170,10 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
   } | null>(null);
   const [activeSchematicFilter, setActiveSchematicFilter] = useState<string | null>(null);
   const [expandedBomIds, setExpandedBomIds] = useState<Record<string, boolean>>({});
+  const [hoveredCalloutIdx, setHoveredCalloutIdx] = useState<number | null>(null);
+  const [pinnedCalloutIdx, setPinnedCalloutIdx] = useState<number | null>(null);
+
+  const activeCalloutIdx = hoveredCalloutIdx ?? pinnedCalloutIdx;
 
   useBodyScrollLock(Boolean(selectedPhoto));
 
@@ -591,7 +612,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
 
         <div className="build-master-reference-card">
           <div
-            className="build-master-photo-box"
+            className={`build-master-photo-box build-master-interactive ${activeCalloutIdx !== null ? 'has-active-pin' : ''}`}
             onClick={() =>
               setSelectedPhoto({
                 src: '/guide/assembled-inside.jpg',
@@ -602,26 +623,99 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
             }
             title={t.buildGuide.masterPhoto.zoomOverlay}
           >
-            <img
-              src="/guide/assembled-inside.jpg"
-              alt={t.buildGuide.masterPhoto.photoTitle}
-              className="build-master-image"
-            />
+            <div className="build-master-stage">
+              <img
+                src="/guide/assembled-inside.jpg"
+                alt={t.buildGuide.masterPhoto.photoTitle}
+                className="build-master-image build-master-stage-img"
+              />
+              {activeCalloutIdx !== null && <div className="build-master-scrim" aria-hidden="true" />}
+
+              {t.buildGuide.masterPhoto.callouts.map((callout, idx) => {
+                const spot = MASTER_PHOTO_HOTSPOTS[idx];
+                if (!spot) return null;
+                const isActive = activeCalloutIdx === idx;
+                const tooltipAlignClass = spot.x > 64 ? 'align-right' : spot.x < 26 ? 'align-left' : '';
+
+                return (
+                  <React.Fragment key={idx}>
+                    <button
+                      type="button"
+                      className={`build-master-pin ${isActive ? 'is-active' : ''}`}
+                      style={
+                        {
+                          left: `${spot.x}%`,
+                          top: `${spot.y}%`,
+                          '--pin-color': spot.hex,
+                        } as React.CSSProperties
+                      }
+                      onMouseEnter={() => setHoveredCalloutIdx(idx)}
+                      onMouseLeave={() => setHoveredCalloutIdx(null)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setPinnedCalloutIdx((prev) => (prev === idx ? null : idx));
+                      }}
+                      aria-label={`${callout.label} ${callout.text}`}
+                      aria-pressed={pinnedCalloutIdx === idx}
+                    >
+                      <span className="build-master-pin-num">{idx + 1}</span>
+                      {isActive && (
+                        <span className={`build-master-pin-tooltip ${tooltipAlignClass}`}>
+                          <strong>{callout.label}</strong> {callout.text}
+                        </span>
+                      )}
+                    </button>
+                    {isActive &&
+                      spot.extraPoints?.map((pt, eIdx) => (
+                        <span
+                          key={eIdx}
+                          className="build-master-extra-ring"
+                          style={
+                            {
+                              left: `${pt.x}%`,
+                              top: `${pt.y}%`,
+                              '--pin-color': spot.hex,
+                            } as React.CSSProperties
+                          }
+                          aria-hidden="true"
+                        />
+                      ))}
+                  </React.Fragment>
+                );
+              })}
+            </div>
+
             <div className="build-master-zoom-overlay">
               <ZoomIn size={16} />
               <span>{t.buildGuide.masterPhoto.zoomOverlay}</span>
             </div>
           </div>
 
-          {/* Visual Callout Pills under the master photo */}
+          {/* Interactive Callout Legend Pills */}
           <div className="build-master-callout-grid">
             {t.buildGuide.masterPhoto.callouts.map((c, idx) => {
-              const dots = ['blue', 'amber', 'green', 'purple', 'orange', 'gray'];
+              const spot = MASTER_PHOTO_HOTSPOTS[idx];
+              const colorName = spot?.color || 'gray';
+              const isSelected = activeCalloutIdx === idx;
+              const isPinned = pinnedCalloutIdx === idx;
               return (
-                <div key={idx} className="build-master-pill">
-                  <span className={`pill-dot ${dots[idx % dots.length]}`} />
-                  <span><strong>{c.label}</strong> {c.text}</span>
-                </div>
+                <button
+                  key={idx}
+                  type="button"
+                  className={`build-master-pill ${isSelected ? 'is-active' : ''} ${isPinned ? 'is-pinned' : ''}`}
+                  style={spot ? ({ '--pin-color': spot.hex } as React.CSSProperties) : undefined}
+                  onMouseEnter={() => setHoveredCalloutIdx(idx)}
+                  onMouseLeave={() => setHoveredCalloutIdx(null)}
+                  onFocus={() => setHoveredCalloutIdx(idx)}
+                  onBlur={() => setHoveredCalloutIdx(null)}
+                  onClick={() => setPinnedCalloutIdx((prev) => (prev === idx ? null : idx))}
+                  aria-pressed={isPinned}
+                >
+                  <span className={`pill-dot ${colorName}`}>{idx + 1}</span>
+                  <span>
+                    <strong>{c.label}</strong> {c.text}
+                  </span>
+                </button>
               );
             })}
           </div>

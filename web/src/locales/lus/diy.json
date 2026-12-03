@@ -124,15 +124,15 @@
           ]
         },
         "led_strip": {
-          "name": "WS2812B / ARGB Status LED Strip",
+          "name": "WS2812B Addressable RGB LEDs (Strip emaw Module)",
           "moduleName": "Dual NeoPixel Status LEDs",
-          "qty": "LED 2 zai hrang",
-          "spec": "WS2812B 5V Addressable RGB Strip (3M Adhesive Tape Awm Sa)",
-          "description": "WS2812B strip aṭanga LED pahnih mal te tea zai hran, led.stl optical diffuser hnuai chiaha bel tur.",
+          "qty": "LED 2 (A eng zawk pawh)",
+          "spec": "WS2812B 5V LED Strip (3M Tape Awm Sa) EMAW Standalone LED PCB Module 2 (Double-Sided Tape Hman Tur)",
+          "description": "led.stl window hnuai atana 5V addressable RGB LED pahnih — LED strip aṭanga 2 zai hran emaw standalone WS2812B breakout module 2 (double-sided tape hmanga char) a hman theih.",
           "keyNotes": [
-            "Mal Tea Zai Hran: Strip manufacturer a zirin LED inkar hlat zawng (30/60/144 LEDs/m) a inang lo. Kua mil turin copper pad laiah mal te tein 2 zai hrang rawh.",
-            "Bel Dan: A hnung 3M adhesive tape khek la, base.stl chhung LED platform sang laiah uluk takin bel rawh.",
-            "Trimmed Diode Leg Hman Dan: Matrix solder laia diode ke (leg) tan bang kha hmang ṭangkaiin wire dang ngai loin +5V, DO ➔ DIN leh GND te bridge nan hmang rawh. Printed arrow zui ngei ngei tur!",
+            "Option A (LED Strip): Strip pitch (30/60/144 LEDs/m) a inang lo ṭhin; copper pad laiah mal te tein 2 zai hrang la, 3M tape khek-in base.stl LED platform-ah bel rawh.",
+            "Option B (Standalone Module): Adhesive awm lo single WS2812B PCB module i hman chuan a hnuai ve veah double-sided tape tlem belin platform-ah char nghet rawh.",
+            "Trimmed Diode Leg Hman Dan: Matrix solder laia 1N4148 diode ke tan bang hmangin wire dang ngai loin +5V, DO ➔ DIN leh GND te bridge rawh. Printed arrow zui ngei ngei tur!",
             "Wiring: LED 0 DIN hi RP2040 GP10-ah zawm tur. LED 0 DO hi LED 1 DIN-ah zawm tur.",
             "Power & Ground: +5V hi RP2040 5V rail-ah, GND hi common ground rail-ah zawm tur.",
             "Capacitor Ngai Lo: LED 2 chauh anih avangin capacitor dah belh a ngai lo."
@@ -142,19 +142,6 @@
             { "pin": "DO (LED 0)", "target": "DIN (LED 1)", "note": "Data Chhuak (Printed Arrow ↑ Zui Tur)" },
             { "pin": "+5V (Both)", "target": "RP2040 5V Pin", "note": "Direct 5V USB Power Rail (Capacitor ngai lo)" },
             { "pin": "GND (Both)", "target": "Shared Ground Bus", "note": "Mode Key & Encoder GND nen zawm khawm tur" }
-          ]
-        },
-        "led_module": {
-          "name": "WS2812B RGB Addressable LED Module (A Thlakna)",
-          "moduleName": "Standalone 5050 LED Breakout",
-          "qty": "Module 2 (Strip aiah)",
-          "spec": "Individual WS2812B 5V Addressable RGB PCB Module (Adhesive Awm Lo)",
-          "description": "LED strip i lei loh pawhin heng standalone WS2812B PCB module te chi 2 hi a hman theih vek; mahse bel nghet turin a hnuaiah double-sided tape dah a ngai.",
-          "keyNotes": [
-            "Strip LED Aia Hman Theih: WS2812B strip i neih loh chuan standalone WS2812B breakout module 2 hi hmang mai rawh.",
-            "Double-Sided Tape A Ngai: Strip angin a hnungah adhesive a awm sa lo — module hnuai ve veah double-sided tape tlem belin base.stl LED platform-ah char nghet rawh.",
-            "Wiring Inang Chiah: GP10 ➔ Module 0 IN (DI), Module 0 OUT (DO) ➔ Module 1 IN (DI), leh +5V leh shared GND te zawm khawm tur.",
-            "Kua Zawnah Dik Takin Bel Tur: Double-sided tape-a char hmain casing LED kua zawnah LED chip a awm chiah em tih en fiah hmasa rawh."
           ]
         },
         "m2_screws": {

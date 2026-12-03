@@ -124,15 +124,15 @@
           ]
         },
         "led_strip": {
-          "name": "WS2812B / ARGB Status LED Strip",
+          "name": "WS2812B Addressable RGB LEDs (Strip or Module)",
           "moduleName": "Dual NeoPixel Status LEDs",
-          "qty": "2 individual cut LEDs",
-          "spec": "WS2812B 5V Addressable RGB Strip with Pre-applied 3M Adhesive Tape",
-          "description": "Two addressable RGB LEDs cut individually from a WS2812B strip, adhered into the casing cavities directly under the translucent led.stl optical diffuser.",
+          "qty": "2 LEDs (Either type)",
+          "spec": "WS2812B 5V LED Strip (3M Backing) OR 2× Standalone LED PCB Modules (Use Double-Sided Tape)",
+          "description": "Two 5V addressable RGB LEDs seated under led.stl — either cut 2 LEDs from a strip OR use 2 standalone WS2812B breakout modules secured with double-sided tape.",
           "keyNotes": [
-            "Cut Individually: Strip pitches vary between manufacturers (30/60/144 LEDs/m). Cut 2 LEDs separately across the copper pads (see red circle in photo) to perfectly match the hole spacing.",
-            "Stick Individually: Peel the pre-applied 3M backing tape and stick each LED squarely onto the raised LED platform inside base.stl.",
-            "Bridge with Trimmed Diode Legs: Repurpose the leftover 1N4148 diode leg cutoffs from matrix soldering to bridge +5V, DO ➔ DIN, and GND between the 2 LEDs without extra insulated wire. Follow the printed arrow — never connect data in reverse!",
+            "Option A (LED Strip): Strip pitches vary (30/60/144 LEDs/m), so cut 2 LEDs separately across the copper pads, peel the 3M backing, and stick each squarely onto the base.stl LED platform.",
+            "Option B (Standalone Module): If using individual WS2812B PCB modules without adhesive backing, stick a small piece of double-sided tape underneath each module to secure it on the platform.",
+            "Bridge with Trimmed Diode Legs: Repurpose leftover 1N4148 diode leg cutoffs to bridge +5V, DO ➔ DIN, and GND between the 2 LEDs. Follow the printed arrow — never connect data in reverse!",
             "Wiring: LED 0 DIN connects to RP2040 GP10. LED 0 DO connects to LED 1 DIN.",
             "Power & Ground: +5V connects to RP2040 5V rail (USB VBUS). GND connects to the unified common ground rail.",
             "No Capacitor Needed: With only 2 LEDs, power draw is minimal and no capacitor is required, saving enclosure space."
@@ -142,19 +142,6 @@
             { "pin": "DO (LED 0)", "target": "DIN (LED 1)", "note": "Forward Data (Follow Printed Arrow ↑)" },
             { "pin": "+5V (Both)", "target": "RP2040 5V Pin", "note": "Direct 5V USB Power Rail (No capacitor needed)" },
             { "pin": "GND (Both)", "target": "Shared Ground Bus", "note": "Daisy-chained with Mode Key & Encoder GND" }
-          ]
-        },
-        "led_module": {
-          "name": "WS2812B RGB Addressable LED Module (Alt)",
-          "moduleName": "Standalone 5050 LED Breakout",
-          "qty": "2 modules (Alt to strip)",
-          "spec": "Individual WS2812B 5V Addressable RGB PCB Module (No Adhesive Backing)",
-          "description": "Alternative to LED strips: single pre-mounted WS2812B breakout PCB modules. Works identically in firmware, but requires double-sided tape underneath to mount securely.",
-          "keyNotes": [
-            "Alternative to Strip LEDs: Use 2 standalone WS2812B breakout modules if you did not buy a WS2812B LED strip.",
-            "Double-Sided Tape Required: Unlike LED strips, standalone modules have bare PCB backs — stick a small square of double-sided tape underneath each module to secure it to the base.stl LED platform.",
-            "Same Chain Wiring: Connect GP10 ➔ Module 0 IN (DI), Module 0 OUT (DO) ➔ Module 1 IN (DI), plus +5V and shared GND across both modules.",
-            "Align Center Under Window: Center each LED chip squarely under its casing status hole before pressing down onto the double-sided tape."
           ]
         },
         "m2_screws": {

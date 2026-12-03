@@ -79,6 +79,7 @@ interface BomStaticPart {
   id: string;
   category: 'electronics' | 'hardware' | 'printed';
   image?: string;
+  altImage?: string;
   isRealPhoto?: boolean;
 }
 
@@ -117,12 +118,7 @@ const BOM_STATIC: BomStaticPart[] = [
     id: 'led_strip',
     category: 'electronics',
     image: '/guide/ws2812b-led-strip.jpg',
-    isRealPhoto: true,
-  },
-  {
-    id: 'led_module',
-    category: 'electronics',
-    image: '/guide/ws2812b-led-module.jpg',
+    altImage: '/guide/ws2812b-led-module.jpg',
     isRealPhoto: true,
   },
   {
@@ -168,6 +164,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
         id: part.id,
         category: part.category,
         image: part.image,
+        altImage: part.altImage,
         isRealPhoto: part.isRealPhoto,
         name: loc.name || part.id,
         moduleName: loc.moduleName,
@@ -330,28 +327,55 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
                     )}
                   </div>
 
-                  {/* Right: Compact Clickable Thumbnail */}
+                  {/* Right: Compact Clickable Thumbnail(s) */}
                   <div className="build-bom-row-thumb">
                     {part.image ? (
-                      <button
-                        type="button"
-                        className="build-bom-thumb-btn"
-                        onClick={() =>
-                          setSelectedPhoto({
-                            src: part.image!,
-                            title: part.name,
-                            subtitle: part.spec || part.qty,
-                            details: part.keyNotes,
-                          })
-                        }
-                        title={t.buildGuide.visualBom.zoomPhoto}
-                        aria-label={`${t.buildGuide.visualBom.zoomPhoto}: ${part.name}`}
-                      >
-                        <img src={part.image} alt={part.name} className="build-bom-thumb-img" />
-                        <span className="build-bom-thumb-zoom" aria-hidden="true">
-                          <ZoomIn size={11} />
-                        </span>
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          className="build-bom-thumb-btn"
+                          onClick={() =>
+                            setSelectedPhoto({
+                              src: part.image!,
+                              title: part.altImage ? t.buildGuide.ledInstall.photoTitle : part.name,
+                              subtitle: part.spec || part.qty,
+                              details: part.keyNotes,
+                            })
+                          }
+                          title={t.buildGuide.visualBom.zoomPhoto}
+                          aria-label={`${t.buildGuide.visualBom.zoomPhoto}: ${part.name}`}
+                        >
+                          <img src={part.image} alt={part.name} className="build-bom-thumb-img" />
+                          <span className="build-bom-thumb-zoom" aria-hidden="true">
+                            <ZoomIn size={11} />
+                          </span>
+                        </button>
+                        {part.altImage && (
+                          <button
+                            type="button"
+                            className="build-bom-thumb-btn"
+                            onClick={() =>
+                              setSelectedPhoto({
+                                src: part.altImage!,
+                                title: t.buildGuide.ledInstall.moduleTitle,
+                                subtitle: t.buildGuide.ledInstall.moduleSubtitle,
+                                details: t.buildGuide.ledInstall.moduleDetails,
+                              })
+                            }
+                            title={t.buildGuide.ledInstall.moduleZoom}
+                            aria-label={t.buildGuide.ledInstall.moduleTitle}
+                          >
+                            <img
+                              src={part.altImage}
+                              alt={t.buildGuide.ledInstall.moduleTitle}
+                              className="build-bom-thumb-img"
+                            />
+                            <span className="build-bom-thumb-zoom" aria-hidden="true">
+                              <ZoomIn size={11} />
+                            </span>
+                          </button>
+                        )}
+                      </>
                     ) : (
                       <div className="build-bom-thumb-placeholder" title={t.buildGuide.visualBom.comingSoon}>
                         <Cpu size={22} className="build-bom-placeholder-icon" />

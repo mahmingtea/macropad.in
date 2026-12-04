@@ -58,6 +58,13 @@ export interface DiyLocale {
       zoomPhoto: string;
       comingSoon: string;
       pinoutHeading: string;
+      kitPhoto: {
+        title: string;
+        subtitle: string;
+        caption: string;
+        zoomOverlay: string;
+        details: string[];
+      };
       parts: Record<string, DiyBomPartLocale>;
     };
     fasteners: {

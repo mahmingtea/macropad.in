@@ -350,6 +350,38 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
           </div>
         </div>
 
+        {/* Full Parts Kit Flat-Lay Reference */}
+        <div className="build-master-reference-card diode-real-photo-card">
+          <div className="diode-real-photo-header">
+            <div>
+              <h5>{t.buildGuide.visualBom.kitPhoto.title}</h5>
+              <p>{t.buildGuide.visualBom.kitPhoto.caption}</p>
+            </div>
+          </div>
+          <div
+            className="build-master-photo-box diode-real-photo-box"
+            onClick={() =>
+              setSelectedPhoto({
+                src: '/guide/all-components-kit.jpg',
+                title: t.buildGuide.visualBom.kitPhoto.title,
+                subtitle: t.buildGuide.visualBom.kitPhoto.subtitle,
+                details: t.buildGuide.visualBom.kitPhoto.details,
+              })
+            }
+            title={t.buildGuide.visualBom.kitPhoto.zoomOverlay}
+          >
+            <img
+              src="/guide/all-components-kit.jpg"
+              alt={t.buildGuide.visualBom.kitPhoto.title}
+              className="build-master-image"
+            />
+            <div className="build-master-zoom-overlay">
+              <ZoomIn size={16} />
+              <span>{t.buildGuide.visualBom.kitPhoto.zoomOverlay}</span>
+            </div>
+          </div>
+        </div>
+
         {/* Clear Scannable BOM List with Small Thumbnail Beside Each Part */}
         <div className="build-bom-list">
           {filteredParts.map((part, idx) => {

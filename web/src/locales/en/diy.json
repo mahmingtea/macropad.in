@@ -37,6 +37,18 @@
       "zoomPhoto": "Zoom Photo",
       "comingSoon": "Photo coming soon",
       "pinoutHeading": "Pinout Connections:",
+      "kitPhoto": {
+        "title": "Complete Parts Kit Overview",
+        "subtitle": "All electronics, fasteners, wire, switches, keycaps, and 3D-printed shell parts laid out together",
+        "caption": "Everything you need on your workbench before starting assembly: 3D-printed case parts, RP2040-Zero, HW-040 encoder, 2× WS2812B LEDs, 9× 1N4148 diodes, M2 screws & brass inserts, 10 MX switches & keycaps, plus hookup wire.",
+        "zoomOverlay": "Click to Inspect All Required Parts",
+        "details": [
+          "3D-Printed Shell (Left): Assembled case housing (base.stl, cover.stl, side.stl) with translucent led.stl diffuser and knob.stl.",
+          "Microcontroller & Controls (Center): Waveshare RP2040-Zero board, HW-040 rotary encoder module, and 2× WS2812B RGB LEDs.",
+          "Switches & Keycaps (Top Right): 10× MX-compatible mechanical switches and 10× 1U keycaps (9 matrix + 1 Mode key).",
+          "Diodes, Fasteners & Wire (Bottom): 9× 1N4148 switching diodes, 4× M2 screws & 4× M2 brass heat-set inserts, and hookup wire."
+        ]
+      },
       "parts": {
         "rp2040": {
           "name": "Waveshare RP2040-Zero",

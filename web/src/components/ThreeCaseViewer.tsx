@@ -24,7 +24,6 @@ interface ThreeCaseViewerProps {
   focusedPartId: string | null;
   onSelectPart?: (partId: string) => void;
   isWireframe?: boolean;
-  showKeycaps?: boolean;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
 }
@@ -38,7 +37,6 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
   matrixKeyColor,
   focusedPartId,
   isWireframe = false,
-  showKeycaps = true,
   isFullscreen = false,
   onToggleFullscreen,
 }) => {
@@ -383,8 +381,7 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
       mat.needsUpdate = true;
     });
 
-    const areKeycapsVisible =
-      focusedPartId === 'keycaps' || (!focusedPartId && showKeycaps);
+    const areKeycapsVisible = !focusedPartId || focusedPartId === 'keycaps';
     keycapMeshesRef.current.forEach(({ mesh, slot }) => {
       mesh.visible = areKeycapsVisible;
       const mat = mesh.material as THREE.MeshStandardMaterial;
@@ -404,7 +401,6 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
     matrixKeyColor,
     focusedPartId,
     isWireframe,
-    showKeycaps,
   ]);
 
   // View Presets with responsive framing

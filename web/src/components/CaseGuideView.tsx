@@ -119,7 +119,6 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({
   );
   const [focusedPartId, setFocusedPartId] = useState<string | null>(null);
   const [isWireframe, setIsWireframe] = useState(false);
-  const [showKeycaps, setShowKeycaps] = useState(true);
 
   const animDirectionRef = useRef<"explode" | "assemble">("explode");
 
@@ -172,7 +171,6 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({
               matrixKeyColor={selectedPreset.matrixKey}
               focusedPartId={focusedPartId}
               isWireframe={isWireframe}
-              showKeycaps={showKeycaps}
               isFullscreen={isFullscreen}
               onToggleFullscreen={() => setIsFullscreen(!isFullscreen)}
             />
@@ -297,12 +295,11 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({
                   <button
                     type="button"
                     className={`case-guide-chip ${focusedPartId === "keycaps" ? "active" : ""}`}
-                    onClick={() => {
-                      const next =
-                        focusedPartId === "keycaps" ? null : "keycaps";
-                      setFocusedPartId(next);
-                      if (next === "keycaps") setShowKeycaps(true);
-                    }}
+                    onClick={() =>
+                      setFocusedPartId(
+                        focusedPartId === "keycaps" ? null : "keycaps",
+                      )
+                    }
                   >
                     {t.caseGuide.controls.keycaps}
                   </button>
@@ -326,39 +323,6 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({
                     </span>
                     <span className="case-guide-toggle-state">
                       {isWireframe ? "ON" : "OFF"}
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={
-                      focusedPartId === "keycaps" ||
-                      (!focusedPartId && showKeycaps)
-                    }
-                    className={`case-guide-toggle-btn ${focusedPartId === "keycaps" || (!focusedPartId && showKeycaps) ? "is-on" : ""}`}
-                    onClick={() => {
-                      if (focusedPartId === "keycaps") {
-                        setFocusedPartId(null);
-                        setShowKeycaps(false);
-                      } else if (focusedPartId) {
-                        setFocusedPartId(null);
-                        setShowKeycaps(true);
-                      } else {
-                        setShowKeycaps((prev) => !prev);
-                      }
-                    }}
-                    title="Show or hide the 10 keycaps"
-                  >
-                    <span className="case-guide-toggle-label">Show Caps</span>
-                    <span className="case-guide-switch-track" aria-hidden="true">
-                      <span className="case-guide-switch-thumb" />
-                    </span>
-                    <span className="case-guide-toggle-state">
-                      {focusedPartId === "keycaps" ||
-                      (!focusedPartId && showKeycaps)
-                        ? "ON"
-                        : "OFF"}
                     </span>
                   </button>
                 </div>

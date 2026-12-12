@@ -62,14 +62,46 @@
             "Active pins: GP0–GP5 (Matrix), GP6 (Mode Key), GP7–GP9 (Encoder), GP10 (RGB LEDs)."
           ],
           "pinout": [
-            { "pin": "GP0–GP2", "target": "Rows 0, 1, 2", "note": "Cathodes of Diodes (Input Pull-Down)" },
-            { "pin": "GP3–GP5", "target": "Cols 0, 1, 2", "note": "Direct to Switch Pin 2 (Active High)" },
-            { "pin": "GP6", "target": "Mode Mechanical Key", "note": "Direct to Switch Pin 1 (Active Low, No Diode)" },
-            { "pin": "GP7–GP9", "target": "EC11 CLK, DT, SW", "note": "Quadrature Phase A, B & Push Switch" },
-            { "pin": "GP10", "target": "WS2812B DIN", "note": "800kHz Single-wire Addressable Data" },
-            { "pin": "5V", "target": "WS2812B LED +5V", "note": "Direct 5V USB Power Rail (No capacitor needed)" },
-            { "pin": "3V3", "target": "HW-040 Encoder +", "note": "3.3V Logic Pull-Up Supply" },
-            { "pin": "GND", "target": "Common Ground Bus", "note": "Single Shared Rail across Mode, Encoder, LEDs" }
+            {
+              "pin": "GP0–GP2",
+              "target": "Rows 0, 1, 2",
+              "note": "Cathodes of Diodes (Input Pull-Down)"
+            },
+            {
+              "pin": "GP3–GP5",
+              "target": "Cols 0, 1, 2",
+              "note": "Direct to Switch Pin 2 (Active High)"
+            },
+            {
+              "pin": "GP6",
+              "target": "Mode Mechanical Key",
+              "note": "Direct to Switch Pin 1 (Active Low, No Diode)"
+            },
+            {
+              "pin": "GP7–GP9",
+              "target": "EC11 CLK, DT, SW",
+              "note": "Quadrature Phase A, B & Push Switch"
+            },
+            {
+              "pin": "GP10",
+              "target": "WS2812B DIN",
+              "note": "800kHz Single-wire Addressable Data"
+            },
+            {
+              "pin": "5V",
+              "target": "WS2812B LED +5V",
+              "note": "Direct 5V USB Power Rail (No capacitor needed)"
+            },
+            {
+              "pin": "3V3",
+              "target": "HW-040 Encoder +",
+              "note": "3.3V Logic Pull-Up Supply"
+            },
+            {
+              "pin": "GND",
+              "target": "Common Ground Bus",
+              "note": "Single Shared Rail across Mode, Encoder, LEDs"
+            }
           ]
         },
         "hw040": {
@@ -85,11 +117,31 @@
             "Ground: Pin labeled \"GND\" connects directly to the unified shared common ground bus."
           ],
           "pinout": [
-            { "pin": "CLK", "target": "RP2040 GP7", "note": "Phase A Encoder Output" },
-            { "pin": "DT", "target": "RP2040 GP8", "note": "Phase B Encoder Output" },
-            { "pin": "SW", "target": "RP2040 GP9", "note": "Knob Push Button (Active Low Pull-Up)" },
-            { "pin": "+", "target": "RP2040 3V3", "note": "Breakout Pull-up Resistor Power" },
-            { "pin": "GND", "target": "Shared Ground Rail", "note": "Ties together with Mode Key & LEDs GND" }
+            {
+              "pin": "CLK",
+              "target": "RP2040 GP7",
+              "note": "Phase A Encoder Output"
+            },
+            {
+              "pin": "DT",
+              "target": "RP2040 GP8",
+              "note": "Phase B Encoder Output"
+            },
+            {
+              "pin": "SW",
+              "target": "RP2040 GP9",
+              "note": "Knob Push Button (Active Low Pull-Up)"
+            },
+            {
+              "pin": "+",
+              "target": "RP2040 3V3",
+              "note": "Breakout Pull-up Resistor Power"
+            },
+            {
+              "pin": "GND",
+              "target": "Shared Ground Rail",
+              "note": "Ties together with Mode Key & LEDs GND"
+            }
           ]
         },
         "switches": {
@@ -151,10 +203,26 @@
             "No Capacitor Needed: With only 2 LEDs, power draw is minimal and no capacitor is required, saving enclosure space."
           ],
           "pinout": [
-            { "pin": "DIN (LED 0)", "target": "RP2040 GP10", "note": "Data Input from Microcontroller" },
-            { "pin": "DO (LED 0)", "target": "DIN (LED 1)", "note": "Forward Data (Follow Printed Arrow ↑)" },
-            { "pin": "+5V (Both)", "target": "RP2040 5V Pin", "note": "Direct 5V USB Power Rail (No capacitor needed)" },
-            { "pin": "GND (Both)", "target": "Shared Ground Bus", "note": "Daisy-chained with Mode Key & Encoder GND" }
+            {
+              "pin": "DIN (LED 0)",
+              "target": "RP2040 GP10",
+              "note": "Data Input from Microcontroller"
+            },
+            {
+              "pin": "DO (LED 0)",
+              "target": "DIN (LED 1)",
+              "note": "Forward Data (Follow Printed Arrow ↑)"
+            },
+            {
+              "pin": "+5V (Both)",
+              "target": "RP2040 5V Pin",
+              "note": "Direct 5V USB Power Rail (No capacitor needed)"
+            },
+            {
+              "pin": "GND (Both)",
+              "target": "Shared Ground Bus",
+              "note": "Daisy-chained with Mode Key & Encoder GND"
+            }
           ]
         },
         "hookup_wire": {
@@ -548,7 +616,7 @@
     "firmwareSetup": {
       "tag": "No-Code Option • Ready-Made",
       "title": "Don't Want to Build Your Own? Use Pre-Built Firmware + Studio",
-      "desc": "Only follow these 4 steps if you skipped custom QMK/KMK above and want our ready-made KMK firmware with visual keymap, macro, and LED editing in Studio → Device.",
+      "desc": "Only follow these 4 steps if you skipped custom QMK/KMK above and want my ready-made KMK firmware with visual keymap, macro, and LED editing in Studio → Device.",
       "openFlasherBtn": "Open Firmware Flasher",
       "downloadCpBtn": "Download CircuitPython 10.3.2 (.uf2 • 1.7 MB)",
       "steps": [
@@ -578,7 +646,7 @@
       "customBuilder": {
         "sectionTag": "Recommended • Custom Firmware",
         "sectionTitle": "Build & Flash Your Own Firmware (QMK or KMK)",
-        "sectionDesc": "For full hardware freedom and endless customization tailored to your exact workflow, we recommend writing and flashing your own firmware using QMK or KMK:",
+        "sectionDesc": "For full hardware freedom and endless customization tailored to your exact workflow, I recommend writing and flashing your own firmware using QMK or KMK:",
         "bootWarningTitle": "Closed-Case Bootloader Tip:",
         "bootWarningDesc": "Once cover.stl is screwed shut, the RP2040-Zero's physical BOOT button is sealed inside! Test and flash before final assembly, and enable QMK Bootmagic (or a reset combo) / KMK boot key so you can re-enter bootloader mode later without opening the case.",
         "qmkCard": {
@@ -656,20 +724,50 @@
     "slicer": {
       "settingsTitle": "Recommended Slicer Settings",
       "settings": [
-        { "label": "Layer Height:", "value": "0.20mm for enclosure parts (0.16mm required for keycap.stl)" },
-        { "label": "Perimeters / Walls:", "value": "3 walls minimum for rigid screw threading" },
+        {
+          "label": "Layer Height:",
+          "value": "0.20mm for enclosure parts (0.16mm required for keycap.stl)"
+        },
+        {
+          "label": "Perimeters / Walls:",
+          "value": "3 walls minimum for rigid screw threading"
+        },
         { "label": "Infill Density:", "value": "15% Gyroid or Grid" },
-        { "label": "Supports:", "value": "USB-C hole overhang on base.stl only — all other STLs need NO supports" },
-        { "label": "Bed Adhesion:", "value": "Smooth PEI sheet or textured PEI plate" }
+        {
+          "label": "Supports:",
+          "value": "USB-C hole overhang on base.stl only — all other STLs need NO supports"
+        },
+        {
+          "label": "Bed Adhesion:",
+          "value": "Smooth PEI sheet or textured PEI plate"
+        }
       ],
       "orientationTitle": "Build Plate Orientation (How to Place Each STL)",
       "orientationItems": [
-        { "label": "base.stl (Base):", "value": "Upright (Bottom-Down) — place the flat exterior bottom on the build plate (use Lay on Face) with the tray open facing up. Add support only inside the USB-C hole." },
-        { "label": "side.stl (Side Rails):", "value": "Upright (Bottom-Down) — bottom rim on the build plate, top outer bezel facing up. No supports needed." },
-        { "label": "cover.stl (Faceplate):", "value": "Face-Down (Inverted / Top on Bed) — lay the visible front surface flat on the plate with switch clips & M2 bosses pointing up. No supports needed." },
-        { "label": "led.stl (Diffuser):", "value": "Face-Down (Inverted / Top on Bed) — lay the flat outer window down on the plate. No supports needed." },
-        { "label": "knob.stl (Rotary Knob):", "value": "Face-Down (Inverted / Top on Bed) — place the flat top on the plate with the D-shaft opening facing up. No supports needed." },
-        { "label": "keycap.stl (Keycap):", "value": "Face-Down (Inverted / Top on Bed) — place the flat top on the plate with the MX cross-stem opening facing up. No supports needed." }
+        {
+          "label": "base.stl (Base):",
+          "value": "Upright (Bottom-Down) — place the flat exterior bottom on the build plate (use Lay on Face) with the tray open facing up. Add support only inside the USB-C hole."
+        },
+        {
+          "label": "side.stl (Side Rails):",
+          "value": "Upright (Bottom-Down) — bottom rim on the build plate, top outer bezel facing up. No supports needed."
+        },
+        {
+          "label": "cover.stl (Faceplate):",
+          "value": "Face-Down (Inverted / Top on Bed) — lay the visible front surface flat on the plate with switch clips & M2 bosses pointing up. No supports needed."
+        },
+        {
+          "label": "led.stl (Diffuser):",
+          "value": "Face-Down (Inverted / Top on Bed) — lay the flat outer window down on the plate. No supports needed."
+        },
+        {
+          "label": "knob.stl (Rotary Knob):",
+          "value": "Face-Down (Inverted / Top on Bed) — place the flat top on the plate with the D-shaft opening facing up. No supports needed."
+        },
+        {
+          "label": "keycap.stl (Keycap):",
+          "value": "Face-Down (Inverted / Top on Bed) — place the flat top on the plate with the MX cross-stem opening facing up. No supports needed."
+        }
       ],
       "diffuser": {
         "title": "LED Window Diffuser (led.stl)",

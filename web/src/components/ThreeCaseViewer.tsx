@@ -84,8 +84,6 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setSize(width, height, false);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     rendererRef.current = renderer;
     container.appendChild(renderer.domElement);
 
@@ -126,17 +124,6 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
 
     const dirLight1 = new THREE.DirectionalLight(0xffffff, 2.4);
     dirLight1.position.set(80, 120, 90);
-    dirLight1.castShadow = true;
-    dirLight1.shadow.mapSize.width = 1024;
-    dirLight1.shadow.mapSize.height = 1024;
-    dirLight1.shadow.camera.left = -110;
-    dirLight1.shadow.camera.right = 110;
-    dirLight1.shadow.camera.top = 110;
-    dirLight1.shadow.camera.bottom = -110;
-    dirLight1.shadow.camera.near = 10;
-    dirLight1.shadow.camera.far = 360;
-    dirLight1.shadow.camera.updateProjectionMatrix();
-    dirLight1.shadow.bias = -0.0008;
     scene.add(dirLight1);
 
     const fillLight = new THREE.DirectionalLight(0x88b5dd, 1.0);
@@ -146,15 +133,6 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
     const rimLight = new THREE.DirectionalLight(0xfff0dd, 0.8);
     rimLight.position.set(0, -50, -80);
     scene.add(rimLight);
-
-    // Subtle floor shadow plane
-    const shadowPlaneGeo = new THREE.PlaneGeometry(300, 300);
-    const shadowPlaneMat = new THREE.ShadowMaterial({ opacity: 0.16 });
-    const shadowPlane = new THREE.Mesh(shadowPlaneGeo, shadowPlaneMat);
-    shadowPlane.rotation.x = -Math.PI / 2;
-    shadowPlane.position.y = -12.4;
-    shadowPlane.receiveShadow = true;
-    scene.add(shadowPlane);
 
     // Subtle grid guide
     const grid = new THREE.GridHelper(240, 24, 0x556677, 0x8899aa);
@@ -220,8 +198,6 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
           }
 
           const mesh = new THREE.Mesh(geometry, material);
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
           mesh.name = part.id;
           mesh.position.set(part.baseOffset[0], part.baseOffset[1], part.baseOffset[2]);
 
@@ -267,8 +243,6 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
             metalness: 0.15,
           });
           const mesh = new THREE.Mesh(geometry, mat);
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
           mesh.name = `keycap-${slot.id}`;
           mesh.position.set(slot.x, slot.y, slot.z);
 
@@ -342,8 +316,6 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
         keycapGeometryRef.current.dispose();
         keycapGeometryRef.current = null;
       }
-      shadowPlaneGeo.dispose();
-      shadowPlaneMat.dispose();
       grid.geometry.dispose();
       if (Array.isArray(grid.material)) {
         grid.material.forEach((m) => m.dispose());

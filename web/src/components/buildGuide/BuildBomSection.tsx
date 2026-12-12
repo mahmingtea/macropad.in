@@ -16,7 +16,7 @@ const BOM_STATIC: BomStaticPart[] = [
   { id: 'rp2040', category: 'electronics', image: '/guide/rp2040-zero.jpg', isRealPhoto: true },
   { id: 'hw040', category: 'electronics', image: '/guide/rotary-encoder-hw040.webp', isRealPhoto: true },
   { id: 'switches', category: 'electronics', image: '/guide/mx-switch-brown.webp', isRealPhoto: true },
-  { id: 'keycaps', category: 'hardware', image: '/guide/xda-keycap-black.jpg', isRealPhoto: true },
+  { id: 'keycaps', category: 'hardware', image: '/guide/xda-keycap-blue.webp', isRealPhoto: true },
   { id: 'diodes', category: 'electronics', image: '/guide/1n4148-diode.jpg', isRealPhoto: true },
   {
     id: 'led_strip',

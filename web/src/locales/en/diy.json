@@ -218,9 +218,9 @@
       }
     },
     "masterPhoto": {
-      "tag": "Step 5 • Final Wiring Check",
-      "title": "Fully Assembled Interior Wiring Reference",
-      "desc": "Real hardware photograph of the opened MacroPad 3×3 Mini after completing all soldering — showing RP2040-Zero seating, diode-leg LED bridges, diode rows, insulated column wires, and Mode/encoder routing. Click to zoom.",
+      "tag": "Step 5b • Full Wiring Verification",
+      "title": "Completed Interior Wiring Reference",
+      "desc": "Verify all soldered connections against this real hardware photograph before seating the RP2040-Zero into its bay and closing the enclosure. Click any numbered pin or zoom for inspection.",
       "photoTitle": "MacroPad 3×3 Mini — Completed Interior Wiring Reference",
       "photoSubtitle": "Final soldered interior showing RP2040-Zero, HW-040 encoder, dual WS2812B LEDs, M2 inserts, and 3×3 matrix wiring",
       "zoomOverlay": "Click for High-Res Zoom & Annotation Notes",
@@ -243,10 +243,54 @@
         { "label": "Mode Key:", "text": "Yellow GP6 & black GND" }
       ]
     },
+    "prepStep": {
+      "tag": "Step 1 • Shell Prep, Switches & Tinning",
+      "title": "Heat-Set Inserts, Diffuser, Switches & Pre-Tinning",
+      "desc": "Prepare both printed shell halves and pre-tin all 10 switches before soldering any diodes or wires.",
+      "steps": [
+        {
+          "step": "1.1",
+          "title": "Melt All 4× M2 Brass Heat-Set Inserts",
+          "desc": "Use a soldering iron at 220°C–240°C to press 2× M2 brass inserts flush into the underside encoder bosses of cover.stl and 2× M2 brass inserts into the corner standoffs of base.stl. Let cool 60s."
+        },
+        {
+          "step": "1.2",
+          "title": "Insert LED Diffuser into Faceplate",
+          "desc": "Press the translucent white/clear led.stl diffuser window squarely into the rectangular slot on cover.stl."
+        },
+        {
+          "step": "1.3",
+          "title": "Snap in All 10 Mechanical Switches",
+          "desc": "Seat all 10 MX switches (9 matrix + 1 Mode key) firmly into cover.stl in the exact same orientation so the higher left pin is consistent across every switch."
+        },
+        {
+          "step": "1.4",
+          "title": "Pre-Tin All Switch Pins",
+          "desc": "Apply a tiny bead of fresh solder to both copper pins on all 10 switches while everything is clean and open so diodes and wires bond quickly without melting switch plastic."
+        }
+      ]
+    },
     "enclosureFinish": {
-      "tag": "Step 1 • Shell & Prep",
-      "title": "Assembled 3D Case, MCU Filament Lock & Optional Hot-Glue Feet",
-      "desc": "See how the printed shell parts lock together, how a scrap piece of 1.75mm filament secures the RP2040-Zero inside base.stl, and how to use the 4 bottom recesses for optional hot-glue grip.",
+      "tag": "Step 6 • Lock MCU, Assemble Case & Fasten",
+      "title": "Filament Lock, Case Assembly & Final Fastening",
+      "desc": "Once every wire is soldered to the RP2040-Zero, lock the MCU into base.stl, close the 3D shell, fasten the faceplate, and optionally add hot-glue non-slip feet.",
+      "steps": [
+        {
+          "step": "6.1",
+          "title": "Seat RP2040-Zero & Insert 1.75mm Filament Lock",
+          "desc": "After all wires are soldered, align the USB-C port with the rear channel in base.stl, seat the RP2040-Zero flat, and push a short piece of 1.75mm filament into the cross-hole below it."
+        },
+        {
+          "step": "6.2",
+          "title": "Assemble 3D Case & Fasten Faceplate to Base",
+          "desc": "Tuck wire slack inside without pinching joints, fit cover.stl and side.stl cleanly onto base.stl, tighten the 2× M2 flat-head countersunk screws (6–10mm), and press on all 10 keycaps."
+        },
+        {
+          "step": "6.3",
+          "title": "Optional Non-Slip Bottom (Hot-Glue Feet)",
+          "desc": "Fill the 4 underside corner recesses of base.stl slightly proud with hot glue and let cool flat on parchment paper for grippy zero-cost desk feet."
+        }
+      ],
       "assembledTitle": "Assembled 3D Printed Shell",
       "assembledSubtitle": "base.stl + cover.stl with contrasting blue side.stl bumper frame",
       "assembledCaption": "Two-tone assembled 3D enclosure showing base.stl, cover.stl, and the wraparound side.stl bumper rail before installing switches and keycaps.",
@@ -310,7 +354,7 @@
       }
     },
     "schematic": {
-      "tag": "Step 3 • Matrix (Backside View)",
+      "tag": "Step 3 • Matrix Columns (Backside View)",
       "title": "Master Interactive Key Matrix Schematic (Backside View)",
       "desc": "Drawn from the backside (underside soldering perspective), matching how the macropad lies on your desk while wiring. Notice that Column 0 (GP3) is on the right and Column 2 (GP5) is on the left due to the horizontal flip. Hover over or click filter pills to highlight signal paths across rows, columns, and the common ground rail.",
       "highlightRows": "Highlight Rows",
@@ -334,32 +378,46 @@
       }
     },
     "ledInstall": {
-      "tag": "Step 4 • Status LEDs",
-      "title": "Dual WS2812B LED Installation (Strip or Standalone Module)",
-      "desc": "Mount 2 WS2812B LEDs on the raised base.stl platform — either cut from an adhesive strip (bridged with trimmed 1N4148 diode legs) or individual WS2812B PCB modules secured with double-sided tape.",
+      "tag": "Step 4 • Rotary Knob & Status LEDs",
+      "title": "Mount Rotary Encoder, Knob & Dual WS2812B LEDs",
+      "desc": "Fasten the HW-040 rotary encoder under cover.stl with its knob, then mount the 2 WS2812B LEDs on the raised base.stl platform using double-sided tape or a hot-glue gun.",
+      "encoderAndLedSteps": [
+        {
+          "step": "4.1",
+          "title": "Mount HW-040 Encoder & Rotary Knob",
+          "desc": "Fasten the HW-040 encoder module into the 2 underside M2 brass inserts of cover.stl using 2× M2 6mm flat-head countersunk screws, and fit knob.stl onto the D-shaft (or press it on after closing the case)."
+        },
+        {
+          "step": "4.2",
+          "title": "Stick Dual LEDs into Place (Tape or Glue Gun)",
+          "desc": "Secure the 2 WS2812B LEDs onto the raised platform inside base.stl using double-sided tape or a small drop from a hot-glue gun. Check the printed data arrow so LED 0 DO links cleanly to LED 1 DIN."
+        }
+      ],
       "photoTitle": "Option A: Strip LEDs Bridged with Trimmed Diode Legs",
       "photoSubtitle": "2 cut WS2812B LEDs seated on the base.stl platform next to the RP2040-Zero tray, linked via trimmed 1N4148 diode legs",
       "zoomOverlay": "Click to Inspect Real LED Diode-Leg Bridging",
       "details": [
-        "Base Platform Seating: Stick the 2 individually cut WS2812B LEDs side-by-side on the raised LED platform inside base.stl.",
+        "Base Platform Seating: Stick the 2 individually cut WS2812B LEDs side-by-side on the raised LED platform inside base.stl using adhesive/double-sided tape or a hot-glue gun.",
         "Zero Extra Wire Between LEDs: Reuse 3 short cutoffs from your trimmed 1N4148 diode legs to bridge the top rail, center data pads (DO ➔ DIN), and bottom rail.",
         "Tidy Center Data Bridge: A small bent diode-leg cutoff links DO of the first LED cleanly to DIN of the second LED without bulky insulation.",
         "Final Leads to RP2040: Solder GP10 (DIN), 5V, and GND wires to the outer pads once both LEDs are bridged together."
       ],
       "moduleTitle": "Option B: Standalone WS2812B RGB LED Module",
       "moduleSubtitle": "Single WS2812B PCB module (if not using an adhesive LED strip)",
-      "moduleCaption": "Bought individual WS2812B addressable LED modules instead of an LED strip? Place a small piece of double-sided tape underneath each module to secure it flat on the base.stl LED platform.",
+      "moduleCaption": "Using standalone WS2812B modules instead of an LED strip? Secure each PCB flat onto the base.stl LED platform using double-sided tape or a small drop of hot glue.",
       "moduleZoom": "Click to Inspect Standalone WS2812B Module",
       "moduleDetails": [
-        "Double-Sided Tape Under PCB: Individual WS2812B breakout modules do not come with adhesive backing — stick double-sided tape underneath each module before mounting.",
+        "Double-Sided Tape or Glue Gun Under PCB: Individual WS2812B modules have no backing — use double-sided tape or hot glue underneath each module before mounting.",
         "Follow Data Pads (DI ➔ DO): Wire GP10 to Module 0 IN/DI, then link Module 0 OUT/DO to Module 1 IN/DI.",
         "Shared Power & Ground: Wire 5V and GND from the RP2040-Zero across both modules cleanly."
       ]
     },
     "pinoutTable": {
-      "tag": "Step 6 • Pinout Map",
-      "title": "Complete RP2040-Zero Electrical Pinout Table",
-      "desc": "Reference pinout mapping between microcontroller edge pads and keypad hardware modules.",
+      "tag": "Step 5 • Wire Everything to RP2040-Zero",
+      "title": "Solder All Wires to RP2040-Zero GPIO Pins Before Seating",
+      "desc": "Solder every row, column, Mode key, rotary encoder, LED, power, and ground wire to the RP2040-Zero edge pads BEFORE pressing the MCU into its pocket inside base.stl.",
+      "preSeatWarningTitle": "Important: Solder Before Seating RP2040-Zero!",
+      "preSeatWarningDesc": "Keep the RP2040-Zero outside base.stl while soldering all GPIO wires, 5V, 3V3, and the unified GND bus. Once the board is tucked into its tight pocket in Step 6, touching edge pads with a hot iron risks melting the 3D-printed walls.",
       "statLabel": "RP2040-Zero Microcontroller Edge Pins",
       "legend": {
         "rows": "Rows (GP0–GP2)",

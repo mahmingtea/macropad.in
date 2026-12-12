@@ -95,6 +95,11 @@ export interface DiyLocale {
       tag: string;
       title: string;
       desc: string;
+      steps: {
+        step: string;
+        title: string;
+        desc: string;
+      }[];
       assembledTitle: string;
       assembledSubtitle: string;
       assembledCaption: string;
@@ -110,6 +115,16 @@ export interface DiyLocale {
       mcuLockCaption: string;
       mcuLockZoom: string;
       mcuLockDetails: string[];
+    };
+    prepStep: {
+      tag: string;
+      title: string;
+      desc: string;
+      steps: {
+        step: string;
+        title: string;
+        desc: string;
+      }[];
     };
     diodeGuide: {
       tag: string;
@@ -160,6 +175,11 @@ export interface DiyLocale {
       tag: string;
       title: string;
       desc: string;
+      encoderAndLedSteps: {
+        step: string;
+        title: string;
+        desc: string;
+      }[];
       photoTitle: string;
       photoSubtitle: string;
       zoomOverlay: string;
@@ -174,6 +194,8 @@ export interface DiyLocale {
       tag: string;
       title: string;
       desc: string;
+      preSeatWarningTitle: string;
+      preSeatWarningDesc: string;
       statLabel: string;
       legend: Record<string, string>;
       columns: {

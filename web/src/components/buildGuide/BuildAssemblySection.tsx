@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, Info, ShieldCheck, ZoomIn } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Info, ShieldCheck, ZoomIn } from 'lucide-react';
 import { useDiyTranslation } from '../../hooks/useDiyTranslation';
 import { DiyPinoutRowLocale } from '../../locales';
 import { LightboxPhoto } from './types';
@@ -99,132 +99,30 @@ export const BuildAssemblySection: React.FC<BuildAssemblySectionProps> = ({ onSe
 
   return (
     <>
-      {/* Essential Builder Notes (Ground & Capacitor) */}
-      <div className="matrix-critical-callouts">
-        <div className="matrix-callout-card ground-callout">
-          <div className="matrix-callout-badge">
-            <ShieldCheck size={16} />
-            <span>{t.buildGuide.criticalCallouts.groundBus.badge}</span>
-          </div>
-          <p>{t.buildGuide.criticalCallouts.groundBus.desc}</p>
-        </div>
-
-        <div className="matrix-callout-card capacitor-callout">
-          <div className="matrix-callout-badge">
-            <CheckCircle2 size={16} />
-            <span>{t.buildGuide.criticalCallouts.power5v.badge}</span>
-          </div>
-          <p>{t.buildGuide.criticalCallouts.power5v.desc}</p>
-        </div>
-      </div>
-
-      {/* STEP 1: ENCLOSURE PREP, MCU FILAMENT LOCK & OPTIONAL NON-SLIP BOTTOM */}
-      <section className="build-guide-section" id="enclosure-finish">
+      {/* STEP 1: HEAT-SET INSERTS, LED DIFFUSER, SWITCHES & PRE-TINNING */}
+      <section className="build-guide-section" id="prep">
         <div className="build-section-header">
           <div>
-            <div className="build-section-tag">{t.buildGuide.enclosureFinish.tag}</div>
-            <h3 className="build-section-title">{t.buildGuide.enclosureFinish.title}</h3>
-            <p className="build-section-desc">{t.buildGuide.enclosureFinish.desc}</p>
+            <div className="build-section-tag">{t.buildGuide.prepStep.tag}</div>
+            <h3 className="build-section-title">{t.buildGuide.prepStep.title}</h3>
+            <p className="build-section-desc">{t.buildGuide.prepStep.desc}</p>
           </div>
         </div>
 
-        <div className="build-enclosure-photo-grid">
-          <div className="build-master-reference-card">
-            <div className="diode-real-photo-header">
-              <div>
-                <h5>{t.buildGuide.enclosureFinish.assembledTitle}</h5>
-                <p>{t.buildGuide.enclosureFinish.assembledCaption}</p>
+        <div className="build-firmware-steps">
+          {t.buildGuide.prepStep.steps.map((item) => (
+            <div key={item.step} className="build-firmware-step-card">
+              <div className="build-firmware-step-top">
+                <span className="diode-step-num">{item.step}</span>
               </div>
+              <h5>{item.title}</h5>
+              <p>{item.desc}</p>
             </div>
-            <div
-              className="build-master-photo-box diode-real-photo-box"
-              onClick={() =>
-                onSelectPhoto({
-                  src: '/guide/case-assembled.jpg',
-                  title: t.buildGuide.enclosureFinish.assembledTitle,
-                  subtitle: t.buildGuide.enclosureFinish.assembledSubtitle,
-                  details: t.buildGuide.enclosureFinish.assembledDetails,
-                })
-              }
-              title={t.buildGuide.enclosureFinish.assembledZoom}
-            >
-              <img
-                src="/guide/case-assembled.jpg"
-                alt={t.buildGuide.enclosureFinish.assembledTitle}
-                className="build-master-image"
-              />
-              <div className="build-master-zoom-overlay">
-                <ZoomIn size={16} />
-                <span>{t.buildGuide.enclosureFinish.assembledZoom}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="build-master-reference-card">
-            <div className="diode-real-photo-header">
-              <div>
-                <h5>{t.buildGuide.enclosureFinish.mcuLockTitle}</h5>
-                <p>{t.buildGuide.enclosureFinish.mcuLockCaption}</p>
-              </div>
-            </div>
-            <div
-              className="build-master-photo-box diode-real-photo-box"
-              onClick={() =>
-                onSelectPhoto({
-                  src: '/guide/mcu-filament-lock.jpg',
-                  title: t.buildGuide.enclosureFinish.mcuLockTitle,
-                  subtitle: t.buildGuide.enclosureFinish.mcuLockSubtitle,
-                  details: t.buildGuide.enclosureFinish.mcuLockDetails,
-                })
-              }
-              title={t.buildGuide.enclosureFinish.mcuLockZoom}
-            >
-              <img
-                src="/guide/mcu-filament-lock.jpg"
-                alt={t.buildGuide.enclosureFinish.mcuLockTitle}
-                className="build-master-image"
-              />
-              <div className="build-master-zoom-overlay">
-                <ZoomIn size={16} />
-                <span>{t.buildGuide.enclosureFinish.mcuLockZoom}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="build-master-reference-card">
-            <div className="diode-real-photo-header">
-              <div>
-                <h5>{t.buildGuide.enclosureFinish.nonSlipTitle}</h5>
-                <p>{t.buildGuide.enclosureFinish.nonSlipCaption}</p>
-              </div>
-            </div>
-            <div
-              className="build-master-photo-box diode-real-photo-box"
-              onClick={() =>
-                onSelectPhoto({
-                  src: '/guide/base-nonslip-holes.jpg',
-                  title: t.buildGuide.enclosureFinish.nonSlipTitle,
-                  subtitle: t.buildGuide.enclosureFinish.nonSlipSubtitle,
-                  details: t.buildGuide.enclosureFinish.nonSlipDetails,
-                })
-              }
-              title={t.buildGuide.enclosureFinish.nonSlipZoom}
-            >
-              <img
-                src="/guide/base-nonslip-holes.jpg"
-                alt={t.buildGuide.enclosureFinish.nonSlipTitle}
-                className="build-master-image"
-              />
-              <div className="build-master-zoom-overlay">
-                <ZoomIn size={16} />
-                <span>{t.buildGuide.enclosureFinish.nonSlipZoom}</span>
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
       </section>
 
-      {/* STEP 2: ILLUSTRATED DIODE INSTALLATION (COL2ROW) */}
+      {/* STEP 2: DIODE ROWS (BACKSIDE VIEW) */}
       <section className="build-guide-section" id="diodes">
         <div className="build-section-header">
           <div>
@@ -235,7 +133,6 @@ export const BuildAssemblySection: React.FC<BuildAssemblySectionProps> = ({ onSe
         </div>
 
         <div className="diode-steps-grid">
-          {/* Step 1: Polarity */}
           <div className="diode-step-card">
             <div className="diode-step-num">{t.buildGuide.diodeGuide.step1.num}</div>
             <h5>{t.buildGuide.diodeGuide.step1.title}</h5>
@@ -268,7 +165,6 @@ export const BuildAssemblySection: React.FC<BuildAssemblySectionProps> = ({ onSe
             <p className="diode-step-desc">{t.buildGuide.diodeGuide.step1.desc}</p>
           </div>
 
-          {/* Step 2: Solder to Higher Left Pin & L-Bend */}
           <div className="diode-step-card">
             <div className="diode-step-num">{t.buildGuide.diodeGuide.step2.num}</div>
             <h5>{t.buildGuide.diodeGuide.step2.title}</h5>
@@ -310,7 +206,6 @@ export const BuildAssemblySection: React.FC<BuildAssemblySectionProps> = ({ onSe
             <p className="diode-step-desc">{t.buildGuide.diodeGuide.step2.desc}</p>
           </div>
 
-          {/* Step 3: Interlink L-Diodes into Row Bus & Connect to GPIO on Right */}
           <div className="diode-step-card">
             <div className="diode-step-num">{t.buildGuide.diodeGuide.step3.num}</div>
             <h5>{t.buildGuide.diodeGuide.step3.title}</h5>
@@ -389,7 +284,7 @@ export const BuildAssemblySection: React.FC<BuildAssemblySectionProps> = ({ onSe
         </div>
       </section>
 
-      {/* STEP 3: INTERACTIVE MASTER KEY MATRIX SCHEMATIC & COLUMN WIRING */}
+      {/* STEP 3: MATRIX COLUMN WIRING & INTERACTIVE SCHEMATIC */}
       <section className="build-guide-section" id="schematic">
         <div className="build-section-header">
           <div>
@@ -460,7 +355,7 @@ export const BuildAssemblySection: React.FC<BuildAssemblySectionProps> = ({ onSe
             <g className={`matrix-interactive-group ${activeSchematicFilter === 'gnd' ? 'active' : ''}`}>
               <rect x="275" y="24" width="270" height="56" rx="6" fill="var(--bg-subtle)" stroke="var(--border-color)" strokeWidth="1.5" />
               <text x="287" y="42" fontSize="10.5" fontWeight="bold" fill="var(--text-main)">Dual ARGB Strip (WS2812B)</text>
-              <text x="287" y="55" fontSize="8.5" fill="var(--text-muted)">Cut 2-LED segment • Self-Adhesive Tape</text>
+              <text x="287" y="55" fontSize="8.5" fill="var(--text-muted)">Cut 2-LED segment • Tape or Hot Glue</text>
               <text x="287" y="68" fontSize="8" fill="#10b981">5V Power • No capacitor needed</text>
 
               <circle cx="485" cy="52" r="13" fill="#38bdf8" opacity="0.25" stroke="#38bdf8" strokeWidth="2" />
@@ -627,7 +522,7 @@ export const BuildAssemblySection: React.FC<BuildAssemblySectionProps> = ({ onSe
         </div>
       </section>
 
-      {/* STEP 4: DUAL LED MOUNTING */}
+      {/* STEP 4: MOUNT ROTARY ENCODER / KNOB & DUAL LEDS */}
       <section className="build-guide-section" id="led-mounting">
         <div className="build-section-header">
           <div>
@@ -635,6 +530,18 @@ export const BuildAssemblySection: React.FC<BuildAssemblySectionProps> = ({ onSe
             <h3 className="build-section-title">{t.buildGuide.ledInstall.title}</h3>
             <p className="build-section-desc">{t.buildGuide.ledInstall.desc}</p>
           </div>
+        </div>
+
+        <div className="build-firmware-steps">
+          {t.buildGuide.ledInstall.encoderAndLedSteps.map((item) => (
+            <div key={item.step} className="build-firmware-step-card">
+              <div className="build-firmware-step-top">
+                <span className="diode-step-num">{item.step}</span>
+              </div>
+              <h5>{item.title}</h5>
+              <p>{item.desc}</p>
+            </div>
+          ))}
         </div>
 
         <div className="build-enclosure-photo-grid">
@@ -702,7 +609,96 @@ export const BuildAssemblySection: React.FC<BuildAssemblySectionProps> = ({ onSe
         </div>
       </section>
 
-      {/* STEP 5: COMPLETED INTERIOR REFERENCE + RP2040-ZERO PINOUT TABLE */}
+      {/* STEP 5: SOLDER ALL WIRES TO RP2040-ZERO BEFORE SEATING + PINOUT TABLE + VERIFICATION PHOTO */}
+      <section className="build-guide-section" id="pinout">
+        <div className="build-section-header">
+          <div>
+            <div className="build-section-tag">{t.buildGuide.pinoutTable.tag}</div>
+            <h3 className="build-section-title">{t.buildGuide.pinoutTable.title}</h3>
+            <p className="build-section-desc">{t.buildGuide.pinoutTable.desc}</p>
+          </div>
+        </div>
+
+        <div className="build-step-pro-tip warning">
+          <AlertTriangle size={18} className="build-tip-icon" />
+          <div>
+            <strong>{t.buildGuide.pinoutTable.preSeatWarningTitle}</strong>{' '}
+            {t.buildGuide.pinoutTable.preSeatWarningDesc}
+          </div>
+        </div>
+
+        <div className="matrix-critical-callouts">
+          <div className="matrix-callout-card ground-callout">
+            <div className="matrix-callout-badge">
+              <ShieldCheck size={16} />
+              <span>{t.buildGuide.criticalCallouts.groundBus.badge}</span>
+            </div>
+            <p>{t.buildGuide.criticalCallouts.groundBus.desc}</p>
+          </div>
+
+          <div className="matrix-callout-card capacitor-callout">
+            <div className="matrix-callout-badge">
+              <CheckCircle2 size={16} />
+              <span>{t.buildGuide.criticalCallouts.power5v.badge}</span>
+            </div>
+            <p>{t.buildGuide.criticalCallouts.power5v.desc}</p>
+          </div>
+        </div>
+
+        <div className="build-pinout-card">
+          <div className="build-pinout-header">
+            <div className="build-pinout-stat">
+              <span className="build-pinout-count">{pinoutData.length}</span>
+              <span className="build-pinout-label">{t.buildGuide.pinoutTable.statLabel}</span>
+            </div>
+            <div className="build-pinout-legend">
+              <span className="legend-chip orange"><span className="dot" /> {t.buildGuide.pinoutTable.legend.rows}</span>
+              <span className="legend-chip blue"><span className="dot" /> {t.buildGuide.pinoutTable.legend.cols}</span>
+              <span className="legend-chip purple"><span className="dot" /> {t.buildGuide.pinoutTable.legend.mode}</span>
+              <span className="legend-chip amber"><span className="dot" /> {t.buildGuide.pinoutTable.legend.encoder}</span>
+              <span className="legend-chip emerald"><span className="dot" /> {t.buildGuide.pinoutTable.legend.leds}</span>
+              <span className="legend-chip red"><span className="dot" /> {t.buildGuide.pinoutTable.legend.power}</span>
+              <span className="legend-chip slate"><span className="dot" /> {t.buildGuide.pinoutTable.legend.ground}</span>
+            </div>
+          </div>
+
+          <div className="build-pinout-table-wrapper">
+            <table className="build-pinout-table">
+              <thead>
+                <tr>
+                  <th>{t.buildGuide.pinoutTable.columns.pin}</th>
+                  <th>{t.buildGuide.pinoutTable.columns.signal}</th>
+                  <th>{t.buildGuide.pinoutTable.columns.target}</th>
+                  <th>{t.buildGuide.pinoutTable.columns.details}</th>
+                  <th>{t.buildGuide.pinoutTable.columns.mode}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pinoutData.map((row) => (
+                  <tr key={row.pin}>
+                    <td>
+                      <span className={`pin-badge ${row.groupColor}`}>{row.pin}</span>
+                    </td>
+                    <td>
+                      <span className="pin-signal-name">{row.signal}</span>
+                    </td>
+                    <td>
+                      <span className="pin-target-name">{row.target}</span>
+                    </td>
+                    <td>
+                      <span className="pin-details-desc">{row.details}</span>
+                    </td>
+                    <td>
+                      <span className="pin-mode-tag">{row.mode}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <section className="build-guide-section" id="master-reference">
         <div className="build-section-header">
           <div>
@@ -823,65 +819,120 @@ export const BuildAssemblySection: React.FC<BuildAssemblySectionProps> = ({ onSe
         </div>
       </section>
 
-      <section className="build-guide-section" id="pinout">
+      {/* STEP 6: FILAMENT LOCK, ASSEMBLE 3D CASE & FASTEN FACEPLATE TO BASE */}
+      <section className="build-guide-section" id="enclosure-finish">
         <div className="build-section-header">
           <div>
-            <div className="build-section-tag">{t.buildGuide.pinoutTable.tag}</div>
-            <h3 className="build-section-title">{t.buildGuide.pinoutTable.title}</h3>
-            <p className="build-section-desc">{t.buildGuide.pinoutTable.desc}</p>
+            <div className="build-section-tag">{t.buildGuide.enclosureFinish.tag}</div>
+            <h3 className="build-section-title">{t.buildGuide.enclosureFinish.title}</h3>
+            <p className="build-section-desc">{t.buildGuide.enclosureFinish.desc}</p>
           </div>
         </div>
 
-        <div className="build-pinout-card">
-          <div className="build-pinout-header">
-            <div className="build-pinout-stat">
-              <span className="build-pinout-count">{pinoutData.length}</span>
-              <span className="build-pinout-label">{t.buildGuide.pinoutTable.statLabel}</span>
+        <div className="build-firmware-steps">
+          {t.buildGuide.enclosureFinish.steps.map((item) => (
+            <div key={item.step} className="build-firmware-step-card">
+              <div className="build-firmware-step-top">
+                <span className="diode-step-num">{item.step}</span>
+              </div>
+              <h5>{item.title}</h5>
+              <p>{item.desc}</p>
             </div>
-            <div className="build-pinout-legend">
-              <span className="legend-chip orange"><span className="dot" /> {t.buildGuide.pinoutTable.legend.rows}</span>
-              <span className="legend-chip blue"><span className="dot" /> {t.buildGuide.pinoutTable.legend.cols}</span>
-              <span className="legend-chip purple"><span className="dot" /> {t.buildGuide.pinoutTable.legend.mode}</span>
-              <span className="legend-chip amber"><span className="dot" /> {t.buildGuide.pinoutTable.legend.encoder}</span>
-              <span className="legend-chip emerald"><span className="dot" /> {t.buildGuide.pinoutTable.legend.leds}</span>
-              <span className="legend-chip red"><span className="dot" /> {t.buildGuide.pinoutTable.legend.power}</span>
-              <span className="legend-chip slate"><span className="dot" /> {t.buildGuide.pinoutTable.legend.ground}</span>
+          ))}
+        </div>
+
+        <div className="build-enclosure-photo-grid">
+          <div className="build-master-reference-card">
+            <div className="diode-real-photo-header">
+              <div>
+                <h5>{t.buildGuide.enclosureFinish.mcuLockTitle}</h5>
+                <p>{t.buildGuide.enclosureFinish.mcuLockCaption}</p>
+              </div>
+            </div>
+            <div
+              className="build-master-photo-box diode-real-photo-box"
+              onClick={() =>
+                onSelectPhoto({
+                  src: '/guide/mcu-filament-lock.jpg',
+                  title: t.buildGuide.enclosureFinish.mcuLockTitle,
+                  subtitle: t.buildGuide.enclosureFinish.mcuLockSubtitle,
+                  details: t.buildGuide.enclosureFinish.mcuLockDetails,
+                })
+              }
+              title={t.buildGuide.enclosureFinish.mcuLockZoom}
+            >
+              <img
+                src="/guide/mcu-filament-lock.jpg"
+                alt={t.buildGuide.enclosureFinish.mcuLockTitle}
+                className="build-master-image"
+              />
+              <div className="build-master-zoom-overlay">
+                <ZoomIn size={16} />
+                <span>{t.buildGuide.enclosureFinish.mcuLockZoom}</span>
+              </div>
             </div>
           </div>
 
-          <div className="build-pinout-table-wrapper">
-            <table className="build-pinout-table">
-              <thead>
-                <tr>
-                  <th>{t.buildGuide.pinoutTable.columns.pin}</th>
-                  <th>{t.buildGuide.pinoutTable.columns.signal}</th>
-                  <th>{t.buildGuide.pinoutTable.columns.target}</th>
-                  <th>{t.buildGuide.pinoutTable.columns.details}</th>
-                  <th>{t.buildGuide.pinoutTable.columns.mode}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pinoutData.map((row) => (
-                  <tr key={row.pin}>
-                    <td>
-                      <span className={`pin-badge ${row.groupColor}`}>{row.pin}</span>
-                    </td>
-                    <td>
-                      <span className="pin-signal-name">{row.signal}</span>
-                    </td>
-                    <td>
-                      <span className="pin-target-name">{row.target}</span>
-                    </td>
-                    <td>
-                      <span className="pin-details-desc">{row.details}</span>
-                    </td>
-                    <td>
-                      <span className="pin-mode-tag">{row.mode}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="build-master-reference-card">
+            <div className="diode-real-photo-header">
+              <div>
+                <h5>{t.buildGuide.enclosureFinish.assembledTitle}</h5>
+                <p>{t.buildGuide.enclosureFinish.assembledCaption}</p>
+              </div>
+            </div>
+            <div
+              className="build-master-photo-box diode-real-photo-box"
+              onClick={() =>
+                onSelectPhoto({
+                  src: '/guide/case-assembled.jpg',
+                  title: t.buildGuide.enclosureFinish.assembledTitle,
+                  subtitle: t.buildGuide.enclosureFinish.assembledSubtitle,
+                  details: t.buildGuide.enclosureFinish.assembledDetails,
+                })
+              }
+              title={t.buildGuide.enclosureFinish.assembledZoom}
+            >
+              <img
+                src="/guide/case-assembled.jpg"
+                alt={t.buildGuide.enclosureFinish.assembledTitle}
+                className="build-master-image"
+              />
+              <div className="build-master-zoom-overlay">
+                <ZoomIn size={16} />
+                <span>{t.buildGuide.enclosureFinish.assembledZoom}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="build-master-reference-card">
+            <div className="diode-real-photo-header">
+              <div>
+                <h5>{t.buildGuide.enclosureFinish.nonSlipTitle}</h5>
+                <p>{t.buildGuide.enclosureFinish.nonSlipCaption}</p>
+              </div>
+            </div>
+            <div
+              className="build-master-photo-box diode-real-photo-box"
+              onClick={() =>
+                onSelectPhoto({
+                  src: '/guide/base-nonslip-holes.jpg',
+                  title: t.buildGuide.enclosureFinish.nonSlipTitle,
+                  subtitle: t.buildGuide.enclosureFinish.nonSlipSubtitle,
+                  details: t.buildGuide.enclosureFinish.nonSlipDetails,
+                })
+              }
+              title={t.buildGuide.enclosureFinish.nonSlipZoom}
+            >
+              <img
+                src="/guide/base-nonslip-holes.jpg"
+                alt={t.buildGuide.enclosureFinish.nonSlipTitle}
+                className="build-master-image"
+              />
+              <div className="build-master-zoom-overlay">
+                <ZoomIn size={16} />
+                <span>{t.buildGuide.enclosureFinish.nonSlipZoom}</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>

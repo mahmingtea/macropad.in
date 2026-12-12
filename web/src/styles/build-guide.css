@@ -2104,3 +2104,12 @@
     justify-content: center;
   }
 }
+
+.build-step-pro-tip.warning {
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.build-step-pro-tip.warning strong {
+  color: #f59e0b;
+}

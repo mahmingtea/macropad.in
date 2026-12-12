@@ -1965,3 +1965,142 @@
   color: var(--text-muted);
   margin: 0;
 }
+
+
+/* 3-Part Build Guide Stepper Tabs (BOM • Assembly • Firmware) */
+.build-parts-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  scroll-margin-top: 16px;
+}
+
+.build-part-tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.build-part-tab:hover {
+  color: var(--text-main);
+  background: var(--bg-panel);
+}
+
+.build-part-tab.active {
+  background: var(--bg-panel);
+  border-color: var(--accent);
+  color: var(--text-main);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.build-part-tab-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  transition: all 0.15s ease;
+}
+
+.build-part-tab.active .build-part-tab-num {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: light-dark(#ffffff, #0b1117);
+}
+
+.build-part-tab-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.build-part-tab-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.build-part-tab.active .build-part-tab-title {
+  color: var(--accent);
+}
+
+.build-part-tab-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.build-step-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+}
+
+.build-step-pager-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.build-step-pager-btn.prev {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+}
+
+.build-step-pager-btn.prev:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (max-width: 700px) {
+  .build-parts-tabs {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .build-part-tab {
+    padding: 10px 12px;
+  }
+
+  .build-step-pager {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .build-step-pager-btn {
+    justify-content: center;
+  }
+}

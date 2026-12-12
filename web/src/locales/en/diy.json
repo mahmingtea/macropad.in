@@ -25,7 +25,7 @@
       }
     },
     "visualBom": {
-      "tag": "Part 1",
+      "tag": "BOM • 9 Items",
       "title": "Visual Bill of Materials (Real Module Gallery)",
       "desc": "Inspect real hardware photos and component specifications. Click any photo with a zoom badge for high-resolution inspection.",
       "categories": {
@@ -197,7 +197,7 @@
       }
     },
     "fasteners": {
-      "tag": "Part 2",
+      "tag": "BOM • Fasteners",
       "title": "Fastener Specifications & Brass Heat-Set Inserts",
       "desc": "Accurate breakdown of screws and heat-set inserts required for the enclosure and the HW-040 rotary encoder module.",
       "case": {
@@ -218,7 +218,7 @@
       }
     },
     "masterPhoto": {
-      "tag": "Master Photo Reference",
+      "tag": "Step 5 • Final Wiring Check",
       "title": "Fully Assembled Interior Wiring Reference",
       "desc": "Real hardware photograph of the opened MacroPad 3×3 Mini after completing all soldering — showing RP2040-Zero seating, diode-leg LED bridges, diode rows, insulated column wires, and Mode/encoder routing. Click to zoom.",
       "photoTitle": "MacroPad 3×3 Mini — Completed Interior Wiring Reference",
@@ -244,7 +244,7 @@
       ]
     },
     "enclosureFinish": {
-      "tag": "Enclosure & Grip",
+      "tag": "Step 1 • Shell & Prep",
       "title": "Assembled 3D Case, MCU Filament Lock & Optional Hot-Glue Feet",
       "desc": "See how the printed shell parts lock together, how a scrap piece of 1.75mm filament secures the RP2040-Zero inside base.stl, and how to use the 4 bottom recesses for optional hot-glue grip.",
       "assembledTitle": "Assembled 3D Printed Shell",
@@ -276,7 +276,7 @@
       ]
     },
     "diodeGuide": {
-      "tag": "Part 3 • Backside View",
+      "tag": "Step 2 • Diodes (Backside View)",
       "title": "Diode Installation & Bending (COL2ROW — Backside View)",
       "desc": "Anti-ghosting diodes must be soldered with correct polarity so key combinations register cleanly without backfeed. All illustrations represent the flipped backside view (underside soldering perspective).",
       "step1": {
@@ -310,7 +310,7 @@
       }
     },
     "schematic": {
-      "tag": "Part 4 • Backside View",
+      "tag": "Step 3 • Matrix (Backside View)",
       "title": "Master Interactive Key Matrix Schematic (Backside View)",
       "desc": "Drawn from the backside (underside soldering perspective), matching how the macropad lies on your desk while wiring. Notice that Column 0 (GP3) is on the right and Column 2 (GP5) is on the left due to the horizontal flip. Hover over or click filter pills to highlight signal paths across rows, columns, and the common ground rail.",
       "highlightRows": "Highlight Rows",
@@ -334,7 +334,7 @@
       }
     },
     "ledInstall": {
-      "tag": "LED Mounting Reference",
+      "tag": "Step 4 • Status LEDs",
       "title": "Dual WS2812B LED Installation (Strip or Standalone Module)",
       "desc": "Mount 2 WS2812B LEDs on the raised base.stl platform — either cut from an adhesive strip (bridged with trimmed 1N4148 diode legs) or individual WS2812B PCB modules secured with double-sided tape.",
       "photoTitle": "Option A: Strip LEDs Bridged with Trimmed Diode Legs",
@@ -357,7 +357,7 @@
       ]
     },
     "pinoutTable": {
-      "tag": "Part 5",
+      "tag": "Step 6 • Pinout Map",
       "title": "Complete RP2040-Zero Electrical Pinout Table",
       "desc": "Reference pinout mapping between microcontroller edge pads and keypad hardware modules.",
       "statLabel": "RP2040-Zero Microcontroller Edge Pins",
@@ -465,7 +465,7 @@
       }
     },
     "firmwareSetup": {
-      "tag": "Part 6",
+      "tag": "Firmware • Flash",
       "title": "Fresh RP2040-Zero Firmware Setup",
       "desc": "Follow these steps to install CircuitPython and the MacroPad KMK firmware onto a brand-new Waveshare RP2040-Zero.",
       "openFlasherBtn": "Open Firmware Flasher",

@@ -220,6 +220,19 @@ export interface DiyLocale {
         action?: 'circuitpython' | 'flasher';
       }[];
       customBuilder: {
+        sectionTag: string;
+        sectionTitle: string;
+        sectionDesc: string;
+        qmkCard: {
+          pill: string;
+          title: string;
+          bullets: string[];
+        };
+        kmkCard: {
+          pill: string;
+          title: string;
+          bullets: string[];
+        };
         badge: string;
         title: string;
         desc: string;

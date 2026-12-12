@@ -523,16 +523,16 @@
       }
     },
     "firmwareSetup": {
-      "tag": "Firmware • Flash",
-      "title": "Fresh RP2040-Zero Firmware Setup",
-      "desc": "Follow these steps to install CircuitPython and the MacroPad KMK firmware onto a brand-new Waveshare RP2040-Zero.",
+      "tag": "No-Code Option • Ready-Made",
+      "title": "Don't Want to Build Your Own? Use Pre-Built Firmware + Studio",
+      "desc": "If you prefer zero coding or compiling, flash our pre-built KMK firmware onto your RP2040-Zero and configure all keys, macros, rotary dial modes, and LED colors visually in Studio → Device.",
       "openFlasherBtn": "Open Firmware Flasher",
       "downloadCpBtn": "Download CircuitPython 10.3.2 (.uf2 • 1.7 MB)",
       "steps": [
         {
           "step": "Step 1",
           "title": "Enter Bootloader Mode (RPI-RP2)",
-          "desc": "Hold the BOOT button on the RP2040-Zero while plugging in USB (or hold BOOT, tap RESET, then release BOOT). A USB drive named RPI-RP2 will mount."
+          "desc": "For a brand-new board, hold the tiny BOOT button on the RP2040-Zero PCB while plugging in USB (or hold BOOT, tap RESET, then release BOOT). A USB drive named RPI-RP2 will mount."
         },
         {
           "step": "Step 2",
@@ -542,20 +542,41 @@
         },
         {
           "step": "Step 3",
-          "title": "Flash MacroPad Firmware from Web Studio",
-          "desc": "Open the Firmware Flasher (Chrome/Edge desktop), click flash via CIRCUITPY drive, and select the mounted CIRCUITPY folder. Web Studio installs lib/ (KMK + NeoPixel), default profiles.json, and all firmware scripts automatically.",
+          "title": "Flash Pre-Built Firmware via Studio",
+          "desc": "Open the Firmware Flasher (Chrome/Edge desktop), click flash via CIRCUITPY drive, and select the CIRCUITPY folder. It installs lib/ (KMK + NeoPixel), default profiles.json, and all scripts automatically.",
           "action": "flasher"
         },
         {
           "step": "Step 4",
-          "title": "Cold-Boot & Verify",
-          "desc": "Unplug and replug USB (or press RESET without holding the rotary knob / GP9) so boot.py switches into stealth HID mode. Then go to the Device tab and click Connect Device to verify it reports up to date."
+          "title": "Cold-Boot & Connect in Studio",
+          "desc": "Unplug and replug USB (without holding the knob) to boot into normal HID mode. Open Studio → Device and click Connect Device. Anytime you need CIRCUITPY again later, hold the rotary knob down while plugging in USB."
         }
       ],
       "customBuilder": {
-        "badge": "DIY Firmware Option",
-        "title": "Prefer to Build Your Own Firmware (KMK or QMK)?",
-        "desc": "Instead of flashing the default Web Studio firmware above, you can write your own custom KMK or QMK firmware. Choose your target and copy this complete pinout reference to paste directly into your AI coding agent.",
+        "sectionTag": "Recommended • Custom Firmware",
+        "sectionTitle": "Build & Flash Your Own Firmware (QMK or KMK)",
+        "sectionDesc": "For full hardware freedom and endless customization tailored to your exact workflow, we recommend flashing your own firmware using QMK or KMK:",
+        "qmkCard": {
+          "pill": "QMK • Performance",
+          "title": "Best for Speed & Deep Customization",
+          "bullets": [
+            "Compiled C firmware (.uf2) for ultra-low input latency and fastest matrix scan rate.",
+            "Rich native features like Tap Dance, Combos, Mod-Tap, Leader Keys, and VIA/VIAL support.",
+            "Flash directly onto RPI-RP2 bootloader mode without needing CircuitPython."
+          ]
+        },
+        "kmkCard": {
+          "pill": "KMK • Rapid Prototyping",
+          "title": "Best for Quick Tinkering & Instant Edits",
+          "bullets": [
+            "Python-based firmware — no compiler or local build environment required.",
+            "Plug-and-edit behavior: change code.py on the CIRCUITPY USB drive, save, and it reloads live.",
+            "Great for learning or testing custom shortcuts, layers, and RGB scripts rapidly."
+          ]
+        },
+        "badge": "AI-Ready Pinout Generator",
+        "title": "Copy Complete Hardware Pinout Prompt (KMK or QMK)",
+        "desc": "Pick your target framework below and copy this exact pinout specification into your editor or AI coding agent to generate clean starter firmware in seconds.",
         "kmkTab": "KMK (CircuitPython)",
         "qmkTab": "QMK (RP2040)",
         "copyBtn": "Copy Pinout Prompt",
@@ -565,9 +586,9 @@
       }
     },
     "deviceShortcuts": {
-      "tag": "On-Device Reference",
-      "title": "Hardcoded Hardware Combos",
-      "desc": "These built-in firmware combos work directly on the keypad at any time without needing Web Studio open.",
+      "tag": "Pre-Built Firmware Controls",
+      "title": "Hardcoded Hardware Combos (Pre-Built Firmware)",
+      "desc": "When using our pre-built firmware above, these hardware combos work directly on the keypad without opening Studio.",
       "categories": {
         "mode": "Profile & OS",
         "lighting": "LED Lighting",

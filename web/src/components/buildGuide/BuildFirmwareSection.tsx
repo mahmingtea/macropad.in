@@ -10,7 +10,7 @@ interface BuildFirmwareSectionProps {
 
 export const BuildFirmwareSection: React.FC<BuildFirmwareSectionProps> = ({ onOpenFirmwareModal }) => {
   const { t } = useDiyTranslation();
-  const [customFwTarget, setCustomFwTarget] = useState<CustomFirmwareTarget>('kmk');
+  const [customFwTarget, setCustomFwTarget] = useState<CustomFirmwareTarget>('qmk');
   const [copiedFwPrompt, setCopiedFwPrompt] = useState(false);
   const [showFwPromptPreview, setShowFwPromptPreview] = useState(false);
 
@@ -37,9 +37,117 @@ export const BuildFirmwareSection: React.FC<BuildFirmwareSectionProps> = ({ onOp
     }
   };
 
+  const { customBuilder } = t.buildGuide.firmwareSetup;
+
   return (
     <>
-      {/* FRESH MCU FIRMWARE SETUP & FACTORY RESET */}
+      {/* RECOMMENDED FIRST OPTION: BUILD YOUR OWN CUSTOM FIRMWARE (QMK / KMK) */}
+      <section className="build-guide-section" id="custom-firmware">
+        <div className="build-section-header">
+          <div>
+            <div className="build-section-tag">{customBuilder.sectionTag}</div>
+            <h3 className="build-section-title">{customBuilder.sectionTitle}</h3>
+            <p className="build-section-desc">{customBuilder.sectionDesc}</p>
+          </div>
+        </div>
+
+        {/* QMK vs KMK Comparison Cards */}
+        <div className="fasteners-grid">
+          <div className="fastener-card">
+            <div className="fastener-header">
+              <span className="fastener-pill">{customBuilder.qmkCard.pill}</span>
+              <h5>{customBuilder.qmkCard.title}</h5>
+            </div>
+            <ul className="fastener-list">
+              {customBuilder.qmkCard.bullets.map((item, idx) => (
+                <li key={idx}>{item}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="fastener-card">
+            <div className="fastener-header">
+              <span className="fastener-pill alt">{customBuilder.kmkCard.pill}</span>
+              <h5>{customBuilder.kmkCard.title}</h5>
+            </div>
+            <ul className="fastener-list">
+              {customBuilder.kmkCard.bullets.map((item, idx) => (
+                <li key={idx}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* Custom Firmware Pinout Prompt Builder */}
+        <div className="build-custom-firmware-card">
+          <div className="build-custom-fw-header">
+            <div>
+              <span className="build-custom-fw-badge">{customBuilder.badge}</span>
+              <h5>{customBuilder.title}</h5>
+              <p>{customBuilder.desc}</p>
+            </div>
+
+            <div className="build-custom-fw-tabs" role="tablist" aria-label="Custom firmware framework">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={customFwTarget === 'qmk'}
+                className={`build-custom-fw-tab ${customFwTarget === 'qmk' ? 'active' : ''}`}
+                onClick={() => {
+                  setCustomFwTarget('qmk');
+                  setCopiedFwPrompt(false);
+                }}
+              >
+                {customBuilder.qmkTab}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={customFwTarget === 'kmk'}
+                className={`build-custom-fw-tab ${customFwTarget === 'kmk' ? 'active' : ''}`}
+                onClick={() => {
+                  setCustomFwTarget('kmk');
+                  setCopiedFwPrompt(false);
+                }}
+              >
+                {customBuilder.kmkTab}
+              </button>
+            </div>
+          </div>
+
+          <div className="build-custom-fw-actions">
+            <button
+              type="button"
+              className={`primary build-custom-fw-copy-btn ${copiedFwPrompt ? 'is-copied' : ''}`}
+              onClick={handleCopyCustomFwPrompt}
+            >
+              {copiedFwPrompt ? <Check size={14} /> : <Copy size={14} />}
+              <span>{copiedFwPrompt ? customBuilder.copiedBtn : customBuilder.copyBtn}</span>
+            </button>
+
+            <button
+              type="button"
+              className="build-firmware-btn"
+              onClick={() => setShowFwPromptPreview((prev) => !prev)}
+              aria-expanded={showFwPromptPreview}
+            >
+              <span>{showFwPromptPreview ? customBuilder.previewHideBtn : customBuilder.previewShowBtn}</span>
+              <ChevronDown
+                size={14}
+                className={`build-bom-details-chevron ${showFwPromptPreview ? 'is-rotated' : ''}`}
+              />
+            </button>
+          </div>
+
+          {showFwPromptPreview && (
+            <pre className="build-custom-fw-preview">
+              <code>{customFwPrompt}</code>
+            </pre>
+          )}
+        </div>
+      </section>
+
+      {/* FALLBACK SOLUTION: PRE-BUILT FIRMWARE + STUDIO */}
       <section className="build-guide-section" id="firmware-setup">
         <div className="build-section-header">
           <div>
@@ -86,85 +194,9 @@ export const BuildFirmwareSection: React.FC<BuildFirmwareSectionProps> = ({ onOp
             </div>
           ))}
         </div>
-
-        {/* Custom Firmware Option (KMK / QMK Pinout Reference Prompt for AI Agents) */}
-        <div className="build-custom-firmware-card">
-          <div className="build-custom-fw-header">
-            <div>
-              <span className="build-custom-fw-badge">{t.buildGuide.firmwareSetup.customBuilder.badge}</span>
-              <h5>{t.buildGuide.firmwareSetup.customBuilder.title}</h5>
-              <p>{t.buildGuide.firmwareSetup.customBuilder.desc}</p>
-            </div>
-
-            <div className="build-custom-fw-tabs" role="tablist" aria-label="Custom firmware framework">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={customFwTarget === 'kmk'}
-                className={`build-custom-fw-tab ${customFwTarget === 'kmk' ? 'active' : ''}`}
-                onClick={() => {
-                  setCustomFwTarget('kmk');
-                  setCopiedFwPrompt(false);
-                }}
-              >
-                {t.buildGuide.firmwareSetup.customBuilder.kmkTab}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={customFwTarget === 'qmk'}
-                className={`build-custom-fw-tab ${customFwTarget === 'qmk' ? 'active' : ''}`}
-                onClick={() => {
-                  setCustomFwTarget('qmk');
-                  setCopiedFwPrompt(false);
-                }}
-              >
-                {t.buildGuide.firmwareSetup.customBuilder.qmkTab}
-              </button>
-            </div>
-          </div>
-
-          <div className="build-custom-fw-actions">
-            <button
-              type="button"
-              className={`primary build-custom-fw-copy-btn ${copiedFwPrompt ? 'is-copied' : ''}`}
-              onClick={handleCopyCustomFwPrompt}
-            >
-              {copiedFwPrompt ? <Check size={14} /> : <Copy size={14} />}
-              <span>
-                {copiedFwPrompt
-                  ? t.buildGuide.firmwareSetup.customBuilder.copiedBtn
-                  : t.buildGuide.firmwareSetup.customBuilder.copyBtn}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className="build-firmware-btn"
-              onClick={() => setShowFwPromptPreview((prev) => !prev)}
-              aria-expanded={showFwPromptPreview}
-            >
-              <span>
-                {showFwPromptPreview
-                  ? t.buildGuide.firmwareSetup.customBuilder.previewHideBtn
-                  : t.buildGuide.firmwareSetup.customBuilder.previewShowBtn}
-              </span>
-              <ChevronDown
-                size={14}
-                className={`build-bom-details-chevron ${showFwPromptPreview ? 'is-rotated' : ''}`}
-              />
-            </button>
-          </div>
-
-          {showFwPromptPreview && (
-            <pre className="build-custom-fw-preview">
-              <code>{customFwPrompt}</code>
-            </pre>
-          )}
-        </div>
       </section>
 
-      {/* ON-DEVICE SHORTCUTS & HARDWARE COMBOS */}
+      {/* ON-DEVICE SHORTCUTS & HARDWARE COMBOS (FOR PRE-BUILT FIRMWARE) */}
       <section className="build-guide-section" id="device-shortcuts">
         <div className="build-section-header">
           <div>

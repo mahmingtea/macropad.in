@@ -19,6 +19,8 @@ interface ThreeCaseViewerProps {
   caseColor: string;
   knobColor: string;
   accentColor: string;
+  modeKeyColor?: string;
+  matrixKeyColor?: string;
   focusedPartId: string | null;
   onSelectPart?: (partId: string) => void;
   isWireframe?: boolean;
@@ -32,6 +34,8 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
   caseColor,
   knobColor,
   accentColor,
+  modeKeyColor,
+  matrixKeyColor,
   focusedPartId,
   isWireframe = false,
   showKeycaps = true,
@@ -193,8 +197,8 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
           } else if (part.colorType === 'knob') {
             material = new THREE.MeshStandardMaterial({
               color: new THREE.Color(knobColor),
-              roughness: 0.35,
-              metalness: 0.45,
+              roughness: 0.42,
+              metalness: 0.15,
             });
           } else if (part.colorType === 'accent') {
             material = new THREE.MeshStandardMaterial({
@@ -249,8 +253,11 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
         keycapGeometryRef.current = geometry;
 
         KEYCAP_SLOTS.forEach((slot) => {
+          const keyColor = slot.isMode
+            ? (modeKeyColor ?? accentColor)
+            : (matrixKeyColor ?? knobColor);
           const mat = new THREE.MeshStandardMaterial({
-            color: new THREE.Color(slot.isMode ? accentColor : knobColor),
+            color: new THREE.Color(keyColor),
             roughness: 0.42,
             metalness: 0.15,
           });
@@ -403,12 +410,23 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
       mesh.visible = showKeycaps || focusedPartId === 'keycaps';
       const mat = mesh.material as THREE.MeshStandardMaterial;
       mat.wireframe = isWireframe;
-      mat.color.set(slot.isMode ? accentColor : knobColor);
+      mat.color.set(
+        slot.isMode ? (modeKeyColor ?? accentColor) : (matrixKeyColor ?? knobColor),
+      );
       mat.transparent = !isKeycapFocused;
       mat.opacity = isKeycapFocused ? 1.0 : 0.18;
       mat.needsUpdate = true;
     });
-  }, [caseColor, knobColor, accentColor, focusedPartId, isWireframe, showKeycaps]);
+  }, [
+    caseColor,
+    knobColor,
+    accentColor,
+    modeKeyColor,
+    matrixKeyColor,
+    focusedPartId,
+    isWireframe,
+    showKeycaps,
+  ]);
 
   // View Presets with responsive framing
   const setCameraView = useCallback((preset: 'iso' | 'top' | 'front' | 'side') => {

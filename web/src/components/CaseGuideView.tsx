@@ -20,22 +20,68 @@ interface CaseGuideViewProps {
   initialTab?: "downloads" | "slicer";
 }
 
-const COLOR_PRESETS = [
-  { name: "Space Gray", case: "#334155", knob: "#475569", accent: "#38bdf8" },
+interface ColorPreset {
+  name: string;
+  case: string;
+  accent: string;
+  knob: string;
+  modeKey: string;
+  matrixKey: string;
+  swatchBg: string;
+  swatchBorder: string;
+}
+
+const COLOR_PRESETS: ColorPreset[] = [
   {
-    name: "Stealth Black",
+    name: "Cobalt Blue & Black",
     case: "#1c1f24",
-    knob: "#2a2f38",
-    accent: "#3b4252",
+    accent: "#1c6ce0",
+    knob: "#2270e5",
+    modeKey: "#e85a30",
+    matrixKey: "#2270e5",
+    swatchBg: "#1c6ce0",
+    swatchBorder: "#e85a30",
   },
-  { name: "Chalk White", case: "#f1f5f9", knob: "#cbd5e1", accent: "#94a3b8" },
   {
-    name: "Cyberpunk Coral",
-    case: "#18181b",
-    knob: "#ff3366",
-    accent: "#ff3366",
+    name: "Pastel Pink & Mint",
+    case: "#f1f5f9",
+    accent: "#e89bb6",
+    knob: "#e89bb6",
+    modeKey: "#e89bb6",
+    matrixKey: "#98cfa1",
+    swatchBg: "#e89bb6",
+    swatchBorder: "#98cfa1",
   },
-  { name: "Neon Mint", case: "#0f172a", knob: "#00e676", accent: "#00e676" },
+  {
+    name: "Yellow & Black",
+    case: "#1c1f24",
+    accent: "#ebd61f",
+    knob: "#ebd61f",
+    modeKey: "#eaeae6",
+    matrixKey: "#1e2126",
+    swatchBg: "#ebd61f",
+    swatchBorder: "#1c1f24",
+  },
+  {
+    name: "Ember Orange & Black",
+    case: "#ea5818",
+    accent: "#1c1f24",
+    knob: "#1c1f24",
+    modeKey: "#eb5c28",
+    matrixKey: "#2b2e33",
+    swatchBg: "#ea5818",
+    swatchBorder: "#1c1f24",
+  },
+  {
+    name: "Chalk White & Orange",
+    case: "#1c1f24",
+    accent: "#eceee9",
+    knob: "#e8662e",
+    modeKey: "#e85a30",
+    matrixKey: "#eceee9",
+    swatchBg: "#eceee9",
+    swatchBorder: "#e85a30",
+  },
 ];
 
 export const CaseGuideView: React.FC<CaseGuideViewProps> = ({
@@ -67,10 +113,10 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({
     }
   }, [initialTab]);
 
-  // Space Gray is default filament color!
-  const [caseColor, setCaseColor] = useState(COLOR_PRESETS[0].case);
-  const [knobColor, setKnobColor] = useState(COLOR_PRESETS[0].knob);
-  const [accentColor, setAccentColor] = useState(COLOR_PRESETS[0].accent);
+  // Cobalt Blue & Black is the default colorway
+  const [selectedPreset, setSelectedPreset] = useState<ColorPreset>(
+    COLOR_PRESETS[0],
+  );
   const [focusedPartId, setFocusedPartId] = useState<string | null>(null);
   const [isWireframe, setIsWireframe] = useState(false);
   const [showKeycaps, setShowKeycaps] = useState(true);
@@ -119,9 +165,11 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({
             {/* Live 3D Model Viewport */}
             <ThreeCaseViewer
               explodeProgress={explodeProgress}
-              caseColor={caseColor}
-              knobColor={knobColor}
-              accentColor={accentColor}
+              caseColor={selectedPreset.case}
+              knobColor={selectedPreset.knob}
+              accentColor={selectedPreset.accent}
+              modeKeyColor={selectedPreset.modeKey}
+              matrixKeyColor={selectedPreset.matrixKey}
               focusedPartId={focusedPartId}
               isWireframe={isWireframe}
               showKeycaps={showKeycaps}
@@ -179,13 +227,12 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({
                     <button
                       key={p.name}
                       type="button"
-                      className={`case-guide-color-swatch ${caseColor === p.case ? "active" : ""}`}
-                      style={{ backgroundColor: p.case, borderColor: p.accent }}
-                      onClick={() => {
-                        setCaseColor(p.case);
-                        setKnobColor(p.knob);
-                        setAccentColor(p.accent);
+                      className={`case-guide-color-swatch ${selectedPreset.name === p.name ? "active" : ""}`}
+                      style={{
+                        backgroundColor: p.swatchBg,
+                        borderColor: p.swatchBorder,
                       }}
+                      onClick={() => setSelectedPreset(p)}
                       title={p.name}
                     />
                   ))}

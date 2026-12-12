@@ -25,6 +25,7 @@ const BOM_STATIC: BomStaticPart[] = [
     altImage: '/guide/ws2812b-led-module.jpg',
     isRealPhoto: true,
   },
+  { id: 'hookup_wire', category: 'electronics', image: '/guide/hookup-wire.jpg', isRealPhoto: true },
   { id: 'm2_screws', category: 'hardware', image: '/guide/m2-screws.jpg', isRealPhoto: true },
   { id: 'm2_inserts', category: 'hardware', image: '/guide/m2-brass-insert.jpg', isRealPhoto: true },
   { id: 'case_parts', category: 'printed', image: '/guide/case-assembled.jpg', isRealPhoto: true },

@@ -25,7 +25,7 @@
       }
     },
     "visualBom": {
-      "tag": "BOM • 9 Items",
+      "tag": "BOM • 10 Items",
       "title": "Visual Bill of Materials (Real Module Gallery)",
       "desc": "Inspect real hardware photos and component specifications. Click any photo with a zoom badge for high-resolution inspection.",
       "categories": {
@@ -55,7 +55,7 @@
           "moduleName": "Microcontroller Board",
           "qty": "1 piece",
           "spec": "Dual ARM Cortex-M0+ @ 133MHz, 2MB Flash, USB-C, Castellated Pads",
-          "description": "The core processing engine running the KMK firmware framework, USB HID keystroke emulation, media dial controls, and Web Serial configurator.",
+          "description": "The core RP2040 microcontroller driving your custom QMK/KMK firmware — or our pre-built KMK + Studio firmware — for USB HID keystrokes, rotary dial controls, and status LEDs.",
           "keyNotes": [
             "USB-C port must align squarely with the rear cutout channel in base.stl.",
             "All 20 GPIOs are easily solderable via edge castellated pads.",
@@ -156,15 +156,28 @@
             { "pin": "GND (Both)", "target": "Shared Ground Bus", "note": "Daisy-chained with Mode Key & Encoder GND" }
           ]
         },
+        "hookup_wire": {
+          "name": "Hookup Wire (26–30 AWG Silicone Recommended)",
+          "moduleName": "Internal Matrix & Signal Wire",
+          "qty": "~1–2 meters",
+          "spec": "26–30 AWG Stranded Silicone Wire Recommended (Any thin hookup wire works)",
+          "description": "Flexible hookup wire for connecting the matrix rows, columns, Mode switch, rotary encoder, LEDs, and common ground to the RP2040-Zero. 26–30 AWG stranded silicone wire is recommended for easy bending and heat resistance, though any wire will work.",
+          "keyNotes": [
+            "Recommended Gauge: 26–30 AWG stranded silicone wire bends cleanly inside the tight base.stl cavity without stressing solder pads.",
+            "Any Wire Works: Standard PVC hookup wire, ribbon cable, or salvaged solid/stranded jumper wire will also work — avoid overly thick/stiff wire.",
+            "Leave Slack: Cut wires slightly longer than the gap between cover.stl and base.stl so you can hinge the faceplate open comfortably."
+          ]
+        },
         "m2_screws": {
-          "name": "M2 Flat-Head Machine Screws",
+          "name": "M2 × 6mm Flat-Head Machine Screws",
           "moduleName": "Countersunk Fasteners",
           "qty": "4 pieces total",
-          "spec": "M2 Countersunk Flat-Head Screws (Phillips Cross Drive, Stainless Steel)",
-          "description": "Flush-mounting machine screws used to fasten the casing assembly and securely mount the HW-040 rotary encoder module.",
+          "spec": "M2 × 6mm Countersunk Flat-Head Screws (Phillips Cross Drive, Stainless Steel)",
+          "description": "Flush-mounting 6mm machine screws used identically for fastening both the casing assembly and the HW-040 rotary encoder module.",
           "keyNotes": [
-            "Case Mounting: 2× M2 screws (6mm to 10mm length) fasten cover.stl down into the base corner brass inserts.",
-            "HW-040 Encoder: 2× M2 screws (6mm length) secure the encoder PCB into the underside bosses of cover.stl.",
+            "Single Size (6mm Only): All 4 screws are identical M2 × 6mm flat-head countersunk screws.",
+            "Case Mounting: 2× M2 × 6mm screws fasten cover.stl down into the base corner brass inserts.",
+            "HW-040 Encoder: 2× M2 × 6mm screws secure the encoder PCB into the underside bosses of cover.stl.",
             "Flush Finish: Countersunk flat head seats flush against the 3D-printed surface without snagging."
           ]
         },
@@ -203,7 +216,7 @@
       "case": {
         "pill": "Case Enclosure",
         "title": "Cover to Base Assembly",
-        "screws": "2× M2 Flat-Head Countersunk Machine Screws (6mm to 10mm length)",
+        "screws": "2× M2 Flat-Head Countersunk Machine Screws (6mm length)",
         "inserts": "2× M2 Brass Threaded Heat-Set Inserts (OD ~3.5mm, length 3mm–4mm)",
         "location": "Melted into the 2 corner mounting bosses inside base.stl",
         "purpose": "Clamps cover.stl and side.stl securely to base.stl without wearing out plastic threads."
@@ -283,7 +296,7 @@
         {
           "step": "6.2",
           "title": "Assemble 3D Case & Fasten Faceplate to Base",
-          "desc": "Tuck wire slack inside without pinching joints, fit cover.stl and side.stl cleanly onto base.stl, tighten the 2× M2 flat-head countersunk screws (6–10mm), and press on all 10 keycaps."
+          "desc": "Tuck wire slack inside without pinching joints, fit cover.stl and side.stl cleanly onto base.stl, tighten the 2× M2 × 6mm flat-head countersunk screws, and press on all 10 keycaps."
         },
         {
           "step": "6.3",

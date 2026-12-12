@@ -4,6 +4,7 @@ import {
   ChevronRight,
   Cpu,
   Package,
+  Sliders,
   Wrench,
   X,
   ZoomIn,
@@ -53,7 +54,10 @@ const BUILD_PART_TABS: {
   },
 ];
 
-export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareModal }) => {
+export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
+  onBackToStudio,
+  onOpenFirmwareModal,
+}) => {
   const { t } = useDiyTranslation();
   const [activePart, setActivePart] = useState<BuildGuidePartTab>('bom');
   const [selectedPhoto, setSelectedPhoto] = useState<LightboxPhoto | null>(null);
@@ -165,7 +169,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
           <span />
         )}
 
-        {nextTab && (
+        {nextTab ? (
           <button
             type="button"
             className="primary build-step-pager-btn next"
@@ -176,6 +180,21 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({ onOpenFirmwareMo
             </span>
             <ChevronRight size={15} />
           </button>
+        ) : (
+          onBackToStudio && (
+            <button
+              type="button"
+              className="primary build-step-pager-btn next"
+              onClick={() => {
+                onBackToStudio();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              <Sliders size={15} />
+              <span>Next: Studio (Connect &amp; Configure)</span>
+              <ChevronRight size={15} />
+            </button>
+          )
         )}
       </div>
 

@@ -658,7 +658,17 @@
         { "label": "Layer Height:", "value": "0.20mm for enclosure parts (0.16mm required for keycap.stl)" },
         { "label": "Perimeters / Walls:", "value": "3 walls minimum for rigid screw threading" },
         { "label": "Infill Density:", "value": "15% Gyroid or Grid" },
+        { "label": "Supports:", "value": "USB-C hole overhang on base.stl only — all other STLs need NO supports" },
         { "label": "Bed Adhesion:", "value": "Smooth PEI sheet or textured PEI plate" }
+      ],
+      "orientationTitle": "Build Plate Orientation (How to Place Each STL)",
+      "orientationItems": [
+        { "label": "base.stl (Base):", "value": "Upright (Bottom-Down) — place the flat exterior bottom on the build plate (use Lay on Face) with the tray open facing up. Add support only inside the USB-C hole." },
+        { "label": "side.stl (Side Rails):", "value": "Upright (Bottom-Down) — bottom rim on the build plate, top outer bezel facing up. No supports needed." },
+        { "label": "cover.stl (Faceplate):", "value": "Face-Down (Inverted / Top on Bed) — lay the visible front surface flat on the plate with switch clips & M2 bosses pointing up. No supports needed." },
+        { "label": "led.stl (Diffuser):", "value": "Face-Down (Inverted / Top on Bed) — lay the flat outer window down on the plate. No supports needed." },
+        { "label": "knob.stl (Rotary Knob):", "value": "Face-Down (Inverted / Top on Bed) — place the flat top on the plate with the D-shaft opening facing up. No supports needed." },
+        { "label": "keycap.stl (Keycap):", "value": "Face-Down (Inverted / Top on Bed) — place the flat top on the plate with the MX cross-stem opening facing up. No supports needed." }
       ],
       "diffuser": {
         "title": "LED Window Diffuser (led.stl)",

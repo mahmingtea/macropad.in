@@ -418,6 +418,17 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({
                       </ul>
                     </div>
 
+                    <div className="case-guide-slicer-card">
+                      <h3>{t.caseGuide.slicer.orientationTitle}</h3>
+                      <ul>
+                        {t.caseGuide.slicer.orientationItems.map((item, idx) => (
+                          <li key={idx}>
+                            <strong>{item.label}</strong> {item.value}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
                     <div className="case-guide-slicer-card highlight">
                       <div className="case-guide-diffuser-note-header">
                         <Sparkles size={18} className="case-guide-sparkle" />

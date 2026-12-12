@@ -279,6 +279,8 @@ export interface DiyLocale {
     slicer: {
       settingsTitle: string;
       settings: { label: string; value: string }[];
+      orientationTitle: string;
+      orientationItems: { label: string; value: string }[];
       diffuser: {
         title: string;
         desc: string;

@@ -4,16 +4,16 @@ export type AppViewMode = 'device' | 'pc_library' | 'case' | 'build';
 export type CaseGuideTab = 'downloads' | 'slicer';
 
 /**
- * Synchronizes top-level Studio / DIY view state with URL hash routes (#/build, #/3d, #/library, #/device).
+ * Synchronizes top-level DIY / Studio view state with URL hash routes (#/build, #/3d, #/device, #/library).
  */
 export function useHashRoute() {
-  const [viewMode, setViewMode] = useState<AppViewMode>('device');
+  const [viewMode, setViewMode] = useState<AppViewMode>('build');
   const [caseInitialTab, setCaseInitialTab] = useState<CaseGuideTab>('downloads');
 
   useEffect(() => {
     const handleHash = () => {
       const hash = window.location.hash.toLowerCase();
-      if (hash === '#/build' || hash === '#build' || hash === '#/wiring' || hash === '#wiring' || hash === '#/diy' || hash === '#diy') {
+      if (!hash || hash === '#/' || hash === '#/build' || hash === '#build' || hash === '#/wiring' || hash === '#wiring' || hash === '#/diy' || hash === '#diy') {
         setViewMode('build');
       } else if (hash === '#/3d' || hash === '#3d' || hash === '#/case' || hash === '#case' || hash === '#/guide' || hash === '#guide') {
         setViewMode('case');

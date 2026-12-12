@@ -52,24 +52,8 @@ export function Header({
           <h1 className="brand-title">{PRODUCT_CONFIG.title}</h1>
         </div>
 
-        {/* Main Top Navigation: Studio & DIY */}
+        {/* Main Top Navigation: DIY & Studio */}
         <div className="view-mode-segmented" role="tablist" aria-label="Main navigation">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={isStudioActive}
-            className={`view-mode-btn ${isStudioActive ? 'active' : ''}`}
-            onClick={() => {
-              if (!isStudioActive) {
-                onChangeViewMode(lastStudioMode);
-              }
-            }}
-            title="Hardware Device & Local Library"
-          >
-            <Sliders size={15} />
-            <span>Studio</span>
-          </button>
-
           <button
             type="button"
             role="tab"
@@ -84,6 +68,22 @@ export function Header({
           >
             <Hammer size={15} />
             <span>DIY</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isStudioActive}
+            className={`view-mode-btn ${isStudioActive ? 'active' : ''}`}
+            onClick={() => {
+              if (!isStudioActive) {
+                onChangeViewMode(lastStudioMode);
+              }
+            }}
+            title="Hardware Device & Local Library"
+          >
+            <Sliders size={15} />
+            <span>Studio</span>
           </button>
         </div>
 

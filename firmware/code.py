@@ -17,11 +17,8 @@ def main():
         # compile into bytecode on the maximum contiguous free heap before any fragmentation.
         # -------------------------------------------------------------------------
         from profiles import (
-            load_all_config,
+            load_boot_config,
             build_profile_keymaps,
-            get_saved_os_mode,
-            get_saved_active_profile,
-            get_saved_led_sleep,
         )
         from serial_manager import SerialManager
         from settings_manager import HeadlessSettingsManager
@@ -43,16 +40,30 @@ def main():
         gc.collect()
 
         # -------------------------------------------------------------------------
-        # 3. Hardware Abstraction & Early Boot Flash
+        # 3. Hardware Abstraction & Saved Configuration Load
         # -------------------------------------------------------------------------
         keyboard = MacroPad3x3()
 
+        (
+            profiles,
+            saved_os_mode,
+            saved_active_profile,
+            saved_led_sleep,
+            saved_brightness,
+            saved_os_colors,
+        ) = load_boot_config()
+
         rgb = DualRgbManager(
             rgb_pin=keyboard.rgb_pin,
-            brightness=0.10,
-            sleep_mode="timeout",
-            sleep_timeout_sec=300,
+            brightness=saved_brightness / 100.0,
+            sleep_mode=saved_led_sleep.get("mode", "timeout"),
+            sleep_timeout_sec=saved_led_sleep.get("timeout_sec", 300),
         )
+        if saved_os_colors:
+            rgb.set_custom_os_colors(
+                saved_os_colors.get("mac"),
+                saved_os_colors.get("win"),
+            )
 
         # -------------------------------------------------------------------------
         # 4. Instantiate KMK Core Extensions & Modules
@@ -71,10 +82,8 @@ def main():
         keyboard.modules.append(macros)
 
         # -------------------------------------------------------------------------
-        # 5. Load Saved Configuration (Single efficient load from NVRAM / profiles.json)
+        # 5. Apply LED Sleep Mode (config already loaded cleanly above)
         # -------------------------------------------------------------------------
-        profiles, saved_os_mode, saved_active_profile, saved_led_sleep = load_all_config()
-
         if rgb:
             rgb.set_sleep_config(
                 saved_led_sleep.get("mode", "timeout"),

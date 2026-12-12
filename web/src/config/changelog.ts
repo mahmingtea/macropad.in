@@ -4,9 +4,35 @@
 
 export const FIRMWARE_CHANGELOG = [
   {
-    version: '0.0.18',
+    version: '0.0.19',
     date: 'Latest Release',
     isLatest: true,
+    title: 'Macro Token Parsing, RGB Brightness & OS Color NVRAM Persistence',
+    changes: [
+      {
+        type: 'fix',
+        category: 'Serial & Studio Sync',
+        title: 'Paren-Safe SET_KEY / SET_ENC & Opposite-OS Cache Sync',
+        description: 'Fixed SET_KEY and SET_ENC command parsing so MACRO(...) and TEXT(...) entries containing spaces are preserved intact, and synced key edits across cached keymap_mac/keymap_win layers for instant OS toggling.',
+      },
+      {
+        type: 'fix',
+        category: 'RGB & Persistence',
+        title: 'Persist Brightness & Custom OS Colors Across Reboots',
+        description: 'Stored LED brightness in RP2040 NVRAM, restored saved brightness and custom OS LED colors during boot, preserved them in SAVE_NVM, woke Always-Off LEDs during Mode + Knob brightness adjustments, and saved on Mode release.',
+      },
+      {
+        type: 'fix',
+        category: 'Reliability & NVRAM',
+        title: 'Compact NVRAM Serialization, CMD++ Key & Tick Wraparound',
+        description: 'Removed duplicate keymap fields from SAVE_NVM, fixed max_profiles reporting (4), added CMD++ trailing-plus parsing, and added 29-bit supervisor.ticks_ms() wraparound safety for long uptimes.',
+      },
+    ],
+  },
+  {
+    version: '0.0.18',
+    date: 'Prior Release',
+    isLatest: false,
     title: 'NVRAM Keymap Compatibility & Custom Profile Recovery',
     changes: [
       {

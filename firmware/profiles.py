@@ -344,9 +344,12 @@ def parse_key(key_str, os_mode="win"):
     if upper in ALIAS_MAP:
         return parse_single_key(upper)
 
-    # Multi-modifier combinations
+    # Multi-modifier combinations (support trailing '+' literal key, e.g. 'CMD++')
     if "+" in clean_str:
-        parts = [p.strip() for p in clean_str.split("+") if p.strip()]
+        normalized = clean_str
+        if normalized.endswith("++"):
+            normalized = normalized[:-1] + "PLUS"
+        parts = [p.strip() for p in normalized.split("+") if p.strip()]
         if not parts:
             return KC.NO
         base_str = parts[-1]
@@ -435,17 +438,31 @@ def load_nvm_settings():
             if timeout_sec <= 0 or timeout_sec > 86400:
                 timeout_sec = 300
 
+            # nvm[10..11]: Persisted LED brightness percentage (10..100) with 0x5A valid marker
+            brightness_pct = None
+            if len(nvm) > 11 and nvm[11] == 0x5A:
+                b_raw = int(nvm[10])
+                if 10 <= b_raw <= 100:
+                    brightness_pct = b_raw
+
             return {
                 "os_mode": os_mode,
                 "active_profile": active_profile,
                 "led_sleep_mode": sleep_mode,
                 "sleep_timeout_sec": timeout_sec,
+                "brightness": brightness_pct,
             }
     except Exception:
         pass
     return None
 
-def save_nvm_settings(os_mode, active_profile, led_sleep_mode="timeout", sleep_timeout_sec=300):
+def save_nvm_settings(
+    os_mode,
+    active_profile,
+    led_sleep_mode="timeout",
+    sleep_timeout_sec=300,
+    brightness_pct=None,
+):
     """Write persisted preferences to microcontroller.nvm."""
     try:
         import microcontroller
@@ -466,6 +483,10 @@ def save_nvm_settings(os_mode, active_profile, led_sleep_mode="timeout", sleep_t
             sec = max(10, min(86400, int(sleep_timeout_sec)))
             nvm[4] = (sec >> 8) & 0xFF
             nvm[5] = sec & 0xFF
+
+            if brightness_pct is not None and len(nvm) > 11:
+                nvm[10] = max(10, min(100, int(round(brightness_pct))))
+                nvm[11] = 0x5A
     except Exception as e:
         print(f"[NVM] Save settings error: {e}")
 
@@ -635,9 +656,9 @@ def get_saved_led_sleep(filepath="/profiles.json"):
         pass
     return {"mode": "timeout", "timeout_sec": 300}
 
-def load_all_config(filepath="/profiles.json"):
+def load_boot_config(filepath="/profiles.json"):
     """
-    Load all configuration (profiles, os_mode, active_profile, led_sleep) in a single pass.
+    Load all configuration (profiles, os_mode, active_profile, led_sleep, brightness, os_colors) in one pass.
     Priority: Hardware NVRAM -> /profiles.json -> Default fallback.
     """
     import gc
@@ -716,6 +737,24 @@ def load_all_config(filepath="/profiles.json"):
         else:
             saved_sleep = {"mode": "timeout", "timeout_sec": 300}
 
+    # Resolve LED brightness (10..100%)
+    saved_brightness = nvm_settings.get("brightness") if nvm_settings else None
+    if saved_brightness is None:
+        try:
+            saved_brightness = int(round(float(raw_data.get("brightness", 10))))
+        except Exception:
+            saved_brightness = 10
+    saved_brightness = max(10, min(100, int(saved_brightness)))
+
+    # Resolve custom OS LED colors
+    saved_os_colors = None
+    raw_os_colors = raw_data.get("os_colors")
+    if isinstance(raw_os_colors, dict):
+        saved_os_colors = {
+            "mac": raw_os_colors.get("mac"),
+            "win": raw_os_colors.get("win"),
+        }
+
     # Parse profiles for active OS mode
     raw_profiles = raw_data.get("profiles", [])
     if not raw_profiles:
@@ -724,6 +763,11 @@ def load_all_config(filepath="/profiles.json"):
     profiles = parse_profiles_list(raw_profiles, saved_os)
     gc.collect()
 
+    return profiles, saved_os, saved_active, saved_sleep, saved_brightness, saved_os_colors
+
+def load_all_config(filepath="/profiles.json"):
+    """Backward-compatible 4-tuple loader (profiles, os_mode, active_profile, led_sleep)."""
+    profiles, saved_os, saved_active, saved_sleep, _, _ = load_boot_config(filepath)
     return profiles, saved_os, saved_active, saved_sleep
 
 def load_profiles_json(filepath="/profiles.json", os_mode=None):

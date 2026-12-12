@@ -20,6 +20,14 @@ SLEEP_MODE_TIMEOUT = "timeout"       # Turn off after idle timeout (default: 5 m
 SLEEP_MODE_ALWAYS_ON = "always_on"   # Never sleep
 SLEEP_MODE_ALWAYS_OFF = "always_off" # Always off; lights up momentarily on mode/OS change
 
+_TICKS_PERIOD = 1 << 29
+_TICKS_HALF = _TICKS_PERIOD >> 1
+
+def _ticks_diff(a, b):
+    """Signed wrap-safe tick difference (a - b) for CircuitPython 29-bit ticks_ms()."""
+    diff = (a - b) & (_TICKS_PERIOD - 1)
+    return ((diff + _TICKS_HALF) & (_TICKS_PERIOD - 1)) - _TICKS_HALF
+
 def hex_to_rgb(hex_str, default=(0, 0, 0)):
     """Convert hex color string ('#FF3366' or 'FF3366') to (R, G, B) tuple."""
     if not hex_str or not isinstance(hex_str, str):
@@ -255,7 +263,7 @@ class DualRgbManager:
         try:
             now = supervisor.ticks_ms()
             if self.sleep_mode == SLEEP_MODE_ALWAYS_OFF:
-                if now < self.momentary_wake_end_ms:
+                if _ticks_diff(now, self.momentary_wake_end_ms) < 0:
                     self.pixels[0] = self.current_os_color
                     self.pixels[1] = self.current_profile_color
                 else:
@@ -320,14 +328,14 @@ class DualRgbManager:
 
         # Handle active flash expiration
         if self.active_flash:
-            if now_ms >= self.active_flash["end_ms"]:
+            if _ticks_diff(now_ms, self.active_flash["end_ms"]) >= 0:
                 self.active_flash = None
                 self.apply_colors()
             return
 
         # Sleep state machine
         if self.sleep_mode == SLEEP_MODE_ALWAYS_OFF:
-            if now_ms < self.momentary_wake_end_ms:
+            if _ticks_diff(now_ms, self.momentary_wake_end_ms) < 0:
                 if self.is_asleep:
                     self.is_asleep = False
                     self.apply_colors()
@@ -342,7 +350,7 @@ class DualRgbManager:
                         pass
         elif self.sleep_mode == SLEEP_MODE_TIMEOUT:
             timeout_ms = self.sleep_timeout_sec * 1000
-            elapsed = now_ms - self.last_activity_ms
+            elapsed = _ticks_diff(now_ms, self.last_activity_ms)
             if elapsed < 0:
                 self.last_activity_ms = now_ms
                 elapsed = 0

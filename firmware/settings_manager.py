@@ -18,6 +18,7 @@ import supervisor
 import digitalio
 from kmk.extensions import Extension
 from kmk.keys import KC
+from rgb_manager import SLEEP_MODE_ALWAYS_OFF, _ticks_diff
 
 COMBO_HOLD_WINDOW_MS = 600
 
@@ -55,8 +56,23 @@ class HeadlessSettingsManager(Extension):
 
         # Swallowed matrix keys (for holding Mode + K1/K2/K3 combos)
         self.swallowed_keys = set()
+        self.brightness_dirty = False
 
         self.keyboard = None
+
+    def _save_current_settings(self, sleep_mode_override=None, timeout_override=None):
+        """Persist active OS, profile, LED sleep mode, and brightness to RP2040 NVRAM."""
+        from profiles import save_nvm_settings
+        mode = sleep_mode_override if sleep_mode_override is not None else (self.rgb.sleep_mode if self.rgb else "timeout")
+        timeout_sec = timeout_override if timeout_override is not None else (self.rgb.sleep_timeout_sec if self.rgb else 300)
+        b_pct = int(round(self.rgb.brightness * 100)) if self.rgb else 10
+        save_nvm_settings(
+            self.os_mode,
+            self.active_profile_idx,
+            mode,
+            timeout_sec,
+            brightness_pct=b_pct,
+        )
 
     def get_hardware_layer(self):
         """Calculate KMK hardware layer (Profiles 0..N-1)."""
@@ -118,7 +134,7 @@ class HeadlessSettingsManager(Extension):
         # 1. Top Mode Button Transition (Debounced)
         if top_pressed:
             if not self.top_down:
-                if (now - self.last_top_time) >= 50 or (now - self.last_top_time) < 0:
+                if _ticks_diff(now, self.last_top_time) >= 50:
                     self.top_down = True
                     self.top_press_start = now
                     self.last_top_time = now
@@ -131,14 +147,18 @@ class HeadlessSettingsManager(Extension):
                         pass
         else:
             if self.top_down:
-                if (now - self.last_top_time) >= 50 or (now - self.last_top_time) < 0:
+                if _ticks_diff(now, self.last_top_time) >= 50:
                     self.top_down = False
                     self.last_top_time = now
-                    elapsed = now - self.top_press_start
+                    elapsed = _ticks_diff(now, self.top_press_start)
                     try:
                         sys.stdout.write("EV:TOP_BTN:UP\n")
                     except Exception:
                         pass
+
+                    if self.brightness_dirty:
+                        self.brightness_dirty = False
+                        self._save_current_settings()
 
                     # If combo did NOT fire and tap duration is < 600ms -> Cycle Profile!
                     if not self.combo_fired and elapsed < 600:
@@ -148,7 +168,7 @@ class HeadlessSettingsManager(Extension):
         # 2. Rotary Encoder Knob Button Transition (Debounced)
         if knob_pressed:
             if not self.knob_down:
-                if (now - self.last_knob_time) >= 60 or (now - self.last_knob_time) < 0:
+                if _ticks_diff(now, self.last_knob_time) >= 60:
                     self.knob_down = True
                     self.knob_press_start = now
                     self.last_knob_time = now
@@ -168,7 +188,7 @@ class HeadlessSettingsManager(Extension):
                         self.trigger_knob_click()
         else:
             if self.knob_down:
-                if (now - self.last_knob_time) >= 60 or (now - self.last_knob_time) < 0:
+                if _ticks_diff(now, self.last_knob_time) >= 60:
                     self.knob_down = False
                     self.last_knob_time = now
                     try:
@@ -291,13 +311,7 @@ class HeadlessSettingsManager(Extension):
             self.rgb.set_profile_color(cur_p.get("color", "#FF3366"), self.active_profile_idx)
 
         # Save to hardware NVRAM
-        from profiles import save_nvm_settings
-        save_nvm_settings(
-            self.os_mode,
-            self.active_profile_idx,
-            self.rgb.sleep_mode if self.rgb else "timeout",
-            self.rgb.sleep_timeout_sec if self.rgb else 300,
-        )
+        self._save_current_settings()
 
     def set_os_mode(self, new_mode):
         """Switch OS mode ('mac' or 'win') and rebuild keymaps."""
@@ -318,13 +332,7 @@ class HeadlessSettingsManager(Extension):
                 print(f"[Settings] Error updating OS layer: {e}")
 
         # Save to hardware NVRAM
-        from profiles import save_nvm_settings
-        save_nvm_settings(
-            self.os_mode,
-            self.active_profile_idx,
-            self.rgb.sleep_mode if self.rgb else "timeout",
-            self.rgb.sleep_timeout_sec if self.rgb else 300,
-        )
+        self._save_current_settings()
 
     def set_led_sleep_mode(self, mode, timeout_sec=None, persist=True, flash_feedback=True, broadcast=True):
         """Configure LED sleep mode ('timeout', 'always_on', 'always_off') and timeout duration."""
@@ -340,13 +348,7 @@ class HeadlessSettingsManager(Extension):
             self.rgb.set_sleep_config(mode, timeout_sec, flash_feedback=flash_feedback)
 
         if persist:
-            from profiles import save_nvm_settings
-            save_nvm_settings(
-                self.os_mode,
-                self.active_profile_idx,
-                mode,
-                timeout_sec,
-            )
+            self._save_current_settings(sleep_mode_override=mode, timeout_override=timeout_sec)
 
         if broadcast:
             try:
@@ -384,12 +386,15 @@ class HeadlessSettingsManager(Extension):
         if self.top_down:
             self.combo_fired = True
             if self.rgb:
+                if self.rgb.sleep_mode == SLEEP_MODE_ALWAYS_OFF:
+                    self.rgb.trigger_momentary_wake(2500)
                 cur_pct = int(round(self.rgb.brightness * 100))
                 step = 5
                 # Floor clamped to 10% to eliminate narrow-pulse PWM brownout
                 new_pct = max(10, min(100, cur_pct + (step if direction > 0 else -step)))
                 if new_pct != cur_pct:
                     self.rgb.set_brightness(new_pct / 100.0)
+                    self.brightness_dirty = True
                     try:
                         sys.stdout.write(f"BRIGHTNESS:{new_pct}\n")
                     except Exception:

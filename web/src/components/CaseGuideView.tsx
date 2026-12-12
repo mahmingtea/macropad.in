@@ -216,7 +216,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({
                 </div>
               </div>
 
-              {/* Color Presets & Part Focus Chips */}
+              {/* Color Presets, Part Solo Selector, & Display Toggles */}
               <div className="case-guide-toolbar-bottom">
                 {/* Color Palettes */}
                 <div className="case-guide-color-presets">
@@ -238,7 +238,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({
                   ))}
                 </div>
 
-                {/* Part Filter Chips */}
+                {/* Part Filter Chips (Isolate single part or view all) */}
                 <div className="case-guide-part-chips">
                   <button
                     type="button"
@@ -266,6 +266,15 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({
                     }
                   >
                     {t.caseGuide.controls.base}
+                  </button>
+                  <button
+                    type="button"
+                    className={`case-guide-chip ${focusedPartId === "side" ? "active" : ""}`}
+                    onClick={() =>
+                      setFocusedPartId(focusedPartId === "side" ? null : "side")
+                    }
+                  >
+                    {t.caseGuide.controls.side}
                   </button>
                   <button
                     type="button"
@@ -297,24 +306,60 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({
                   >
                     {t.caseGuide.controls.keycaps}
                   </button>
+                </div>
+
+                {/* Display Mode Toggles (Separated below part filters) */}
+                <div className="case-guide-toolbar-toggles">
                   <button
                     type="button"
-                    className={`case-guide-chip ${!showKeycaps && focusedPartId !== "keycaps" ? "active" : ""}`}
+                    role="switch"
+                    aria-checked={isWireframe}
+                    className={`case-guide-toggle-btn ${isWireframe ? "is-on" : ""}`}
+                    onClick={() => setIsWireframe((prev) => !prev)}
+                    title="Toggle Wireframe Mesh"
+                  >
+                    <span className="case-guide-toggle-label">
+                      {t.caseGuide.controls.wireframe}
+                    </span>
+                    <span className="case-guide-switch-track" aria-hidden="true">
+                      <span className="case-guide-switch-thumb" />
+                    </span>
+                    <span className="case-guide-toggle-state">
+                      {isWireframe ? "ON" : "OFF"}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={
+                      focusedPartId === "keycaps" ||
+                      (!focusedPartId && showKeycaps)
+                    }
+                    className={`case-guide-toggle-btn ${focusedPartId === "keycaps" || (!focusedPartId && showKeycaps) ? "is-on" : ""}`}
                     onClick={() => {
-                      if (focusedPartId === "keycaps") setFocusedPartId(null);
-                      setShowKeycaps((prev) => !prev);
+                      if (focusedPartId === "keycaps") {
+                        setFocusedPartId(null);
+                        setShowKeycaps(false);
+                      } else if (focusedPartId) {
+                        setFocusedPartId(null);
+                        setShowKeycaps(true);
+                      } else {
+                        setShowKeycaps((prev) => !prev);
+                      }
                     }}
                     title="Show or hide the 10 keycaps"
                   >
-                    {showKeycaps ? "Hide Caps" : "Show Caps"}
-                  </button>
-                  <button
-                    type="button"
-                    className={`case-guide-chip ${isWireframe ? "active" : ""}`}
-                    onClick={() => setIsWireframe(!isWireframe)}
-                    title="Toggle Wireframe Mesh"
-                  >
-                    {t.caseGuide.controls.wireframe}
+                    <span className="case-guide-toggle-label">Show Caps</span>
+                    <span className="case-guide-switch-track" aria-hidden="true">
+                      <span className="case-guide-switch-thumb" />
+                    </span>
+                    <span className="case-guide-toggle-state">
+                      {focusedPartId === "keycaps" ||
+                      (!focusedPartId && showKeycaps)
+                        ? "ON"
+                        : "OFF"}
+                    </span>
                   </button>
                 </div>
               </div>

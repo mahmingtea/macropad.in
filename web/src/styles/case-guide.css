@@ -465,10 +465,9 @@
 
 .case-guide-toolbar-bottom {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
   min-width: 0;
   max-width: 100%;
 }
@@ -526,6 +525,85 @@
 .case-guide-chip.active {
   background: var(--bg-panel);
   border-color: var(--accent);
+  color: var(--accent);
+}
+
+.case-guide-toolbar-toggles {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-color);
+}
+
+.case-guide-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.case-guide-toggle-btn:hover {
+  border-color: var(--text-muted);
+  color: var(--text-main);
+}
+
+.case-guide-toggle-btn.is-on {
+  background: var(--bg-panel);
+  border-color: var(--accent);
+  color: var(--text-main);
+}
+
+.case-guide-switch-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 26px;
+  height: 14px;
+  border-radius: 999px;
+  background: light-dark(rgba(15, 23, 42, 0.2), rgba(255, 255, 255, 0.18));
+  transition: background 0.15s ease;
+  flex-shrink: 0;
+}
+
+.case-guide-toggle-btn.is-on .case-guide-switch-track {
+  background: var(--accent);
+}
+
+.case-guide-switch-thumb {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff;
+  transform: translateX(2px);
+  transition: transform 0.15s ease;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.case-guide-toggle-btn.is-on .case-guide-switch-thumb {
+  transform: translateX(14px);
+}
+
+.case-guide-toggle-state {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  min-width: 20px;
+  text-align: right;
+  color: var(--text-muted);
+}
+
+.case-guide-toggle-btn.is-on .case-guide-toggle-state {
   color: var(--accent);
 }
 

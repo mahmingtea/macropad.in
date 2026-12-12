@@ -378,43 +378,45 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
     });
   }, [explodeProgress]);
 
-  // Update materials, colors, wireframe, and focus highlights
+  // Update materials, colors, wireframe, and solo part visibility
   useEffect(() => {
     partMeshesRef.current.forEach((mesh, id) => {
       const part = CASE_PARTS.find((p) => p.id === id);
       if (!part) return;
 
-      const isFocused = !focusedPartId || focusedPartId === id;
+      const isVisible = !focusedPartId || focusedPartId === id;
+      mesh.visible = isVisible;
       const mat = mesh.material as THREE.MeshStandardMaterial;
 
       mat.wireframe = isWireframe;
 
       if (part.colorType === 'diffuser') {
         const diffMat = mat as THREE.MeshPhysicalMaterial;
-        diffMat.opacity = isFocused ? 0.88 : 0.25;
-        diffMat.emissiveIntensity = isFocused ? 0.22 : 0.05;
+        diffMat.opacity = 0.88;
+        diffMat.emissiveIntensity = isVisible ? 0.22 : 0.05;
       } else {
         let baseHex = caseColor;
         if (part.colorType === 'knob') baseHex = knobColor;
         if (part.colorType === 'accent') baseHex = accentColor;
 
         mat.color.set(baseHex);
-        mat.transparent = !isFocused;
-        mat.opacity = isFocused ? 1.0 : 0.25;
+        mat.transparent = false;
+        mat.opacity = 1.0;
       }
       mat.needsUpdate = true;
     });
 
-    const isKeycapFocused = !focusedPartId || focusedPartId === 'keycaps';
+    const areKeycapsVisible =
+      focusedPartId === 'keycaps' || (!focusedPartId && showKeycaps);
     keycapMeshesRef.current.forEach(({ mesh, slot }) => {
-      mesh.visible = showKeycaps || focusedPartId === 'keycaps';
+      mesh.visible = areKeycapsVisible;
       const mat = mesh.material as THREE.MeshStandardMaterial;
       mat.wireframe = isWireframe;
       mat.color.set(
         slot.isMode ? (modeKeyColor ?? accentColor) : (matrixKeyColor ?? knobColor),
       );
-      mat.transparent = !isKeycapFocused;
-      mat.opacity = isKeycapFocused ? 1.0 : 0.18;
+      mat.transparent = false;
+      mat.opacity = 1.0;
       mat.needsUpdate = true;
     });
   }, [

@@ -39,9 +39,10 @@ ${HARDWARE_PINOUT_BLOCK}
 QMK Implementation Notes:
 - Use QMK RP2040 support (processor: RP2040, bootloader: rp2040).
 - Configure the 3x3 matrix with COL2ROW diode direction on rows [GP0, GP1, GP2] and cols [GP3, GP4, GP5].
-- Handle the standalone Mode switch on GP6 (active LOW, direct to GND, not in the diode matrix — e.g., layer cycle on tap / OS swap or bootmagic).
+- Handle the standalone Mode switch on GP6 (active LOW, direct to GND, not in the diode matrix — e.g., layer cycle or OS swap).
 - Configure the rotary encoder on GP7 (pad_a) / GP8 (pad_b) and handle its push button GP9 (active LOW, direct to GND).
-- Configure WS2812B LEDs on GP10 with 2 LEDs (rgblight or rgb_matrix) to indicate active layer/OS state.`;
+- Configure WS2812B LEDs on GP10 with 2 LEDs (rgblight or rgb_matrix) to indicate active layer/OS state.
+- Enable BOOTMAGIC (e.g. hold K1 at R0,C0 while plugging in USB) and/or a QK_BOOT key/combo so the board can re-enter RPI-RP2 bootloader mode without unscrewing the closed enclosure.`;
   }
 
   return `Create clean CircuitPython + KMK firmware (boot.py, kb.py, code.py) for my custom Waveshare RP2040-Zero 3x3 macro pad using the exact pinout below.

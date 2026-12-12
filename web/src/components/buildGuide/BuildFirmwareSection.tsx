@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, ChevronDown, Copy, Download, HardDrive } from 'lucide-react';
+import { AlertTriangle, Check, ChevronDown, Copy, Download, HardDrive } from 'lucide-react';
 import { useDiyTranslation } from '../../hooks/useDiyTranslation';
 import { DEVICE_SHORTCUTS } from '../../config/deviceShortcuts';
 import { buildCustomFirmwarePrompt, CustomFirmwareTarget } from '../../config/firmwarePrompts';
@@ -51,6 +51,14 @@ export const BuildFirmwareSection: React.FC<BuildFirmwareSectionProps> = ({ onOp
           </div>
         </div>
 
+        {/* Closed-case bootloader warning */}
+        <div className="build-step-pro-tip warning">
+          <AlertTriangle size={18} className="build-tip-icon" />
+          <div>
+            <strong>{customBuilder.bootWarningTitle}</strong> {customBuilder.bootWarningDesc}
+          </div>
+        </div>
+
         {/* QMK vs KMK Comparison Cards */}
         <div className="fasteners-grid">
           <div className="fastener-card">
@@ -76,6 +84,32 @@ export const BuildFirmwareSection: React.FC<BuildFirmwareSectionProps> = ({ onOp
               ))}
             </ul>
           </div>
+        </div>
+
+        {/* How to Flash Custom QMK vs Custom KMK */}
+        <div className="build-firmware-steps">
+          {customBuilder.flashSteps.map((item) => (
+            <div key={item.step} className="build-firmware-step-card">
+              <div className="build-firmware-step-top">
+                <span className="diode-step-num">{item.step}</span>
+              </div>
+              <h5>{item.title}</h5>
+              <p>{item.desc}</p>
+
+              {item.action === 'circuitpython' && (
+                <div className="build-firmware-actions">
+                  <a
+                    href="/firmware/circuitpython-rp2040-zero.uf2"
+                    download="circuitpython-rp2040-zero.uf2"
+                    className="build-firmware-btn"
+                  >
+                    <Download size={14} />
+                    <span>{t.buildGuide.firmwareSetup.downloadCpBtn}</span>
+                  </a>
+                </div>
+              )}
+            </div>
+          ))}
         </div>
 
         {/* Custom Firmware Pinout Prompt Builder */}

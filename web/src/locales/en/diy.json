@@ -547,7 +547,7 @@
     "firmwareSetup": {
       "tag": "No-Code Option • Ready-Made",
       "title": "Don't Want to Build Your Own? Use Pre-Built Firmware + Studio",
-      "desc": "If you prefer zero coding or compiling, flash our pre-built KMK firmware onto your RP2040-Zero and configure all keys, macros, rotary dial modes, and LED colors visually in Studio → Device.",
+      "desc": "Only follow these 4 steps if you skipped custom QMK/KMK above and want our ready-made KMK firmware with visual keymap, macro, and LED editing in Studio → Device.",
       "openFlasherBtn": "Open Firmware Flasher",
       "downloadCpBtn": "Download CircuitPython 10.3.2 (.uf2 • 1.7 MB)",
       "steps": [
@@ -577,14 +577,16 @@
       "customBuilder": {
         "sectionTag": "Recommended • Custom Firmware",
         "sectionTitle": "Build & Flash Your Own Firmware (QMK or KMK)",
-        "sectionDesc": "For full hardware freedom and endless customization tailored to your exact workflow, we recommend flashing your own firmware using QMK or KMK:",
+        "sectionDesc": "For full hardware freedom and endless customization tailored to your exact workflow, we recommend writing and flashing your own firmware using QMK or KMK:",
+        "bootWarningTitle": "Closed-Case Bootloader Tip:",
+        "bootWarningDesc": "Once cover.stl is screwed shut, the RP2040-Zero's physical BOOT button is sealed inside! Test and flash before final assembly, and enable QMK Bootmagic (or a reset combo) / KMK boot key so you can re-enter bootloader mode later without opening the case.",
         "qmkCard": {
           "pill": "QMK • Performance",
           "title": "Best for Speed & Deep Customization",
           "bullets": [
             "Compiled C firmware (.uf2) for ultra-low input latency and fastest matrix scan rate.",
             "Rich native features like Tap Dance, Combos, Mod-Tap, Leader Keys, and VIA/VIAL support.",
-            "Flash directly onto RPI-RP2 bootloader mode without needing CircuitPython."
+            "Flashes directly onto RPI-RP2 bootloader mode — do NOT install CircuitPython."
           ]
         },
         "kmkCard": {
@@ -596,6 +598,19 @@
             "Great for learning or testing custom shortcuts, layers, and RGB scripts rapidly."
           ]
         },
+        "flashSteps": [
+          {
+            "step": "How to Flash QMK",
+            "title": "Compile & Drag .uf2 to RPI-RP2 (Skip CircuitPython)",
+            "desc": "Compile your QMK firmware (qmk compile) to produce a .uf2 file. Hold the BOOT button on the RP2040-Zero while plugging in USB to mount RPI-RP2, then drag-and-drop your QMK .uf2 file directly onto RPI-RP2."
+          },
+          {
+            "step": "How to Flash Custom KMK",
+            "title": "Install CircuitPython, Then Copy Your Scripts",
+            "desc": "Drag circuitpython-rp2040-zero.uf2 onto RPI-RP2 first so CIRCUITPY appears, then copy KMK's kmk/ library folder plus your custom boot.py, kb.py, and code.py onto CIRCUITPY.",
+            "action": "circuitpython"
+          }
+        ],
         "badge": "AI-Ready Pinout Generator",
         "title": "Copy Complete Hardware Pinout Prompt (KMK or QMK)",
         "desc": "Pick your target framework below and copy this exact pinout specification into your editor or AI coding agent to generate clean starter firmware in seconds.",

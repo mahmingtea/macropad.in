@@ -228,6 +228,8 @@ export interface DiyLocale {
         sectionTag: string;
         sectionTitle: string;
         sectionDesc: string;
+        bootWarningTitle: string;
+        bootWarningDesc: string;
         qmkCard: {
           pill: string;
           title: string;
@@ -238,6 +240,12 @@ export interface DiyLocale {
           title: string;
           bullets: string[];
         };
+        flashSteps: {
+          step: string;
+          title: string;
+          desc: string;
+          action?: 'circuitpython';
+        }[];
         badge: string;
         title: string;
         desc: string;

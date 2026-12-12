@@ -2145,3 +2145,16 @@
   background: var(--accent);
   color: light-dark(#ffffff, #0b1117);
 }
+
+.build-pinout-diagram-box {
+  max-height: none;
+  padding: 12px;
+  background: #f8fafc;
+}
+
+.build-pinout-diagram-box .build-master-image {
+  max-height: none;
+  width: min(100%, 760px);
+  height: auto;
+  border-radius: 6px;
+}

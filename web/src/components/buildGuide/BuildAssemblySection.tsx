@@ -653,7 +653,7 @@ export const BuildAssemblySection: React.FC<BuildAssemblySectionProps> = ({ onSe
             </div>
           </div>
           <div
-            className="build-master-photo-box diode-real-photo-box"
+            className="build-master-photo-box build-pinout-diagram-box"
             onClick={() =>
               onSelectPhoto({
                 src: '/guide/rp2040-zero-pinout.jpg',

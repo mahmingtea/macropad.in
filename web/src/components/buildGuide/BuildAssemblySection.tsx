@@ -645,6 +645,37 @@ export const BuildAssemblySection: React.FC<BuildAssemblySectionProps> = ({ onSe
           </div>
         </div>
 
+        <div className="build-master-reference-card diode-real-photo-card">
+          <div className="diode-real-photo-header">
+            <div>
+              <h5>{t.buildGuide.pinoutTable.boardDiagramTitle}</h5>
+              <p>{t.buildGuide.pinoutTable.boardDiagramCaption}</p>
+            </div>
+          </div>
+          <div
+            className="build-master-photo-box diode-real-photo-box"
+            onClick={() =>
+              onSelectPhoto({
+                src: '/guide/rp2040-zero-pinout.jpg',
+                title: t.buildGuide.pinoutTable.boardDiagramTitle,
+                subtitle: t.buildGuide.pinoutTable.boardDiagramSubtitle,
+                details: t.buildGuide.pinoutTable.boardDiagramDetails,
+              })
+            }
+            title={t.buildGuide.pinoutTable.boardDiagramZoom}
+          >
+            <img
+              src="/guide/rp2040-zero-pinout.jpg"
+              alt={t.buildGuide.pinoutTable.boardDiagramTitle}
+              className="build-master-image"
+            />
+            <div className="build-master-zoom-overlay">
+              <ZoomIn size={16} />
+              <span>{t.buildGuide.pinoutTable.boardDiagramZoom}</span>
+            </div>
+          </div>
+        </div>
+
         <div className="build-pinout-card">
           <div className="build-pinout-header">
             <div className="build-pinout-stat">

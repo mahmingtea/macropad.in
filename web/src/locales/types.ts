@@ -196,6 +196,11 @@ export interface DiyLocale {
       desc: string;
       preSeatWarningTitle: string;
       preSeatWarningDesc: string;
+      boardDiagramTitle: string;
+      boardDiagramSubtitle: string;
+      boardDiagramCaption: string;
+      boardDiagramZoom: string;
+      boardDiagramDetails: string[];
       statLabel: string;
       legend: Record<string, string>;
       columns: {

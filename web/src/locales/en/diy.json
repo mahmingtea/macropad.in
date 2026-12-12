@@ -79,7 +79,7 @@
           "spec": "EC11 Quadrature Encoder, 20 Pulses/Rev, Internal M2 Screw Holes, Push Switch",
           "description": "Smooth-bushing rotary encoder module mounted on an HW-040 breakout PCB. Features 2× M2 mounting holes for internal fastening directly beneath the cover faceplate.",
           "keyNotes": [
-            "Mounting: Screws into 2× M2 heat-set brass inserts under cover.stl using 2× M2 6mm screws.",
+            "Mounting: Screws into 2× M2 heat-set brass inserts under cover.stl using 2× M2 6mm screws — or tighten the shaft hex nut on top if your encoder includes one. Leave the 5 PCB pins intact; solder wires straight to the pins or pads.",
             "Knob Pairing: Uses knob.stl designed for the M2-mounted HW-040 encoder module.",
             "Integrated Switch: Pressing the knob triggers GP9 (hold during USB plug-in to mount CIRCUITPY flash drive).",
             "Ground: Pin labeled \"GND\" connects directly to the unified shared common ground bus."
@@ -145,7 +145,7 @@
             "Option A (LED Strip): Strip pitches vary (30/60/144 LEDs/m), so cut 2 LEDs separately across the copper pads, peel the 3M backing, and stick each squarely onto the base.stl LED platform.",
             "Option B (Standalone Module): If using individual WS2812B PCB modules without adhesive backing, stick a small piece of double-sided tape underneath each module to secure it on the platform.",
             "Bridge with Trimmed Diode Legs: Repurpose leftover 1N4148 diode leg cutoffs to bridge +5V, DO ➔ DIN, and GND between the 2 LEDs. Follow the printed arrow — never connect data in reverse!",
-            "Wiring: LED 0 DIN connects to RP2040 GP10. LED 0 DO connects to LED 1 DIN.",
+            "Wiring: Mount LED 0 on the LEFT (OS window) and LED 1 on the RIGHT (Profile window). Wire RP2040 GP10 to LED 0 DIN, then bridge LED 0 DO rightwards to LED 1 DIN.",
             "Power & Ground: +5V connects to RP2040 5V rail (USB VBUS). GND connects to the unified common ground rail.",
             "No Capacitor Needed: With only 2 LEDs, power draw is minimal and no capacitor is required, saving enclosure space."
           ],
@@ -264,44 +264,44 @@
         {
           "step": "1.1",
           "title": "Melt All 4× M2 Brass Heat-Set Inserts",
-          "desc": "Use a soldering iron at 220°C–240°C to press 2× M2 brass inserts flush into the underside encoder bosses of cover.stl and 2× M2 brass inserts into the corner standoffs of base.stl. Let cool 60s."
+          "desc": "Use a soldering iron at 220°C–240°C to press 2× M2 brass inserts flush into the underside encoder bosses of cover.stl and 2× M2 brass inserts into the corner standoffs of base.stl. (Skip cover inserts if using a rotary shaft nut.)"
         },
         {
           "step": "1.2",
-          "title": "Insert LED Diffuser into Faceplate",
-          "desc": "Press the translucent white/clear led.stl diffuser window squarely into the rectangular slot on cover.stl."
+          "title": "Press LED Diffuser from Underside of Faceplate",
+          "desc": "Press led.stl into the rectangular window from the underside of cover.stl. It is a tight press-fit (gently squeeze with pliers if needed); once closed, the WS2812B LEDs below keep it from falling back out."
         },
         {
           "step": "1.3",
           "title": "Snap in All 10 Mechanical Switches",
-          "desc": "Seat all 10 MX switches (9 matrix + 1 Mode key) firmly into cover.stl in the exact same orientation so the higher left pin is consistent across every switch."
+          "desc": "Seat all 10 MX switches (9 matrix + 1 Mode key) in cover.stl in the exact same orientation. Tip: if you often swap keycaps and a switch feels loose, dab a tiny drop of glue so pulling a keycap won't yank the switch out."
         },
         {
           "step": "1.4",
           "title": "Pre-Tin All Switch Pins",
-          "desc": "Apply a tiny bead of fresh solder to both copper pins on all 10 switches while everything is clean and open so diodes and wires bond quickly without melting switch plastic."
+          "desc": "Apply a small bead of fresh solder to both copper pins on all 10 switches while unobstructed so diodes and hookup wires flow cleanly without overheating switch housings."
         }
       ]
     },
     "enclosureFinish": {
-      "tag": "Step 6 • Lock MCU, Assemble Case & Fasten",
-      "title": "Filament Lock, Case Assembly & Final Fastening",
-      "desc": "Once every wire is soldered to the RP2040-Zero, lock the MCU into base.stl, close the 3D shell, fasten the faceplate, and optionally add hot-glue non-slip feet.",
+      "tag": "Step 6 • Lock MCU, Test, Assemble & Fasten",
+      "title": "Filament Lock, USB Test, Side Frame Slide & Final Fastening",
+      "desc": "Once every wire is soldered, lock the RP2040-Zero into base.stl, test everything over USB BEFORE closing, then slide cover.stl sideways into side.stl and fasten it to base.stl.",
       "steps": [
         {
           "step": "6.1",
-          "title": "Seat RP2040-Zero & Insert 1.75mm Filament Lock",
-          "desc": "After all wires are soldered, align the USB-C port with the rear channel in base.stl, seat the RP2040-Zero flat, and push a short piece of 1.75mm filament into the cross-hole below it."
+          "title": "Seat RP2040-Zero, Insert Filament Lock & Test via USB",
+          "desc": "Press the wired RP2040-Zero into its rear pocket (USB-C aligned) and push a 1.75mm filament pin through the cross-hole below it. Plug in USB and test all 10 switches, rotary encoder, and both LEDs BEFORE closing the case!"
         },
         {
           "step": "6.2",
-          "title": "Assemble 3D Case & Fasten Faceplate to Base",
-          "desc": "Tuck wire slack inside without pinching joints, fit cover.stl and side.stl cleanly onto base.stl, tighten the 2× M2 × 6mm flat-head countersunk screws, and press on all 10 keycaps."
+          "title": "Slide Faceplate Sideways into side.stl & Fasten to Base",
+          "desc": "Install side.stl only after base LEDs, MCU filament lock, switches, and encoder are secured. Notice side.stl's inner top stopper (facing up) and north-side dented stopper for base.stl: tuck wires in, slide cover.stl sideways into side.stl, align base.stl onto the north stopper, and tighten 2× M2 × 6mm flat-head screws."
         },
         {
           "step": "6.3",
-          "title": "Optional Non-Slip Bottom (Hot-Glue Feet)",
-          "desc": "Fill the 4 underside corner recesses of base.stl slightly proud with hot glue and let cool flat on parchment paper for grippy zero-cost desk feet."
+          "title": "Press Knob & Keycaps (Plus Optional Hot-Glue Feet)",
+          "desc": "Push knob.stl onto the rotary shaft and seat all 10 keycaps. Optionally fill the 4 bottom corner holes of base.stl slightly proud with hot glue and let cool flat on parchment paper for non-slip feet."
         }
       ],
       "assembledTitle": "Assembled 3D Printed Shell",
@@ -309,9 +309,9 @@
       "assembledCaption": "Two-tone assembled 3D enclosure showing base.stl, cover.stl, and the wraparound side.stl bumper rail before installing switches and keycaps.",
       "assembledZoom": "Click to Inspect Assembled Shell",
       "assembledDetails": [
-        "Three-Part Fit: base.stl tray, cover.stl switch plate, and perimeter side.stl frame interlock cleanly.",
-        "Two-Tone Contrast: Print side.stl in an accent color to frame the top switch plate.",
-        "Top Cutouts: Left slot fits the Mode switch above the LED window; right hole clears the rotary encoder shaft."
+        "Sideways Slide-In Stopper: side.stl has a top inner lip facing up; cover.stl slides in sideways once switches and encoder are wired.",
+        "North Base Stopper: The dented stopper on the north (USB-C) inner edge secures base.stl flush before fastening the 2× M2 × 6mm screws.",
+        "Two-Tone Contrast: Print side.stl in an accent color to frame cover.stl with clean cutouts for the Mode key, LED window, and rotary shaft."
       ],
       "nonSlipTitle": "Optional Non-Slip Bottom (Hot-Glue Feet)",
       "nonSlipSubtitle": "4 corner recesses molded into the underside of base.stl",
@@ -335,7 +335,7 @@
     "diodeGuide": {
       "tag": "Step 2 • Diodes (Backside View)",
       "title": "Diode Installation & Bending (COL2ROW — Backside View)",
-      "desc": "Anti-ghosting diodes must be soldered with correct polarity so key combinations register cleanly without backfeed. All illustrations represent the flipped backside view (underside soldering perspective).",
+      "desc": "Anti-ghosting diodes must be soldered across the 9 matrix switches with correct polarity (leave the top-left Mode switch until Step 5 — it wires directly to GPIO with no diode). All illustrations show the flipped backside view.",
       "step1": {
         "num": "Step 1",
         "title": "Diode Anatomy & Direction",
@@ -391,19 +391,19 @@
       }
     },
     "ledInstall": {
-      "tag": "Step 4 • Rotary Knob & Status LEDs",
-      "title": "Mount Rotary Encoder, Knob & Dual WS2812B LEDs",
-      "desc": "Fasten the HW-040 rotary encoder under cover.stl with its knob, then mount the 2 WS2812B LEDs on the raised base.stl platform using double-sided tape or a hot-glue gun.",
+      "tag": "Step 4 • Rotary Encoder & Status LEDs",
+      "title": "Mount Rotary Encoder & Dual WS2812B LEDs",
+      "desc": "Secure the HW-040 rotary encoder under cover.stl, then mount the 2 WS2812B LEDs inside base.stl with LED 0 on the left and LED 1 on the right.",
       "encoderAndLedSteps": [
         {
           "step": "4.1",
-          "title": "Mount HW-040 Encoder & Rotary Knob",
-          "desc": "Fasten the HW-040 encoder module into the 2 underside M2 brass inserts of cover.stl using 2× M2 6mm flat-head countersunk screws, and fit knob.stl onto the D-shaft (or press it on after closing the case)."
+          "title": "Mount HW-040 Encoder (Leave Header Pins On)",
+          "desc": "Fasten the HW-040 onto the 2 underside inserts of cover.stl using 2× M2 × 6mm flat-head screws (or tighten the rotary shaft nut on top if your encoder includes one). No need to desolder the PCB pins — solder wires onto the pins or pads directly. Wait until Step 6.3 to push on knob.stl."
         },
         {
           "step": "4.2",
-          "title": "Stick Dual LEDs into Place (Tape or Glue Gun)",
-          "desc": "Secure the 2 WS2812B LEDs onto the raised platform inside base.stl using double-sided tape or a small drop from a hot-glue gun. Check the printed data arrow so LED 0 DO links cleanly to LED 1 DIN."
+          "title": "Mount LED 0 (Left) & LED 1 (Right) with Tape or Glue Gun",
+          "desc": "Looking inside base.stl (USB-C top), secure LED 0 on the LEFT (OS status) and LED 1 on the RIGHT (Profile) using double-sided tape or a hot-glue gun. Wire RP2040 GP10 to LED 0 DIN on the left, then follow the printed arrow rightwards so LED 0 DO links to LED 1 DIN."
         }
       ],
       "photoTitle": "Option A: Strip LEDs Bridged with Trimmed Diode Legs",
@@ -427,10 +427,19 @@
     },
     "pinoutTable": {
       "tag": "Step 5 • Wire Everything to RP2040-Zero",
-      "title": "Solder All Wires to RP2040-Zero GPIO Pins Before Seating",
-      "desc": "Solder every row, column, Mode key, rotary encoder, LED, power, and ground wire to the RP2040-Zero edge pads BEFORE pressing the MCU into its pocket inside base.stl.",
-      "preSeatWarningTitle": "Important: Solder Before Seating RP2040-Zero!",
-      "preSeatWarningDesc": "Keep the RP2040-Zero outside base.stl while soldering all GPIO wires, 5V, 3V3, and the unified GND bus. Once the board is tucked into its tight pocket in Step 6, touching edge pads with a hot iron risks melting the 3D-printed walls.",
+      "title": "Solder All Wires & Mode Switch to RP2040-Zero Before Seating",
+      "desc": "Now wire the standalone Mode switch (either pin to GP6, other pin to GND) and solder every row, column, encoder, LED, power, and ground wire to the RP2040-Zero pads BEFORE pressing the MCU into base.stl.",
+      "preSeatWarningTitle": "Solder Before Seating (Flip PCB or Check Pinout Chart):",
+      "preSeatWarningDesc": "Keep the RP2040-Zero free on your desk while soldering all pads so your iron doesn't melt base.stl. GPIO numbers are printed on the top side of the PCB — flip the board or check the Waveshare RP2040-Zero pinout diagram below before every joint.",
+      "boardDiagramTitle": "Waveshare RP2040-Zero Edge Pinout Chart (Top-Side View)",
+      "boardDiagramSubtitle": "Active pins: 5V, GND, 3V3 (top-left) • GP0–GP8 (right edge) • GP9–GP10 (bottom edge)",
+      "boardDiagramCaption": "GPIO pad labels are printed on the top side of the RP2040-Zero PCB. Reference this chart (or flip the PCB) before soldering each wire.",
+      "boardDiagramZoom": "Click to Zoom RP2040-Zero Pinout Chart",
+      "boardDiagramDetails": [
+        "Top-Left Edge: 5V (WS2812B LEDs), GND (Unified Common Ground Bus), and 3V3 (HW-040 Encoder + pull-up).",
+        "Right Edge: GP0–GP2 (Matrix Rows), GP3–GP5 (Matrix Columns), GP6 (Mode Switch direct), GP7 (CLK), GP8 (DT).",
+        "Bottom Edge: GP9 (Encoder SW push switch) and GP10 (LED 0 DIN on the left)."
+      ],
       "statLabel": "RP2040-Zero Microcontroller Edge Pins",
       "legend": {
         "rows": "Rows (GP0–GP2)",
@@ -488,7 +497,7 @@
         "GP6": {
           "signal": "Mode Key Switch",
           "target": "Top-Left Physical Switch (No Diode)",
-          "details": "Direct to higher pin of Mode Key (other pin ties into GND bus; active LOW)",
+          "details": "Direct to either pin of Mode Key (non-polarized switch — the other pin ties into GND bus; active LOW)",
           "mode": "Input Pull-Up (Active LOW)"
         },
         "GP7": {

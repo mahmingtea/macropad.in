@@ -521,7 +521,7 @@ export const MatrixWiringGuide: React.FC<MatrixWiringGuideProps> = ({
               <h5>Cover to Base Enclosure</h5>
             </div>
             <ul className="fastener-list">
-              <li><strong>Screws:</strong> 2× M2 Socket Head Machine Screws (<strong>6mm to 10mm</strong> length)</li>
+              <li><strong>Screws:</strong> 2× M2 Flat-Head Countersunk Machine Screws (<strong>6mm to 10mm</strong> length)</li>
               <li><strong>Inserts:</strong> 2× M2 Brass Threaded Heat-Set Inserts (OD ~3.5mm, length 3mm–4mm)</li>
               <li><strong>Location:</strong> Melted into the 2 corner mounting bosses inside <code>base.stl</code></li>
             </ul>
@@ -533,7 +533,7 @@ export const MatrixWiringGuide: React.FC<MatrixWiringGuideProps> = ({
               <h5>Internal M2 PCB Mounting</h5>
             </div>
             <ul className="fastener-list">
-              <li><strong>Screws:</strong> 2× M2 Socket Head Machine Screws (<strong>6mm</strong> length)</li>
+              <li><strong>Screws:</strong> 2× M2 Flat-Head Countersunk Machine Screws (<strong>6mm</strong> length)</li>
               <li><strong>Inserts:</strong> 2× M2 Brass Threaded Heat-Set Inserts (OD ~3.5mm, length 3mm–4mm)</li>
               <li><strong>Location:</strong> Melted into the 2 mounting bosses on the underside of <code>cover.stl</code></li>
             </ul>

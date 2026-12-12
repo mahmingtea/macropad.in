@@ -130,8 +130,8 @@
             "Solder Anode to Higher Left Pin: Solder the diode anode (plain lead) to this higher left pin, orienting the diode body pointing straight down.",
             "90° L-Shape Bend: Bend the cathode lead (black band side) 90° towards the right side across the middle of the switch, creating a clean L-shape.",
             "Interlinked Row Bus: Solder the horizontal overlapping L-legs together across all switches in that row to form the continuous row bus.",
-            "Leftmost L End to GPIO: Connect the leftmost end of the row of diodes directly to the RP2040 GPIO (Row 0 ➔ GP0, Row 1 ➔ GP1, Row 2 ➔ GP2).",
-            "Lower Right Pin for Columns: The lower right pin on each switch is reserved for vertical column wiring (GP3–GP5).",
+            "Rightmost L End to GPIO: Since the plate is flipped for backside soldering, connect the right end of each row of diodes directly to the RP2040 GPIO (Row 0 ➔ GP0, Row 1 ➔ GP1, Row 2 ➔ GP2).",
+            "Lower Right Pin for Columns: The lower right pin on each switch is reserved for vertical column wiring (GP3–GP5), with the column wires exiting from the top toward the RP2040-Zero.",
             "Top-Left Mode Key: Connects directly between GP6 & GND with NO DIODE."
           ]
         },
@@ -182,15 +182,16 @@
           ]
         },
         "case_parts": {
-          "name": "3D Printed Enclosure & Assembled Chassis",
+          "name": "3D Printed Enclosure & Keycap STLs",
           "moduleName": "Enclosure Assembly",
-          "qty": "5 parts set",
-          "description": "Custom low-profile enclosure comprising base.stl, cover.stl, side.stl, translucent led.stl, and knob.stl. Includes 4 recessed bottom holes on base.stl for optional hot-glue non-slip feet.",
+          "qty": "6 STL files",
+          "description": "Custom low-profile enclosure comprising base.stl, cover.stl, side.stl, translucent led.stl, knob.stl, and optional 1U keycap.stl. Includes 4 recessed bottom holes on base.stl for optional hot-glue non-slip feet.",
           "keyNotes": [
             "Base Housing: Features standoffs for 2× M2 heat-set inserts, a rear RP2040-Zero bay with a 1.75mm filament retention pin hole, and 4 underside recesses for optional hot-glue non-slip feet.",
             "Cover Faceplate: Holds all 10 MX switches firmly and provides mounting bosses for the HW-040 encoder module.",
             "Side Bumper Rail: side.stl wraps cleanly around the cover perimeter for a two-tone border.",
-            "LED Diffuser & Knob: led.stl prints in translucent white/clear filament; pair with knob.stl for the M2-mounted encoder."
+            "LED Diffuser & Knob: led.stl prints in translucent white/clear filament; pair with knob.stl for the M2-mounted encoder.",
+            "Optional Keycap STL: keycap.stl (1U MX keycap) is included in the 6 STL downloads (slice at 0.16mm layer height), though buying blank MX keycaps gives a smoother feel."
           ]
         }
       }
@@ -202,7 +203,7 @@
       "case": {
         "pill": "Case Enclosure",
         "title": "Cover to Base Assembly",
-        "screws": "2× M2 Socket Head Machine Screws (6mm to 10mm length)",
+        "screws": "2× M2 Flat-Head Countersunk Machine Screws (6mm to 10mm length)",
         "inserts": "2× M2 Brass Threaded Heat-Set Inserts (OD ~3.5mm, length 3mm–4mm)",
         "location": "Melted into the 2 corner mounting bosses inside base.stl",
         "purpose": "Clamps cover.stl and side.stl securely to base.stl without wearing out plastic threads."
@@ -210,7 +211,7 @@
       "encoder": {
         "pill": "HW-040 Encoder Module",
         "title": "Internal M2 PCB Mounting",
-        "screws": "2× M2 Socket Head Machine Screws (6mm length)",
+        "screws": "2× M2 Flat-Head Countersunk Machine Screws (6mm length)",
         "inserts": "2× M2 Brass Threaded Heat-Set Inserts (OD ~3.5mm, length 3mm–4mm)",
         "location": "Melted into the 2 mounting bosses on the underside of cover.stl",
         "knobPairing": "Uses knob.stl paired with the M2-mounted HW-040 encoder module."
@@ -398,19 +399,19 @@
         "GP3": {
           "signal": "Matrix Column 0",
           "target": "Keys 1, 4, 7 (Right Column in Backside View)",
-          "details": "Lower right switch pin of Keys 1, 4, 7 (jumps over Rows 0 & 1, terminates on Key 7 pin)",
+          "details": "Lower right switch pin of Keys 1, 4, 7 (jumps over Rows 0 & 1, exits out the top toward RP2040 GP3)",
           "mode": "Active High Output"
         },
         "GP4": {
           "signal": "Matrix Column 1",
           "target": "Keys 2, 5, 8 (Center Column)",
-          "details": "Lower right switch pin of Keys 2, 5, 8 (jumps over Rows 0 & 1, terminates on Key 8 pin)",
+          "details": "Lower right switch pin of Keys 2, 5, 8 (jumps over Rows 0 & 1, exits out the top toward RP2040 GP4)",
           "mode": "Active High Output"
         },
         "GP5": {
           "signal": "Matrix Column 2",
           "target": "Keys 3, 6, 9 (Left Column in Backside View)",
-          "details": "Lower right switch pin of Keys 3, 6, 9 (jumps over Rows 0 & 1, terminates on Key 9 pin)",
+          "details": "Lower right switch pin of Keys 3, 6, 9 (jumps over Rows 0 & 1, exits out the top toward RP2040 GP5)",
           "mode": "Active High Output"
         },
         "GP6": {

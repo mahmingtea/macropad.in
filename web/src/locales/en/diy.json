@@ -550,7 +550,7 @@
       },
       "keycapNote": {
         "title": "Keycap Printing Info (keycap.stl)",
-        "desc": "If printing keycap.stl yourself, slice at 0.16mm layer height so the tight MX cross-stem and top bevels stay accurate.",
+        "desc": "If printing keycap.stl yourself, slice at 0.16mm layer height so the tight MX cross-stem stays accurate.",
         "alertTitle": "Better Option — Buy Blank Keycaps:",
         "alertDesc": "Keycaps are very difficult to print cleanly on standard FDM printers due to tight stem tolerances and layer texture. For the best durability and a smooth, premium feel under your fingers, buying factory injection-molded blank 1U MX keycaps is recommended."
       }

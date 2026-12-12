@@ -213,6 +213,18 @@ export interface DiyLocale {
       rows: Record<string, DiyPinoutRowLocale>;
     };
     firmwareSetup: {
+      pathSelector: {
+        custom: {
+          tag: string;
+          title: string;
+          desc: string;
+        };
+        prebuilt: {
+          tag: string;
+          title: string;
+          desc: string;
+        };
+      };
       tag: string;
       title: string;
       desc: string;

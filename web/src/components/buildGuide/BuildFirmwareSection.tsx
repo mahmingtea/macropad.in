@@ -1,15 +1,25 @@
 import React, { useMemo, useState } from 'react';
-import { AlertTriangle, Check, ChevronDown, Copy, Download, HardDrive } from 'lucide-react';
+import { AlertTriangle, Check, ChevronDown, Code2, Copy, Download, HardDrive, Sliders } from 'lucide-react';
 import { useDiyTranslation } from '../../hooks/useDiyTranslation';
 import { DEVICE_SHORTCUTS } from '../../config/deviceShortcuts';
 import { buildCustomFirmwarePrompt, CustomFirmwareTarget } from '../../config/firmwarePrompts';
+import { FirmwarePathTab } from './types';
 
 interface BuildFirmwareSectionProps {
+  firmwarePath?: FirmwarePathTab;
+  onFirmwarePathChange?: (path: FirmwarePathTab) => void;
   onOpenFirmwareModal?: () => void;
 }
 
-export const BuildFirmwareSection: React.FC<BuildFirmwareSectionProps> = ({ onOpenFirmwareModal }) => {
+export const BuildFirmwareSection: React.FC<BuildFirmwareSectionProps> = ({
+  firmwarePath: controlledPath,
+  onFirmwarePathChange,
+  onOpenFirmwareModal,
+}) => {
   const { t } = useDiyTranslation();
+  const [uncontrolledPath, setUncontrolledPath] = useState<FirmwarePathTab>('custom');
+  const firmwarePath = controlledPath ?? uncontrolledPath;
+  const setFirmwarePath = onFirmwarePathChange ?? setUncontrolledPath;
   const [customFwTarget, setCustomFwTarget] = useState<CustomFirmwareTarget>('qmk');
   const [copiedFwPrompt, setCopiedFwPrompt] = useState(false);
   const [showFwPromptPreview, setShowFwPromptPreview] = useState(false);
@@ -37,12 +47,50 @@ export const BuildFirmwareSection: React.FC<BuildFirmwareSectionProps> = ({ onOp
     }
   };
 
-  const { customBuilder } = t.buildGuide.firmwareSetup;
+  const { pathSelector, customBuilder } = t.buildGuide.firmwareSetup;
 
   return (
     <>
-      {/* RECOMMENDED FIRST OPTION: BUILD YOUR OWN CUSTOM FIRMWARE (QMK / KMK) */}
-      <section className="build-guide-section" id="custom-firmware">
+      {/* 2-Part Firmware Path Selector: Custom (QMK / KMK) vs Pre-Built + Studio */}
+      <div className="build-fw-path-tabs" role="tablist" aria-label="Firmware path">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={firmwarePath === 'custom'}
+          className={`build-fw-path-tab ${firmwarePath === 'custom' ? 'active' : ''}`}
+          onClick={() => setFirmwarePath('custom')}
+        >
+          <span className="build-fw-path-icon">
+            <Code2 size={17} />
+          </span>
+          <span className="build-fw-path-text">
+            <span className="build-fw-path-tag">{pathSelector.custom.tag}</span>
+            <span className="build-fw-path-title">{pathSelector.custom.title}</span>
+            <span className="build-fw-path-desc">{pathSelector.custom.desc}</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={firmwarePath === 'prebuilt'}
+          className={`build-fw-path-tab ${firmwarePath === 'prebuilt' ? 'active' : ''}`}
+          onClick={() => setFirmwarePath('prebuilt')}
+        >
+          <span className="build-fw-path-icon">
+            <Sliders size={17} />
+          </span>
+          <span className="build-fw-path-text">
+            <span className="build-fw-path-tag">{pathSelector.prebuilt.tag}</span>
+            <span className="build-fw-path-title">{pathSelector.prebuilt.title}</span>
+            <span className="build-fw-path-desc">{pathSelector.prebuilt.desc}</span>
+          </span>
+        </button>
+      </div>
+
+      {/* PART 1: BUILD YOUR OWN CUSTOM FIRMWARE (QMK / KMK) */}
+      {firmwarePath === 'custom' && (
+        <section className="build-guide-section" id="custom-firmware">
         <div className="build-section-header">
           <div>
             <div className="build-section-tag">{customBuilder.sectionTag}</div>
@@ -179,82 +227,87 @@ export const BuildFirmwareSection: React.FC<BuildFirmwareSectionProps> = ({ onOp
             </pre>
           )}
         </div>
-      </section>
+        </section>
+      )}
 
-      {/* FALLBACK SOLUTION: PRE-BUILT FIRMWARE + STUDIO */}
-      <section className="build-guide-section" id="firmware-setup">
-        <div className="build-section-header">
-          <div>
-            <div className="build-section-tag">{t.buildGuide.firmwareSetup.tag}</div>
-            <h3 className="build-section-title">{t.buildGuide.firmwareSetup.title}</h3>
-            <p className="build-section-desc">{t.buildGuide.firmwareSetup.desc}</p>
-          </div>
-        </div>
-
-        <div className="build-firmware-steps">
-          {t.buildGuide.firmwareSetup.steps.map((item) => (
-            <div key={item.step} className="build-firmware-step-card">
-              <div className="build-firmware-step-top">
-                <span className="diode-step-num">{item.step}</span>
+      {/* PART 2: PRE-BUILT FIRMWARE + STUDIO */}
+      {firmwarePath === 'prebuilt' && (
+        <>
+          <section className="build-guide-section" id="firmware-setup">
+            <div className="build-section-header">
+              <div>
+                <div className="build-section-tag">{t.buildGuide.firmwareSetup.tag}</div>
+                <h3 className="build-section-title">{t.buildGuide.firmwareSetup.title}</h3>
+                <p className="build-section-desc">{t.buildGuide.firmwareSetup.desc}</p>
               </div>
-              <h5>{item.title}</h5>
-              <p>{item.desc}</p>
-
-              {item.action === 'circuitpython' && (
-                <div className="build-firmware-actions">
-                  <a
-                    href="/firmware/circuitpython-rp2040-zero.uf2"
-                    download="circuitpython-rp2040-zero.uf2"
-                    className="build-firmware-btn"
-                  >
-                    <Download size={14} />
-                    <span>{t.buildGuide.firmwareSetup.downloadCpBtn}</span>
-                  </a>
-                </div>
-              )}
-
-              {item.action === 'flasher' && onOpenFirmwareModal && (
-                <div className="build-firmware-actions">
-                  <button
-                    type="button"
-                    className="primary build-firmware-flash-btn"
-                    onClick={onOpenFirmwareModal}
-                  >
-                    <HardDrive size={14} />
-                    <span>{t.buildGuide.firmwareSetup.openFlasherBtn}</span>
-                  </button>
-                </div>
-              )}
             </div>
-          ))}
-        </div>
-      </section>
 
-      {/* ON-DEVICE SHORTCUTS & HARDWARE COMBOS (FOR PRE-BUILT FIRMWARE) */}
-      <section className="build-guide-section" id="device-shortcuts">
-        <div className="build-section-header">
-          <div>
-            <div className="build-section-tag">{t.buildGuide.deviceShortcuts.tag}</div>
-            <h3 className="build-section-title">{t.buildGuide.deviceShortcuts.title}</h3>
-            <p className="build-section-desc">{t.buildGuide.deviceShortcuts.desc}</p>
-          </div>
-        </div>
+            <div className="build-firmware-steps">
+              {t.buildGuide.firmwareSetup.steps.map((item) => (
+                <div key={item.step} className="build-firmware-step-card">
+                  <div className="build-firmware-step-top">
+                    <span className="diode-step-num">{item.step}</span>
+                  </div>
+                  <h5>{item.title}</h5>
+                  <p>{item.desc}</p>
 
-        <div className="build-shortcuts-grid">
-          {DEVICE_SHORTCUTS.map((item) => (
-            <div key={item.id} className="build-shortcut-card">
-              <div className="build-shortcut-top">
-                <kbd className="device-shortcut-combo">{item.combo}</kbd>
-                <span className={`device-shortcut-cat cat-${item.category}`}>
-                  {t.buildGuide.deviceShortcuts.categories[item.category]}
-                </span>
+                  {item.action === 'circuitpython' && (
+                    <div className="build-firmware-actions">
+                      <a
+                        href="/firmware/circuitpython-rp2040-zero.uf2"
+                        download="circuitpython-rp2040-zero.uf2"
+                        className="build-firmware-btn"
+                      >
+                        <Download size={14} />
+                        <span>{t.buildGuide.firmwareSetup.downloadCpBtn}</span>
+                      </a>
+                    </div>
+                  )}
+
+                  {item.action === 'flasher' && onOpenFirmwareModal && (
+                    <div className="build-firmware-actions">
+                      <button
+                        type="button"
+                        className="primary build-firmware-flash-btn"
+                        onClick={onOpenFirmwareModal}
+                      >
+                        <HardDrive size={14} />
+                        <span>{t.buildGuide.firmwareSetup.openFlasherBtn}</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* ON-DEVICE SHORTCUTS & HARDWARE COMBOS (FOR PRE-BUILT FIRMWARE) */}
+          <section className="build-guide-section" id="device-shortcuts">
+            <div className="build-section-header">
+              <div>
+                <div className="build-section-tag">{t.buildGuide.deviceShortcuts.tag}</div>
+                <h3 className="build-section-title">{t.buildGuide.deviceShortcuts.title}</h3>
+                <p className="build-section-desc">{t.buildGuide.deviceShortcuts.desc}</p>
               </div>
-              <h5>{item.action}</h5>
-              <p>{item.detail}</p>
             </div>
-          ))}
-        </div>
-      </section>
+
+            <div className="build-shortcuts-grid">
+              {DEVICE_SHORTCUTS.map((item) => (
+                <div key={item.id} className="build-shortcut-card">
+                  <div className="build-shortcut-top">
+                    <kbd className="device-shortcut-combo">{item.combo}</kbd>
+                    <span className={`device-shortcut-cat cat-${item.category}`}>
+                      {t.buildGuide.deviceShortcuts.categories[item.category]}
+                    </span>
+                  </div>
+                  <h5>{item.action}</h5>
+                  <p>{item.detail}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
     </>
   );
 };

@@ -614,9 +614,21 @@
       }
     },
     "firmwareSetup": {
+      "pathSelector": {
+        "custom": {
+          "tag": "Option 1 • Recommended",
+          "title": "Custom Firmware (QMK / KMK)",
+          "desc": "Build & flash your own firmware for full control"
+        },
+        "prebuilt": {
+          "tag": "Option 2 • No-Code",
+          "title": "Pre-Built Firmware + Studio",
+          "desc": "Ready-made KMK with visual Studio editor"
+        }
+      },
       "tag": "No-Code Option • Ready-Made",
-      "title": "Don't Want to Build Your Own? Use Pre-Built Firmware + Studio",
-      "desc": "Only follow these 4 steps if you skipped custom QMK/KMK above and want my ready-made KMK firmware with visual keymap, macro, and LED editing in Studio → Device.",
+      "title": "Pre-Built Firmware + Studio",
+      "desc": "Follow these 4 steps if you want my ready-made KMK firmware with visual keymap, macro, and LED editing in Studio → Device (no coding required):",
       "openFlasherBtn": "Open Firmware Flasher",
       "downloadCpBtn": "Download CircuitPython 10.3.2 (.uf2 • 1.7 MB)",
       "steps": [
@@ -694,7 +706,7 @@
     "deviceShortcuts": {
       "tag": "Pre-Built Firmware Controls",
       "title": "Hardcoded Hardware Combos (Pre-Built Firmware)",
-      "desc": "When using our pre-built firmware above, these hardware combos work directly on the keypad without opening Studio.",
+      "desc": "When using my pre-built firmware, these hardware combos work directly on the keypad without opening Studio.",
       "categories": {
         "mode": "Profile & OS",
         "lighting": "LED Lighting",

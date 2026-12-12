@@ -1979,6 +1979,95 @@
   scroll-margin-top: 16px;
 }
 
+/* 2-Part Firmware Path Selector Tabs (Custom vs Pre-Built + Studio) */
+.build-fw-path-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+}
+
+.build-fw-path-tab {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.build-fw-path-tab:hover {
+  color: var(--text-main);
+  background: var(--bg-panel);
+}
+
+.build-fw-path-tab.active {
+  background: var(--bg-panel);
+  border-color: var(--accent);
+  color: var(--text-main);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.build-fw-path-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  transition: all 0.15s ease;
+}
+
+.build-fw-path-tab.active .build-fw-path-icon {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: light-dark(#ffffff, #0b1117);
+}
+
+.build-fw-path-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.build-fw-path-tag {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.build-fw-path-tab.active .build-fw-path-tag {
+  color: var(--accent);
+}
+
+.build-fw-path-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.build-fw-path-desc {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
 .build-part-tab {
   display: flex;
   align-items: center;
@@ -2086,12 +2175,14 @@
 }
 
 @media (max-width: 700px) {
-  .build-parts-tabs {
+  .build-parts-tabs,
+  .build-fw-path-tabs {
     grid-template-columns: 1fr;
     gap: 6px;
   }
 
-  .build-part-tab {
+  .build-part-tab,
+  .build-fw-path-tab {
     padding: 10px 12px;
   }
 

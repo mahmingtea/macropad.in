@@ -15,7 +15,7 @@ import { SupportBanner } from './SupportBanner';
 import { BuildBomSection } from './buildGuide/BuildBomSection';
 import { BuildAssemblySection } from './buildGuide/BuildAssemblySection';
 import { BuildFirmwareSection } from './buildGuide/BuildFirmwareSection';
-import { BuildGuidePartTab, LightboxPhoto } from './buildGuide/types';
+import { BuildGuidePartTab, FirmwarePathTab, LightboxPhoto } from './buildGuide/types';
 import '../styles/build-guide.css';
 
 interface BuildGuideViewProps {
@@ -61,6 +61,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
 }) => {
   const { t } = useDiyTranslation();
   const [activePart, setActivePart] = useState<BuildGuidePartTab>('bom');
+  const [firmwarePath, setFirmwarePath] = useState<FirmwarePathTab>('custom');
   const [selectedPhoto, setSelectedPhoto] = useState<LightboxPhoto | null>(null);
   const tabsRef = useRef<HTMLDivElement | null>(null);
 
@@ -152,7 +153,11 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
       )}
       {activePart === 'assembly' && <BuildAssemblySection onSelectPhoto={setSelectedPhoto} />}
       {activePart === 'firmware' && (
-        <BuildFirmwareSection onOpenFirmwareModal={onOpenFirmwareModal} />
+        <BuildFirmwareSection
+          firmwarePath={firmwarePath}
+          onFirmwarePathChange={setFirmwarePath}
+          onOpenFirmwareModal={onOpenFirmwareModal}
+        />
       )}
 
       {/* Stage Next / Previous Pager */}
@@ -184,7 +189,8 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
             <ChevronRight size={15} />
           </button>
         ) : (
-          onBackToStudio && (
+          onBackToStudio &&
+          firmwarePath === 'prebuilt' && (
             <button
               type="button"
               className="primary build-step-pager-btn next"

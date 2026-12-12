@@ -51,6 +51,14 @@ export const STANDARD_STLS = [
     size: '~157 KB',
     description: 'Fluted rotary knob designed for the M2-mounted HW-040 / EC11 encoder D-shaft.',
   },
+  {
+    id: 'keycap',
+    name: '1U MX Keycap',
+    file: '/models/3x3/keycap.stl',
+    filename: '3x3-mini-keycap.stl',
+    size: '~158 KB',
+    description: 'Flat-top 1U MX-stem keycap (18.3 × 18.3 × 9.3 mm; print 10× per macro pad).',
+  },
 ];
 
 export const ALL_DOWNLOADABLE_STLS = [...STANDARD_STLS];

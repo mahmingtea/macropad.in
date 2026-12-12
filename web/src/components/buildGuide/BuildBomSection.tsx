@@ -167,7 +167,8 @@ export const BuildBomSection: React.FC<BuildBomSectionProps> = ({
                     {part.spec && <div className="build-bom-spec">{part.spec}</div>}
                     <p className="build-bom-desc">{part.description}</p>
 
-                    {(hasDetails || (part.id === 'case_parts' && onOpen3DViewer)) && (
+                    {(hasDetails ||
+                      ((part.id === 'case_parts' || part.id === 'keycaps') && onOpen3DViewer)) && (
                       <div className="build-bom-row-actions">
                         {hasDetails && (
                           <button
@@ -183,7 +184,7 @@ export const BuildBomSection: React.FC<BuildBomSectionProps> = ({
                             <ChevronDown size={13} className="build-bom-details-chevron" />
                           </button>
                         )}
-                        {part.id === 'case_parts' && onOpen3DViewer && (
+                        {(part.id === 'case_parts' || part.id === 'keycaps') && onOpen3DViewer && (
                           <button
                             type="button"
                             className="build-bom-link-btn"
@@ -193,7 +194,9 @@ export const BuildBomSection: React.FC<BuildBomSectionProps> = ({
                             }}
                           >
                             <Box size={13} />
-                            <span>Open 3D Case &amp; STLs</span>
+                            <span>
+                              {part.id === 'keycaps' ? 'Get keycap.stl in 3D Case' : 'Open 3D Case & STLs'}
+                            </span>
                             <ChevronRight size={13} />
                           </button>
                         )}

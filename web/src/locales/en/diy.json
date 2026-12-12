@@ -111,11 +111,12 @@
           "moduleName": "1U MX Keycaps",
           "qty": "10 pieces",
           "spec": "Any 1U MX-Compatible Keycaps (Any Profile: XDA, DSA, OEM, Cherry, MOA, etc. • Any Color/Style)",
-          "description": "10 standard 1U keycaps for MX cross-stems (9 for the matrix + 1 for the Mode key). You can use any profile (flat uniform profiles like XDA/DSA/MOA or sculpted profiles like Cherry/OEM) in any color, legend, or artisan style. Blank blue 1U MX keycap pictured (top view and underside + cross-stem).",
+          "description": "10 standard 1U keycaps for MX cross-stems (9 for the matrix + 1 for the Mode key). You can use any profile (flat uniform profiles like XDA/DSA/MOA or sculpted profiles like Cherry/OEM) in any color, or download keycap.stl from the 3D Case tab to print your own (0.16mm layer height; buying blank keycaps feels smoother). Blank blue 1U MX keycap pictured (top view and underside + cross-stem).",
           "keyNotes": [
             "Universal MX Cross-Stem: Compatible with any keycap featuring standard (+) MX stem mounting.",
             "Any Profile: Uniform flat profiles (XDA, DSA, KAM, MOA) give a consistent height across all keys, but standard sculpted profiles (Cherry, OEM, SA) work great too.",
             "Any Color & Style: Blank, printed legends, translucent/pudding, custom novelty, or artisan keycaps can be used.",
+            "3D-Printable STL Available: You can download keycap.stl (3x3-mini-keycap.stl) in 3D Case → STLs and print at 0.16mm layer height, though factory blank keycaps offer better durability and feel.",
             "Full Coverage: 10 keycaps in total (9 for shortcut matrix + 1 for top-left Mode key)."
           ]
         },

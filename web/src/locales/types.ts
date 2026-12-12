@@ -232,10 +232,6 @@ export interface DiyLocale {
   caseGuide: {
     title: string;
     badge: string;
-    crossLinkBanner: {
-      text: string;
-      button: string;
-    };
     tabs: {
       assembly: string;
       slicer: string;

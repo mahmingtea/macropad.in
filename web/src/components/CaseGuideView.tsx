@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { ThreeCaseViewer } from './ThreeCaseViewer';
-import { STANDARD_STLS, ALL_DOWNLOADABLE_STLS } from '../config/caseModels';
-import { SupportBanner } from './SupportBanner';
-import { useDiyTranslation } from '../hooks/useDiyTranslation';
-import { DiyAssemblyStepLocale } from '../locales';
-import '../styles/case-guide.css';
+import React, { useState, useEffect, useRef, useMemo } from "react";
+import { ThreeCaseViewer } from "./ThreeCaseViewer";
+import { STANDARD_STLS, ALL_DOWNLOADABLE_STLS } from "../config/caseModels";
+import { SupportBanner } from "./SupportBanner";
+import { useDiyTranslation } from "../hooks/useDiyTranslation";
+import { DiyAssemblyStepLocale } from "../locales";
+import "../styles/case-guide.css";
 import {
   Play,
   Pause,
@@ -17,34 +17,47 @@ import {
   CheckCircle2,
   Lightbulb,
   Box,
-} from 'lucide-react';
+} from "lucide-react";
 
 interface CaseGuideViewProps {
   onBackToStudio?: () => void;
-  onOpenBuildGuide?: () => void;
-  initialTab?: 'assembly' | 'slicer' | 'downloads';
+  initialTab?: "assembly" | "slicer" | "downloads";
 }
 
 const COLOR_PRESETS = [
-  { name: 'Space Gray', case: '#334155', knob: '#475569', accent: '#38bdf8' },
-  { name: 'Stealth Black', case: '#1c1f24', knob: '#2a2f38', accent: '#3b4252' },
-  { name: 'Chalk White', case: '#f1f5f9', knob: '#cbd5e1', accent: '#94a3b8' },
-  { name: 'Cyberpunk Coral', case: '#18181b', knob: '#ff3366', accent: '#ff3366' },
-  { name: 'Neon Mint', case: '#0f172a', knob: '#00e676', accent: '#00e676' },
+  { name: "Space Gray", case: "#334155", knob: "#475569", accent: "#38bdf8" },
+  {
+    name: "Stealth Black",
+    case: "#1c1f24",
+    knob: "#2a2f38",
+    accent: "#3b4252",
+  },
+  { name: "Chalk White", case: "#f1f5f9", knob: "#cbd5e1", accent: "#94a3b8" },
+  {
+    name: "Cyberpunk Coral",
+    case: "#18181b",
+    knob: "#ff3366",
+    accent: "#ff3366",
+  },
+  { name: "Neon Mint", case: "#0f172a", knob: "#00e676", accent: "#00e676" },
 ];
 
 const ASSEMBLY_STEPS_META = [
-  { step: 1, focusPartId: 'cover' },
-  { step: 2, focusPartId: 'base' },
-  { step: 3, focusPartId: 'base' },
-  { step: 4, focusPartId: 'led' },
-  { step: 5, focusPartId: 'cover' },
-  { step: 6, focusPartId: 'knob' },
+  { step: 1, focusPartId: "cover" },
+  { step: 2, focusPartId: "base" },
+  { step: 3, focusPartId: "base" },
+  { step: 4, focusPartId: "led" },
+  { step: 5, focusPartId: "cover" },
+  { step: 6, focusPartId: "knob" },
 ];
 
-export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, initialTab = 'assembly' }) => {
+export const CaseGuideView: React.FC<CaseGuideViewProps> = ({
+  initialTab = "assembly",
+}) => {
   const { t } = useDiyTranslation();
-  const [activeTab, setActiveTab] = useState<'assembly' | 'slicer' | 'downloads'>(initialTab);
+  const [activeTab, setActiveTab] = useState<
+    "assembly" | "slicer" | "downloads"
+  >(initialTab);
   const [currentStep, setCurrentStep] = useState(1);
   const [explodeProgress, setExplodeProgress] = useState(0.0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -52,14 +65,15 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
 
   const assemblySteps = useMemo(() => {
     return ASSEMBLY_STEPS_META.map((meta, idx) => {
-      const stepData: Partial<DiyAssemblyStepLocale> = t.caseGuide.assembly.steps[idx] || {};
+      const stepData: Partial<DiyAssemblyStepLocale> =
+        t.caseGuide.assembly.steps[idx] || {};
       return {
         ...meta,
         title: stepData.title || `Step ${meta.step}`,
-        highlight: stepData.highlight || '',
-        summary: stepData.summary || '',
+        highlight: stepData.highlight || "",
+        summary: stepData.summary || "",
         details: stepData.details || [],
-        proTip: stepData.proTip || '',
+        proTip: stepData.proTip || "",
       };
     });
   }, [t]);
@@ -67,12 +81,12 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
   // Exit fullscreen on Escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isFullscreen) {
+      if (e.key === "Escape" && isFullscreen) {
         setIsFullscreen(false);
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isFullscreen]);
 
   // Sync initialTab when passed/changed
@@ -90,7 +104,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
   const [isWireframe, setIsWireframe] = useState(false);
   const [showKeycaps, setShowKeycaps] = useState(true);
 
-  const animDirectionRef = useRef<'explode' | 'assemble'>('explode');
+  const animDirectionRef = useRef<"explode" | "assemble">("explode");
 
   // Exploded View Auto-Animation Loop
   useEffect(() => {
@@ -101,15 +115,15 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
 
     const tick = () => {
       setExplodeProgress((prev) => {
-        if (animDirectionRef.current === 'explode') {
+        if (animDirectionRef.current === "explode") {
           if (prev >= 1.0) {
-            animDirectionRef.current = 'assemble';
+            animDirectionRef.current = "assemble";
             return 1.0;
           }
           return Math.min(1.0, prev + speed);
         } else {
           if (prev <= 0.0) {
-            animDirectionRef.current = 'explode';
+            animDirectionRef.current = "explode";
             return 0.0;
           }
           return Math.max(0.0, prev - speed);
@@ -154,7 +168,9 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
       <div className="case-guide-split-layout">
         {/* Left Column: Interactive 3D WebGL Canvas */}
         <div className="case-guide-canvas-column">
-          <div className={`case-guide-canvas-card ${isFullscreen ? 'is-fullscreen' : ''}`}>
+          <div
+            className={`case-guide-canvas-card ${isFullscreen ? "is-fullscreen" : ""}`}
+          >
             {/* Live 3D Model Viewport */}
             <ThreeCaseViewer
               explodeProgress={explodeProgress}
@@ -194,9 +210,13 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                   />
                   <button
                     type="button"
-                    className={`ghost case-guide-play-btn ${isAnimating ? 'active' : ''}`}
+                    className={`ghost case-guide-play-btn ${isAnimating ? "active" : ""}`}
                     onClick={() => setIsAnimating(!isAnimating)}
-                    title={isAnimating ? 'Pause Animation' : 'Auto Play Explode/Assemble'}
+                    title={
+                      isAnimating
+                        ? "Pause Animation"
+                        : "Auto Play Explode/Assemble"
+                    }
                   >
                     {isAnimating ? <Pause size={14} /> : <Play size={14} />}
                   </button>
@@ -207,12 +227,14 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
               <div className="case-guide-toolbar-bottom">
                 {/* Color Palettes */}
                 <div className="case-guide-color-presets">
-                  <span className="case-guide-chip-label">{t.caseGuide.controls.filament}</span>
+                  <span className="case-guide-chip-label">
+                    {t.caseGuide.controls.filament}
+                  </span>
                   {COLOR_PRESETS.map((p) => (
                     <button
                       key={p.name}
                       type="button"
-                      className={`case-guide-color-swatch ${caseColor === p.case ? 'active' : ''}`}
+                      className={`case-guide-color-swatch ${caseColor === p.case ? "active" : ""}`}
                       style={{ backgroundColor: p.case, borderColor: p.accent }}
                       onClick={() => {
                         setCaseColor(p.case);
@@ -228,64 +250,75 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                 <div className="case-guide-part-chips">
                   <button
                     type="button"
-                    className={`case-guide-chip ${!focusedPartId ? 'active' : ''}`}
+                    className={`case-guide-chip ${!focusedPartId ? "active" : ""}`}
                     onClick={() => setFocusedPartId(null)}
                   >
                     {t.caseGuide.controls.allParts}
                   </button>
                   <button
                     type="button"
-                    className={`case-guide-chip ${focusedPartId === 'cover' ? 'active' : ''}`}
-                    onClick={() => setFocusedPartId(focusedPartId === 'cover' ? null : 'cover')}
+                    className={`case-guide-chip ${focusedPartId === "cover" ? "active" : ""}`}
+                    onClick={() =>
+                      setFocusedPartId(
+                        focusedPartId === "cover" ? null : "cover",
+                      )
+                    }
                   >
                     {t.caseGuide.controls.cover}
                   </button>
                   <button
                     type="button"
-                    className={`case-guide-chip ${focusedPartId === 'base' ? 'active' : ''}`}
-                    onClick={() => setFocusedPartId(focusedPartId === 'base' ? null : 'base')}
+                    className={`case-guide-chip ${focusedPartId === "base" ? "active" : ""}`}
+                    onClick={() =>
+                      setFocusedPartId(focusedPartId === "base" ? null : "base")
+                    }
                   >
                     {t.caseGuide.controls.base}
                   </button>
                   <button
                     type="button"
-                    className={`case-guide-chip ${focusedPartId === 'led' ? 'active' : ''}`}
-                    onClick={() => setFocusedPartId(focusedPartId === 'led' ? null : 'led')}
+                    className={`case-guide-chip ${focusedPartId === "led" ? "active" : ""}`}
+                    onClick={() =>
+                      setFocusedPartId(focusedPartId === "led" ? null : "led")
+                    }
                   >
                     {t.caseGuide.controls.led}
                   </button>
                   <button
                     type="button"
-                    className={`case-guide-chip ${focusedPartId === 'knob' ? 'active' : ''}`}
-                    onClick={() => setFocusedPartId(focusedPartId === 'knob' ? null : 'knob')}
+                    className={`case-guide-chip ${focusedPartId === "knob" ? "active" : ""}`}
+                    onClick={() =>
+                      setFocusedPartId(focusedPartId === "knob" ? null : "knob")
+                    }
                   >
                     {t.caseGuide.controls.knob}
                   </button>
                   <button
                     type="button"
-                    className={`case-guide-chip ${focusedPartId === 'keycaps' ? 'active' : ''}`}
+                    className={`case-guide-chip ${focusedPartId === "keycaps" ? "active" : ""}`}
                     onClick={() => {
-                      const next = focusedPartId === 'keycaps' ? null : 'keycaps';
+                      const next =
+                        focusedPartId === "keycaps" ? null : "keycaps";
                       setFocusedPartId(next);
-                      if (next === 'keycaps') setShowKeycaps(true);
+                      if (next === "keycaps") setShowKeycaps(true);
                     }}
                   >
                     {t.caseGuide.controls.keycaps}
                   </button>
                   <button
                     type="button"
-                    className={`case-guide-chip ${!showKeycaps && focusedPartId !== 'keycaps' ? 'active' : ''}`}
+                    className={`case-guide-chip ${!showKeycaps && focusedPartId !== "keycaps" ? "active" : ""}`}
                     onClick={() => {
-                      if (focusedPartId === 'keycaps') setFocusedPartId(null);
+                      if (focusedPartId === "keycaps") setFocusedPartId(null);
                       setShowKeycaps((prev) => !prev);
                     }}
                     title="Show or hide the 10 keycaps"
                   >
-                    {showKeycaps ? 'Hide Caps' : 'Show Caps'}
+                    {showKeycaps ? "Hide Caps" : "Show Caps"}
                   </button>
                   <button
                     type="button"
-                    className={`case-guide-chip ${isWireframe ? 'active' : ''}`}
+                    className={`case-guide-chip ${isWireframe ? "active" : ""}`}
                     onClick={() => setIsWireframe(!isWireframe)}
                     title="Toggle Wireframe Mesh"
                   >
@@ -300,34 +333,14 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
         {/* Right Column: Guide & Walkthrough Tabs */}
         <div className="case-guide-info-column">
           <div className="case-guide-info-card">
-            {/* Cross-Link Banner to Photo Build Guide */}
-            {onOpenBuildGuide && (
-              <div
-                className="case-to-build-banner"
-                onClick={onOpenBuildGuide}
-              >
-                <div className="case-to-build-banner-text">
-                  <Sparkles size={15} style={{ color: '#10b981', flexShrink: 0 }} />
-                  <span>{t.caseGuide.crossLinkBanner.text}</span>
-                </div>
-                <button
-                  type="button"
-                  className="ghost case-to-build-banner-btn"
-                >
-                  <span>{t.caseGuide.crossLinkBanner.button}</span>
-                  <ChevronRight size={13} />
-                </button>
-              </div>
-            )}
-
             {/* Tab Navigation */}
             <div className="case-guide-tabs" role="tablist">
               <button
                 type="button"
                 role="tab"
-                aria-selected={activeTab === 'assembly'}
-                className={`case-guide-tab-btn ${activeTab === 'assembly' ? 'active' : ''}`}
-                onClick={() => setActiveTab('assembly')}
+                aria-selected={activeTab === "assembly"}
+                className={`case-guide-tab-btn ${activeTab === "assembly" ? "active" : ""}`}
+                onClick={() => setActiveTab("assembly")}
               >
                 <Layers size={14} />
                 <span>{t.caseGuide.tabs.assembly}</span>
@@ -335,9 +348,9 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
               <button
                 type="button"
                 role="tab"
-                aria-selected={activeTab === 'slicer'}
-                className={`case-guide-tab-btn ${activeTab === 'slicer' ? 'active' : ''}`}
-                onClick={() => setActiveTab('slicer')}
+                aria-selected={activeTab === "slicer"}
+                className={`case-guide-tab-btn ${activeTab === "slicer" ? "active" : ""}`}
+                onClick={() => setActiveTab("slicer")}
               >
                 <Printer size={14} />
                 <span>{t.caseGuide.tabs.slicer}</span>
@@ -345,19 +358,21 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
               <button
                 type="button"
                 role="tab"
-                aria-selected={activeTab === 'downloads'}
-                className={`case-guide-tab-btn ${activeTab === 'downloads' ? 'active' : ''}`}
-                onClick={() => setActiveTab('downloads')}
+                aria-selected={activeTab === "downloads"}
+                className={`case-guide-tab-btn ${activeTab === "downloads" ? "active" : ""}`}
+                onClick={() => setActiveTab("downloads")}
               >
                 <Download size={14} />
-                <span>{t.caseGuide.tabs.downloads} ({ALL_DOWNLOADABLE_STLS.length})</span>
+                <span>
+                  {t.caseGuide.tabs.downloads} ({ALL_DOWNLOADABLE_STLS.length})
+                </span>
               </button>
             </div>
 
             {/* Tab Content Area */}
             <div className="case-guide-tab-content">
               {/* TAB 1: STEP-BY-STEP ASSEMBLY WALKTHROUGH */}
-              {activeTab === 'assembly' && (
+              {activeTab === "assembly" && (
                 <div className="case-guide-assembly-pane">
                   {/* Step Progress Stepper */}
                   <div className="case-guide-stepper">
@@ -365,12 +380,14 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                       <button
                         key={s.step}
                         type="button"
-                        className={`case-guide-step-node ${currentStep === s.step ? 'active' : ''} ${currentStep > s.step ? 'completed' : ''}`}
+                        className={`case-guide-step-node ${currentStep === s.step ? "active" : ""} ${currentStep > s.step ? "completed" : ""}`}
                         onClick={() => handleSelectStep(s.step)}
                         title={`Step ${s.step}: ${s.title}`}
                       >
                         <span className="case-guide-step-num">{s.step}</span>
-                        <span className="case-guide-step-title-short">{s.title.split(' ')[0]}</span>
+                        <span className="case-guide-step-title-short">
+                          {s.title.split(" ")[0]}
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -379,16 +396,24 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                   <div className="case-guide-step-card">
                     <div className="case-guide-step-header">
                       <div className="case-guide-step-badge">
-                        {t.caseGuide.assembly.stepLabel} {currentStepData.step} {t.caseGuide.assembly.of} {assemblySteps.length}
+                        {t.caseGuide.assembly.stepLabel} {currentStepData.step}{" "}
+                        {t.caseGuide.assembly.of} {assemblySteps.length}
                       </div>
-                      <h2 className="case-guide-step-title">{currentStepData.title}</h2>
-                      <p className="case-guide-step-summary">{currentStepData.summary}</p>
+                      <h2 className="case-guide-step-title">
+                        {currentStepData.title}
+                      </h2>
+                      <p className="case-guide-step-summary">
+                        {currentStepData.summary}
+                      </p>
                     </div>
 
                     <div className="case-guide-step-checklist">
                       {currentStepData.details.map((detail, idx) => (
                         <div key={idx} className="case-guide-check-item">
-                          <CheckCircle2 size={16} className="case-guide-check-icon" />
+                          <CheckCircle2
+                            size={16}
+                            className="case-guide-check-icon"
+                          />
                           <span>{detail}</span>
                         </div>
                       ))}
@@ -420,7 +445,11 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                         onClick={handleNextStep}
                         disabled={currentStep === assemblySteps.length}
                       >
-                        <span>{currentStep === assemblySteps.length ? t.caseGuide.assembly.completedBtn : t.caseGuide.assembly.nextBtn}</span>
+                        <span>
+                          {currentStep === assemblySteps.length
+                            ? t.caseGuide.assembly.completedBtn
+                            : t.caseGuide.assembly.nextBtn}
+                        </span>
                         <ChevronRight size={16} />
                       </button>
                     </div>
@@ -429,14 +458,16 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
               )}
 
               {/* TAB 2: SLICER & FILAMENT GUIDE */}
-              {activeTab === 'slicer' && (
+              {activeTab === "slicer" && (
                 <div className="case-guide-slicer-pane">
                   <div className="case-guide-slicer-grid">
                     <div className="case-guide-slicer-card">
                       <h3>{t.caseGuide.slicer.settingsTitle}</h3>
                       <ul>
                         {t.caseGuide.slicer.settings.map((item, idx) => (
-                          <li key={idx}><strong>{item.label}</strong> {item.value}</li>
+                          <li key={idx}>
+                            <strong>{item.label}</strong> {item.value}
+                          </li>
                         ))}
                       </ul>
                     </div>
@@ -448,7 +479,9 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                       </div>
                       <p>{t.caseGuide.slicer.diffuser.desc}</p>
                       <div className="case-guide-alert-box">
-                        <strong>{t.caseGuide.slicer.diffuser.alertTitle}</strong>
+                        <strong>
+                          {t.caseGuide.slicer.diffuser.alertTitle}
+                        </strong>
                         <p>{t.caseGuide.slicer.diffuser.alertDesc}</p>
                       </div>
                     </div>
@@ -457,7 +490,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
               )}
 
               {/* TAB 3: DIRECT STL DOWNLOADS */}
-              {activeTab === 'downloads' && (
+              {activeTab === "downloads" && (
                 <div className="case-guide-downloads-pane">
                   <div className="case-guide-download-list">
                     {STANDARD_STLS.map((part) => (
@@ -467,7 +500,15 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                           <div>
                             <h4>{part.name}</h4>
                             <code>{part.filename}</code>
-                            <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginLeft: '8px' }}>({part.size})</span>
+                            <span
+                              style={{
+                                fontSize: "11px",
+                                color: "var(--text-muted)",
+                                marginLeft: "8px",
+                              }}
+                            >
+                              ({part.size})
+                            </span>
                             <p>{part.description}</p>
                           </div>
                         </div>

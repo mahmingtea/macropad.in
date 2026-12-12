@@ -519,10 +519,6 @@
   "caseGuide": {
     "title": "3D Case Showcase & STL Files",
     "badge": "3D Model • Filament Colors • Slicer • STLs",
-    "crossLinkBanner": {
-      "text": "Looking for wiring, soldering steps, or the parts BOM?",
-      "button": "Photo Build Guide"
-    },
     "tabs": {
       "assembly": "3D Assembly",
       "slicer": "3D Print & Slicer",

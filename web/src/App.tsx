@@ -791,7 +791,6 @@ export default function App() {
           >
             <CaseGuideView
               onBackToStudio={() => handleViewModeChange('device')}
-              onOpenBuildGuide={() => handleViewModeChange('build')}
               initialTab={caseInitialTab}
             />
           </React.Suspense>

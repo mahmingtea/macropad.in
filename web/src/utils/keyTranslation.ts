@@ -8,7 +8,7 @@ export function translateKeyStrForUi(keyStr: string, targetOs: 'mac' | 'win' | s
 
   if (upper === 'VOLD' || upper === 'VOLUME_DOWN') return 'VOL-';
   if (upper === 'VOLU' || upper === 'VOLUME_UP') return 'VOL+';
-  if (upper.startsWith('EMOJI(') || upper.startsWith('TEXT(') || upper.startsWith('MACRO(')) return s;
+  if (upper.startsWith('TEXT(') || upper.startsWith('MACRO(')) return s;
 
   if (upper === 'CMD+CMD+Q' || upper === 'CTRL+CMD+Q') return 'CTRL+CMD+Q';
 

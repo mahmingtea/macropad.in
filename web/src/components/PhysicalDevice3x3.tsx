@@ -13,10 +13,6 @@ function formatKeyDisplay(code, osMode = 'win') {
   if (upper === 'VOLU' || upper === 'VOLUME_UP') return 'VOL+';
   if (upper === 'EMOJI_PICKER' || upper === 'EMOJI') return 'EMOJI';
   if (upper === 'WIN+.' || upper === 'CTRL+CMD+SPACE') return 'EMOJI';
-  if (upper.startsWith('EMOJI(') && upper.endsWith(')')) {
-    const q = upper.slice(6, -1);
-    return `EMOJI · ${q.toUpperCase()}`;
-  }
   if (upper.startsWith('TEXT(') && upper.endsWith(')')) {
     const t = trimmed.slice(5, -1);
     return `TXT "${t}"`;

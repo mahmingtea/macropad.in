@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { parseKeyboardEventToKMK } from '../utils/keystrokeRecorder';
 import {
-  Smile, Sparkles, Check, Keyboard, Flame, Briefcase,
-  MessageSquareQuote, Sliders, Type, CircleDot, Clock, Plus, Trash2,
+  Smile, Sparkles, Check, Keyboard,
+  Sliders, Type, CircleDot, Clock, Plus, Trash2,
   Square, Timer, ChevronRight, Zap, Layers
 } from 'lucide-react';
 
@@ -322,90 +322,15 @@ const PRESETS_LIBRARY_MAC = [
   },
 ];
 
-const EMOJI_REACTIONS = [
-  { emoji: '😂', name: 'Joy', query: 'joy' },
-  { emoji: '🔥', name: 'Fire', query: 'fire' },
-  { emoji: '❤️', name: 'Heart', query: 'heart' },
-  { emoji: '👍', name: 'Thumbs Up', query: 'thumbs' },
-  { emoji: '🎉', name: 'Party', query: 'party' },
-  { emoji: '🚀', name: 'Rocket', query: 'rocket' },
-  { emoji: '✨', name: 'Sparkles', query: 'sparkles' },
-  { emoji: '💀', name: 'Skull', query: 'skull' },
-  { emoji: '👀', name: 'Eyes', query: 'eyes' },
-  { emoji: '💯', name: '100', query: '100' },
-  { emoji: '👏', name: 'Clap', query: 'clap' },
-  { emoji: '🙌', name: 'Praise', query: 'hands' },
-  { emoji: '🤔', name: 'Thinking', query: 'thinking' },
-  { emoji: '😎', name: 'Cool', query: 'sunglasses' },
-  { emoji: '🥳', name: 'Celebrate', query: 'partying' },
-  { emoji: '😭', name: 'Sobbing', query: 'crying' },
-  { emoji: '🫡', name: 'Salute', query: 'salute' },
-  { emoji: '🤝', name: 'Handshake', query: 'handshake' },
-  { emoji: '🤩', name: 'Star-Struck', query: 'star' },
-  { emoji: '🤯', name: 'Mind Blown', query: 'exploding' },
-  { emoji: '🎯', name: 'Target', query: 'target' },
-  { emoji: '💪', name: 'Flex', query: 'muscle' },
-  { emoji: '✌️', name: 'Peace', query: 'peace' },
-  { emoji: '🍿', name: 'Popcorn', query: 'popcorn' },
-];
-
-const EMOJI_WORK = [
-  { emoji: '🐛', name: 'Bug', query: 'bug' },
-  { emoji: '💡', name: 'Idea', query: 'bulb' },
-  { emoji: '✅', name: 'Check', query: 'check' },
-  { emoji: '⚠️', name: 'Warning', query: 'warning' },
-  { emoji: '⚡', name: 'Zap', query: 'zap' },
-  { emoji: '☕', name: 'Coffee', query: 'coffee' },
-  { emoji: '💻', name: 'Laptop', query: 'laptop' },
-  { emoji: '🎨', name: 'Design', query: 'palette' },
-  { emoji: '🔒', name: 'Lock', query: 'lock' },
-  { emoji: '⭐', name: 'Star', query: 'star' },
-  { emoji: '📌', name: 'Pin', query: 'pushpin' },
-  { emoji: '📝', name: 'Notes', query: 'memo' },
-  { emoji: '🔧', name: 'Wrench', query: 'wrench' },
-  { emoji: '📦', name: 'Package', query: 'package' },
-  { emoji: '🚀', name: 'Deploy', query: 'rocket' },
-  { emoji: '🧪', name: 'Test', query: 'flask' },
-];
-
-const KAOMOJI_ITEMS = [
-  { text: '¯\\_(ツ)_/¯', label: 'Shrug', query: 'shrug' },
-  { text: '(╯°□°)╯︵ ┻━┻', label: 'Table Flip', query: 'angry' },
-  { text: '┬─┬ノ( º _ ºノ)', label: 'Unflip', query: 'table' },
-  { text: '(•‿•)', label: 'Happy', query: 'smile' },
-  { text: '( ͡° ͜ʖ ͡°)', label: 'Lenny', query: 'smirk' },
-  { text: 'ʕ•ᴥ•ʔ', label: 'Bear', query: 'bear' },
-  { text: '♥', label: 'Heart', query: 'heart' },
-  { text: '★', label: 'Star', query: 'star' },
-  { text: '✓', label: 'Check', query: 'check' },
-  { text: '♪', label: 'Music Note', query: 'musical' },
-];
-
 function detectKeyActionType(code) {
   if (!code || typeof code !== 'string') return 'keys';
-  const trimmed = code.trim();
-  const upper = trimmed.toUpperCase();
+  const upper = code.trim().toUpperCase();
 
   if (upper.startsWith('MACRO(') && upper.endsWith(')')) {
     return 'macro';
   }
 
-  if (
-    upper === 'EMOJI_PICKER' ||
-    upper === 'EMOJI' ||
-    upper === 'WIN+.' ||
-    upper === 'CTRL+CMD+SPACE' ||
-    (upper.startsWith('EMOJI(') && upper.endsWith(')'))
-  ) {
-    return 'emoji';
-  }
-
   if (upper.startsWith('TEXT(') && upper.endsWith(')')) {
-    const inner = trimmed.slice(5, -1);
-    const isKaomoji = KAOMOJI_ITEMS.some(
-      (k) => k.text === inner || (k.label && k.label.toLowerCase() === inner.toLowerCase())
-    );
-    if (isKaomoji) return 'emoji';
     return 'text';
   }
 
@@ -425,18 +350,9 @@ export function KeyEditor({
   const isMac = osMode === 'mac';
   const presets = isMac ? PRESETS_LIBRARY_MAC : PRESETS_LIBRARY_WIN;
 
-  // Active Inspector Tab: 'keys' | 'macro' | 'text' | 'emoji'
+  // Active Inspector Tab: 'keys' | 'macro' | 'text'
   const detectedInitialType = detectKeyActionType(currentCode);
   const [activeTab, setActiveTab] = useState(detectedInitialType);
-  const [emojiCategory, setEmojiCategory] = useState(() => {
-    if (detectedInitialType === 'emoji') {
-      const trimmed = (currentCode || '').trim();
-      if (trimmed.toUpperCase().startsWith('TEXT(')) {
-        return 'kaomoji';
-      }
-    }
-    return 'reactions';
-  });
 
   // Keystroke Recording State
   const [isRecording, setIsRecording] = useState(false);
@@ -543,9 +459,6 @@ export function KeyEditor({
         setMacroSteps(parseMacroStringToSteps(currentCode));
       } else {
         setMacroSteps([]);
-      }
-      if (type === 'emoji' && (currentCode || '').trim().toUpperCase().startsWith('TEXT(')) {
-        setEmojiCategory('kaomoji');
       }
     }
   }, [selectedKeyIdx, currentCode]);
@@ -873,24 +786,14 @@ export function KeyEditor({
     onChangeKey(preset.label, code);
   };
 
-  const handleEmojiSelect = (item) => {
-    // Automated emoji macro: opens picker, searches keyword, and selects & inserts the emoji!
-    const query = item.query || item.name.toLowerCase();
-    const emojiCode = `EMOJI(${query})`;
-    const label = `${item.emoji} ${item.name}`;
-    onChangeKey(label, emojiCode);
-  };
-
-  const handleKaomojiSelect = (item) => {
-    // Kaomoji are ASCII text expressions: bind as TEXT macro so they type directly!
-    const textStr = item.text || item.label;
-    onChangeKey(item.label || item.text, `TEXT(${textStr})`);
-  };
-
   const handleSystemEmojiPicker = () => {
-    // Opens the blank system emoji picker so the user can browse anything
-    onChangeKey('Emoji Panel', 'EMOJI_PICKER');
+    onChangeKey('Emoji Picker', 'EMOJI_PICKER');
   };
+
+  const isEmojiPickerBound = (() => {
+    const u = (currentCode || '').trim().toUpperCase();
+    return u === 'EMOJI_PICKER' || u === 'EMOJI' || u === 'WIN+.' || u === 'CTRL+CMD+SPACE';
+  })();
 
   const handleSelectTabKeys = () => {
     setActiveTab('keys');
@@ -930,15 +833,6 @@ export function KeyEditor({
     const curType = detectKeyActionType(currentCode);
     if (curType !== 'text') {
       onChangeKey(currentLabel, 'TEXT()');
-    }
-  };
-
-  const handleSelectTabEmoji = () => {
-    setActiveTab('emoji');
-    setMacroSteps([]);
-    const curType = detectKeyActionType(currentCode);
-    if (curType !== 'emoji') {
-      onChangeKey('Emoji Panel', 'EMOJI_PICKER');
     }
   };
 
@@ -982,15 +876,6 @@ export function KeyEditor({
           <Type size={14} />
           <span>Text String Macro</span>
           {detectKeyActionType(currentCode) === 'text' && <span className="tab-active-dot" title="Active binding on this key" />}
-        </button>
-        <button
-          type="button"
-          className={`inspector-mode-tab ${activeTab === 'emoji' ? 'active' : ''}`}
-          onClick={handleSelectTabEmoji}
-        >
-          <Smile size={14} />
-          <span>Emoji & Kaomoji</span>
-          {detectKeyActionType(currentCode) === 'emoji' && <span className="tab-active-dot" title="Active binding on this key" />}
         </button>
       </div>
 
@@ -1191,6 +1076,37 @@ export function KeyEditor({
               </select>
             </div>
 
+            {/* System Emoji Picker One-Click Bind */}
+            <div
+              className="emoji-system-banner"
+              onClick={handleSystemEmojiPicker}
+              style={{
+                marginTop: '2px',
+                marginBottom: '2px',
+                borderColor: isEmojiPickerBound ? 'var(--accent)' : undefined,
+              }}
+              title="Bind native OS Emoji Picker shortcut to this key"
+            >
+              <div className="emoji-system-icon">
+                <Smile size={19} color="var(--accent)" />
+              </div>
+              <div className="emoji-system-text">
+                <div className="emoji-system-title">
+                  System Emoji Picker ({isMac ? '⌃⌘Space' : 'Win + .'})
+                </div>
+                <div className="emoji-system-sub">
+                  Opens your OS&apos;s native {isMac ? 'macOS Character Viewer' : 'Windows Emoji Panel'} cleanly on any key.
+                </div>
+              </div>
+              <button
+                type="button"
+                className={isEmojiPickerBound ? 'ghost' : 'primary'}
+                style={{ fontSize: '0.74rem', padding: '4px 10px' }}
+              >
+                {isEmojiPickerBound ? 'Bound' : 'Bind Key'}
+              </button>
+            </div>
+
             {/* Keycode Preview */}
             <div
               style={{
@@ -1273,124 +1189,6 @@ export function KeyEditor({
         </div>
       )}
 
-      {activeTab === 'emoji' && (
-        /* Emoji & Reactions Section */
-        <div className="emoji-inspector-section">
-          {/* OS Emoji Panel Launcher */}
-          <div className="emoji-system-banner" onClick={handleSystemEmojiPicker}>
-            <div className="emoji-system-icon">
-              <Sparkles size={20} color="var(--accent)" />
-            </div>
-            <div className="emoji-system-text">
-              <div className="emoji-system-title">
-                System Emoji Picker ({isMac ? '⌃⌘Space' : 'Win + .'})
-              </div>
-              <div className="emoji-system-sub">
-                Instantly opens the native {isMac ? 'macOS Character Viewer' : 'Windows Emoji Panel'} anywhere!
-              </div>
-            </div>
-            <button type="button" className="primary" style={{ fontSize: '0.74rem', padding: '4px 10px' }}>
-              Bind Key
-            </button>
-          </div>
-
-          {/* Emoji Category Navigation */}
-          <div className="emoji-category-pills">
-            <button
-              type="button"
-              className={`emoji-cat-btn ${emojiCategory === 'reactions' ? 'active' : ''}`}
-              onClick={() => setEmojiCategory('reactions')}
-            >
-              <Flame size={13} />
-              <span>Reactions ({EMOJI_REACTIONS.length})</span>
-            </button>
-            <button
-              type="button"
-              className={`emoji-cat-btn ${emojiCategory === 'work' ? 'active' : ''}`}
-              onClick={() => setEmojiCategory('work')}
-            >
-              <Briefcase size={13} />
-              <span>Work & Dev ({EMOJI_WORK.length})</span>
-            </button>
-            <button
-              type="button"
-              className={`emoji-cat-btn ${emojiCategory === 'kaomoji' ? 'active' : ''}`}
-              onClick={() => setEmojiCategory('kaomoji')}
-            >
-              <MessageSquareQuote size={13} />
-              <span>Kaomoji ({KAOMOJI_ITEMS.length})</span>
-            </button>
-          </div>
-
-          {/* Emoji Tiles Grid */}
-          {emojiCategory === 'reactions' && (
-            <div className="emoji-grid">
-              {EMOJI_REACTIONS.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="emoji-tile"
-                  onClick={() => handleEmojiSelect(item)}
-                  title={`${item.emoji} ${item.name} — Click to bind`}
-                >
-                  <span className="emoji-char">{item.emoji}</span>
-                  <span className="emoji-name">{item.name}</span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {emojiCategory === 'work' && (
-            <div className="emoji-grid">
-              {EMOJI_WORK.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="emoji-tile"
-                  onClick={() => handleEmojiSelect(item)}
-                  title={`${item.emoji} ${item.name} — Click to bind`}
-                >
-                  <span className="emoji-char">{item.emoji}</span>
-                  <span className="emoji-name">{item.name}</span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {emojiCategory === 'kaomoji' && (
-            <div className="kaomoji-grid">
-              {KAOMOJI_ITEMS.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="kaomoji-tile"
-                  onClick={() => handleKaomojiSelect(item)}
-                  title={`Bind ${item.text}`}
-                >
-                  <span className="kaomoji-text">{item.text}</span>
-                  <span className="kaomoji-label">{item.label}</span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Current Key Status */}
-          <div
-            style={{
-              marginTop: '12px',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              background: 'var(--bg-subtle)',
-              padding: '8px 12px',
-              borderRadius: '6px',
-              border: '1px solid var(--border-color)',
-            }}
-          >
-            <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Active Key Label:</span>
-            <span style={{ fontWeight: 700, fontSize: '0.85rem', color: 'var(--text-main)' }}>
-              {currentLabel || 'No Label'}
-            </span>
-          </div>
-        </div>
-      )}
       {/* Macro Studio Tab */}
       {activeTab === 'macro' && (
         <div className="macro-studio-container">

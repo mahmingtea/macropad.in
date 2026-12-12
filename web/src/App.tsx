@@ -13,6 +13,9 @@ import { PcLibraryView } from './components/PcLibraryView';
 import { FirmwareUpdateModal } from './components/FirmwareUpdateModal';
 import { AiProfileModal } from './components/AiProfileModal';
 import { useWebSerial } from './hooks/useWebSerial';
+import { useTheme } from './hooks/useTheme';
+import { useToast } from './hooks/useToast';
+import { useHashRoute } from './hooks/useHashRoute';
 
 const CaseGuideView = React.lazy(() => import('./components/CaseGuideView'));
 const BuildGuideView = React.lazy(() => import('./components/BuildGuideView'));
@@ -31,283 +34,25 @@ import {
   DEFAULT_OS_COLORS,
   DEFAULT_BRIGHTNESS,
 } from './utils/storage';
+import { translateKeyStrForUi } from './utils/keyTranslation';
+import {
+  MAX_PROFILES,
+  TOTAL_KEYS,
+  createBlankProfile,
+  normalizeProfileForOs,
+  sanitizeProfilesForDevice,
+  serializeConfigForSync,
+  computeConfigDiff,
+  formatLedSleepLabel,
+  downloadJsonFile,
+  readJsonFile,
+} from './utils/profileUtils';
 import { Download, Upload as FileUpload, CheckCircle, AlertCircle, Sliders, RotateCw, Cpu, Lightbulb, Sun, Moon, Undo2, Check, Loader2, Heart, ExternalLink } from 'lucide-react';
 
-const MAX_PROFILES = 4;
-const TOTAL_KEYS = 9;
-
-function translateKeyStrForUi(keyStr, targetOs = 'mac') {
-  if (!keyStr || typeof keyStr !== 'string') return keyStr;
-  const s = keyStr.trim();
-  const upper = s.toUpperCase();
-
-  if (upper === 'VOLD' || upper === 'VOLUME_DOWN') return 'VOL-';
-  if (upper === 'VOLU' || upper === 'VOLUME_UP') return 'VOL+';
-  if (upper.startsWith('EMOJI(') || upper.startsWith('TEXT(') || upper.startsWith('MACRO(')) return s;
-
-  if (upper === 'CMD+CMD+Q' || upper === 'CTRL+CMD+Q') return 'CTRL+CMD+Q';
-
-  if (targetOs === 'mac') {
-    const macMap = {
-      'CTRL+C': 'CMD+C',
-      'CTRL+V': 'CMD+V',
-      'CTRL+X': 'CMD+X',
-      'CTRL+A': 'CMD+A',
-      'CTRL+Z': 'CMD+Z',
-      'CTRL+Y': 'CMD+SHIFT+Z',
-      'CTRL+S': 'CMD+S',
-      'CTRL+F': 'CMD+F',
-      'CTRL+P': 'CMD+P',
-      'CTRL+W': 'CMD+W',
-      'CTRL+/': 'CMD+/',
-      'CTRL+B': 'CMD+B',
-      'CTRL+K': 'CMD+K',
-      'CTRL+D': 'CMD+D',
-      'CTRL+R': 'CMD+R',
-      'CTRL+N': 'CMD+N',
-      'CTRL+T': 'CMD+T',
-      'CTRL+SPACE': 'CMD+SPACE',
-      'CTRL+SHIFT+A': 'CMD+SHIFT+A',
-      'CTRL+SHIFT+V': 'CMD+SHIFT+V',
-      'ALT+TAB': 'CMD+TAB',
-      'WIN+SHIFT+S': 'CMD+SHIFT+4',
-      'WIN+L': 'CTRL+CMD+Q',
-      'CTRL+CMD+Q': 'CTRL+CMD+Q',
-      'WIN+.': 'CTRL+CMD+SPACE',
-      'WIN+;': 'CTRL+CMD+SPACE',
-      'CTRL+CMD+SPACE': 'CTRL+CMD+SPACE',
-      'EMOJI_PICKER': 'CTRL+CMD+SPACE',
-      'EMOJI': 'CTRL+CMD+SPACE',
-    };
-    if (macMap[upper]) return macMap[upper];
-    let res = upper.startsWith('MOD+') ? 'CMD+' + s.slice(4) : s;
-    return res.replace(/\bALT\b/g, 'OPT').replace(/\bLALT\b/g, 'OPT').replace(/\bRALT\b/g, 'OPT');
-  } else if (targetOs === 'win') {
-    const winMap = {
-      'CMD+C': 'CTRL+C',
-      'CMD+V': 'CTRL+V',
-      'CMD+X': 'CTRL+X',
-      'CMD+A': 'CTRL+A',
-      'CMD+Z': 'CTRL+Z',
-      'CMD+SHIFT+Z': 'CTRL+Y',
-      'CMD+S': 'CTRL+S',
-      'CMD+F': 'CTRL+F',
-      'CMD+P': 'CTRL+P',
-      'CMD+W': 'CTRL+W',
-      'CMD+/': 'CTRL+/',
-      'CMD+B': 'CTRL+B',
-      'CMD+K': 'CTRL+K',
-      'CMD+D': 'CTRL+D',
-      'CMD+R': 'CTRL+R',
-      'CMD+N': 'CTRL+N',
-      'CMD+T': 'CTRL+T',
-      'CMD+SPACE': 'CTRL+SPACE',
-      'CMD+SHIFT+A': 'CTRL+SHIFT+A',
-      'CMD+SHIFT+V': 'CTRL+SHIFT+V',
-      'CMD+TAB': 'ALT+TAB',
-      'CMD+SHIFT+4': 'WIN+SHIFT+S',
-      'WIN+SHIFT+S': 'WIN+SHIFT+S',
-      'CTRL+CMD+Q': 'WIN+L',
-      'CMD+CMD+Q': 'WIN+L',
-      'WIN+L': 'WIN+L',
-      'CMD+SHIFT+P': 'CTRL+SHIFT+P',
-      'CTRL+CMD+SPACE': 'WIN+.',
-      'WIN+.': 'WIN+.',
-      'EMOJI_PICKER': 'WIN+.',
-      'EMOJI': 'WIN+.',
-    };
-    if (winMap[upper]) return winMap[upper];
-    let res = upper.startsWith('MOD+') ? 'CTRL+' + s.slice(4) : upper.startsWith('CMD+') ? 'CTRL+' + s.slice(4) : s;
-    return res.replace(/\bOPT\b/g, 'ALT').replace(/\bOPTION\b/g, 'ALT').replace(/\bLOPT\b/g, 'ALT').replace(/\bROPT\b/g, 'ALT');
-  }
-  return s;
-}
-
-function sanitizeProfilesForDevice(rawProfiles, activeOs = 'win') {
-  return (rawProfiles || []).map((prof, pIdx) => {
-    const isMac = activeOs === 'mac';
-    const sanitizeList = (list) => {
-      const clean = (list || []).map((k) => {
-        if (!k || typeof k !== 'string' || !k.trim() || k.trim() === 'TEXT()' || k.trim() === 'MACRO()') {
-          return 'NO';
-        }
-        return k.trim();
-      });
-      while (clean.length < TOTAL_KEYS) clean.push('NO');
-      return clean.slice(0, TOTAL_KEYS);
-    };
-
-    const rawKeymap = prof.keymap || [];
-    const keymapMac = sanitizeList(prof.keymap_mac || (isMac ? rawKeymap : rawKeymap.map(k => translateKeyStrForUi(k, 'mac'))));
-    const keymapWin = sanitizeList(prof.keymap_win || (!isMac ? rawKeymap : rawKeymap.map(k => translateKeyStrForUi(k, 'win'))));
-    const activeKeymap = isMac ? keymapMac : keymapWin;
-
-    const rawEncoder = prof.encoder || ['VOL-', 'VOL+', 'MUTE'];
-    const sanitizeEncoder = (encList) => {
-      const clean = (encList || []).map((k) => (k && typeof k === 'string' && k.trim()) ? k.trim() : 'NO');
-      while (clean.length < 3) clean.push('NO');
-      return clean.slice(0, 3);
-    };
-    const encMac = sanitizeEncoder(prof.encoder_mac || (isMac ? rawEncoder : rawEncoder.map(k => translateKeyStrForUi(k, 'mac'))));
-    const encWin = sanitizeEncoder(prof.encoder_win || (!isMac ? rawEncoder : rawEncoder.map(k => translateKeyStrForUi(k, 'win'))));
-    const activeEncoder = isMac ? encMac : encWin;
-
-    const rawLabels = prof.key_labels || [];
-    const labels = rawLabels.map((l, i) => {
-      if (!l || typeof l !== 'string' || !l.trim()) {
-        return `Key ${i + 1}`;
-      }
-      return l.trim();
-    });
-    while (labels.length < TOTAL_KEYS) labels.push(`Key ${labels.length + 1}`);
-
-    const res: Record<string, any> = {
-      name: (prof.name || `Profile ${pIdx + 1}`).slice(0, 12),
-      color: prof.color || DEFAULT_PROFILE_COLORS[pIdx % DEFAULT_PROFILE_COLORS.length],
-      encoder_label: (prof.encoder_label || 'System Volume').slice(0, 16),
-      encoder: activeEncoder,
-      keymap: activeKeymap,
-      key_labels: labels.slice(0, TOTAL_KEYS),
-    };
-
-    // Always include explicit OS maps and encoder maps for full multi-OS and firmware compatibility
-    res.keymap_mac = keymapMac;
-    res.keymap_win = keymapWin;
-    res.encoder_mac = encMac;
-    res.encoder_win = encWin;
-
-    return res;
-  });
-}
-
-function serializeConfigForSync(cfg, osMode, brightness, ledSleep) {
-  if (!cfg || !cfg.profiles) return '';
-  const sanitized = sanitizeProfilesForDevice(cfg.profiles, osMode);
-  return JSON.stringify({
-    model: '3x3_mini',
-    profiles: sanitized,
-    os_mode: osMode,
-    os_colors: cfg.os_colors || DEFAULT_OS_COLORS,
-    brightness: brightness,
-    led_sleep: {
-      mode: ledSleep?.mode || 'timeout',
-      timeout_sec: ledSleep?.timeoutSec || 300,
-    },
-  });
-}
-
-function computeConfigDiff(current, baseline) {
-  if (!current || !baseline || !current.profiles || !baseline.profiles) {
-    return { hasChanges: false, count: 0, changedKeys: [], changedEncoders: [], changedColors: [], changedNames: [] };
-  }
-
-  const changedKeys = [];
-  const changedEncoders = [];
-  const changedColors = [];
-  const changedNames = [];
-
-  const curProfs = current.profiles;
-  const baseProfs = baseline.profiles;
-
-  for (let pIdx = 0; pIdx < Math.min(curProfs.length, baseProfs.length); pIdx++) {
-    const cp = curProfs[pIdx];
-    const bp = baseProfs[pIdx];
-    if (!cp || !bp) continue;
-
-    // Check color
-    if (cp.color && bp.color && cp.color !== bp.color) {
-      changedColors.push({ pIdx, color: cp.color });
-    }
-
-    // Check name
-    if (cp.name && bp.name && cp.name !== bp.name) {
-      changedNames.push({ pIdx, name: cp.name });
-    }
-
-    // Check keys (both OS layers & labels)
-    const cKmMac = cp.keymap_mac || cp.keymap || [];
-    const bKmMac = bp.keymap_mac || bp.keymap || [];
-    const cKmWin = cp.keymap_win || cp.keymap || [];
-    const bKmWin = bp.keymap_win || bp.keymap || [];
-    const cLabels = cp.key_labels || [];
-    const bLabels = bp.key_labels || [];
-
-    for (let kIdx = 0; kIdx < 9; kIdx++) {
-      const macDiff = (cKmMac[kIdx] || 'NO') !== (bKmMac[kIdx] || 'NO');
-      const winDiff = (cKmWin[kIdx] || 'NO') !== (bKmWin[kIdx] || 'NO');
-      const labelDiff = (cLabels[kIdx] || `Key ${kIdx + 1}`) !== (bLabels[kIdx] || `Key ${kIdx + 1}`);
-
-      if (macDiff || winDiff || labelDiff) {
-        changedKeys.push({
-          pIdx,
-          kIdx,
-          macKey: cKmMac[kIdx] || 'NO',
-          winKey: cKmWin[kIdx] || 'NO',
-          label: cLabels[kIdx] || `Key ${kIdx + 1}`,
-        });
-      }
-    }
-
-    // Check encoder
-    const cEncMac = cp.encoder_mac || cp.encoder || ['VOL-', 'VOL+', 'MUTE'];
-    const bEncMac = bp.encoder_mac || bp.encoder || ['VOL-', 'VOL+', 'MUTE'];
-    const cEncWin = cp.encoder_win || cp.encoder || ['VOL-', 'VOL+', 'MUTE'];
-    const bEncWin = bp.encoder_win || bp.encoder || ['VOL-', 'VOL+', 'MUTE'];
-    const cEncLbl = cp.encoder_label || 'System Volume';
-    const bEncLbl = bp.encoder_label || 'System Volume';
-
-    const encMacDiff = JSON.stringify(cEncMac) !== JSON.stringify(bEncMac);
-    const encWinDiff = JSON.stringify(cEncWin) !== JSON.stringify(bEncWin);
-    const encLblDiff = cEncLbl !== bEncLbl;
-
-    if (encMacDiff || encWinDiff || encLblDiff) {
-      changedEncoders.push({
-        pIdx,
-        ccwMac: cEncMac[0] || 'VOL-',
-        cwMac: cEncMac[1] || 'VOL+',
-        prMac: cEncMac[2] || 'MUTE',
-        ccwWin: cEncWin[0] || 'VOL-',
-        cwWin: cEncWin[1] || 'VOL+',
-        prWin: cEncWin[2] || 'MUTE',
-        label: cEncLbl,
-      });
-    }
-  }
-
-  const count = changedKeys.length + changedEncoders.length + changedColors.length + changedNames.length;
-  return {
-    hasChanges: count > 0,
-    count,
-    changedKeys,
-    changedEncoders,
-    changedColors,
-    changedNames,
-  };
-}
-
 export default function App() {
-  // Theme State (Defaults to Light Mode)
-  const [theme, setTheme] = useState(() => {
-    const userToggled = localStorage.getItem('macropad_user_toggled_theme');
-    if (userToggled) {
-      return localStorage.getItem('macropad_theme') || 'light';
-    }
-    return 'light';
-  });
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem('macropad_theme', theme);
-    const metaTag = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
-    if (metaTag) {
-      metaTag.content = theme;
-    }
-  }, [theme]);
-
-  const toggleTheme = () => {
-    localStorage.setItem('macropad_user_toggled_theme', 'true');
-    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
-  };
+  const { theme, toggleTheme } = useTheme();
+  const { toast, showToast } = useToast();
+  const { viewMode, setViewMode, caseInitialTab, handleViewModeChange } = useHashRoute();
 
   // Profile Configuration State
   const [osMode, setOsMode] = useState<'mac' | 'win'>(() => {
@@ -357,45 +102,8 @@ export default function App() {
   // AI Preset Generator Modal State
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
 
-  // Multi-Tier View Mode: 'device', 'build' (photo manual & visual BOM), 'case' (3D case model & STLs), 'pc_library'
-  const [viewMode, setViewMode] = useState<'device' | 'pc_library' | 'case' | 'build'>('device');
-  const [caseInitialTab, setCaseInitialTab] = useState<'assembly' | 'slicer' | 'downloads'>('assembly');
+  // Local Library State
   const [pcLibrary, setPcLibrary] = useState(() => getPcLibrary());
-
-  // URL Hash Sync for shareable view routes (#/build, #/3d, #/case, #/library, #/device)
-  useEffect(() => {
-    const handleHash = () => {
-      const hash = window.location.hash.toLowerCase();
-      if (hash === '#/build' || hash === '#build' || hash === '#/wiring' || hash === '#wiring') {
-        setViewMode('build');
-      } else if (hash === '#/3d' || hash === '#3d' || hash === '#/case' || hash === '#case' || hash === '#/guide' || hash === '#guide') {
-        setViewMode('case');
-        setCaseInitialTab('assembly');
-      } else if (hash === '#/diy' || hash === '#diy') {
-        setViewMode('build');
-      } else if (hash === '#/library' || hash === '#library') {
-        setViewMode('pc_library');
-      } else if (hash === '#/device' || hash === '#/studio' || hash === '#device') {
-        setViewMode('device');
-      }
-    };
-    handleHash();
-    window.addEventListener('hashchange', handleHash);
-    return () => window.removeEventListener('hashchange', handleHash);
-  }, []);
-
-  const handleViewModeChange = useCallback((mode: 'device' | 'pc_library' | 'case' | 'build') => {
-    setViewMode(mode);
-    if (mode === 'build') {
-      window.location.hash = '#/build';
-    } else if (mode === 'case') {
-      window.location.hash = '#/3d';
-    } else if (mode === 'pc_library') {
-      window.location.hash = '#/library';
-    } else {
-      window.location.hash = '#/device';
-    }
-  }, []);
 
   useEffect(() => {
     if (viewMode === 'pc_library') {
@@ -416,7 +124,6 @@ export default function App() {
   const [activeProfileIdx, setActiveProfileIdx] = useState(0);
   const [selectedKeyIdx, setSelectedKeyIdx] = useState(0);
   const [selectedTarget, setSelectedTarget] = useState('key'); // 'key', 'knob', 'rgb'
-  const [toast, setToast] = useState(null);
 
   // Auto-Sync to Hardware State (Hybrid Model: 800ms debounce)
   const [, setSyncStatus] = useState('idle'); // 'idle' | 'pending' | 'syncing' | 'synced' | 'error'
@@ -439,41 +146,13 @@ export default function App() {
     });
   }, [config, osMode, activeProfileIdx]);
 
-  const showToast = (message, isError = false) => {
-    setToast({ message, isError });
-    setTimeout(() => setToast(null), 3200);
-  };
-
   // Callback when profiles are received over USB Serial
   useEffect(() => {
     document.title = PRODUCT_CONFIG.pageTitle;
   }, []);
 
   const switchProfilesOs = useCallback((profiles, targetMode) => {
-    const isMac = targetMode === 'mac';
-    return (profiles || []).map(p => {
-      const curKm = p.keymap || [];
-      const kmMac = (p.keymap_mac || (isMac ? curKm : curKm.map(k => translateKeyStrForUi(k, 'mac')))).slice(0, TOTAL_KEYS);
-      while (kmMac.length < TOTAL_KEYS) kmMac.push('NO');
-      const kmWin = (p.keymap_win || (!isMac ? curKm : curKm.map(k => translateKeyStrForUi(k, 'win')))).slice(0, TOTAL_KEYS);
-      while (kmWin.length < TOTAL_KEYS) kmWin.push('NO');
-
-      const curEnc = p.encoder || ['VOL-', 'VOL+', 'MUTE'];
-      const encMac = (p.encoder_mac || (isMac ? curEnc : curEnc.map(k => translateKeyStrForUi(k, 'mac')))).slice(0, 3);
-      while (encMac.length < 3) encMac.push('NO');
-      const encWin = (p.encoder_win || (!isMac ? curEnc : curEnc.map(k => translateKeyStrForUi(k, 'win')))).slice(0, 3);
-      while (encWin.length < 3) encWin.push('NO');
-
-      return {
-        ...p,
-        keymap_mac: kmMac,
-        keymap_win: kmWin,
-        encoder_mac: encMac,
-        encoder_win: encWin,
-        keymap: isMac ? kmMac : kmWin,
-        encoder: isMac ? encMac : encWin,
-      };
-    });
+    return (profiles || []).map((p, idx) => normalizeProfileForOs(p, targetMode, idx));
   }, []);
 
   const handleProfilesFromDevice = useCallback((receivedConfig) => {
@@ -486,33 +165,9 @@ export default function App() {
     localStorage.setItem(STORAGE_KEYS.OS_MODE, devOsMode);
 
     if (receivedConfig.profiles && Array.isArray(receivedConfig.profiles)) {
-      const isMac = devOsMode === 'mac';
-      receivedConfig.profiles = receivedConfig.profiles.map((p, idx) => {
-        const curKm = p.keymap || [];
-        const kmMac = (p.keymap_mac || (isMac ? curKm : curKm.map(k => translateKeyStrForUi(k, 'mac')))).slice(0, TOTAL_KEYS);
-        while (kmMac.length < TOTAL_KEYS) kmMac.push('NO');
-
-        const kmWin = (p.keymap_win || (!isMac ? curKm : curKm.map(k => translateKeyStrForUi(k, 'win')))).slice(0, TOTAL_KEYS);
-        while (kmWin.length < TOTAL_KEYS) kmWin.push('NO');
-
-        const curEnc = p.encoder || ['VOL-', 'VOL+', 'MUTE'];
-        const encMac = (p.encoder_mac || (isMac ? curEnc : curEnc.map(k => translateKeyStrForUi(k, 'mac')))).slice(0, 3);
-        while (encMac.length < 3) encMac.push('NO');
-
-        const encWin = (p.encoder_win || (!isMac ? curEnc : curEnc.map(k => translateKeyStrForUi(k, 'win')))).slice(0, 3);
-        while (encWin.length < 3) encWin.push('NO');
-
-        return {
-          ...p,
-          color: p.color || DEFAULT_PROFILE_COLORS[idx % DEFAULT_PROFILE_COLORS.length],
-          keymap_mac: kmMac,
-          keymap_win: kmWin,
-          encoder_mac: encMac,
-          encoder_win: encWin,
-          keymap: isMac ? kmMac : kmWin,
-          encoder: isMac ? encMac : encWin,
-        };
-      });
+      receivedConfig.profiles = receivedConfig.profiles.map((p, idx) =>
+        normalizeProfileForOs(p, devOsMode, idx)
+      );
     }
 
     if (typeof receivedConfig.brightness === 'number') {
@@ -652,12 +307,7 @@ export default function App() {
       localStorage.setItem(STORAGE_KEYS.LED_SLEEP, JSON.stringify(lsObj));
       // Only display toast if triggered externally (e.g. physical Mode+Key combo on pad) and actually changed
       if (hasChanged) {
-        const modeLabels = {
-          timeout: `Idle Timeout (${Math.round(sec / 60)} min)`,
-          always_on: 'Always On (Never sleep)',
-          always_off: 'Always Off (Wake on change)',
-        };
-        showToast(`LED Sleep: ${modeLabels[mode] || mode}`);
+        showToast(`LED Sleep: ${formatLedSleepLabel(mode, sec)}`);
       }
     } else if (event.type === 'brightness' && typeof event.brightness === 'number') {
       setBrightness(event.brightness);
@@ -763,13 +413,8 @@ export default function App() {
     if (isConnected) {
       setLedSleepOnDevice(updated.mode, updated.timeoutSec);
     }
-    const modeLabels = {
-      timeout: `Idle Timeout (${Math.round(updated.timeoutSec / 60)} min)`,
-      always_on: 'Always On (Never sleep)',
-      always_off: 'Always Off (Wake on change)',
-    };
-    showToast(`LED Sleep: ${modeLabels[updated.mode] || updated.mode}`);
-  }, [isConnected, ledSleep, setLedSleepOnDevice]);
+    showToast(`LED Sleep: ${formatLedSleepLabel(updated.mode, updated.timeoutSec)}`);
+  }, [isConnected, ledSleep, setLedSleepOnDevice, showToast]);
 
   // Profile CRUD Actions
   const handleSelectProfile = (idx) => {
@@ -797,22 +442,7 @@ export default function App() {
       return;
     }
     const newIdx = config.profiles.length + 1;
-    const newColor = DEFAULT_PROFILE_COLORS[(newIdx - 1) % DEFAULT_PROFILE_COLORS.length];
-    const emptyKm = new Array(TOTAL_KEYS).fill('NO');
-    const emptyEnc = ['VOL-', 'VOL+', 'MUTE'];
-    const newProfile = {
-      name: `Profile ${newIdx}`,
-      color: newColor,
-      icon: 'custom',
-      encoder_label: 'System Volume',
-      encoder: [...emptyEnc],
-      encoder_mac: [...emptyEnc],
-      encoder_win: [...emptyEnc],
-      keymap: [...emptyKm],
-      keymap_mac: [...emptyKm],
-      keymap_win: [...emptyKm],
-      key_labels: Array.from({ length: TOTAL_KEYS }, (_, i) => `Key ${i + 1}`)
-    };
+    const newProfile = createBlankProfile(config.profiles.length);
 
     setConfig(prev => ({
       ...prev,
@@ -892,24 +522,8 @@ export default function App() {
       const cur = { ...nextProfiles[activeProfileIdx] };
       const isMac = osMode === 'mac';
 
-      const encMac = [...(cur.encoder_mac || cur.encoder || ['VOL-', 'VOL+', 'MUTE'])];
-      const encWin = [...(cur.encoder_win || cur.encoder || ['VOL-', 'VOL+', 'MUTE'])];
-
-      if (isMac) {
-        encMac[0] = translateKeyStrForUi(newEncoder[0], 'mac');
-        encMac[1] = translateKeyStrForUi(newEncoder[1], 'mac');
-        encMac[2] = translateKeyStrForUi(newEncoder[2], 'mac');
-        encWin[0] = translateKeyStrForUi(newEncoder[0], 'win');
-        encWin[1] = translateKeyStrForUi(newEncoder[1], 'win');
-        encWin[2] = translateKeyStrForUi(newEncoder[2], 'win');
-      } else {
-        encWin[0] = translateKeyStrForUi(newEncoder[0], 'win');
-        encWin[1] = translateKeyStrForUi(newEncoder[1], 'win');
-        encWin[2] = translateKeyStrForUi(newEncoder[2], 'win');
-        encMac[0] = translateKeyStrForUi(newEncoder[0], 'mac');
-        encMac[1] = translateKeyStrForUi(newEncoder[1], 'mac');
-        encMac[2] = translateKeyStrForUi(newEncoder[2], 'mac');
-      }
+      const encMac = newEncoder.map((code: string) => translateKeyStrForUi(code, 'mac'));
+      const encWin = newEncoder.map((code: string) => translateKeyStrForUi(code, 'win'));
 
       cur.encoder = isMac ? encMac : encWin;
       cur.encoder_mac = encMac;
@@ -1081,12 +695,9 @@ export default function App() {
         timeout_sec: ledSleep.timeoutSec,
       },
     };
-    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(exportData, null, 2));
-    const dlAnchor = document.createElement('a');
-    dlAnchor.setAttribute('href', dataStr);
-    dlAnchor.setAttribute('download', `${PRODUCT_CONFIG.defaultExportPrefix}_profiles.json`);
-    dlAnchor.click();
-    showToast(`Downloaded ${PRODUCT_CONFIG.defaultExportPrefix}_profiles.json backup`);
+    const filename = `${PRODUCT_CONFIG.defaultExportPrefix}_profiles.json`;
+    downloadJsonFile(exportData, filename);
+    showToast(`Downloaded ${filename} backup`);
   };
 
   const handleSaveCurrentSlotToPc = (customName) => {
@@ -1126,55 +737,14 @@ export default function App() {
 
     setConfig((prev) => {
       const next = [...prev.profiles];
-      const emptyKm = new Array(TOTAL_KEYS).fill('NO');
-      const emptyEnc = ['VOL-', 'VOL+', 'MUTE'];
       while (next.length <= safeSlot) {
-        next.push({
-          name: `Profile ${next.length + 1}`,
-          color: DEFAULT_PROFILE_COLORS[next.length % DEFAULT_PROFILE_COLORS.length],
-          icon: 'work',
-          encoder_label: 'System Volume',
-          encoder: [...emptyEnc],
-          encoder_mac: [...emptyEnc],
-          encoder_win: [...emptyEnc],
-          keymap: [...emptyKm],
-          keymap_mac: [...emptyKm],
-          keymap_win: [...emptyKm],
-          key_labels: Array.from({ length: TOTAL_KEYS }, (_, i) => `Key ${i + 1}`),
-        });
+        next.push(createBlankProfile(next.length, 'work'));
       }
 
-      const isMac = osMode === 'mac';
-      const rawKeymap = pcProfile.keymap || [];
-      const keymapMac = (pcProfile.keymap_mac || rawKeymap.map(k => translateKeyStrForUi(k, 'mac'))).slice(0, TOTAL_KEYS);
-      while (keymapMac.length < TOTAL_KEYS) keymapMac.push('NO');
-
-      const keymapWin = (pcProfile.keymap_win || rawKeymap.map(k => translateKeyStrForUi(k, 'win'))).slice(0, TOTAL_KEYS);
-      while (keymapWin.length < TOTAL_KEYS) keymapWin.push('NO');
-
-      const rawLabels = pcProfile.key_labels || [];
-      const cleanLabels = [...rawLabels];
-      while (cleanLabels.length < TOTAL_KEYS) cleanLabels.push(`Key ${cleanLabels.length + 1}`);
-
-      const curEnc = pcProfile.encoder || ['VOL-', 'VOL+', 'MUTE'];
-      const encoderMac = (pcProfile.encoder_mac || curEnc.map(k => translateKeyStrForUi(k, 'mac'))).slice(0, 3);
-      while (encoderMac.length < 3) encoderMac.push('NO');
-
-      const encoderWin = (pcProfile.encoder_win || curEnc.map(k => translateKeyStrForUi(k, 'win'))).slice(0, 3);
-      while (encoderWin.length < 3) encoderWin.push('NO');
-
+      const norm = normalizeProfileForOs(pcProfile, osMode, safeSlot);
       next[safeSlot] = {
-        name: (pcProfile.name || `Profile ${safeSlot + 1}`).slice(0, 12),
-        color: pcProfile.color || DEFAULT_PROFILE_COLORS[safeSlot % DEFAULT_PROFILE_COLORS.length],
+        ...norm,
         icon: pcProfile.icon || 'custom',
-        encoder_label: pcProfile.encoder_label || 'System Volume',
-        encoder_mac: encoderMac,
-        encoder_win: encoderWin,
-        keymap_mac: keymapMac,
-        keymap_win: keymapWin,
-        encoder: isMac ? encoderMac : encoderWin,
-        keymap: isMac ? keymapMac : keymapWin,
-        key_labels: cleanLabels.slice(0, TOTAL_KEYS),
       };
 
       return { ...prev, profiles: next };
@@ -1215,21 +785,16 @@ export default function App() {
   };
 
   const handleExportLibraryJson = () => {
-    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(pcLibrary, null, 2));
-    const dlAnchor = document.createElement('a');
-    dlAnchor.setAttribute('href', dataStr);
-    dlAnchor.setAttribute('download', `${PRODUCT_CONFIG.defaultExportPrefix}_library.json`);
-    dlAnchor.click();
+    downloadJsonFile(pcLibrary, `${PRODUCT_CONFIG.defaultExportPrefix}_library.json`);
     showToast('Downloaded Local Library backup');
   };
 
   const handleImportLibraryJson = (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      try {
-        const parsed = JSON.parse(event.target?.result as string);
+    readJsonFile(
+      file,
+      (parsed) => {
         const list = Array.isArray(parsed) ? parsed : (parsed.profiles ? parsed.profiles : [parsed]);
         let importedCount = 0;
         list.forEach((item) => {
@@ -1244,21 +809,18 @@ export default function App() {
         });
         setPcLibrary(getPcLibrary());
         showToast(`Imported ${importedCount} presets into Local Library!`);
-      } catch (err) {
-        showToast(`JSON Import Error: ${err.message}`, true);
-      }
-    };
-    reader.readAsText(file);
+      },
+      (err) => showToast(`JSON Import Error: ${err.message}`, true)
+    );
     e.target.value = '';
   };
 
   const handleImportJson = (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      try {
-        const parsed = JSON.parse(event.target?.result as string);
+    readJsonFile(
+      file,
+      (parsed) => {
         if (parsed.profiles && Array.isArray(parsed.profiles)) {
           parsed.profiles = parsed.profiles.slice(0, MAX_PROFILES);
           if (parsed.os_mode === 'mac' || parsed.os_mode === 'win') {
@@ -1276,11 +838,9 @@ export default function App() {
         } else {
           showToast('Invalid JSON: missing profiles array', true);
         }
-      } catch (err) {
-        showToast(`JSON parse error: ${err.message}`, true);
-      }
-    };
-    reader.readAsText(file);
+      },
+      (err) => showToast(`JSON parse error: ${err.message}`, true)
+    );
     e.target.value = '';
   };
 

@@ -1,9 +1,8 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { ThreeCaseViewer } from "./ThreeCaseViewer";
 import { STANDARD_STLS, ALL_DOWNLOADABLE_STLS } from "../config/caseModels";
 import { SupportBanner } from "./SupportBanner";
 import { useDiyTranslation } from "../hooks/useDiyTranslation";
-import { DiyAssemblyStepLocale } from "../locales";
 import "../styles/case-guide.css";
 import {
   Play,
@@ -12,16 +11,13 @@ import {
   Printer,
   Layers,
   Sparkles,
-  ChevronRight,
-  ChevronLeft,
-  CheckCircle2,
-  Lightbulb,
+  AlertTriangle,
   Box,
 } from "lucide-react";
 
 interface CaseGuideViewProps {
   onBackToStudio?: () => void;
-  initialTab?: "assembly" | "slicer" | "downloads";
+  initialTab?: "downloads" | "slicer";
 }
 
 const COLOR_PRESETS = [
@@ -42,41 +38,16 @@ const COLOR_PRESETS = [
   { name: "Neon Mint", case: "#0f172a", knob: "#00e676", accent: "#00e676" },
 ];
 
-const ASSEMBLY_STEPS_META = [
-  { step: 1, focusPartId: "cover" },
-  { step: 2, focusPartId: "base" },
-  { step: 3, focusPartId: "base" },
-  { step: 4, focusPartId: "led" },
-  { step: 5, focusPartId: "cover" },
-  { step: 6, focusPartId: "knob" },
-];
-
 export const CaseGuideView: React.FC<CaseGuideViewProps> = ({
-  initialTab = "assembly",
+  initialTab = "downloads",
 }) => {
   const { t } = useDiyTranslation();
-  const [activeTab, setActiveTab] = useState<
-    "assembly" | "slicer" | "downloads"
-  >(initialTab);
-  const [currentStep, setCurrentStep] = useState(1);
+  const [activeTab, setActiveTab] = useState<"downloads" | "slicer">(
+    initialTab,
+  );
   const [explodeProgress, setExplodeProgress] = useState(0.0);
   const [isAnimating, setIsAnimating] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-
-  const assemblySteps = useMemo(() => {
-    return ASSEMBLY_STEPS_META.map((meta, idx) => {
-      const stepData: Partial<DiyAssemblyStepLocale> =
-        t.caseGuide.assembly.steps[idx] || {};
-      return {
-        ...meta,
-        title: stepData.title || `Step ${meta.step}`,
-        highlight: stepData.highlight || "",
-        summary: stepData.summary || "",
-        details: stepData.details || [],
-        proTip: stepData.proTip || "",
-      };
-    });
-  }, [t]);
 
   // Exit fullscreen on Escape key
   useEffect(() => {
@@ -135,32 +106,6 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({
     animFrame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animFrame);
   }, [isAnimating]);
-
-  // Sync 3D focus with active assembly step
-  const handleSelectStep = (stepNumber: number) => {
-    setCurrentStep(stepNumber);
-    const stepData = assemblySteps[stepNumber - 1];
-    if (stepData) {
-      setFocusedPartId(stepData.focusPartId);
-      if (stepNumber === 2) setExplodeProgress(0.3);
-      else if (stepNumber === 4) setExplodeProgress(0.4);
-      else if (stepNumber === 6) setExplodeProgress(0.2);
-    }
-  };
-
-  const handleNextStep = () => {
-    if (currentStep < assemblySteps.length) {
-      handleSelectStep(currentStep + 1);
-    }
-  };
-
-  const handlePrevStep = () => {
-    if (currentStep > 1) {
-      handleSelectStep(currentStep - 1);
-    }
-  };
-
-  const currentStepData = assemblySteps[currentStep - 1] || assemblySteps[0];
 
   return (
     <div className="case-guide-container">
@@ -338,12 +283,14 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({
               <button
                 type="button"
                 role="tab"
-                aria-selected={activeTab === "assembly"}
-                className={`case-guide-tab-btn ${activeTab === "assembly" ? "active" : ""}`}
-                onClick={() => setActiveTab("assembly")}
+                aria-selected={activeTab === "downloads"}
+                className={`case-guide-tab-btn ${activeTab === "downloads" ? "active" : ""}`}
+                onClick={() => setActiveTab("downloads")}
               >
-                <Layers size={14} />
-                <span>{t.caseGuide.tabs.assembly}</span>
+                <Download size={14} />
+                <span>
+                  {t.caseGuide.tabs.downloads} ({ALL_DOWNLOADABLE_STLS.length})
+                </span>
               </button>
               <button
                 type="button"
@@ -355,141 +302,11 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({
                 <Printer size={14} />
                 <span>{t.caseGuide.tabs.slicer}</span>
               </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "downloads"}
-                className={`case-guide-tab-btn ${activeTab === "downloads" ? "active" : ""}`}
-                onClick={() => setActiveTab("downloads")}
-              >
-                <Download size={14} />
-                <span>
-                  {t.caseGuide.tabs.downloads} ({ALL_DOWNLOADABLE_STLS.length})
-                </span>
-              </button>
             </div>
 
             {/* Tab Content Area */}
             <div className="case-guide-tab-content">
-              {/* TAB 1: STEP-BY-STEP ASSEMBLY WALKTHROUGH */}
-              {activeTab === "assembly" && (
-                <div className="case-guide-assembly-pane">
-                  {/* Step Progress Stepper */}
-                  <div className="case-guide-stepper">
-                    {assemblySteps.map((s) => (
-                      <button
-                        key={s.step}
-                        type="button"
-                        className={`case-guide-step-node ${currentStep === s.step ? "active" : ""} ${currentStep > s.step ? "completed" : ""}`}
-                        onClick={() => handleSelectStep(s.step)}
-                        title={`Step ${s.step}: ${s.title}`}
-                      >
-                        <span className="case-guide-step-num">{s.step}</span>
-                        <span className="case-guide-step-title-short">
-                          {s.title.split(" ")[0]}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* Step Details Card */}
-                  <div className="case-guide-step-card">
-                    <div className="case-guide-step-header">
-                      <div className="case-guide-step-badge">
-                        {t.caseGuide.assembly.stepLabel} {currentStepData.step}{" "}
-                        {t.caseGuide.assembly.of} {assemblySteps.length}
-                      </div>
-                      <h2 className="case-guide-step-title">
-                        {currentStepData.title}
-                      </h2>
-                      <p className="case-guide-step-summary">
-                        {currentStepData.summary}
-                      </p>
-                    </div>
-
-                    <div className="case-guide-step-checklist">
-                      {currentStepData.details.map((detail, idx) => (
-                        <div key={idx} className="case-guide-check-item">
-                          <CheckCircle2
-                            size={16}
-                            className="case-guide-check-icon"
-                          />
-                          <span>{detail}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Pro Tip Callout */}
-                    <div className="case-guide-pro-tip">
-                      <Lightbulb size={18} className="case-guide-tip-icon" />
-                      <div>
-                        <strong>{t.caseGuide.assembly.proTip}</strong>
-                        <p>{currentStepData.proTip}</p>
-                      </div>
-                    </div>
-
-                    {/* Stepper Footer Controls */}
-                    <div className="case-guide-step-nav">
-                      <button
-                        type="button"
-                        className="ghost case-guide-nav-btn"
-                        onClick={handlePrevStep}
-                        disabled={currentStep === 1}
-                      >
-                        <ChevronLeft size={16} />
-                        <span>{t.caseGuide.assembly.prevBtn}</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="primary case-guide-nav-btn"
-                        onClick={handleNextStep}
-                        disabled={currentStep === assemblySteps.length}
-                      >
-                        <span>
-                          {currentStep === assemblySteps.length
-                            ? t.caseGuide.assembly.completedBtn
-                            : t.caseGuide.assembly.nextBtn}
-                        </span>
-                        <ChevronRight size={16} />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* TAB 2: SLICER & FILAMENT GUIDE */}
-              {activeTab === "slicer" && (
-                <div className="case-guide-slicer-pane">
-                  <div className="case-guide-slicer-grid">
-                    <div className="case-guide-slicer-card">
-                      <h3>{t.caseGuide.slicer.settingsTitle}</h3>
-                      <ul>
-                        {t.caseGuide.slicer.settings.map((item, idx) => (
-                          <li key={idx}>
-                            <strong>{item.label}</strong> {item.value}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="case-guide-slicer-card highlight">
-                      <div className="case-guide-diffuser-note-header">
-                        <Sparkles size={18} className="case-guide-sparkle" />
-                        <h3>{t.caseGuide.slicer.diffuser.title}</h3>
-                      </div>
-                      <p>{t.caseGuide.slicer.diffuser.desc}</p>
-                      <div className="case-guide-alert-box">
-                        <strong>
-                          {t.caseGuide.slicer.diffuser.alertTitle}
-                        </strong>
-                        <p>{t.caseGuide.slicer.diffuser.alertDesc}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* TAB 3: DIRECT STL DOWNLOADS */}
+              {/* TAB 1: DIRECT STL DOWNLOADS */}
               {activeTab === "downloads" && (
                 <div className="case-guide-downloads-pane">
                   <div className="case-guide-download-list">
@@ -527,6 +344,52 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({
                     title="Liked the 3D case files?"
                     description="These STL files are free to print and modify. Your support helps fund future hardware and case designs."
                   />
+                </div>
+              )}
+
+              {/* TAB 2: SLICER & FILAMENT GUIDE */}
+              {activeTab === "slicer" && (
+                <div className="case-guide-slicer-pane">
+                  <div className="case-guide-slicer-grid">
+                    <div className="case-guide-slicer-card">
+                      <h3>{t.caseGuide.slicer.settingsTitle}</h3>
+                      <ul>
+                        {t.caseGuide.slicer.settings.map((item, idx) => (
+                          <li key={idx}>
+                            <strong>{item.label}</strong> {item.value}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="case-guide-slicer-card highlight">
+                      <div className="case-guide-diffuser-note-header">
+                        <Sparkles size={18} className="case-guide-sparkle" />
+                        <h3>{t.caseGuide.slicer.diffuser.title}</h3>
+                      </div>
+                      <p>{t.caseGuide.slicer.diffuser.desc}</p>
+                      <div className="case-guide-alert-box">
+                        <strong>
+                          {t.caseGuide.slicer.diffuser.alertTitle}
+                        </strong>
+                        <p>{t.caseGuide.slicer.diffuser.alertDesc}</p>
+                      </div>
+                    </div>
+
+                    <div className="case-guide-slicer-card warning">
+                      <div className="case-guide-diffuser-note-header">
+                        <AlertTriangle size={18} className="case-guide-warning-icon" />
+                        <h3>{t.caseGuide.slicer.keycapNote.title}</h3>
+                      </div>
+                      <p>{t.caseGuide.slicer.keycapNote.desc}</p>
+                      <div className="case-guide-alert-box warning">
+                        <strong>
+                          {t.caseGuide.slicer.keycapNote.alertTitle}
+                        </strong>
+                        <p>{t.caseGuide.slicer.keycapNote.alertDesc}</p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )}
             </div>

@@ -15,15 +15,6 @@ export interface DiyPinoutRowLocale {
   mode: string;
 }
 
-export interface DiyAssemblyStepLocale {
-  step: number;
-  title: string;
-  highlight: string;
-  summary: string;
-  details: string[];
-  proTip: string;
-}
-
 export interface DiyLocale {
   buildGuide: {
     hero: {
@@ -233,25 +224,20 @@ export interface DiyLocale {
     title: string;
     badge: string;
     tabs: {
-      assembly: string;
       slicer: string;
       downloads: string;
     };
     controls: Record<string, string>;
-    assembly: {
-      title: string;
-      stepLabel: string;
-      of: string;
-      proTip: string;
-      prevBtn: string;
-      nextBtn: string;
-      completedBtn: string;
-      steps: DiyAssemblyStepLocale[];
-    };
     slicer: {
       settingsTitle: string;
       settings: { label: string; value: string }[];
       diffuser: {
+        title: string;
+        desc: string;
+        alertTitle: string;
+        alertDesc: string;
+      };
+      keycapNote: {
         title: string;
         desc: string;
         alertTitle: string;

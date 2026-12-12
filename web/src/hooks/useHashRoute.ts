@@ -1,14 +1,14 @@
 import { useState, useEffect, useCallback } from 'react';
 
 export type AppViewMode = 'device' | 'pc_library' | 'case' | 'build';
-export type CaseGuideTab = 'assembly' | 'slicer' | 'downloads';
+export type CaseGuideTab = 'downloads' | 'slicer';
 
 /**
  * Synchronizes top-level Studio / DIY view state with URL hash routes (#/build, #/3d, #/library, #/device).
  */
 export function useHashRoute() {
   const [viewMode, setViewMode] = useState<AppViewMode>('device');
-  const [caseInitialTab, setCaseInitialTab] = useState<CaseGuideTab>('assembly');
+  const [caseInitialTab, setCaseInitialTab] = useState<CaseGuideTab>('downloads');
 
   useEffect(() => {
     const handleHash = () => {
@@ -17,7 +17,7 @@ export function useHashRoute() {
         setViewMode('build');
       } else if (hash === '#/3d' || hash === '#3d' || hash === '#/case' || hash === '#case' || hash === '#/guide' || hash === '#guide') {
         setViewMode('case');
-        setCaseInitialTab('assembly');
+        setCaseInitialTab('downloads');
       } else if (hash === '#/library' || hash === '#library') {
         setViewMode('pc_library');
       } else if (hash === '#/device' || hash === '#/studio' || hash === '#device') {

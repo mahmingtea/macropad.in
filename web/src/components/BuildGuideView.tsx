@@ -56,6 +56,7 @@ const BUILD_PART_TABS: {
 
 export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
   onBackToStudio,
+  onOpen3DViewer,
   onOpenFirmwareModal,
 }) => {
   const { t } = useDiyTranslation();
@@ -146,7 +147,9 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
       </div>
 
       {/* Active Build Stage */}
-      {activePart === 'bom' && <BuildBomSection onSelectPhoto={setSelectedPhoto} />}
+      {activePart === 'bom' && (
+        <BuildBomSection onSelectPhoto={setSelectedPhoto} onOpen3DViewer={onOpen3DViewer} />
+      )}
       {activePart === 'assembly' && <BuildAssemblySection onSelectPhoto={setSelectedPhoto} />}
       {activePart === 'firmware' && (
         <BuildFirmwareSection onOpenFirmwareModal={onOpenFirmwareModal} />

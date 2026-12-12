@@ -2113,3 +2113,35 @@
 .build-step-pro-tip.warning strong {
   color: #f59e0b;
 }
+
+.build-bom-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.build-bom-row-actions .build-bom-details-toggle {
+  margin-top: 0;
+}
+
+.build-bom-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--accent-subtle);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.build-bom-link-btn:hover {
+  background: var(--accent);
+  color: light-dark(#ffffff, #0b1117);
+}

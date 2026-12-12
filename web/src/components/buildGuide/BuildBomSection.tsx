@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Check, ChevronDown, Cpu, ZoomIn } from 'lucide-react';
+import { Box, Check, ChevronDown, ChevronRight, Cpu, ZoomIn } from 'lucide-react';
 import { useDiyTranslation } from '../../hooks/useDiyTranslation';
 import { DiyBomPartLocale } from '../../locales';
 import { LightboxPhoto } from './types';
@@ -32,9 +32,13 @@ const BOM_STATIC: BomStaticPart[] = [
 
 interface BuildBomSectionProps {
   onSelectPhoto: (photo: LightboxPhoto) => void;
+  onOpen3DViewer?: () => void;
 }
 
-export const BuildBomSection: React.FC<BuildBomSectionProps> = ({ onSelectPhoto }) => {
+export const BuildBomSection: React.FC<BuildBomSectionProps> = ({
+  onSelectPhoto,
+  onOpen3DViewer,
+}) => {
   const { t } = useDiyTranslation();
   const [activeCategory, setActiveCategory] = useState<'all' | 'electronics' | 'hardware' | 'printed'>('all');
   const [expandedBomIds, setExpandedBomIds] = useState<Record<string, boolean>>({});
@@ -162,19 +166,37 @@ export const BuildBomSection: React.FC<BuildBomSectionProps> = ({ onSelectPhoto 
                     {part.spec && <div className="build-bom-spec">{part.spec}</div>}
                     <p className="build-bom-desc">{part.description}</p>
 
-                    {hasDetails && (
-                      <button
-                        type="button"
-                        className={`build-bom-details-toggle ${isExpanded ? 'is-open' : ''}`}
-                        onClick={() => toggleBomDetails(part.id)}
-                        aria-expanded={isExpanded}
-                      >
-                        <span>
-                          {t.buildGuide.masterPhoto.notesHeading.replace(':', '')}
-                          {part.pinout ? ` & ${t.buildGuide.visualBom.pinoutHeading.replace(':', '')}` : ''}
-                        </span>
-                        <ChevronDown size={13} className="build-bom-details-chevron" />
-                      </button>
+                    {(hasDetails || (part.id === 'case_parts' && onOpen3DViewer)) && (
+                      <div className="build-bom-row-actions">
+                        {hasDetails && (
+                          <button
+                            type="button"
+                            className={`build-bom-details-toggle ${isExpanded ? 'is-open' : ''}`}
+                            onClick={() => toggleBomDetails(part.id)}
+                            aria-expanded={isExpanded}
+                          >
+                            <span>
+                              {t.buildGuide.masterPhoto.notesHeading.replace(':', '')}
+                              {part.pinout ? ` & ${t.buildGuide.visualBom.pinoutHeading.replace(':', '')}` : ''}
+                            </span>
+                            <ChevronDown size={13} className="build-bom-details-chevron" />
+                          </button>
+                        )}
+                        {part.id === 'case_parts' && onOpen3DViewer && (
+                          <button
+                            type="button"
+                            className="build-bom-link-btn"
+                            onClick={() => {
+                              onOpen3DViewer();
+                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
+                          >
+                            <Box size={13} />
+                            <span>Open 3D Case &amp; STLs</span>
+                            <ChevronRight size={13} />
+                          </button>
+                        )}
+                      </div>
                     )}
                   </div>
 

@@ -5,8 +5,11 @@ import { DeviceToolbar } from './components/DeviceToolbar';
 import { DeviceConnectHero } from './components/DeviceConnectHero';
 import { PhysicalDevice3x3 } from './components/PhysicalDevice3x3';
 import { DeviceShortcutsCard } from './components/DeviceShortcutsCard';
-import { EncoderControls } from './components/EncoderControls';
-import { KeyEditor } from './components/KeyEditor';
+import { StudioInspector } from './components/StudioInspector';
+import { FirmwareUpdateBanner } from './components/FirmwareUpdateBanner';
+import { FloatingSaveDock } from './components/FloatingSaveDock';
+import { AppFooter } from './components/AppFooter';
+import { ToastBanner } from './components/ToastBanner';
 import { RgbSettingsModal } from './components/RgbSettingsModal';
 import { SerialConsole } from './components/SerialConsole';
 import { PcLibraryView } from './components/PcLibraryView';
@@ -16,6 +19,7 @@ import { useWebSerial } from './hooks/useWebSerial';
 import { useTheme } from './hooks/useTheme';
 import { useToast } from './hooks/useToast';
 import { useHashRoute } from './hooks/useHashRoute';
+import { useHardwareTelemetry } from './hooks/useHardwareTelemetry';
 
 const CaseGuideView = React.lazy(() => import('./components/CaseGuideView'));
 const BuildGuideView = React.lazy(() => import('./components/BuildGuideView'));
@@ -47,7 +51,8 @@ import {
   downloadJsonFile,
   readJsonFile,
 } from './utils/profileUtils';
-import { Download, Upload as FileUpload, CheckCircle, AlertCircle, Sliders, RotateCw, Cpu, Lightbulb, Sun, Moon, Undo2, Check, Loader2, Heart, ExternalLink } from 'lucide-react';
+import { saveChangesToHardware } from './utils/deviceSync';
+import { Loader2 } from 'lucide-react';
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
@@ -239,82 +244,32 @@ export default function App() {
     }
   }, [switchProfilesOs, brightness, ledSleep]);
 
-  // Live Physical Hardware Telemetry State
-  const [pressedKeys, setPressedKeys] = useState<Set<number>>(new Set<number>());
-  const [knobRotationDeg, setKnobRotationDeg] = useState(0);
-  const [isKnobTwisting, setIsKnobTwisting] = useState(null);
-  const [isKnobPressed, setIsKnobPressed] = useState(false);
-  const knobTwistTimeoutRef = useRef(null);
-  const knobClickTimeoutRef = useRef(null);
-
-  const handleDeviceEvent = useCallback((event) => {
-    if (event.type === 'key_press') {
-      const idx = event.keyIdx;
-      setPressedKeys((prev) => {
-        const next = new Set(prev);
-        next.add(idx);
-        return next;
-      });
-
-      const activeEl = document.activeElement;
-      const isTyping = activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA');
-      const isRecording = Boolean(document.querySelector('.record-keystroke-btn.recording, .record-inline-btn.recording, .macro-record-banner.recording'));
-      if (!isTyping && !isRecording && idx >= 0 && idx < TOTAL_KEYS) {
-        setSelectedKeyIdx(idx);
-        setSelectedTarget('key');
-      }
-
-      setTimeout(() => {
-        setPressedKeys((prev) => {
-          if (!prev.has(idx)) return prev;
-          const next = new Set(prev);
-          next.delete(idx);
-          return next;
-        });
-      }, 200);
-    } else if (event.type === 'key_release') {
-      const idx = event.keyIdx;
-      setPressedKeys((prev) => {
-        if (!prev.has(idx)) return prev;
-        const next = new Set(prev);
-        next.delete(idx);
-        return next;
-      });
-    } else if (event.type === 'knob_turn') {
-      const delta = event.direction === 'cw' ? 24 : -24;
-      setKnobRotationDeg((prev) => prev + delta);
-      setIsKnobTwisting(event.direction);
-      if (knobTwistTimeoutRef.current) clearTimeout(knobTwistTimeoutRef.current);
-      knobTwistTimeoutRef.current = setTimeout(() => {
-        setIsKnobTwisting(null);
-      }, 250);
-    } else if (event.type === 'knob_click') {
-      setIsKnobPressed(true);
-      if (knobClickTimeoutRef.current) clearTimeout(knobClickTimeoutRef.current);
-      knobClickTimeoutRef.current = setTimeout(() => {
-        setIsKnobPressed(false);
-      }, 200);
-    } else if (event.type === 'profile_switch') {
-      setActiveProfileIdx(event.profileIdx);
-    } else if (event.type === 'led_sleep') {
-      const mode = event.mode || 'timeout';
-      const sec = Number(event.timeoutSec) || 300;
-      const prev = ledSleepRef.current;
-      const hasChanged = !prev || prev.mode !== mode || prev.timeoutSec !== sec;
-      const lsObj = { mode, timeoutSec: sec };
-      ledSleepRef.current = lsObj;
-      setLedSleep(lsObj);
-      localStorage.setItem(STORAGE_KEYS.LED_SLEEP, JSON.stringify(lsObj));
-      // Only display toast if triggered externally (e.g. physical Mode+Key combo on pad) and actually changed
-      if (hasChanged) {
-        showToast(`LED Sleep: ${formatLedSleepLabel(mode, sec)}`);
-      }
-    } else if (event.type === 'brightness' && typeof event.brightness === 'number') {
-      setBrightness(event.brightness);
-      localStorage.setItem(STORAGE_KEYS.BRIGHTNESS, String(event.brightness));
-      setConfig((prev) => ({ ...prev, brightness: event.brightness }));
-    }
+  const handleBrightnessTelemetry = useCallback((nextVal: number) => {
+    setBrightness(nextVal);
+    localStorage.setItem(STORAGE_KEYS.BRIGHTNESS, String(nextVal));
+    setConfig((prev) => ({ ...prev, brightness: nextVal }));
   }, []);
+
+  const handleSelectTelemetryKey = useCallback((keyIdx: number) => {
+    setSelectedKeyIdx(keyIdx);
+    setSelectedTarget('key');
+  }, []);
+
+  const {
+    pressedKeys,
+    knobRotationDeg,
+    isKnobTwisting,
+    isKnobPressed,
+    resetTelemetry,
+    handleDeviceEvent,
+  } = useHardwareTelemetry({
+    ledSleepRef,
+    onProfileSwitch: setActiveProfileIdx,
+    onSelectKey: handleSelectTelemetryKey,
+    onLedSleepUpdate: setLedSleep,
+    onBrightnessUpdate: handleBrightnessTelemetry,
+    showToast,
+  });
 
   const [isFwModalOpen, setIsFwModalOpen] = useState(false);
   const [isUpdateBannerDismissed, setIsUpdateBannerDismissed] = useState(false);
@@ -325,9 +280,7 @@ export default function App() {
     } else {
       showToast('Device unplugged (Disconnected)', true);
     }
-    setPressedKeys(new Set());
-    setIsKnobTwisting(null);
-    setIsKnobPressed(false);
+    resetTelemetry();
     setIsUpdateBannerDismissed(false);
     hasLoadedInitialConfigRef.current = false;
     setSyncStatus('idle');
@@ -338,7 +291,7 @@ export default function App() {
     // Automatically close device-specific modals on disconnect
     setIsFwModalOpen(false);
     setIsRgbModalOpen(false);
-  }, []);
+  }, [resetTelemetry, showToast]);
 
   // Web Serial Hook
   const {
@@ -582,85 +535,20 @@ export default function App() {
 
     setIsSaving(true);
     try {
-      let allGranularOk = true;
-
-      // 1. Send changed keys (~30 bytes each)
-      for (const item of configDiff.changedKeys) {
-        const resp = await saveKeyOnDevice(item.pIdx, item.kIdx, item.macKey, item.winKey, item.label);
-        if (resp && resp.includes('UNKNOWN_CMD')) {
-          allGranularOk = false;
-          break;
-        }
-      }
-
-      // 2. Send changed encoders (~35 bytes each)
-      if (allGranularOk) {
-        for (const item of configDiff.changedEncoders) {
-          const resp = await saveEncoderOnDevice(
-            item.pIdx,
-            item.ccwMac,
-            item.cwMac,
-            item.prMac,
-            item.ccwWin,
-            item.cwWin,
-            item.prWin,
-            item.label
-          );
-          if (resp && resp.includes('UNKNOWN_CMD')) {
-            allGranularOk = false;
-            break;
-          }
-        }
-      }
-
-      // 3. Send changed colors (~20 bytes each)
-      if (allGranularOk) {
-        for (const item of configDiff.changedColors) {
-          const resp = await saveColorOnDevice(item.pIdx, item.color);
-          if (resp && resp.includes('UNKNOWN_CMD')) {
-            allGranularOk = false;
-            break;
-          }
-        }
-      }
-
-      // 4. Send changed names (~25 bytes each)
-      if (allGranularOk) {
-        for (const item of configDiff.changedNames) {
-          const resp = await saveNameOnDevice(item.pIdx, item.name);
-          if (resp && resp.includes('UNKNOWN_CMD')) {
-            allGranularOk = false;
-            break;
-          }
-        }
-      }
-
-      // 5. Commit to hardware NVRAM
-      if (allGranularOk) {
-        const commitResp = await commitNvmOnDevice();
-        if (commitResp && commitResp.includes('SAVE_OK')) {
-          setSavedConfig(JSON.parse(JSON.stringify(config)));
-          showToast('Saved changes to device!');
-          setIsSaving(false);
-          return;
-        }
-      }
-
-      // Backward-compatible fallback for legacy firmware without granular commands
-      const sanitizedProfiles = sanitizeProfilesForDevice(config.profiles, osMode);
-      const payload = {
-        model: '3x3_mini',
-        version: 1,
-        profiles: sanitizedProfiles,
-        os_mode: osMode,
-        active_profile: activeProfileIdx,
-        brightness: brightness,
-        led_sleep: {
-          mode: ledSleep.mode,
-          timeout_sec: ledSleep.timeoutSec,
-        },
-      };
-      const ok = await syncProfiles(payload);
+      const ok = await saveChangesToHardware({
+        config,
+        configDiff,
+        osMode,
+        activeProfileIdx,
+        brightness,
+        ledSleep,
+        saveKeyOnDevice,
+        saveEncoderOnDevice,
+        saveColorOnDevice,
+        saveNameOnDevice,
+        commitNvmOnDevice,
+        syncProfiles,
+      });
       if (ok) {
         setSavedConfig(JSON.parse(JSON.stringify(config)));
         showToast('Saved changes to device!');
@@ -933,23 +821,12 @@ export default function App() {
         ) : (
           <>
             {firmwareDiff?.status === 'update_available' && !isUpdateBannerDismissed && (
-              <div className="fw-update-banner" role="status">
-                <div className="fw-update-banner-text">
-                  <Cpu size={16} />
-                  <span>
-                    <strong>Firmware Update Available (v{firmwareDiff.webVersion}):</strong>{' '}
-                    Your device is currently on v{firmwareDiff.deviceVersion}. Your profiles stay untouched.
-                  </span>
-                </div>
-                <div className="fw-update-banner-actions">
-                  <button type="button" className="ghost" onClick={() => setIsUpdateBannerDismissed(true)}>
-                    Later
-                  </button>
-                  <button type="button" className="primary" onClick={() => setIsFwModalOpen(true)}>
-                    Review &amp; Update
-                  </button>
-                </div>
-              </div>
+              <FirmwareUpdateBanner
+                webVersion={firmwareDiff.webVersion}
+                deviceVersion={firmwareDiff.deviceVersion}
+                onDismiss={() => setIsUpdateBannerDismissed(true)}
+                onReview={() => setIsFwModalOpen(true)}
+              />
             )}
 
             <DeviceToolbar
@@ -975,299 +852,60 @@ export default function App() {
             />
 
             <div className="studio-grid">
-            {/* Left Column: Physical 3x3 Mini Enclosure */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              <PhysicalDevice3x3
-                profile={currentProfile}
+              {/* Left Column: Physical 3x3 Mini Enclosure */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                <PhysicalDevice3x3
+                  profile={currentProfile}
+                  activeProfileIdx={activeProfileIdx}
+                  totalProfiles={config.profiles.length}
+                  selectedKeyIdx={selectedKeyIdx}
+                  onSelectKey={handleSelectKey}
+                  onSelectKnob={handleSelectKnob}
+                  onTurnKnobCcw={handleSelectKnob}
+                  onTurnKnobCw={handleSelectKnob}
+                  onClickKnob={() => setSelectedTarget('knob')}
+                  isKnobSelected={selectedTarget === 'knob'}
+                  osMode={osMode}
+                  osColors={config.os_colors || DEFAULT_OS_COLORS}
+                  isConnected={isConnected}
+                  onConnect={connect}
+                  pressedKeys={pressedKeys}
+                  knobRotationDeg={knobRotationDeg}
+                  isKnobTwisting={isKnobTwisting}
+                  isKnobPressed={isKnobPressed}
+                  onCycleProfile={handleCycleProfile}
+                  onToggleOsMode={handleToggleOsMode}
+                  onChangeOsColor={handleChangeOsColor}
+                  onChangeProfileColor={(c) => handleUpdateProfileField('color', c)}
+                />
+                <DeviceShortcutsCard />
+              </div>
+
+              {/* Right Column: Studio Inspector */}
+              <StudioInspector
+                selectedTarget={selectedTarget}
+                onSelectTarget={setSelectedTarget}
                 activeProfileIdx={activeProfileIdx}
-                totalProfiles={config.profiles.length}
                 selectedKeyIdx={selectedKeyIdx}
-                onSelectKey={handleSelectKey}
-                onSelectKnob={handleSelectKnob}
-                onTurnKnobCcw={handleSelectKnob}
-                onTurnKnobCw={handleSelectKnob}
-                onClickKnob={() => setSelectedTarget('knob')}
-                isKnobSelected={selectedTarget === 'knob'}
+                currentProfile={currentProfile}
+                currentKeyLabel={currentKeyLabel}
+                currentKeyCode={currentKeyCode}
                 osMode={osMode}
                 osColors={config.os_colors || DEFAULT_OS_COLORS}
-                isConnected={isConnected}
-                onConnect={connect}
-                pressedKeys={pressedKeys}
-                knobRotationDeg={knobRotationDeg}
-                isKnobTwisting={isKnobTwisting}
-                isKnobPressed={isKnobPressed}
-                onCycleProfile={handleCycleProfile}
-                onToggleOsMode={handleToggleOsMode}
+                brightness={brightness}
+                ledSleep={ledSleep}
+                onUpdateKey={handleUpdateKey}
+                onUpdateEncoder={handleUpdateEncoder}
+                onUpdateProfileField={handleUpdateProfileField}
+                onOpenPaletteModal={() => setIsRgbModalOpen(true)}
                 onChangeOsColor={handleChangeOsColor}
-                onChangeProfileColor={(c) => handleUpdateProfileField('color', c)}
+                onToggleOsMode={handleToggleOsMode}
+                onChangeBrightness={handleChangeBrightness}
+                onChangeLedSleep={handleChangeLedSleep}
+                onImportJson={handleImportJson}
+                onExportJson={handleExportJson}
               />
-              <DeviceShortcutsCard />
             </div>
-
-            {/* Right Column: Studio Inspector */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-              <div className="inspector-tab-row">
-                <button
-                  type="button"
-                  className={`inspector-tab-btn ${selectedTarget === 'key' ? 'active' : ''}`}
-                  onClick={() => setSelectedTarget('key')}
-                >
-                  <Sliders size={14} />
-                  <span>Key #{selectedKeyIdx + 1}</span>
-                </button>
-                <button
-                  type="button"
-                  className={`inspector-tab-btn ${selectedTarget === 'knob' ? 'active' : ''}`}
-                  onClick={() => setSelectedTarget('knob')}
-                >
-                  <RotateCw size={14} />
-                  <span>Rotary Knob</span>
-                </button>
-                <button
-                  type="button"
-                  className={`inspector-tab-btn ${selectedTarget === 'rgb' ? 'active' : ''}`}
-                  onClick={() => setSelectedTarget('rgb')}
-                >
-                  <Lightbulb size={14} />
-                  <span>Indicator Lights</span>
-                </button>
-              </div>
-
-              {selectedTarget === 'key' ? (
-                <KeyEditor
-                  key={`${activeProfileIdx}-${selectedKeyIdx}`}
-                  selectedKeyIdx={selectedKeyIdx}
-                  currentLabel={currentKeyLabel}
-                  currentCode={currentKeyCode}
-                  onChangeKey={handleUpdateKey}
-                  osMode={osMode}
-                />
-              ) : selectedTarget === 'knob' ? (
-                <EncoderControls
-                  encoder={currentProfile.encoder}
-                  encoderLabel={currentProfile.encoder_label}
-                  onChangeEncoder={handleUpdateEncoder}
-                  onChangeLabel={(lbl) => handleUpdateProfileField('encoder_label', lbl)}
-                  osMode={osMode}
-                />
-              ) : (
-                <div className="studio-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <Lightbulb size={18} color="var(--accent)" />
-                      <h3 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 700 }}>Indicator Lights Settings</h3>
-                    </div>
-                    <button
-                      type="button"
-                      className="primary"
-                      onClick={() => setIsRgbModalOpen(true)}
-                      style={{ fontSize: '0.78rem', padding: '5px 10px' }}
-                    >
-                      Palette Dialog
-                    </button>
-                  </div>
-
-                  <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', margin: 0, lineHeight: 1.4 }}>
-                    The device indicates active states through two small lights directly under the Mode button:
-                  </p>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
-                    {/* OS Indicator */}
-                    <div className="studio-card" style={{ padding: '14px', background: 'var(--bg-subtle)' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                        <div
-                          style={{
-                            width: '14px',
-                            height: '14px',
-                            borderRadius: '50%',
-                            backgroundColor: osMode === 'mac' ? (config.os_colors?.mac || '#FFFFFF') : (config.os_colors?.win || '#0078D4'),
-                            boxShadow: `0 0 8px ${osMode === 'mac' ? (config.os_colors?.mac || '#FFFFFF') : (config.os_colors?.win || '#0078D4')}`,
-                            border: '1px solid var(--border-color)',
-                          }}
-                        />
-                        <span style={{ fontSize: '0.82rem', fontWeight: 700 }}>OS Indicator</span>
-                      </div>
-                      <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                        Active: <strong>{osMode === 'mac' ? ' macOS' : '⊞ Windows'}</strong>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px' }}>
-                        <input
-                          type="color"
-                          aria-label={`${osMode === 'mac' ? 'macOS' : 'Windows'} indicator color`}
-                          value={
-                            /^#[0-9A-Fa-f]{6}$/.test(osMode === 'mac' ? (config.os_colors?.mac || '#FFFFFF') : (config.os_colors?.win || '#0078D4'))
-                              ? (osMode === 'mac' ? (config.os_colors?.mac || '#FFFFFF') : (config.os_colors?.win || '#0078D4'))
-                              : (osMode === 'mac' ? '#FFFFFF' : '#0078D4')
-                          }
-                          onChange={(e) => handleChangeOsColor(osMode, e.target.value.toUpperCase())}
-                          style={{ width: '28px', height: '28px', padding: '1px', borderRadius: '4px', cursor: 'pointer' }}
-                        />
-                        <span style={{ fontSize: '0.74rem', fontFamily: 'var(--font-mono)' }}>
-                          {osMode === 'mac' ? (config.os_colors?.mac || '#FFFFFF') : (config.os_colors?.win || '#0078D4')}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        className="ghost"
-                        onClick={handleToggleOsMode}
-                        style={{ fontSize: '0.76rem', padding: '4px 8px', width: '100%', justifyContent: 'center' }}
-                      >
-                        Toggle OS Mode (Combo Test)
-                      </button>
-                    </div>
-
-                    {/* Profile Indicator */}
-                    <div className="studio-card" style={{ padding: '14px', background: 'var(--bg-subtle)' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                        <div
-                          style={{
-                            width: '14px',
-                            height: '14px',
-                            borderRadius: '50%',
-                            backgroundColor: currentProfile.color || '#FF3366',
-                            boxShadow: `0 0 8px ${currentProfile.color || '#FF3366'}`,
-                          }}
-                        />
-                        <span style={{ fontSize: '0.82rem', fontWeight: 700 }}>Profile Indicator</span>
-                      </div>
-                      <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
-                        Color: <strong>{currentProfile.color || '#FF3366'}</strong>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <input
-                          type="color"
-                          value={currentProfile.color || '#FF3366'}
-                          onChange={(e) => handleUpdateProfileField('color', e.target.value)}
-                          style={{ width: '28px', height: '28px', padding: '1px', borderRadius: '4px', cursor: 'pointer' }}
-                        />
-                        <span style={{ fontSize: '0.74rem', fontFamily: 'var(--font-mono)' }}>{currentProfile.color || '#FF3366'}</span>
-                      </div>
-                    </div>
-
-                    {/* Indicator LED Brightness Control */}
-                    <div className="brightness-card" style={{ gridColumn: 'span 2' }}>
-                      <div className="brightness-header">
-                        <div className="brightness-title-row">
-                          <Sun size={15} style={{ color: 'var(--accent)' }} />
-                          <label htmlFor="workbench-brightness-slider" style={{ fontSize: '0.82rem', fontWeight: 700, margin: 0, cursor: 'pointer' }}>
-                            LED Brightness
-                          </label>
-                        </div>
-                        <span className="brightness-pill">{brightness}%</span>
-                      </div>
-
-                      <div className="brightness-slider-wrap">
-                        <input
-                          id="workbench-brightness-slider"
-                          type="range"
-                          className="brightness-slider"
-                          min="10"
-                          max="100"
-                          step="5"
-                          value={brightness}
-                          aria-label="Indicator LED Brightness"
-                          aria-valuetext={`${brightness}%`}
-                          onChange={(e) => handleChangeBrightness(Number(e.target.value))}
-                        />
-                      </div>
-
-                      <div className="brightness-presets">
-                        {[10, 25, 50, 75, 100].map((preset) => (
-                          <button
-                            key={preset}
-                            type="button"
-                            className={`brightness-preset-btn ${brightness === preset ? 'active' : ''}`}
-                            onClick={() => handleChangeBrightness(preset)}
-                          >
-                            {preset}%
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* LED Sleep & Power Saving Card */}
-                    <div className="brightness-card" style={{ gridColumn: 'span 2' }}>
-                      <div className="brightness-header">
-                        <div className="brightness-title-row">
-                          <Moon size={15} style={{ color: 'var(--accent)' }} />
-                          <span style={{ fontSize: '0.82rem', fontWeight: 700 }}>
-                            LED Sleep &amp; Power Saving
-                          </span>
-                        </div>
-                        <span className="brightness-pill">
-                          {ledSleep.mode === 'timeout'
-                            ? `${Math.round(ledSleep.timeoutSec / 60)}m Timeout`
-                            : ledSleep.mode === 'always_on'
-                            ? 'Always On'
-                            : 'Always Off'}
-                        </span>
-                      </div>
-
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '6px', marginTop: '4px', marginBottom: '8px' }}>
-                        {[
-                          { id: 'timeout', label: '⏱ Idle Timeout' },
-                          { id: 'always_on', label: '☀️ Always On' },
-                          { id: 'always_off', label: '🌙 Always Off' },
-                        ].map((m) => (
-                          <button
-                            key={m.id}
-                            type="button"
-                            className={`brightness-preset-btn ${ledSleep.mode === m.id ? 'active' : ''}`}
-                            onClick={() => handleChangeLedSleep(m.id, ledSleep.timeoutSec || 300)}
-                            style={{ padding: '6px 4px', fontSize: '0.74rem' }}
-                          >
-                            {m.label}
-                          </button>
-                        ))}
-                      </div>
-
-                      {ledSleep.mode === 'timeout' && (
-                        <div className="brightness-presets" style={{ marginTop: '4px' }}>
-                          {[
-                            { label: '1m', sec: 60 },
-                            { label: '2m', sec: 120 },
-                            { label: '5m', sec: 300 },
-                            { label: '10m', sec: 600 },
-                            { label: '15m', sec: 900 },
-                            { label: '30m', sec: 1800 },
-                          ].map((p) => (
-                            <button
-                              key={p.sec}
-                              type="button"
-                              className={`brightness-preset-btn ${ledSleep.timeoutSec === p.sec ? 'active' : ''}`}
-                              onClick={() => handleChangeLedSleep('timeout', p.sec)}
-                            >
-                              {p.label}
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Offline File Backup Card */}
-              <div className="studio-card" style={{ padding: '14px 18px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>File Backup &amp; Migration</span>
-                  <div style={{ display: 'flex', gap: '8px' }}>
-                    <label>
-                      <input type="file" accept=".json" onChange={handleImportJson} style={{ display: 'none' }} />
-                      <span role="button" className="ghost" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '5px 10px', fontSize: '0.78rem', border: '1px solid var(--border-color)', borderRadius: '6px', cursor: 'pointer' }}>
-                        <FileUpload size={13} />
-                        Import
-                      </span>
-                    </label>
-                    <button className="ghost" onClick={handleExportJson} style={{ fontSize: '0.78rem', padding: '5px 10px' }}>
-                      <Download size={13} />
-                      Export
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
           </>
         )}
 
@@ -1281,34 +919,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="app-footer">
-        <div className="app-footer-inner">
-          <span className="app-footer-brand">
-            <strong>{PRODUCT_CONFIG.title}</strong> · Open-Source Macro Pad
-          </span>
-          <div className="app-footer-links">
-            <a
-              href={PRODUCT_CONFIG.repoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="app-footer-link"
-            >
-              <span>GitHub</span>
-              <ExternalLink size={12} />
-            </a>
-            <span className="app-footer-sep" aria-hidden="true">·</span>
-            <a
-              href={PRODUCT_CONFIG.supportUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="app-footer-link app-footer-support"
-            >
-              <Heart size={13} />
-              <span>Support me</span>
-            </a>
-          </div>
-        </div>
-      </footer>
+      <AppFooter />
 
       <RgbSettingsModal
         isOpen={isRgbModalOpen}
@@ -1348,70 +959,17 @@ export default function App() {
         onSaveToLibrary={handleSaveAiProfileToPc}
       />
 
-      {/* Floating Unsaved Changes Action Dock */}
       {isDirty && (
-        <div className="floating-save-dock" role="region" aria-label="Unsaved changes">
-          <div className="floating-save-dock-info">
-            <span className="floating-save-dock-dot" />
-            <span className="floating-save-dock-text">
-              {configDiff.count === 1 ? '1 unsaved change' : `${configDiff.count} unsaved changes`}
-            </span>
-          </div>
-          <div className="floating-save-dock-actions">
-            <button
-              type="button"
-              className="floating-save-dock-btn ghost"
-              onClick={handleDiscardChanges}
-              disabled={isSaving}
-              title="Discard all unsaved edits and restore device configuration"
-            >
-              <Undo2 size={14} />
-              <span>Discard Changes</span>
-            </button>
-            <button
-              type="button"
-              className="floating-save-dock-btn primary"
-              onClick={handleSaveChanges}
-              disabled={isSaving}
-              title={isConnected ? 'Save changes to device' : 'Connect device to save'}
-            >
-              {isSaving ? (
-                <>
-                  <Loader2 size={14} className="spin" />
-                  <span>Saving...</span>
-                </>
-              ) : (
-                <>
-                  <Check size={14} />
-                  <span>Save to Device</span>
-                </>
-              )}
-            </button>
-          </div>
-        </div>
+        <FloatingSaveDock
+          changeCount={configDiff.count}
+          isConnected={isConnected}
+          isSaving={isSaving}
+          onDiscard={handleDiscardChanges}
+          onSave={handleSaveChanges}
+        />
       )}
 
-      {toast && (
-        <div style={{
-          position: 'fixed',
-          bottom: '58px',
-          right: '24px',
-          backgroundColor: toast.isError ? 'var(--danger)' : 'var(--success)',
-          color: '#ffffff',
-          padding: '12px 18px',
-          borderRadius: '8px',
-          fontWeight: 600,
-          fontSize: '0.88rem',
-          boxShadow: '0 8px 24px rgba(0,0,0,0.3)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          zIndex: 9999,
-        }}>
-          {toast.isError ? <AlertCircle size={16} /> : <CheckCircle size={16} />}
-          <span>{toast.message}</span>
-        </div>
-      )}
+      <ToastBanner toast={toast} />
     </div>
   );
 }

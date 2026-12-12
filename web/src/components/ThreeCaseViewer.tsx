@@ -129,9 +129,14 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
     dirLight1.castShadow = true;
     dirLight1.shadow.mapSize.width = 1024;
     dirLight1.shadow.mapSize.height = 1024;
+    dirLight1.shadow.camera.left = -110;
+    dirLight1.shadow.camera.right = 110;
+    dirLight1.shadow.camera.top = 110;
+    dirLight1.shadow.camera.bottom = -110;
     dirLight1.shadow.camera.near = 10;
-    dirLight1.shadow.camera.far = 300;
-    dirLight1.shadow.bias = -0.001;
+    dirLight1.shadow.camera.far = 360;
+    dirLight1.shadow.camera.updateProjectionMatrix();
+    dirLight1.shadow.bias = -0.0008;
     scene.add(dirLight1);
 
     const fillLight = new THREE.DirectionalLight(0x88b5dd, 1.0);

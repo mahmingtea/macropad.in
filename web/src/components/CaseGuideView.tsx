@@ -88,6 +88,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
   const [accentColor, setAccentColor] = useState(COLOR_PRESETS[0].accent);
   const [focusedPartId, setFocusedPartId] = useState<string | null>(null);
   const [isWireframe, setIsWireframe] = useState(false);
+  const [showKeycaps, setShowKeycaps] = useState(true);
 
   const animDirectionRef = useRef<'explode' | 'assemble'>('explode');
 
@@ -162,6 +163,7 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
               accentColor={accentColor}
               focusedPartId={focusedPartId}
               isWireframe={isWireframe}
+              showKeycaps={showKeycaps}
               isFullscreen={isFullscreen}
               onToggleFullscreen={() => setIsFullscreen(!isFullscreen)}
             />
@@ -258,6 +260,28 @@ export const CaseGuideView: React.FC<CaseGuideViewProps> = ({ onOpenBuildGuide, 
                     onClick={() => setFocusedPartId(focusedPartId === 'knob' ? null : 'knob')}
                   >
                     {t.caseGuide.controls.knob}
+                  </button>
+                  <button
+                    type="button"
+                    className={`case-guide-chip ${focusedPartId === 'keycaps' ? 'active' : ''}`}
+                    onClick={() => {
+                      const next = focusedPartId === 'keycaps' ? null : 'keycaps';
+                      setFocusedPartId(next);
+                      if (next === 'keycaps') setShowKeycaps(true);
+                    }}
+                  >
+                    {t.caseGuide.controls.keycaps}
+                  </button>
+                  <button
+                    type="button"
+                    className={`case-guide-chip ${!showKeycaps && focusedPartId !== 'keycaps' ? 'active' : ''}`}
+                    onClick={() => {
+                      if (focusedPartId === 'keycaps') setFocusedPartId(null);
+                      setShowKeycaps((prev) => !prev);
+                    }}
+                    title="Show or hide the 10 keycaps"
+                  >
+                    {showKeycaps ? 'Hide Caps' : 'Show Caps'}
                   </button>
                   <button
                     type="button"

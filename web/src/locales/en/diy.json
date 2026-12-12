@@ -536,6 +536,7 @@
       "base": "Base",
       "led": "LED Diffuser",
       "knob": "Knob",
+      "keycaps": "Keycaps",
       "wireframe": "Wireframe"
     },
     "assembly": {

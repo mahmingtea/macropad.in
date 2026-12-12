@@ -56,12 +56,37 @@ export const STANDARD_STLS = [
     name: '1U MX Keycap',
     file: '/models/3x3/keycap.stl',
     filename: '3x3-mini-keycap.stl',
-    size: '~158 KB',
+    size: '~76 KB',
     description: 'Flat-top 1U MX-stem keycap (18.3 × 18.3 × 9.3 mm; print 10× per macro pad).',
   },
 ];
 
 export const ALL_DOWNLOADABLE_STLS = [...STANDARD_STLS];
+
+export interface KeycapSlot {
+  id: string;
+  x: number;
+  y: number;
+  z: number;
+  isMode?: boolean;
+}
+
+// Exact MX switch cutout centers measured from cover.stl (top plate is at Z = -3.0; -Z faces up)
+export const KEYCAP_FILE = '/models/3x3/keycap.stl';
+export const KEYCAP_SITTING_Z = -7.5;
+export const KEYCAP_EXPLODE_DIR: [number, number, number] = [0, 0, -48];
+export const KEYCAP_SLOTS: KeycapSlot[] = [
+  { id: 'mode', x: 7.01, y: -26.34, z: KEYCAP_SITTING_Z, isMode: true },
+  { id: 'k1', x: 7.05, y: 7.0, z: KEYCAP_SITTING_Z },
+  { id: 'k2', x: 26.22, y: 7.0, z: KEYCAP_SITTING_Z },
+  { id: 'k3', x: 45.38, y: 7.0, z: KEYCAP_SITTING_Z },
+  { id: 'k4', x: 7.05, y: 26.17, z: KEYCAP_SITTING_Z },
+  { id: 'k5', x: 26.22, y: 26.17, z: KEYCAP_SITTING_Z },
+  { id: 'k6', x: 45.38, y: 26.17, z: KEYCAP_SITTING_Z },
+  { id: 'k7', x: 7.05, y: 45.33, z: KEYCAP_SITTING_Z },
+  { id: 'k8', x: 26.22, y: 45.33, z: KEYCAP_SITTING_Z },
+  { id: 'k9', x: 45.38, y: 45.33, z: KEYCAP_SITTING_Z },
+];
 
 export const CASE_PARTS: PartDefinition[] = [
   {

@@ -3,7 +3,14 @@ import * as THREE from 'three';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RotateCw, Compass, Maximize2, Minimize2 } from 'lucide-react';
-import { CASE_PARTS, PartDefinition } from '../config/caseModels';
+import {
+  CASE_PARTS,
+  KEYCAP_EXPLODE_DIR,
+  KEYCAP_FILE,
+  KEYCAP_SLOTS,
+  KeycapSlot,
+  PartDefinition,
+} from '../config/caseModels';
 
 export type { PartDefinition };
 
@@ -15,6 +22,7 @@ interface ThreeCaseViewerProps {
   focusedPartId: string | null;
   onSelectPart?: (partId: string) => void;
   isWireframe?: boolean;
+  showKeycaps?: boolean;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
 }
@@ -26,6 +34,7 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
   accentColor,
   focusedPartId,
   isWireframe = false,
+  showKeycaps = true,
   isFullscreen = false,
   onToggleFullscreen,
 }) => {
@@ -35,11 +44,14 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const partMeshesRef = useRef<Map<string, THREE.Mesh>>(new Map());
+  const keycapMeshesRef = useRef<{ mesh: THREE.Mesh; slot: KeycapSlot }[]>([]);
+  const keycapGeometryRef = useRef<THREE.BufferGeometry | null>(null);
   const rootGroupRef = useRef<THREE.Group | null>(null);
 
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loadedCount, setLoadedCount] = useState(0);
+  const totalStlFiles = CASE_PARTS.length + 1;
 
   // Initialize Three.js scene
   useEffect(() => {
@@ -209,7 +221,7 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
 
           loaded++;
           setLoadedCount(loaded);
-          if (loaded >= CASE_PARTS.length) {
+          if (loaded >= totalStlFiles) {
             setIsLoading(false);
           }
         },
@@ -221,6 +233,54 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
         },
       );
     });
+
+    // Load 1U Keycap STL once and instance across all 10 MX switch positions
+    loader.load(
+      KEYCAP_FILE,
+      (geometry) => {
+        if (isDisposed) {
+          geometry.dispose();
+          return;
+        }
+        // Keycap STL is designed right-side-up (Z: 0..9.3) while enclosure STLs have -Z facing up
+        geometry.translate(-9.15, -9.15, 0);
+        geometry.rotateX(Math.PI);
+        geometry.computeVertexNormals();
+        keycapGeometryRef.current = geometry;
+
+        KEYCAP_SLOTS.forEach((slot) => {
+          const mat = new THREE.MeshStandardMaterial({
+            color: new THREE.Color(slot.isMode ? accentColor : knobColor),
+            roughness: 0.42,
+            metalness: 0.15,
+          });
+          const mesh = new THREE.Mesh(geometry, mat);
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          mesh.name = `keycap-${slot.id}`;
+          mesh.position.set(slot.x, slot.y, slot.z);
+
+          rootGroup.add(mesh);
+          keycapMeshesRef.current.push({ mesh, slot });
+        });
+
+        loaded++;
+        setLoadedCount(loaded);
+        if (loaded >= totalStlFiles) {
+          setIsLoading(false);
+        }
+      },
+      undefined,
+      (err) => {
+        if (isDisposed) return;
+        console.error(`Failed to load STL: ${KEYCAP_FILE}`, err);
+        loaded++;
+        setLoadedCount(loaded);
+        if (loaded >= totalStlFiles) {
+          setIsLoading(false);
+        }
+      },
+    );
 
     // Animation render loop
     let reqId: number;
@@ -258,6 +318,18 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
         }
       });
       partMeshesRef.current.clear();
+      keycapMeshesRef.current.forEach(({ mesh }) => {
+        if (Array.isArray(mesh.material)) {
+          mesh.material.forEach((m) => m.dispose());
+        } else {
+          mesh.material.dispose();
+        }
+      });
+      keycapMeshesRef.current = [];
+      if (keycapGeometryRef.current) {
+        keycapGeometryRef.current.dispose();
+        keycapGeometryRef.current = null;
+      }
       shadowPlaneGeo.dispose();
       shadowPlaneMat.dispose();
       grid.geometry.dispose();
@@ -288,6 +360,15 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
         baseZ + expZ * explodeProgress,
       );
     });
+
+    const [kExpX, kExpY, kExpZ] = KEYCAP_EXPLODE_DIR;
+    keycapMeshesRef.current.forEach(({ mesh, slot }) => {
+      mesh.position.set(
+        slot.x + kExpX * explodeProgress,
+        slot.y + kExpY * explodeProgress,
+        slot.z + kExpZ * explodeProgress,
+      );
+    });
   }, [explodeProgress]);
 
   // Update materials, colors, wireframe, and focus highlights
@@ -316,7 +397,18 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
       }
       mat.needsUpdate = true;
     });
-  }, [caseColor, knobColor, accentColor, focusedPartId, isWireframe]);
+
+    const isKeycapFocused = !focusedPartId || focusedPartId === 'keycaps';
+    keycapMeshesRef.current.forEach(({ mesh, slot }) => {
+      mesh.visible = showKeycaps || focusedPartId === 'keycaps';
+      const mat = mesh.material as THREE.MeshStandardMaterial;
+      mat.wireframe = isWireframe;
+      mat.color.set(slot.isMode ? accentColor : knobColor);
+      mat.transparent = !isKeycapFocused;
+      mat.opacity = isKeycapFocused ? 1.0 : 0.18;
+      mat.needsUpdate = true;
+    });
+  }, [caseColor, knobColor, accentColor, focusedPartId, isWireframe, showKeycaps]);
 
   // View Presets with responsive framing
   const setCameraView = useCallback((preset: 'iso' | 'top' | 'front' | 'side') => {
@@ -360,7 +452,7 @@ export const ThreeCaseViewer: React.FC<ThreeCaseViewerProps> = ({
           <div className="three-viewer-loading-text">
             <span>Loading 3D Case Models...</span>
             <span style={{ fontSize: '11px', opacity: 0.7 }}>
-              {loadedCount} / {CASE_PARTS.length} STLs Ready
+              {loadedCount} / {totalStlFiles} STLs Ready
             </span>
           </div>
         </div>

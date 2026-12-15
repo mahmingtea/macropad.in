@@ -26,16 +26,6 @@ export interface DiyLocale {
       zoomOverlay: string;
       details: string[];
     };
-    criticalCallouts: {
-      groundBus: {
-        badge: string;
-        desc: string;
-      };
-      power5v: {
-        badge: string;
-        desc: string;
-      };
-    };
     visualBom: {
       tag: string;
       title: string;
@@ -189,6 +179,16 @@ export interface DiyLocale {
       moduleCaption: string;
       moduleZoom: string;
       moduleDetails: string[];
+    };
+    criticalCallouts: {
+      groundBus: {
+        badge: string;
+        desc: string;
+      };
+      power5v: {
+        badge: string;
+        desc: string;
+      };
     };
     pinoutTable: {
       tag: string;

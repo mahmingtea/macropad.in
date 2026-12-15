@@ -16,6 +16,7 @@ import { BuildBomSection } from './buildGuide/BuildBomSection';
 import { BuildAssemblySection } from './buildGuide/BuildAssemblySection';
 import { BuildFirmwareSection } from './buildGuide/BuildFirmwareSection';
 import { BuildGuidePartTab, FirmwarePathTab, LightboxPhoto } from './buildGuide/types';
+import { InlinePhotoNotes } from './buildGuide/PhotoReferenceCard';
 import '../styles/build-guide.css';
 
 interface BuildGuideViewProps {
@@ -95,6 +96,7 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
           <span className="build-guide-hero-badge">{t.buildGuide.hero.badge}</span>
           <h2>{t.buildGuide.hero.title}</h2>
           <p>{t.buildGuide.hero.description}</p>
+          <InlinePhotoNotes notes={t.buildGuide.hero.details} className="build-hero-inline-notes" />
         </div>
 
         <div
@@ -103,8 +105,6 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
             setSelectedPhoto({
               src: '/guide/finished-macropad-on.jpg',
               title: t.buildGuide.hero.photoTitle,
-              subtitle: t.buildGuide.hero.photoSubtitle,
-              details: t.buildGuide.hero.details,
             })
           }
           title={t.buildGuide.hero.zoomOverlay}
@@ -211,45 +211,31 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
         description="All wiring diagrams, firmware files, and Web Studio tools are free and open-source. Consider supporting if you like my work or if this guide helped your build."
       />
 
-      {/* HIGH RESOLUTION PHOTO LIGHTBOX MODAL */}
+      {/* FULLSCREEN IMAGE LIGHTBOX */}
       {selectedPhoto && (
-        <div className="build-lightbox-overlay" onClick={() => setSelectedPhoto(null)}>
-          <div className="build-lightbox-dialog" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              className="build-lightbox-close-btn"
-              onClick={() => setSelectedPhoto(null)}
-              title="Close photo inspection"
-            >
-              <X size={20} />
-            </button>
+        <div
+          className="build-lightbox-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedPhoto.title}
+          onClick={() => setSelectedPhoto(null)}
+        >
+          <button
+            type="button"
+            className="build-lightbox-close-btn"
+            onClick={() => setSelectedPhoto(null)}
+            title="Close fullscreen image"
+            aria-label="Close fullscreen image"
+          >
+            <X size={22} />
+          </button>
 
-            <div className="build-lightbox-body">
-              <div className="build-lightbox-img-wrap">
-                <img
-                  src={selectedPhoto.src}
-                  alt={selectedPhoto.title}
-                  className="build-lightbox-image"
-                />
-              </div>
-
-              <div className="build-lightbox-details">
-                <h3>{selectedPhoto.title}</h3>
-                {selectedPhoto.subtitle && (
-                  <p className="build-lightbox-spec">{selectedPhoto.subtitle}</p>
-                )}
-
-                <div className="build-lightbox-notes">
-                  <h4>{t.buildGuide.masterPhoto.notesHeading}</h4>
-                  <ul>
-                    {selectedPhoto.details.map((item, idx) => (
-                      <li key={idx}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
+          <img
+            src={selectedPhoto.src}
+            alt={selectedPhoto.title}
+            className="build-lightbox-fullscreen-img"
+            onClick={(e) => e.stopPropagation()}
+          />
         </div>
       )}
     </div>

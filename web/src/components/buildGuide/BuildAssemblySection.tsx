@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle2, Info, ShieldCheck, ZoomIn } from 'lucide-r
 import { useDiyTranslation } from '../../hooks/useDiyTranslation';
 import { DiyPinoutRowLocale } from '../../locales';
 import { LightboxPhoto } from './types';
+import { InlinePhotoNotes, PhotoReferenceCard } from './PhotoReferenceCard';
 
 const SCHEMATIC_KEYS = [
   // Left Column (Backside View): Column 2 (Keys 3, 6, 9)
@@ -251,37 +252,16 @@ export const BuildAssemblySection: React.FC<BuildAssemblySectionProps> = ({ onSe
           </div>
         </div>
 
-        <div className="build-master-reference-card diode-real-photo-card">
-          <div className="diode-real-photo-header">
-            <div>
-              <h5>{t.buildGuide.diodeGuide.photoRef.title}</h5>
-              <p>{t.buildGuide.diodeGuide.photoRef.caption}</p>
-            </div>
-          </div>
-
-          <div
-            className="build-master-photo-box diode-real-photo-box"
-            onClick={() =>
-              onSelectPhoto({
-                src: '/guide/diode-rows-backside.jpg',
-                title: t.buildGuide.diodeGuide.photoRef.title,
-                subtitle: t.buildGuide.diodeGuide.photoRef.subtitle,
-                details: t.buildGuide.diodeGuide.photoRef.details,
-              })
-            }
-            title={t.buildGuide.diodeGuide.photoRef.zoomOverlay}
-          >
-            <img
-              src="/guide/diode-rows-backside.jpg"
-              alt={t.buildGuide.diodeGuide.photoRef.title}
-              className="build-master-image"
-            />
-            <div className="build-master-zoom-overlay">
-              <ZoomIn size={16} />
-              <span>{t.buildGuide.diodeGuide.photoRef.zoomOverlay}</span>
-            </div>
-          </div>
-        </div>
+        <PhotoReferenceCard
+          src="/guide/diode-rows-backside.jpg"
+          title={t.buildGuide.diodeGuide.photoRef.title}
+          caption={t.buildGuide.diodeGuide.photoRef.caption}
+          zoomLabel={t.buildGuide.diodeGuide.photoRef.zoomOverlay}
+          notesHeading={t.buildGuide.masterPhoto.notesHeading}
+          notes={t.buildGuide.diodeGuide.photoRef.details}
+          className="diode-real-photo-card"
+          onSelectPhoto={onSelectPhoto}
+        />
       </section>
 
       {/* STEP 3: MATRIX COLUMN WIRING & INTERACTIVE SCHEMATIC */}
@@ -489,37 +469,16 @@ export const BuildAssemblySection: React.FC<BuildAssemblySectionProps> = ({ onSe
           </svg>
         </div>
 
-        <div className="build-master-reference-card diode-real-photo-card">
-          <div className="diode-real-photo-header">
-            <div>
-              <h5>{t.buildGuide.schematic.photoRef.title}</h5>
-              <p>{t.buildGuide.schematic.photoRef.caption}</p>
-            </div>
-          </div>
-
-          <div
-            className="build-master-photo-box diode-real-photo-box"
-            onClick={() =>
-              onSelectPhoto({
-                src: '/guide/matrix-columns-backside.jpg',
-                title: t.buildGuide.schematic.photoRef.title,
-                subtitle: t.buildGuide.schematic.photoRef.subtitle,
-                details: t.buildGuide.schematic.photoRef.details,
-              })
-            }
-            title={t.buildGuide.schematic.photoRef.zoomOverlay}
-          >
-            <img
-              src="/guide/matrix-columns-backside.jpg"
-              alt={t.buildGuide.schematic.photoRef.title}
-              className="build-master-image"
-            />
-            <div className="build-master-zoom-overlay">
-              <ZoomIn size={16} />
-              <span>{t.buildGuide.schematic.photoRef.zoomOverlay}</span>
-            </div>
-          </div>
-        </div>
+        <PhotoReferenceCard
+          src="/guide/matrix-columns-backside.jpg"
+          title={t.buildGuide.schematic.photoRef.title}
+          caption={t.buildGuide.schematic.photoRef.caption}
+          zoomLabel={t.buildGuide.schematic.photoRef.zoomOverlay}
+          notesHeading={t.buildGuide.masterPhoto.notesHeading}
+          notes={t.buildGuide.schematic.photoRef.details}
+          className="diode-real-photo-card"
+          onSelectPhoto={onSelectPhoto}
+        />
       </section>
 
       {/* STEP 4: MOUNT ROTARY ENCODER / KNOB & DUAL LEDS */}
@@ -545,67 +504,27 @@ export const BuildAssemblySection: React.FC<BuildAssemblySectionProps> = ({ onSe
         </div>
 
         <div className="build-enclosure-photo-grid">
-          <div className="build-master-reference-card diode-real-photo-card">
-            <div className="diode-real-photo-header">
-              <div>
-                <h5>{t.buildGuide.ledInstall.photoTitle}</h5>
-                <p>{t.buildGuide.ledInstall.photoSubtitle}</p>
-              </div>
-            </div>
-            <div
-              className="build-master-photo-box diode-real-photo-box"
-              onClick={() =>
-                onSelectPhoto({
-                  src: '/guide/led-diode-leg-bridge.jpg',
-                  title: t.buildGuide.ledInstall.photoTitle,
-                  subtitle: t.buildGuide.ledInstall.photoSubtitle,
-                  details: t.buildGuide.ledInstall.details,
-                })
-              }
-              title={t.buildGuide.ledInstall.zoomOverlay}
-            >
-              <img
-                src="/guide/led-diode-leg-bridge.jpg"
-                alt={t.buildGuide.ledInstall.photoTitle}
-                className="build-master-image"
-              />
-              <div className="build-master-zoom-overlay">
-                <ZoomIn size={16} />
-                <span>{t.buildGuide.ledInstall.zoomOverlay}</span>
-              </div>
-            </div>
-          </div>
+          <PhotoReferenceCard
+            src="/guide/led-diode-leg-bridge.jpg"
+            title={t.buildGuide.ledInstall.photoTitle}
+            caption={t.buildGuide.ledInstall.photoSubtitle}
+            zoomLabel={t.buildGuide.ledInstall.zoomOverlay}
+            notesHeading={t.buildGuide.masterPhoto.notesHeading}
+            notes={t.buildGuide.ledInstall.details}
+            className="diode-real-photo-card"
+            onSelectPhoto={onSelectPhoto}
+          />
 
-          <div className="build-master-reference-card diode-real-photo-card">
-            <div className="diode-real-photo-header">
-              <div>
-                <h5>{t.buildGuide.ledInstall.moduleTitle}</h5>
-                <p>{t.buildGuide.ledInstall.moduleCaption}</p>
-              </div>
-            </div>
-            <div
-              className="build-master-photo-box diode-real-photo-box"
-              onClick={() =>
-                onSelectPhoto({
-                  src: '/guide/ws2812b-led-module.jpg',
-                  title: t.buildGuide.ledInstall.moduleTitle,
-                  subtitle: t.buildGuide.ledInstall.moduleSubtitle,
-                  details: t.buildGuide.ledInstall.moduleDetails,
-                })
-              }
-              title={t.buildGuide.ledInstall.moduleZoom}
-            >
-              <img
-                src="/guide/ws2812b-led-module.jpg"
-                alt={t.buildGuide.ledInstall.moduleTitle}
-                className="build-master-image"
-              />
-              <div className="build-master-zoom-overlay">
-                <ZoomIn size={16} />
-                <span>{t.buildGuide.ledInstall.moduleZoom}</span>
-              </div>
-            </div>
-          </div>
+          <PhotoReferenceCard
+            src="/guide/ws2812b-led-module.jpg"
+            title={t.buildGuide.ledInstall.moduleTitle}
+            caption={t.buildGuide.ledInstall.moduleCaption}
+            zoomLabel={t.buildGuide.ledInstall.moduleZoom}
+            notesHeading={t.buildGuide.masterPhoto.notesHeading}
+            notes={t.buildGuide.ledInstall.moduleDetails}
+            className="diode-real-photo-card"
+            onSelectPhoto={onSelectPhoto}
+          />
         </div>
       </section>
 
@@ -645,36 +564,17 @@ export const BuildAssemblySection: React.FC<BuildAssemblySectionProps> = ({ onSe
           </div>
         </div>
 
-        <div className="build-master-reference-card diode-real-photo-card">
-          <div className="diode-real-photo-header">
-            <div>
-              <h5>{t.buildGuide.pinoutTable.boardDiagramTitle}</h5>
-              <p>{t.buildGuide.pinoutTable.boardDiagramCaption}</p>
-            </div>
-          </div>
-          <div
-            className="build-master-photo-box build-pinout-diagram-box"
-            onClick={() =>
-              onSelectPhoto({
-                src: '/guide/rp2040-zero-pinout.jpg',
-                title: t.buildGuide.pinoutTable.boardDiagramTitle,
-                subtitle: t.buildGuide.pinoutTable.boardDiagramSubtitle,
-                details: t.buildGuide.pinoutTable.boardDiagramDetails,
-              })
-            }
-            title={t.buildGuide.pinoutTable.boardDiagramZoom}
-          >
-            <img
-              src="/guide/rp2040-zero-pinout.jpg"
-              alt={t.buildGuide.pinoutTable.boardDiagramTitle}
-              className="build-master-image"
-            />
-            <div className="build-master-zoom-overlay">
-              <ZoomIn size={16} />
-              <span>{t.buildGuide.pinoutTable.boardDiagramZoom}</span>
-            </div>
-          </div>
-        </div>
+        <PhotoReferenceCard
+          src="/guide/rp2040-zero-pinout.jpg"
+          title={t.buildGuide.pinoutTable.boardDiagramTitle}
+          caption={t.buildGuide.pinoutTable.boardDiagramCaption}
+          zoomLabel={t.buildGuide.pinoutTable.boardDiagramZoom}
+          notesHeading={t.buildGuide.masterPhoto.notesHeading}
+          notes={t.buildGuide.pinoutTable.boardDiagramDetails}
+          className="diode-real-photo-card"
+          photoBoxClassName="build-pinout-diagram-box"
+          onSelectPhoto={onSelectPhoto}
+        />
 
         <div className="build-pinout-card">
           <div className="build-pinout-header">
@@ -746,8 +646,6 @@ export const BuildAssemblySection: React.FC<BuildAssemblySectionProps> = ({ onSe
               onSelectPhoto({
                 src: '/guide/assembled-inside.jpg',
                 title: t.buildGuide.masterPhoto.photoTitle,
-                subtitle: t.buildGuide.masterPhoto.photoSubtitle,
-                details: t.buildGuide.masterPhoto.details,
               })
             }
             title={t.buildGuide.masterPhoto.zoomOverlay}
@@ -847,6 +745,11 @@ export const BuildAssemblySection: React.FC<BuildAssemblySectionProps> = ({ onSe
               );
             })}
           </div>
+
+          <InlinePhotoNotes
+            heading={t.buildGuide.masterPhoto.notesHeading}
+            notes={t.buildGuide.masterPhoto.details}
+          />
         </div>
       </section>
 
@@ -873,98 +776,35 @@ export const BuildAssemblySection: React.FC<BuildAssemblySectionProps> = ({ onSe
         </div>
 
         <div className="build-enclosure-photo-grid">
-          <div className="build-master-reference-card">
-            <div className="diode-real-photo-header">
-              <div>
-                <h5>{t.buildGuide.enclosureFinish.mcuLockTitle}</h5>
-                <p>{t.buildGuide.enclosureFinish.mcuLockCaption}</p>
-              </div>
-            </div>
-            <div
-              className="build-master-photo-box diode-real-photo-box"
-              onClick={() =>
-                onSelectPhoto({
-                  src: '/guide/mcu-filament-lock.jpg',
-                  title: t.buildGuide.enclosureFinish.mcuLockTitle,
-                  subtitle: t.buildGuide.enclosureFinish.mcuLockSubtitle,
-                  details: t.buildGuide.enclosureFinish.mcuLockDetails,
-                })
-              }
-              title={t.buildGuide.enclosureFinish.mcuLockZoom}
-            >
-              <img
-                src="/guide/mcu-filament-lock.jpg"
-                alt={t.buildGuide.enclosureFinish.mcuLockTitle}
-                className="build-master-image"
-              />
-              <div className="build-master-zoom-overlay">
-                <ZoomIn size={16} />
-                <span>{t.buildGuide.enclosureFinish.mcuLockZoom}</span>
-              </div>
-            </div>
-          </div>
+          <PhotoReferenceCard
+            src="/guide/mcu-filament-lock.jpg"
+            title={t.buildGuide.enclosureFinish.mcuLockTitle}
+            caption={t.buildGuide.enclosureFinish.mcuLockCaption}
+            zoomLabel={t.buildGuide.enclosureFinish.mcuLockZoom}
+            notesHeading={t.buildGuide.masterPhoto.notesHeading}
+            notes={t.buildGuide.enclosureFinish.mcuLockDetails}
+            onSelectPhoto={onSelectPhoto}
+          />
 
-          <div className="build-master-reference-card">
-            <div className="diode-real-photo-header">
-              <div>
-                <h5>{t.buildGuide.enclosureFinish.assembledTitle}</h5>
-                <p>{t.buildGuide.enclosureFinish.assembledCaption}</p>
-              </div>
-            </div>
-            <div
-              className="build-master-photo-box diode-real-photo-box"
-              onClick={() =>
-                onSelectPhoto({
-                  src: '/guide/case-assembled.jpg',
-                  title: t.buildGuide.enclosureFinish.assembledTitle,
-                  subtitle: t.buildGuide.enclosureFinish.assembledSubtitle,
-                  details: t.buildGuide.enclosureFinish.assembledDetails,
-                })
-              }
-              title={t.buildGuide.enclosureFinish.assembledZoom}
-            >
-              <img
-                src="/guide/case-assembled.jpg"
-                alt={t.buildGuide.enclosureFinish.assembledTitle}
-                className="build-master-image"
-              />
-              <div className="build-master-zoom-overlay">
-                <ZoomIn size={16} />
-                <span>{t.buildGuide.enclosureFinish.assembledZoom}</span>
-              </div>
-            </div>
-          </div>
+          <PhotoReferenceCard
+            src="/guide/case-assembled.jpg"
+            title={t.buildGuide.enclosureFinish.assembledTitle}
+            caption={t.buildGuide.enclosureFinish.assembledCaption}
+            zoomLabel={t.buildGuide.enclosureFinish.assembledZoom}
+            notesHeading={t.buildGuide.masterPhoto.notesHeading}
+            notes={t.buildGuide.enclosureFinish.assembledDetails}
+            onSelectPhoto={onSelectPhoto}
+          />
 
-          <div className="build-master-reference-card">
-            <div className="diode-real-photo-header">
-              <div>
-                <h5>{t.buildGuide.enclosureFinish.nonSlipTitle}</h5>
-                <p>{t.buildGuide.enclosureFinish.nonSlipCaption}</p>
-              </div>
-            </div>
-            <div
-              className="build-master-photo-box diode-real-photo-box"
-              onClick={() =>
-                onSelectPhoto({
-                  src: '/guide/base-nonslip-holes.jpg',
-                  title: t.buildGuide.enclosureFinish.nonSlipTitle,
-                  subtitle: t.buildGuide.enclosureFinish.nonSlipSubtitle,
-                  details: t.buildGuide.enclosureFinish.nonSlipDetails,
-                })
-              }
-              title={t.buildGuide.enclosureFinish.nonSlipZoom}
-            >
-              <img
-                src="/guide/base-nonslip-holes.jpg"
-                alt={t.buildGuide.enclosureFinish.nonSlipTitle}
-                className="build-master-image"
-              />
-              <div className="build-master-zoom-overlay">
-                <ZoomIn size={16} />
-                <span>{t.buildGuide.enclosureFinish.nonSlipZoom}</span>
-              </div>
-            </div>
-          </div>
+          <PhotoReferenceCard
+            src="/guide/base-nonslip-holes.jpg"
+            title={t.buildGuide.enclosureFinish.nonSlipTitle}
+            caption={t.buildGuide.enclosureFinish.nonSlipCaption}
+            zoomLabel={t.buildGuide.enclosureFinish.nonSlipZoom}
+            notesHeading={t.buildGuide.masterPhoto.notesHeading}
+            notes={t.buildGuide.enclosureFinish.nonSlipDetails}
+            onSelectPhoto={onSelectPhoto}
+          />
         </div>
       </section>
     </>

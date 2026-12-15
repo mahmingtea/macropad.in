@@ -3,6 +3,7 @@ import { Box, Check, ChevronDown, ChevronRight, Cpu, ZoomIn } from 'lucide-react
 import { useDiyTranslation } from '../../hooks/useDiyTranslation';
 import { DiyBomPartLocale } from '../../locales';
 import { LightboxPhoto } from './types';
+import { PhotoReferenceCard } from './PhotoReferenceCard';
 
 interface BomStaticPart {
   id: string;
@@ -114,36 +115,16 @@ export const BuildBomSection: React.FC<BuildBomSectionProps> = ({
         </div>
 
         {/* Full Parts Kit Flat-Lay Reference */}
-        <div className="build-master-reference-card diode-real-photo-card">
-          <div className="diode-real-photo-header">
-            <div>
-              <h5>{t.buildGuide.visualBom.kitPhoto.title}</h5>
-              <p>{t.buildGuide.visualBom.kitPhoto.caption}</p>
-            </div>
-          </div>
-          <div
-            className="build-master-photo-box diode-real-photo-box"
-            onClick={() =>
-              onSelectPhoto({
-                src: '/guide/all-components-kit.jpg',
-                title: t.buildGuide.visualBom.kitPhoto.title,
-                subtitle: t.buildGuide.visualBom.kitPhoto.subtitle,
-                details: t.buildGuide.visualBom.kitPhoto.details,
-              })
-            }
-            title={t.buildGuide.visualBom.kitPhoto.zoomOverlay}
-          >
-            <img
-              src="/guide/all-components-kit.jpg"
-              alt={t.buildGuide.visualBom.kitPhoto.title}
-              className="build-master-image"
-            />
-            <div className="build-master-zoom-overlay">
-              <ZoomIn size={16} />
-              <span>{t.buildGuide.visualBom.kitPhoto.zoomOverlay}</span>
-            </div>
-          </div>
-        </div>
+        <PhotoReferenceCard
+          src="/guide/all-components-kit.jpg"
+          title={t.buildGuide.visualBom.kitPhoto.title}
+          caption={t.buildGuide.visualBom.kitPhoto.caption}
+          zoomLabel={t.buildGuide.visualBom.kitPhoto.zoomOverlay}
+          notesHeading={t.buildGuide.masterPhoto.notesHeading}
+          notes={t.buildGuide.visualBom.kitPhoto.details}
+          className="diode-real-photo-card"
+          onSelectPhoto={onSelectPhoto}
+        />
 
         {/* Clear Scannable BOM List with Small Thumbnail Beside Each Part */}
         <div className="build-bom-list">
@@ -214,8 +195,6 @@ export const BuildBomSection: React.FC<BuildBomSectionProps> = ({
                             onSelectPhoto({
                               src: part.image!,
                               title: part.altImage ? t.buildGuide.ledInstall.photoTitle : part.name,
-                              subtitle: part.spec || part.qty,
-                              details: part.keyNotes,
                             })
                           }
                           title={t.buildGuide.visualBom.zoomPhoto}
@@ -234,8 +213,6 @@ export const BuildBomSection: React.FC<BuildBomSectionProps> = ({
                               onSelectPhoto({
                                 src: part.altImage!,
                                 title: t.buildGuide.ledInstall.moduleTitle,
-                                subtitle: t.buildGuide.ledInstall.moduleSubtitle,
-                                details: t.buildGuide.ledInstall.moduleDetails,
                               })
                             }
                             title={t.buildGuide.ledInstall.moduleZoom}

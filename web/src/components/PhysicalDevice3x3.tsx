@@ -44,6 +44,8 @@ function formatKeyDisplay(code: string | undefined, osMode = 'win'): string {
       'CTRL+SHIFT+P': 'CMD+SHIFT+P',
       'ALT+TAB': 'CMD+TAB',
       'WIN+SHIFT+S': 'CMD+SHIFT+4',
+      PSCR: 'CMD+SHIFT+4',
+      PRINTSCREEN: 'CMD+SHIFT+4',
       'WIN+L': 'CTRL+CMD+Q',
       'CTRL+CMD+Q': 'CTRL+CMD+Q',
       'WIN+.': 'CTRL+CMD+SPACE',

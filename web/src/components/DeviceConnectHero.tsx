@@ -107,7 +107,7 @@ export function DeviceConnectHero({
               {isLinux && (
                 <div style={{ marginTop: 6, fontSize: '0.8rem', opacity: 0.92 }}>
                   On Linux (Arch/CachyOS), add your user to <code>uucp</code> (<code>dialout</code> on Ubuntu/Debian),
-                  wait a moment if <code>ModemManager</code> is probing <code>/dev/ttyACM0</code>, or use a non-Flatpak browser build:
+                  wait a moment if <code>ModemManager</code> is probing <code>/dev/ttyACM*</code>, or use a non-Flatpak browser build:
                   {' '}<code>sudo usermod -aG uucp $USER</code> (then log out &amp; back in).
                 </div>
               )}

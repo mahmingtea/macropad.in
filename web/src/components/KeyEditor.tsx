@@ -274,6 +274,8 @@ const PRESETS_LIBRARY_WIN = [
       { label: 'Save', code: 'CTRL+S' },
       { label: 'Find', code: 'CTRL+F' },
       { label: 'Lock Screen', code: 'WIN+L' },
+      { label: 'Screenshot (Win Snip)', code: 'WIN+SHIFT+S' },
+      { label: 'Print Screen (Win / Linux)', code: 'PSCR' },
       { label: 'File Explorer', code: 'WIN+E' },
       { label: 'Task View', code: 'WIN+TAB' },
       { label: 'Run Dialog', code: 'WIN+R' },
@@ -1059,6 +1061,7 @@ export function KeyEditor({
                     <option value="PGDN">Page Down</option>
                     <option value="HOME">Home</option>
                     <option value="END">End</option>
+                    <option value="PSCR">Print Screen</option>
                   </optgroup>
                   <optgroup label="Function Keys">
                     {Array.from({ length: 12 }, (_, i) => `F${i + 1}`).map((f) => (

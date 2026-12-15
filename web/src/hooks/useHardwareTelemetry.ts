@@ -1,10 +1,10 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, type RefObject } from 'react';
 import { TOTAL_KEYS, formatLedSleepLabel } from '../utils/profileUtils';
 import { STORAGE_KEYS } from '../utils/storage';
 import type { DeviceEvent, KnobDirection, LedSleepConfig } from '../types/macropad';
 
 interface UseHardwareTelemetryParams {
-  ledSleepRef: React.MutableRefObject<LedSleepConfig>;
+  ledSleepRef: RefObject<LedSleepConfig>;
   onProfileSwitch: (profileIdx: number) => void;
   onSelectKey: (keyIdx: number) => void;
   onLedSleepUpdate: (ledSleep: LedSleepConfig) => void;

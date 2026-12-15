@@ -54,7 +54,7 @@ export async function saveChangesToHardware({
   if (allGranularOk) {
     for (const item of configDiff.changedKeys) {
       const resp = await saveKeyOnDevice(item.pIdx, item.kIdx, item.macKey, item.winKey, item.label);
-      if (resp && resp.includes('UNKNOWN_CMD')) {
+      if (resp && (resp.includes('UNKNOWN_CMD') || resp.includes('_ERR:'))) {
         allGranularOk = false;
         break;
       }
@@ -73,7 +73,7 @@ export async function saveChangesToHardware({
         item.prWin,
         item.label
       );
-      if (resp && resp.includes('UNKNOWN_CMD')) {
+      if (resp && (resp.includes('UNKNOWN_CMD') || resp.includes('_ERR:'))) {
         allGranularOk = false;
         break;
       }
@@ -83,7 +83,7 @@ export async function saveChangesToHardware({
   if (allGranularOk) {
     for (const item of configDiff.changedColors) {
       const resp = await saveColorOnDevice(item.pIdx, item.color);
-      if (resp && resp.includes('UNKNOWN_CMD')) {
+      if (resp && (resp.includes('UNKNOWN_CMD') || resp.includes('_ERR:'))) {
         allGranularOk = false;
         break;
       }
@@ -93,7 +93,7 @@ export async function saveChangesToHardware({
   if (allGranularOk) {
     for (const item of configDiff.changedNames) {
       const resp = await saveNameOnDevice(item.pIdx, item.name);
-      if (resp && resp.includes('UNKNOWN_CMD')) {
+      if (resp && (resp.includes('UNKNOWN_CMD') || resp.includes('_ERR:'))) {
         allGranularOk = false;
         break;
       }
@@ -107,8 +107,8 @@ export async function saveChangesToHardware({
     }
   }
 
-  // Backward-compatible fallback for legacy firmware without granular commands
-  const sanitizedProfiles = sanitizeProfilesForDevice(config.profiles, osMode);
+  // Full profile sync (used for profile add/duplicate/delete, legacy firmware, or granular mismatch fallback)
+  const sanitizedProfiles = sanitizeProfilesForDevice(config.profiles, osMode, true);
   const payload = {
     model: '3x3_mini',
     version: 1,

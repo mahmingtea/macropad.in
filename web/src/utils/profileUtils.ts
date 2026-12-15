@@ -116,10 +116,23 @@ export function normalizeProfileForOs(
  */
 export function sanitizeProfilesForDevice(
   rawProfiles: Array<Partial<DeviceProfile>> | null | undefined,
-  activeOs: 'mac' | 'win' | string = 'win'
+  activeOs: 'mac' | 'win' | string = 'win',
+  compactWire = false
 ): DeviceProfile[] {
   return (rawProfiles || []).map((prof, pIdx) => {
     const norm = normalizeProfileForOs(prof, activeOs, pIdx);
+    if (compactWire) {
+      return {
+        name: norm.name,
+        color: norm.color,
+        encoder_label: norm.encoder_label,
+        key_labels: norm.key_labels,
+        keymap_mac: norm.keymap_mac,
+        keymap_win: norm.keymap_win,
+        encoder_mac: norm.encoder_mac,
+        encoder_win: norm.encoder_win,
+      } as DeviceProfile;
+    }
     return {
       name: norm.name,
       color: norm.color,

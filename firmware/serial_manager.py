@@ -97,15 +97,27 @@ class SerialManager(Extension):
         return
 
     def before_matrix_scan(self, sandbox):
-        # Non-blocking check for incoming serial data from Web Serial
+        # Non-blocking drain of incoming serial data from Web Serial
         try:
-            available = supervisor.runtime.serial_bytes_available
-            if available > 0:
-                chunk = sys.stdin.read(min(available, 64))
-                if chunk:
-                    self.rx_chunks.append(chunk)
+            read_total = 0
+            has_newline = False
+            while supervisor.runtime.serial_bytes_available > 0 and read_total < 1024:
+                available = supervisor.runtime.serial_bytes_available
+                chunk = sys.stdin.read(min(available, 256))
+                if not chunk:
+                    break
+                self.rx_chunks.append(chunk)
+                read_total += len(chunk)
+                if "\n" in chunk:
+                    has_newline = True
 
-            if self.rx_chunks and "\n" in self.rx_chunks[-1]:
+            # Prevent runaway incomplete buffer from poisoning future commands
+            if not has_newline and self.rx_chunks:
+                buf_len = sum(len(c) for c in self.rx_chunks)
+                if buf_len > 8192:
+                    self.rx_chunks = []
+
+            if has_newline and self.rx_chunks:
                 chunks = self.rx_chunks
                 self.rx_chunks = []
                 try:
@@ -274,41 +286,9 @@ class SerialManager(Extension):
             try:
                 import gc
                 gc.collect()
-                from profiles import MAX_PROFILES, save_nvm_profiles, save_nvm_settings
-                compact_profiles = []
-                for i, p in enumerate(self.settings.profiles):
-                    raw_em = p.get("raw_encoder_mac", ["VOL-", "VOL+", "MUTE"])
-                    raw_ew = p.get("raw_encoder_win", ["VOL-", "VOL+", "MUTE"])
-                    raw_km = p.get("raw_keymap_mac", ["NO"] * 9)
-                    raw_kw = p.get("raw_keymap_win", ["NO"] * 9)
-                    compact_profiles.append({
-                        "name": p.get("name", f"Profile {i + 1}"),
-                        "color": p.get("color", "#FF3366"),
-                        "encoder_label": p.get("encoder_label", "System Volume"),
-                        "keymap_mac": raw_km,
-                        "keymap_win": raw_kw,
-                        "encoder_mac": raw_em,
-                        "encoder_win": raw_ew,
-                        "key_labels": p.get("key_labels", [f"Key {j + 1}" for j in range(9)]),
-                    })
-                b_pct = int(round(self.rgb.brightness * 100)) if self.rgb else 10
-                mac_col = rgb_to_hex(*self.rgb.os_colors.get("mac", (255, 255, 255))) if self.rgb else "#FFFFFF"
-                win_col = rgb_to_hex(*self.rgb.os_colors.get("win", (0, 120, 212))) if self.rgb else "#0078D4"
-                ls_mode = self.rgb.sleep_mode if self.rgb else "timeout"
-                ls_sec = self.rgb.sleep_timeout_sec if self.rgb else 300
-                save_data = {
-                    "model": "3x3_mini",
-                    "version": 1,
-                    "max_profiles": MAX_PROFILES,
-                    "os_mode": self.settings.os_mode,
-                    "active_profile": self.settings.active_profile_idx,
-                    "brightness": b_pct,
-                    "os_colors": {"mac": mac_col, "win": win_col},
-                    "led_sleep": {"mode": ls_mode, "timeout_sec": ls_sec},
-                    "profiles": compact_profiles,
-                }
+                from profiles import save_nvm_profiles, save_nvm_settings
+                save_data, b_pct, ls_mode, ls_sec = self._build_compact_save_payload()
                 save_nvm_profiles(save_data)
-                del compact_profiles
                 del save_data
                 save_nvm_settings(
                     self.settings.os_mode,
@@ -606,6 +586,39 @@ class SerialManager(Extension):
         except Exception as e:
             print(f"[Serial] Error in send_profiles_json: {e}")
 
+    def _build_compact_save_payload(self):
+        """Build compact NVRAM-ready dictionary from active settings without redundant keys."""
+        from profiles import MAX_PROFILES
+        compact_profiles = []
+        for i, p in enumerate(self.settings.profiles):
+            compact_profiles.append({
+                "name": p.get("name", f"Profile {i + 1}"),
+                "color": p.get("color", "#FF3366"),
+                "encoder_label": p.get("encoder_label", "System Volume"),
+                "keymap_mac": p.get("raw_keymap_mac", ["NO"] * 9),
+                "keymap_win": p.get("raw_keymap_win", ["NO"] * 9),
+                "encoder_mac": p.get("raw_encoder_mac", ["VOL-", "VOL+", "MUTE"]),
+                "encoder_win": p.get("raw_encoder_win", ["VOL-", "VOL+", "MUTE"]),
+                "key_labels": p.get("key_labels", [f"Key {j + 1}" for j in range(9)]),
+            })
+        b_pct = int(round(self.rgb.brightness * 100)) if self.rgb else 10
+        mac_col = rgb_to_hex(*self.rgb.os_colors.get("mac", (255, 255, 255))) if self.rgb else "#FFFFFF"
+        win_col = rgb_to_hex(*self.rgb.os_colors.get("win", (0, 120, 212))) if self.rgb else "#0078D4"
+        ls_mode = self.rgb.sleep_mode if self.rgb else "timeout"
+        ls_sec = self.rgb.sleep_timeout_sec if self.rgb else 300
+        save_data = {
+            "model": "3x3_mini",
+            "version": 1,
+            "max_profiles": MAX_PROFILES,
+            "os_mode": self.settings.os_mode,
+            "active_profile": self.settings.active_profile_idx,
+            "brightness": b_pct,
+            "os_colors": {"mac": mac_col, "win": win_col},
+            "led_sleep": {"mode": ls_mode, "timeout_sec": ls_sec},
+            "profiles": compact_profiles,
+        }
+        return save_data, b_pct, ls_mode, ls_sec
+
     def apply_new_profiles(self, json_payload):
         """Parse incoming JSON profiles payload, apply to KMK layers and NVRAM."""
         try:
@@ -661,37 +674,39 @@ class SerialManager(Extension):
                 return
 
             self.settings.profiles = parsed
+            safe_active = max(0, min(self.settings.active_profile_idx, len(self.settings.profiles) - 1))
+            self.settings.active_profile_idx = safe_active
 
             # Update active single-OS keymaps & dummy encoder maps
             if self.keyboard:
                 self.keyboard.keymap = build_profile_keymaps(self.settings.profiles, self.settings.os_mode)
                 if self.encoder_handler:
                     self.encoder_handler.map = [((KC.NO, KC.NO, KC.NO),)] * len(self.settings.profiles)
-                safe_active = max(0, min(self.settings.active_profile_idx, len(self.settings.profiles) - 1))
-                self.settings.active_profile_idx = safe_active
                 self.keyboard.active_layers = [self.settings.get_hardware_layer()]
 
-            # Update RGB colors
+            # Update RGB colors to reflect active layer immediately
             if self.rgb:
                 self.rgb.set_os_mode(self.settings.os_mode)
                 cur_p = self.settings.profiles[self.settings.active_profile_idx]
                 self.rgb.set_profile_color(cur_p.get("color", "#FF3366"), self.settings.active_profile_idx)
                 self.rgb.flash_feedback(1, (255, 255, 255), 250)
 
-            # Persist to Hardware NVRAM
+            # Persist compact schema to Hardware NVRAM (avoids 4KB overflow on large payloads)
             gc.collect()
-            self.cached_profiles_data = data
-            save_nvm_profiles(json_payload)
-            b_pct = int(round(self.rgb.brightness * 100)) if self.rgb else 10
+            save_data, b_pct, ls_mode, ls_sec = self._build_compact_save_payload()
+            self.cached_profiles_data = save_data
+            save_nvm_profiles(save_data)
+            del save_data
             save_nvm_settings(
                 self.settings.os_mode,
                 self.settings.active_profile_idx,
-                self.rgb.sleep_mode if self.rgb else "timeout",
-                self.rgb.sleep_timeout_sec if self.rgb else 300,
+                ls_mode,
+                ls_sec,
                 brightness_pct=b_pct,
             )
             gc.collect()
 
+            self.reply(f"ACTIVE:{self.settings.active_profile_idx}\n")
             self.reply("SET_OK\n")
             self.reply("PROFILES_OK\n")
         except Exception as e:

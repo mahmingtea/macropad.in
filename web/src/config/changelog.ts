@@ -4,9 +4,29 @@
 
 export const FIRMWARE_CHANGELOG = [
   {
-    version: '0.0.20',
+    version: '0.0.21',
     date: 'Latest Release',
     isLatest: true,
+    title: 'Reliable Profile Add/Delete Sync, Full Serial RX Drain & Compact NVRAM',
+    changes: [
+      {
+        type: 'fix',
+        category: 'Serial & Profiles',
+        title: 'Drain Full USB CDC RX Buffer & Prevent Stale Command Poisoning',
+        description: 'Drained buffered serial bytes per scan tick in serial_manager.py and guarded incomplete lines so large SET_PROFILES updates never drop bytes or corrupt subsequent SET_KEY commands.',
+      },
+      {
+        type: 'fix',
+        category: 'Profiles & RGB',
+        title: 'Compact NVRAM Save & Immediate Active Layer Broadcast',
+        description: 'Compacted NVRAM writes inside apply_new_profiles() and emitted ACTIVE:<idx> after resizing profiles so deleting or adding profiles immediately updates active keymaps and LED #1 color.',
+      },
+    ],
+  },
+  {
+    version: '0.0.20',
+    date: 'Prior Release',
+    isLatest: false,
     title: 'Cross-OS Screenshot & System Keys, Boot Order Fix & macropad.in Branding',
     changes: [
       {

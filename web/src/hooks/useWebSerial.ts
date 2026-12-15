@@ -74,13 +74,14 @@ export function useWebSerial(
       }
       const fullCmd = command.endsWith('\n') ? command : (command + '\n');
 
-      if (fullCmd.length > 64) {
-        const chunkSize = 64;
+      if (fullCmd.length > 32) {
+        // Gentle USB CDC pacing so RP2040 sys.stdin never drops bytes on large SET_PROFILES JSON
+        const chunkSize = 32;
         for (let i = 0; i < fullCmd.length; i += chunkSize) {
           if (!isReadingRef.current || !writerRef.current) break;
           const slice = fullCmd.slice(i, i + chunkSize);
           await writerRef.current.write(slice);
-          await new Promise((resolve) => setTimeout(resolve, quiet ? 6 : 8));
+          await new Promise((resolve) => setTimeout(resolve, quiet ? 10 : 18));
         }
       } else {
         await writerRef.current.write(fullCmd);

@@ -5,10 +5,11 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mahmingtea/hmehkhep.git"
+    "url": "https://github.com/mahmingtea/macropad.in.git"
   },
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/ensure-firmware-libs.mjs",
     "build": "tsc && vite build",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview"

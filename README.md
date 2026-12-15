@@ -1,6 +1,6 @@
 # macropad.in
 
-Open-source no-PCB macro pad hardware powered by **Waveshare RP2040-Zero**, [KMK Firmware](http://kmkfw.io/), a 3D-printable enclosure, and the **React + Vite Web Studio** hosted at [**macropad.in**](https://macropad.in) ([`github.com/mahmingtea/hmehkhep`](https://github.com/mahmingtea/hmehkhep)).
+Open-source no-PCB macro pad hardware powered by **Waveshare RP2040-Zero**, [KMK Firmware](http://kmkfw.io/), a 3D-printable enclosure, and the **React + Vite Web Studio** hosted at [**macropad.in**](https://macropad.in) ([`github.com/mahmingtea/macropad.in`](https://github.com/mahmingtea/macropad.in)).
 
 Currently includes the **3x3 Mini Macro-Pad (Dual-RGB, Headless)** built on the **Waveshare RP2040-Zero**, a dedicated **Mode switch**, an **EC11 rotary encoder**, and **dual WS2812B indicator LEDs** visible through two casing holes directly beneath the Mode key.
 
@@ -41,8 +41,8 @@ Full wiring diagrams are in [**`PINOUT.md`**](PINOUT.md).
 
 ### Running Locally
 ```bash
-git clone https://github.com/mahmingtea/hmehkhep.git
-cd hmehkhep/web
+git clone https://github.com/mahmingtea/macropad.in.git
+cd macropad.in/web
 npm install
 npm run dev
 # Opens at http://localhost:3000
@@ -59,7 +59,7 @@ Or deploy manually via Wrangler:
 ```bash
 cd web
 npm run build
-npx wrangler pages deploy dist --project-name hmehkhep
+npx wrangler pages deploy dist --project-name macropad-in
 ```
 
 ---
@@ -68,12 +68,12 @@ npx wrangler pages deploy dist --project-name hmehkhep
 
 ### Option A: Browser Setup (Fresh Board)
 1. Hold **BOOT** on the Waveshare RP2040-Zero while plugging in USB (or hold **BOOT** + tap **RESET**) to mount `RPI-RP2`.
-2. Drag `firmware/circuitpython-rp2040-zero.uf2` onto `RPI-RP2` and wait for `CIRCUITPY` to mount.
-3. In the Web Studio (**Build Guide -> Part 6** or **Firmware Update**), click **flash via CIRCUITPY drive** and select `CIRCUITPY` (copies `lib/`, default `profiles.json`, and all firmware scripts).
+2. Drag [`web/public/firmware/circuitpython-rp2040-zero.uf2`](web/public/firmware/circuitpython-rp2040-zero.uf2) onto `RPI-RP2` and wait for `CIRCUITPY` to mount.
+3. In the Web Studio (**Build Guide -> Firmware**), click **flash via CIRCUITPY drive** and select `CIRCUITPY` (copies `lib/`, default `profiles.json`, and all firmware scripts).
 4. Unplug and replug USB (without holding `GP9`) so `boot.py` runs in stealth HID mode.
 
 ### Option B: CLI Deployment
-1. Flash `firmware/circuitpython-rp2040-zero.uf2` onto your Waveshare RP2040-Zero.
+1. Flash [`web/public/firmware/circuitpython-rp2040-zero.uf2`](web/public/firmware/circuitpython-rp2040-zero.uf2) onto your Waveshare RP2040-Zero.
 2. Hold the **rotary knob button (`GP9`)** while plugging in USB to mount `/Volumes/CIRCUITPY`.
 3. Download KMK & NeoPixel libraries into `firmware/lib/` (if not already present):
    ```bash
@@ -89,15 +89,26 @@ npx wrangler pages deploy dist --project-name hmehkhep
 ## Repository Structure
 
 ```text
-hmehkhep/
+macropad.in/
 ├── .github/            # GitHub sponsor / funding metadata
 ├── firmware/           # CircuitPython & KMK firmware (code.py, kb.py, rgb_manager.py, settings_manager.py, etc.)
 ├── web/                # React 18 + Vite Web Studio (Web Serial, Knob Keystroke Recorder, Dual-LED Quick Picker)
-├── case3dfile/         # 3D-printable mini case STL files (base.stl, cover.stl, side.stl, led.stl, knob.stl)
+├── case3dfile/         # 3D-printable mini case STL files (base.stl, cover.stl, side.stl, led.stl, knob.stl, knob-long.stl, keycap.stl)
 ├── deploy.sh           # Root firmware deploy helper script
 ├── PINOUT.md           # Hardware pinout & wiring diagram
 └── README.md           # Project documentation
 ```
+
+---
+
+## License
+
+This repository's hardware files, 3D STL models, firmware code, and Web Studio source are released under the **MIT License** — see [`LICENSE`](LICENSE).
+
+Third-party components bundled or fetched during setup keep their upstream licenses:
+- [KMK Firmware](https://github.com/KMKfw/kmk_firmware) — GPL-3.0
+- [Adafruit CircuitPython NeoPixel](https://github.com/adafruit/Adafruit_CircuitPython_NeoPixel) — MIT
+- CircuitPython RP2040 firmware (`.uf2`) — MIT (via CircuitPython)
 
 ---
 

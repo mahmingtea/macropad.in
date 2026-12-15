@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { parseKeyboardEventToKMK } from '../utils/keystrokeRecorder';
+import { ActionPresetCombobox } from './ActionPresetCombobox';
 import {
   Smile, Sparkles, Check, Keyboard,
   Sliders, Type, CircleDot, Clock, Plus, Trash2,
@@ -1094,30 +1095,13 @@ export function KeyEditor({
               )}
             </div>
 
-            {/* Presets Library */}
-            <div className="form-field">
-              <label className="form-label">Load Action Preset ({isMac ? 'macOS' : 'Windows'})</label>
-              <select
-                value=""
-                onChange={(e) => {
-                  const val = e.target.value;
-                  if (!val) return;
-                  const [code, label] = val.split('|');
-                  handlePresetSelect({ label, code });
-                }}
-              >
-                <option value="">-- Select from Library --</option>
-                {presets.map((group, gIdx) => (
-                  <optgroup key={gIdx} label={group.group}>
-                    {group.items.map((item, iIdx) => (
-                      <option key={iIdx} value={`${item.code}|${item.label}`}>
-                        {item.label} ({isMac ? item.code.replace(/\bALT\b/g, 'OPT') : item.code})
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </div>
+            {/* Searchable Presets Library */}
+            <ActionPresetCombobox
+              groups={presets}
+              isMac={isMac}
+              currentCode={currentCode}
+              onSelectPreset={handlePresetSelect}
+            />
 
             {/* System Emoji Picker One-Click Bind */}
             <div

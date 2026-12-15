@@ -45,7 +45,7 @@ def get_default_3x3_profiles():
         "key_labels": [
             "Copy", "Paste", "Select All",
             "Undo", "Redo", "App Switch",
-            "Snip / Screen", "Search", "Lock Mac"
+            "Snip / Screen", "Search", "Lock Screen"
         ]
     },
     {
@@ -278,10 +278,13 @@ def parse_single_key(key_str):
         return KC.NO
     s = key_str.strip().upper()
     resolved = ALIAS_MAP.get(s, s)
-    if hasattr(KC, resolved):
-        return getattr(KC, resolved)
-    if len(s) == 1 and s.isalpha() and hasattr(KC, s):
-        return getattr(KC, s)
+    if resolved == "NO":
+        return KC.NO
+    kc = KC.get(resolved)
+    if kc and kc is not KC.NO:
+        return kc
+    if len(s) == 1 and s.isalpha():
+        return KC.get(s, KC.NO)
     return KC.NO
 
 def parse_key(key_str, os_mode="win"):
@@ -290,12 +293,22 @@ def parse_key(key_str, os_mode="win"):
         return KC.NO
     clean_str = key_str.strip()
     upper = clean_str.upper()
+    is_mac = str(os_mode).lower().startswith("m")
 
     # EMOJI Picker macro
     if upper == "EMOJI_PICKER" or upper == "EMOJI":
-        if os_mode == "mac":
+        if is_mac:
             return KC.LCTRL(KC.LGUI(KC.SPACE))
         return KC.LGUI(KC.DOT)
+
+    # Cross-OS Screenshot / PrintScreen handling
+    if upper in ("SCREENSHOT", "SNIP"):
+        if is_mac:
+            return KC.LGUI(KC.LSHIFT(KC.N4))
+        return KC.LGUI(KC.LSHIFT(KC.S))
+
+    if upper in ("PSCR", "PRINTSCREEN", "PRINT_SCREEN", "PRINT", "SNAPSHOT") and is_mac:
+        return KC.LGUI(KC.LSHIFT(KC.N4))
 
     # Defensive repair for legacy CMD+CMD+Q (Lock Screen)
     if upper == "CMD+CMD+Q":
@@ -356,9 +369,14 @@ def parse_key(key_str, os_mode="win"):
         mod_strs = parts[:-1]
         kc = parse_single_key(base_str)
         for mod in reversed(mod_strs):
-            mod_fn_name = MOD_MAP.get(mod.upper(), mod.upper())
-            if hasattr(KC, mod_fn_name):
-                kc = getattr(KC, mod_fn_name)(kc)
+            mod_upper = mod.upper()
+            if mod_upper == "MOD":
+                mod_fn_name = "LGUI" if is_mac else "LCTRL"
+            else:
+                mod_fn_name = MOD_MAP.get(mod_upper, mod_upper)
+            mod_key = KC.get(mod_fn_name)
+            if mod_key and mod_key is not KC.NO and callable(mod_key):
+                kc = mod_key(kc)
         return kc
 
     return parse_single_key(clean_str)

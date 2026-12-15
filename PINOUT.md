@@ -65,16 +65,16 @@ The design places two WS2812B LEDs directly beneath **two small round holes in a
    - **Windows Mode**: Azure Blue (`#0078D4`)
    - **Feedback**: Flashes white (`#FFFFFF`) for 250ms when OS mode is toggled.
 2. **Hole 2 (Right LED #1) - Active Profile / Layer**:
-   - **Slot 1 (Dev)**: Neon Coral (`#FF3366`)
-   - **Slot 2 (Numpad)**: Neon Mint (`#00E676`)
-   - **Slot 3 (Media)**: Pure Blue (`#0000FF`)
+   - **Slot 1 (General)**: Red (`#FF0000`)
+   - **Slot 2 (Numpad)**: Green (`#00FF00`)
+   - **Slot 3 (Media)**: Blue (`#0000FF`)
    - **Slot 4 (Timeline)**: Warm Amber (`#FF9E00`)
-   - **Slot 5 (Gaming)**: Ocean Blue (`#00B4D8`)
    - **Feedback**: Pulses white for 200ms when cycling to a new profile.
    - **Customizable**: Color can be chosen in the Web Serial Customizer and stored to NVRAM.
 
 ### LED Electrical Connections:
-- `VCC` -> 3.3V (or 5V if 5V tolerant strip)
+- `VCC` -> **5V (VBUS pin)** *(Strongly Recommended)* or 3.3V with 10uF-100uF decoupling capacitor.
+  > **Crucial Electrical Note**: Connect WS2812B `VCC` to the RP2040-Zero **5V (VBUS)** pin. WS2812B LEDs are natively 5V devices. Powering them from the 3.3V pin forces the tiny onboard 3.3V LDO regulator to carry all LED current (up to 120mA on mixed colors like Purple `#9D4EDD` or White `#FFFFFF`). Powering from `5V` completely isolates the RP2040 3.3V core from LED current draw and PWM switching noise, preventing brownout resets.
 - `GND` -> Common GND
 - `DIN` of LED #0 -> RP2040 **GP10**
 - `DOUT` of LED #0 -> `DIN` of LED #1
@@ -104,8 +104,12 @@ The design places two WS2812B LEDs directly beneath **two small round holes in a
 
 | Action | Physical Gesture | Feedback / Result |
 | :--- | :--- | :--- |
-| **Cycle Profile** | Quick tap on Top-Left Button (`GP6` < 500ms) | Switches to next profile (1..5). LED #1 changes to matching profile color. |
-| **Toggle OS Mode** | Hold Top Button (`GP6`) + Click Rotary Knob (`GP9`) | Toggles between Mac  and Windows ⊞. LED #0 flashes white and switches color. |
+| **Cycle Profile** | Quick tap on Top-Left Mode Button (`GP6` < 600ms) | Cycles to next profile (1..4). LED #1 changes to matching profile color. |
+| **Toggle OS Mode** | **Hold Top Mode Button (`GP6`) + Click Rotary Knob (`GP9`)** | Toggles between Mac  and Windows ⊞. LED #0 blinks and switches color (Mac White / Win Blue). |
+| **Adjust LED Brightness** | **Hold Top Mode Button (`GP6`) + Rotate Knob CW / CCW** | Steps indicator LED brightness up (+5%) or down (-5%). |
+| **LED Sleep: Idle Timeout** | **Hold Top Mode Button (`GP6`) + Press Key 1 (`GP0`+`GP3`)** | Switches LED sleep to Idle Timeout (default 5 min). Wakes on any activity. |
+| **LED Sleep: Always On** | **Hold Top Mode Button (`GP6`) + Press Key 2 (`GP0`+`GP4`)** | Switches LED sleep to Always On (never sleep). |
+| **LED Sleep: Always Off** | **Hold Top Mode Button (`GP6`) + Press Key 3 (`GP0`+`GP5`)** | Switches LED sleep to Always Off (normally dark; lights up 2.5s on profile/OS change). |
 | **Rotary Turn** | Rotate EC11 Knob CCW / CW | Triggers Volume Up/Down, Jog/Scrub, or custom shortcut. |
-| **Knob Push** | Push Rotary Knob down (alone) | Triggers active profile encoder click (Mute, Play/Pause, Enter). |
+| **Knob Push** | Push Rotary Knob down (alone) | Triggers active profile encoder click (Mute, Play/Pause, 0). |
 | **Firmware Update Mount** | Hold Knob down while plugging in USB cable | Mounts `CIRCUITPY` mass-storage drive on host computer. |

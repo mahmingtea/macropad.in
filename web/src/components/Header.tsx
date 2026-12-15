@@ -84,7 +84,7 @@ export function Header({
             rel="noopener noreferrer"
             className="header-icon-link"
             aria-label="GitHub repository"
-            title="GitHub Repository (github.com/mahmingtea/hmehkhep)"
+            title="GitHub Repository (github.com/mahmingtea/macropad.in)"
           >
             <svg
               width="17"

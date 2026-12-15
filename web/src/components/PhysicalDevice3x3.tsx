@@ -206,38 +206,31 @@ export function PhysicalDevice3x3({
             </div>
           </div>
 
-          {/* Col 1, Row 2: 2 Small Indicator Lights Centered Between Mode Key & Key 1 */}
+          {/* Col 1, Row 2: Frosted Pill Indicator LED Window Directly Under Mode Key (led.stl) */}
           <button
             type="button"
             popovertarget={quickColorsPopoverId}
             className="ghost mini-lights-under-mode"
             aria-label={`Change active ${osMode === 'mac' ? 'Mac' : 'Windows'} and ${currentProfile.name || 'Profile'} indicator colors`}
           >
-            {/* Light 1: OS */}
-            <span className="mini-light-item">
-              <span className="mini-light-hole">
-                <span
-                  className="mini-light-glow"
-                  style={{
-                    backgroundColor: osColor,
-                    boxShadow: `0 0 6px ${osColor}, 0 0 12px ${osColor}99`,
-                  }}
-                />
-              </span>
-              <span className="mini-light-label">OS</span>
+            <span className="mini-led-pill-window" aria-hidden="true">
+              <span
+                className="mini-led-half os"
+                style={{
+                  background: `radial-gradient(circle at 55% 50%, #ffffff 0%, ${osColor} 58%, ${osColor}cc 100%)`,
+                  boxShadow: `0 0 12px ${osColor}`,
+                }}
+              />
+              <span
+                className="mini-led-half profile"
+                style={{
+                  background: `radial-gradient(circle at 45% 50%, #ffffff 0%, ${profileColor} 58%, ${profileColor}cc 100%)`,
+                  boxShadow: `0 0 12px ${profileColor}`,
+                }}
+              />
             </span>
-
-            {/* Light 2: Profile */}
-            <span className="mini-light-item">
-              <span className="mini-light-hole">
-                <span
-                  className="mini-light-glow"
-                  style={{
-                    backgroundColor: profileColor,
-                    boxShadow: `0 0 6px ${profileColor}, 0 0 12px ${profileColor}99`,
-                  }}
-                />
-              </span>
+            <span className="mini-light-labels">
+              <span className="mini-light-label">OS</span>
               <span className="mini-light-label">Profile</span>
             </span>
           </button>
@@ -272,12 +265,10 @@ export function PhysicalDevice3x3({
                   const isSelected = idx === selectedKeyIdx;
                   const isPhysicallyPressed = pressedKeys ? pressedKeys.has(idx) : false;
 
-                  const isAccent = col === 2;
-
                   return (
                     <div
                       key={idx}
-                      className={`tactile-keycap ${isAccent ? 'keycap-accent' : 'keycap-standard'} ${isSelected ? 'selected' : ''} ${isPhysicallyPressed ? 'physical-pressed' : ''}`}
+                      className={`tactile-keycap keycap-standard ${isSelected ? 'selected' : ''} ${isPhysicallyPressed ? 'physical-pressed' : ''}`}
                       onClick={() => onSelectKey(idx)}
                       onMouseEnter={() => onHoverKey && onHoverKey(idx, label, rawCode)}
                       onMouseLeave={() => onLeaveKey && onLeaveKey()}

@@ -1,18 +1,17 @@
 {
   "buildGuide": {
     "hero": {
-      "badge": "DIY 3x3 Macropad • No PCB Required",
       "title": "Hand-Wired Macro Pad Build Manual",
-      "description": "Build your own macropad inside a 3D-printed enclosure. No custom PCB required. Follow this step-by-step guide with verified parts, COL2ROW diode soldering, backside matrix wiring diagrams, and exact GPIO pinouts for the Waveshare RP2040-Zero.",
+      "description": "Build your own macropad inside a 3D-printed enclosure with no custom PCB required. Follow this step-by-step guide with verified parts, COL2ROW diode soldering, backside matrix wiring diagrams, and exact GPIO pinouts for the Waveshare RP2040-Zero.",
+      "highlights": [
+        "No PCB Required",
+        "Waveshare RP2040-Zero",
+        "10 Keys + Rotary Knob",
+        "Dual RGB Status LEDs"
+      ],
       "photoTitle": "macropad.in — Completed build",
       "photoSubtitle": "Finished two-tone 3D-printed unit running KMK firmware via USB-C with active Dual-RGB status window",
-      "zoomOverlay": "Zoom Finished Build",
-      "details": [
-        "Dual Status LED Window: Left LED shows OS Mode (White = macOS, Blue = Windows); right LED shows Active Profile color (Red = Profile 1).",
-        "Two-Tone 3D Shell: Matte black cover.stl & base.stl paired with contrasting blue side.stl bumper frame and matching 3D-printed knob.stl.",
-        "Switch & Keycap Layout: Orange dedicated Mode switch (top-left) above the translucent led.stl diffuser, rotary knob (top-right), and 3×3 keycap matrix.",
-        "Single USB-C Cable: Powers the RP2040-Zero, HID keypad, rotary encoder, and dual WS2812B LEDs over one rear USB-C connection."
-      ]
+      "zoomOverlay": "Zoom"
     },
     "visualBom": {
       "tag": "BOM • 10 Items",

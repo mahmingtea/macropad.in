@@ -1295,6 +1295,166 @@ input[type="text"]:focus, select:focus {
   box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
+/* Searchable Action Preset Combobox */
+.preset-combobox-field {
+  position: relative;
+}
+
+.preset-combobox-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.preset-combobox-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.preset-combobox-search-icon {
+  margin-left: 10px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+input[type="text"].preset-combobox-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 8px 6px 8px 8px;
+  box-shadow: none;
+}
+
+input[type="text"].preset-combobox-input:focus {
+  outline: none;
+  border: none;
+  box-shadow: none;
+}
+
+.preset-combobox-icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  padding: 6px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.preset-combobox-icon-btn:hover {
+  color: var(--text-main);
+}
+
+.preset-combobox-icon-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.preset-combobox-icon-btn svg.rotated {
+  transform: rotate(180deg);
+}
+
+.preset-combobox-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  max-height: 260px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  padding: 6px;
+}
+
+.preset-combobox-group + .preset-combobox-group {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.preset-combobox-group-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  padding: 4px 8px;
+}
+
+.preset-combobox-option {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text-main);
+  font-size: 0.84rem;
+}
+
+.preset-combobox-option.is-active,
+.preset-combobox-option:hover {
+  background: var(--bg-subtle);
+}
+
+.preset-combobox-option.is-current {
+  color: var(--accent);
+}
+
+.preset-option-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.preset-option-label {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preset-option-check {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.preset-option-code {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.preset-combobox-empty {
+  padding: 14px 10px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
 .modifier-switches {
   display: flex;
   gap: 8px;
@@ -1770,7 +1930,7 @@ input[type="text"]:focus, select:focus {
   height: 66px;
 }
 
-/* 3D Bronze/Copper Knurled Knob Body (matching physical photo) */
+/* 3D Printed Knurled Knob Body (Cobalt Blue in Light & Dark Modes) */
 .knob-cylinder-outer {
   width: 66px;
   height: 66px;
@@ -1778,12 +1938,18 @@ input[type="text"]:focus, select:focus {
   margin: 0 auto;
   z-index: 2;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #b68555 0%, #8e5a32 55%, #693c1d 100%);
-  border: 2px solid #5a3215;
+  background-color: light-dark(#2563eb, #1d4ed8);
+  background-image:
+    repeating-conic-gradient(
+      from 0deg,
+      rgba(255, 255, 255, 0.22) 0deg 5deg,
+      rgba(0, 0, 0, 0.16) 5deg 10deg
+    );
+  border: 2px solid light-dark(#1d4ed8, #1e40af);
   box-shadow:
-    0 6px 14px rgba(0, 0, 0, 0.35),
-    inset 0 2px 3px rgba(255, 255, 255, 0.4),
-    inset 0 -3px 5px rgba(0, 0, 0, 0.5);
+    0 6px 14px rgba(0, 0, 0, 0.32),
+    inset 0 2px 3px rgba(255, 255, 255, 0.35),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.35);
   position: relative;
   display: flex;
   align-items: center;
@@ -1842,7 +2008,11 @@ input[type="text"]:focus, select:focus {
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background: radial-gradient(circle, #a16e42 0%, #7d4924 100%);
+  background: light-dark(
+    radial-gradient(circle at 35% 32%, #60a5fa 0%, #2563eb 100%),
+    radial-gradient(circle at 35% 32%, #3b82f6 0%, #2563eb 100%)
+  );
+  border: 1px solid light-dark(rgba(255, 255, 255, 0.45), rgba(147, 197, 253, 0.35));
   position: relative;
   display: flex;
   align-items: center;
@@ -2644,15 +2814,33 @@ input[type="text"]:focus, select:focus {
    3x3 Mini Headless Form Factor & Dual-RGB Indicator Styling
    ============================================================================= */
 
-/* 3x3 Mini Case */
+/* 3x3 Mini Case Outer Bumper (side.stl: Cobalt Blue across Light & Dark) */
 .physical-device-case.mini-3x3 {
   max-width: 420px;
   border-radius: 26px;
-  padding: 20px 16px 14px 16px;
+  padding: 16px 14px 12px 14px;
+  background-color: light-dark(#3b82f6, #2563eb);
+  border: 2px solid light-dark(#2563eb, #1d4ed8);
+  box-shadow:
+    0 24px 52px rgba(0, 0, 0, 0.22),
+    0 6px 16px rgba(0, 0, 0, 0.1),
+    inset 0 2px 2px light-dark(rgba(255, 255, 255, 0.45), rgba(147, 197, 253, 0.35)),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.22);
 }
 
-/* Unified 3-Column Faceplate Grid for 3x3 Mini */
-.device-recessed-bed.mini-bed {
+/* Matte Faceplate (cover.stl: Clean Light Slate in Light Mode, Matte Black in Dark Mode) */
+.physical-device-case.mini-3x3 .device-recessed-bed.mini-bed {
+  background-color: light-dark(#eef2f7, #14171d);
+  background-image: light-dark(
+    radial-gradient(rgba(15, 23, 42, 0.04) 1px, transparent 0),
+    radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 0)
+  );
+  background-size: 6px 6px;
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.65));
+  border-radius: 18px;
+  box-shadow:
+    inset 0 3px 10px light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.65)),
+    0 1px 0 light-dark(rgba(255, 255, 255, 0.55), rgba(147, 197, 253, 0.2));
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: auto minmax(56px, auto) auto;
@@ -2661,7 +2849,7 @@ input[type="text"]:focus, select:focus {
   padding: 16px 14px;
 }
 
-/* Col 1, Row 1: Mode Mechanical Switch Keycap (matches K1 size) */
+/* Mode Keycap (Top-Left: Orange across Light & Dark Modes) */
 .device-recessed-bed.mini-bed > .mode-keycap {
   grid-column: 1;
   grid-row: 1;
@@ -2670,79 +2858,145 @@ input[type="text"]:focus, select:focus {
   padding: 12px 8px;
   box-sizing: border-box;
   align-self: start;
+  background-color: #f97316;
+  border: 2px solid #ea580c;
+  box-shadow:
+    0 4px 0 light-dark(#c2410c, #9a3412),
+    0 6px 12px rgba(0, 0, 0, 0.16);
 }
 
-/* Col 1, Row 2: 2 Small Indicator Light Holes Centered Between Mode & Key 1 */
+.device-recessed-bed.mini-bed > .mode-keycap .keycap-coord {
+  color: rgba(255, 247, 237, 0.82);
+}
+
+.device-recessed-bed.mini-bed > .mode-keycap .keycap-label {
+  color: #ffffff;
+}
+
+.device-recessed-bed.mini-bed > .mode-keycap .keycap-code {
+  background: rgba(124, 45, 18, 0.42);
+  border-color: rgba(255, 237, 213, 0.28);
+  color: #ffedd5;
+}
+
+/* 3x3 Matrix Keycaps (Cobalt Blue across Light & Dark Modes) */
+.matrix-grid.grid-3x3 .tactile-keycap.keycap-standard {
+  background-color: light-dark(#3b82f6, #2563eb);
+  border: 2px solid light-dark(#2563eb, #3b82f6);
+  box-shadow:
+    0 4px 0 light-dark(#1d4ed8, #1e3a8a),
+    0 6px 12px rgba(0, 0, 0, 0.16);
+}
+
+.matrix-grid.grid-3x3 .tactile-keycap.keycap-standard .keycap-coord {
+  color: rgba(239, 246, 255, 0.78);
+}
+
+.matrix-grid.grid-3x3 .tactile-keycap.keycap-standard .keycap-label {
+  color: #ffffff;
+}
+
+.matrix-grid.grid-3x3 .tactile-keycap.keycap-standard .keycap-code {
+  background: rgba(15, 23, 42, 0.36);
+  border-color: rgba(219, 234, 254, 0.26);
+  color: #eff6ff;
+}
+
+.physical-device-case.mini-3x3 .tactile-keycap.selected {
+  border-color: light-dark(#0f172a, #ffffff) !important;
+  outline: 2.5px solid light-dark(#0f172a, #ffffff);
+  outline-offset: 1px;
+  box-shadow:
+    0 0 0 5px var(--accent-glow),
+    0 4px 0 light-dark(#1e3a8a, #1e3a8a) !important;
+}
+
+.physical-device-case.mini-3x3 .device-case-footer {
+  color: #eff6ff;
+}
+
+.physical-device-case.mini-3x3 .device-badge-profile {
+  color: #ffffff;
+}
+
+/* Col 1, Row 2: Frosted Rectangular Pill LED Diffuser Window (led.stl) */
 .device-recessed-bed.mini-bed > .mini-lights-under-mode {
   grid-column: 1;
   grid-row: 2;
   align-self: center;
   justify-self: center;
-  margin-top: 2px; /* Balances 4px bottom 3D keycap lip of Mode key above */
+  margin-top: 2px;
 }
 
-/* 2 Small Indicator Light Holes Directly Under Mode Keycap */
 button.mini-lights-under-mode {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px; /* small gap in between */
-  padding: 6px 12px;
-  border-radius: 8px;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 10px;
   cursor: pointer;
-  background: light-dark(rgba(0, 0, 0, 0.03), rgba(255, 255, 255, 0.03));
-  border: 1px solid light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.06));
+  background: transparent;
+  border: 1px solid transparent;
   transition: all 0.15s ease;
   user-select: none;
 }
 
 button.mini-lights-under-mode:hover:not(:disabled) {
-  background: light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08));
-  border-color: light-dark(rgba(0, 0, 0, 0.18), rgba(255, 255, 255, 0.18));
+  background: light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.06));
+  border-color: light-dark(rgba(0, 0, 0, 0.14), rgba(255, 255, 255, 0.16));
   transform: translateY(-1px);
 }
 
-.mini-light-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-/* The small drilled aperture hole in the physical casing */
-.mini-light-hole {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #080b11;
-  border: 2px solid light-dark(#b8b0a2, #18202d);
+.mini-led-pill-window {
+  width: 72px;
+  height: 22px;
+  border-radius: 999px;
+  background: #0d1117;
+  border: 2px solid light-dark(#d1d5db, #2a3140);
   box-shadow:
-    inset 0 2px 4px rgba(0, 0, 0, 0.85),
-    0 1px 1px rgba(255, 255, 255, 0.15);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
+    inset 0 2px 5px rgba(0, 0, 0, 0.65),
+    0 1px 0 light-dark(rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.08));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   overflow: hidden;
+  padding: 2px;
+  gap: 2px;
 }
 
-/* The glowing LED lens inside the aperture hole */
-.mini-light-glow {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+.mini-led-half {
   display: block;
-  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+  width: 100%;
+  height: 100%;
+  filter: blur(0.4px);
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.mini-led-half.os {
+  border-radius: 999px 2px 2px 999px;
+}
+
+.mini-led-half.profile {
+  border-radius: 2px 999px 999px 2px;
+}
+
+.mini-light-labels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 72px;
+  padding: 0 4px;
+  box-sizing: border-box;
 }
 
 .mini-light-label {
-  font-size: 0.62rem;
+  font-size: 0.58rem;
   font-family: var(--font-mono);
   font-weight: 700;
   color: var(--text-muted);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   line-height: 1;
 }
 
@@ -2761,6 +3015,8 @@ button.mini-lights-under-mode:hover:not(:disabled) {
   width: 100%;
   height: 100%;
   box-sizing: border-box;
+  background: light-dark(rgba(0, 0, 0, 0.03), rgba(255, 255, 255, 0.03));
+  border-color: light-dark(rgba(0, 0, 0, 0.09), rgba(255, 255, 255, 0.08));
 }
 
 /* Row 3, All Columns: 3x3 Matrix Grid Layout */

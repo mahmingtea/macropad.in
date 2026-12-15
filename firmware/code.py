@@ -40,10 +40,27 @@ def main():
         gc.collect()
 
         # -------------------------------------------------------------------------
-        # 3. Hardware Abstraction & Saved Configuration Load
+        # 3. Hardware Abstraction & KMK Extensions/Modules FIRST
+        # Register MediaKeys & Macros on KC before load_boot_config() parses keymaps!
         # -------------------------------------------------------------------------
         keyboard = MacroPad3x3()
 
+        media_keys = MediaKeys()
+        keyboard.extensions.append(media_keys)
+
+        layers = Layers()
+        holdtap = HoldTap()
+        encoder_handler = EncoderHandler()
+        macros = Macros()
+
+        keyboard.modules.append(layers)
+        keyboard.modules.append(holdtap)
+        keyboard.modules.append(encoder_handler)
+        keyboard.modules.append(macros)
+
+        # -------------------------------------------------------------------------
+        # 4. Saved Configuration Load (safe now that MediaKeys & Macros are on KC)
+        # -------------------------------------------------------------------------
         (
             profiles,
             saved_os_mode,
@@ -64,22 +81,6 @@ def main():
                 saved_os_colors.get("mac"),
                 saved_os_colors.get("win"),
             )
-
-        # -------------------------------------------------------------------------
-        # 4. Instantiate KMK Core Extensions & Modules
-        # -------------------------------------------------------------------------
-        media_keys = MediaKeys()
-        keyboard.extensions.append(media_keys)
-
-        layers = Layers()
-        holdtap = HoldTap()
-        encoder_handler = EncoderHandler()
-        macros = Macros()
-
-        keyboard.modules.append(layers)
-        keyboard.modules.append(holdtap)
-        keyboard.modules.append(encoder_handler)
-        keyboard.modules.append(macros)
 
         # -------------------------------------------------------------------------
         # 5. Apply LED Sleep Mode (config already loaded cleanly above)

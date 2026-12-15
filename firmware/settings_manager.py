@@ -357,6 +357,12 @@ class HeadlessSettingsManager(Extension):
                 pass
         print(f"[RGB] LED sleep mode set to: {mode} ({timeout_sec}s)")
 
+    def _tap_key(self, target_key):
+        """Dispatch a brief press/release through KMK modules so macros and system shortcuts work."""
+        if target_key and target_key != KC.NO and self.keyboard:
+            self.keyboard.pre_process_key(target_key, True)
+            self.keyboard.set_timeout(10, lambda k=target_key: self.keyboard.pre_process_key(k, False))
+
     def trigger_knob_click(self):
         """Execute active profile's encoder click action for current OS."""
         if not self.profiles:
@@ -368,7 +374,7 @@ class HeadlessSettingsManager(Extension):
             click_key = encoder_keys[2]
             if click_key and click_key != KC.NO and self.keyboard:
                 try:
-                    self.keyboard.tap_key(click_key)
+                    self._tap_key(click_key)
                 except Exception as e:
                     print(f"[Settings] Knob click execute note: {e}")
         try:
@@ -412,7 +418,7 @@ class HeadlessSettingsManager(Extension):
         target_key = encoder_keys[0] if direction < 0 else encoder_keys[1]
         if target_key and target_key != KC.NO:
             try:
-                self.keyboard.tap_key(target_key)
+                self._tap_key(target_key)
             except Exception as e:
                 print(f"[Settings] Encoder turn execute note: {e}")
 

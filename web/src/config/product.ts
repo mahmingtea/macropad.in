@@ -8,6 +8,6 @@ export const PRODUCT_CONFIG = {
   connectTitle: 'Connect device via Web Serial',
   connectedStatus: 'Device Connected',
   defaultExportPrefix: 'macropad_in',
-  repoUrl: 'https://github.com/mahmingtea/hmehkhep',
+  repoUrl: 'https://github.com/mahmingtea/macropad.in',
   supportUrl: 'https://razorpay.me/@mahmingtea',
 };

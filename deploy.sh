@@ -30,7 +30,7 @@ else
 fi
 
 PRODUCT_NAME=$(sed -n 's/^PRODUCT_NAME[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$FW_DIR/version.py" 2>/dev/null)
-PRODUCT_NAME="${PRODUCT_NAME:-hmehkhep-mini}"
+PRODUCT_NAME="${PRODUCT_NAME:-macropad.in}"
 
 echo "==> Deploying $PRODUCT_NAME Firmware from $FW_DIR to $TARGET_DIR..."
 

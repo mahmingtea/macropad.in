@@ -14,15 +14,12 @@ mkdir -p "$LIB_DIR"
 echo "==> Setting up CircuitPython libraries for 3x3 Mini in $LIB_DIR..."
 
 # 1. Download KMK Firmware
-if [ -d "$LIB_DIR/kmk" ]; then
-    echo "==> KMK directory already exists in lib/. Updating..."
-    cd "$LIB_DIR/kmk" && git pull || true
-else
-    echo "==> Cloning KMK Firmware..."
-    git clone --depth 1 https://github.com/KMKfw/kmk_firmware.git "$LIB_DIR/kmk_temp"
-    mv "$LIB_DIR/kmk_temp/kmk" "$LIB_DIR/kmk"
-    rm -rf "$LIB_DIR/kmk_temp"
-fi
+echo "==> Fetching KMK Firmware..."
+rm -rf "$LIB_DIR/kmk_temp"
+git clone --depth 1 https://github.com/KMKfw/kmk_firmware.git "$LIB_DIR/kmk_temp"
+rm -rf "$LIB_DIR/kmk"
+mv "$LIB_DIR/kmk_temp/kmk" "$LIB_DIR/kmk"
+rm -rf "$LIB_DIR/kmk_temp"
 
 # 2. Fetch neopixel library (if not already built into CircuitPython)
 echo "==> Fetching neopixel driver..."

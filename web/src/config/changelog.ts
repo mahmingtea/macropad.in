@@ -4,9 +4,35 @@
 
 export const FIRMWARE_CHANGELOG = [
   {
-    version: '0.0.19',
+    version: '0.0.20',
     date: 'Latest Release',
     isLatest: true,
+    title: 'Cross-OS Screenshot & System Keys, Boot Order Fix & macropad.in Branding',
+    changes: [
+      {
+        type: 'fix',
+        category: 'Cross-OS & Key Parsing',
+        title: 'Screenshot, MediaKeys, MOD & Lazy Keycode Resolution',
+        description: 'Registered KMK MediaKeys and Macros before boot keymap parsing in code.py, switched keycode and modifier resolution in profiles.py to KC.get(), and added cross-OS SCREENSHOT/SNIP/PSCR (Cmd+Shift+4 on macOS, Win+Shift+S on Windows) and MOD translation.',
+      },
+      {
+        type: 'fix',
+        category: 'Encoder & Macros',
+        title: 'Reliable Knob Click & Turn Key Dispatch',
+        description: 'Added _tap_key() via pre_process_key() in settings_manager.py so rotary encoder turns and knob clicks run cleanly through KMK modules for macros and system shortcuts.',
+      },
+      {
+        type: 'improvement',
+        category: 'Branding & Defaults',
+        title: 'macropad.in USB Identity & Profile Label Update',
+        description: 'Updated USB manufacturer/product strings to macropad.in across boot.py, version.py, and code.py, and renamed the default Profile 1 Lock key label to Lock Screen.',
+      },
+    ],
+  },
+  {
+    version: '0.0.19',
+    date: 'Prior Release',
+    isLatest: false,
     title: 'Macro Token Parsing, RGB Brightness & OS Color NVRAM Persistence',
     changes: [
       {

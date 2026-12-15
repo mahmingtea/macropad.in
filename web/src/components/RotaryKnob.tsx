@@ -94,7 +94,7 @@ export function RotaryKnob({
           <span>{ccwDisplay}</span>
         </button>
 
-        {/* 3D Cylindrical Bronze Knob Body */}
+        {/* 3D Printed Knurled Knob Body */}
         <div
           className={`knob-cylinder-outer ${isTwisting ? `twisting ${isTwisting}` : ''} ${isPressed ? 'pressed' : ''}`}
           onClick={handleClick}

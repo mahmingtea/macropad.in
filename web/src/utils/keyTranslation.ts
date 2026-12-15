@@ -36,6 +36,8 @@ export function translateKeyStrForUi(keyStr: string, targetOs: 'mac' | 'win' | s
       'CTRL+SHIFT+V': 'CMD+SHIFT+V',
       'ALT+TAB': 'CMD+TAB',
       'WIN+SHIFT+S': 'CMD+SHIFT+4',
+      PSCR: 'CMD+SHIFT+4',
+      PRINTSCREEN: 'CMD+SHIFT+4',
       'WIN+L': 'CTRL+CMD+Q',
       'CTRL+CMD+Q': 'CTRL+CMD+Q',
       'WIN+.': 'CTRL+CMD+SPACE',

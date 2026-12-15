@@ -18,13 +18,12 @@ export interface DiyPinoutRowLocale {
 export interface DiyLocale {
   buildGuide: {
     hero: {
-      badge: string;
       title: string;
       description: string;
+      highlights: string[];
       photoTitle: string;
       photoSubtitle: string;
       zoomOverlay: string;
-      details: string[];
     };
     visualBom: {
       tag: string;

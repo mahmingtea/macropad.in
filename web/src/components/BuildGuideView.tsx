@@ -16,7 +16,6 @@ import { BuildBomSection } from './buildGuide/BuildBomSection';
 import { BuildAssemblySection } from './buildGuide/BuildAssemblySection';
 import { BuildFirmwareSection } from './buildGuide/BuildFirmwareSection';
 import { BuildGuidePartTab, FirmwarePathTab, LightboxPhoto } from './buildGuide/types';
-import { InlinePhotoNotes } from './buildGuide/PhotoReferenceCard';
 import '../styles/build-guide.css';
 
 interface BuildGuideViewProps {
@@ -93,10 +92,15 @@ export const BuildGuideView: React.FC<BuildGuideViewProps> = ({
       {/* Hero Welcome Card */}
       <div className="build-guide-hero-banner">
         <div className="build-guide-hero-content">
-          <span className="build-guide-hero-badge">{t.buildGuide.hero.badge}</span>
           <h2>{t.buildGuide.hero.title}</h2>
           <p>{t.buildGuide.hero.description}</p>
-          <InlinePhotoNotes notes={t.buildGuide.hero.details} className="build-hero-inline-notes" />
+          <div className="build-hero-highlights">
+            {t.buildGuide.hero.highlights.map((item) => (
+              <span key={item} className="build-hero-highlight-chip">
+                {item}
+              </span>
+            ))}
+          </div>
         </div>
 
         <div

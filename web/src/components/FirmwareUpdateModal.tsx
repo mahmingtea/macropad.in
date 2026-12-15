@@ -26,11 +26,13 @@ export interface FirmwareUpdateModalProps {
   isConnected: boolean;
   firmwareDiff: FirmwareDiffResult | null;
   isCheckingFirmware: boolean;
-  onCheckFirmware?: () => Promise<FirmwareDiffResult | null>;
+  onCheckFirmware?: (options?: { preserveOnTimeout?: boolean }) => Promise<FirmwareDiffResult | null>;
   onInstallOta: (files: FirmwareFile[], onProgress: (p: FirmwareProgress) => void) => Promise<void>;
   onReconnect: () => void;
   onSoftReboot?: () => void;
 }
+
+const waitMs = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export function FirmwareUpdateModal({
   isOpen,
@@ -46,25 +48,30 @@ export function FirmwareUpdateModal({
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   useBodyScrollLock(Boolean(isOpen));
   const prevConnectedRef = useRef(isConnected);
+  const isConnectedRef = useRef(isConnected);
+  isConnectedRef.current = isConnected;
+  const isOpenRef = useRef(isOpen);
+  isOpenRef.current = isOpen;
+
   const [progress, setProgress] = useState<FirmwareProgress | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [justUpdatedVersion, setJustUpdatedVersion] = useState<string | null>(null);
   const [showAllVersions, setShowAllVersions] = useState(false);
 
   const isBusy =
     progress?.phase === 'starting' ||
     progress?.phase === 'uploading' ||
     progress?.phase === 'rebooting';
-  const hasRebooted = progress?.phase === 'rebooted';
 
-  // Automatically close dialog only when an active serial connection drops
+  // Close dialog automatically on unexpected unplug, but keep it open during or right after an update
   useEffect(() => {
-    if (prevConnectedRef.current && !isConnected && isOpen) {
+    if (prevConnectedRef.current && !isConnected && isOpen && !isBusy && !justUpdatedVersion) {
       setProgress(null);
       setErrorMsg(null);
       onClose();
     }
     prevConnectedRef.current = isConnected;
-  }, [isConnected, isOpen, onClose]);
+  }, [isConnected, isOpen, isBusy, justUpdatedVersion, onClose]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -74,24 +81,24 @@ export function FirmwareUpdateModal({
       if (!dialog.open) {
         dialog.showModal();
       }
-      if (isConnected && !firmwareDiff && !isCheckingFirmware && onCheckFirmware) {
+      if (isConnected && !firmwareDiff && !isCheckingFirmware && !isBusy && !justUpdatedVersion && onCheckFirmware) {
         onCheckFirmware();
       }
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [isOpen, isConnected, firmwareDiff, isCheckingFirmware, onCheckFirmware]);
-
-  useEffect(() => {
-    if (isConnected && hasRebooted) {
+    } else {
+      if (dialog.open) {
+        dialog.close();
+      }
       setProgress(null);
       setErrorMsg(null);
+      setJustUpdatedVersion(null);
     }
-  }, [isConnected, hasRebooted]);
+  }, [isOpen, isConnected, firmwareDiff, isCheckingFirmware, isBusy, justUpdatedVersion, onCheckFirmware]);
 
   const handleClose = () => {
     if (isBusy) return;
     setErrorMsg(null);
+    setProgress(null);
+    setJustUpdatedVersion(null);
     onClose();
   };
 
@@ -111,31 +118,50 @@ export function FirmwareUpdateModal({
     }
   };
 
+  const verifyFirmwareAfterReboot = async (initialDelayMs: number) => {
+    setProgress({ phase: 'rebooting', percent: 100, fileName: 'Restarting device & verifying update...' });
+    await waitMs(initialDelayMs);
+
+    if (onCheckFirmware) {
+      for (let attempt = 0; attempt < 5; attempt++) {
+        if (!isOpenRef.current || !isConnectedRef.current) break;
+        try {
+          const diff = await onCheckFirmware({ preserveOnTimeout: true });
+          if (diff?.status === 'up_to_date') {
+            break;
+          }
+        } catch (_) {}
+        if (attempt < 4 && isOpenRef.current && isConnectedRef.current) {
+          await waitMs(1100);
+        }
+      }
+    }
+
+    if (!isOpenRef.current) return;
+    setProgress(null);
+    setJustUpdatedVersion(FIRMWARE_BUNDLE.version);
+  };
+
   const handleInstallOtaClick = async () => {
     const files = (firmwareDiff?.changedFiles?.length)
       ? firmwareDiff.changedFiles
       : FIRMWARE_BUNDLE.files;
     if (!files || files.length === 0) return;
     setErrorMsg(null);
+    setJustUpdatedVersion(null);
     try {
       await onInstallOta(files, (p) => setProgress(p));
-      setProgress({ phase: 'rebooting', percent: 100, fileName: 'Restarting device...' });
-      setTimeout(async () => {
-        if (onCheckFirmware) {
-          try {
-            await onCheckFirmware();
-          } catch (_) {}
-        }
-        setProgress({ phase: 'rebooted', percent: 100 });
-      }, 2500);
+      await verifyFirmwareAfterReboot(2200);
     } catch (err) {
-      setErrorMsg(err.message || 'Firmware update failed');
+      const msg = err instanceof Error ? err.message : String(err);
+      setErrorMsg(msg || 'Firmware update failed');
       setProgress(null);
     }
   };
 
   const handleFlashDriveClick = async () => {
     setErrorMsg(null);
+    setJustUpdatedVersion(null);
     try {
       setProgress({ phase: 'starting', percent: 0, fileName: 'Select CIRCUITPY folder' });
       await flashViaFileSystemAccess((p) => {
@@ -145,21 +171,17 @@ export function FirmwareUpdateModal({
           percent: p.percent,
         });
       });
-      setProgress({ phase: 'rebooting', percent: 100, fileName: 'Restarting device...' });
-      if (onSoftReboot) {
+      if (isConnectedRef.current && onSoftReboot) {
         onSoftReboot();
+        await verifyFirmwareAfterReboot(2500);
+      } else {
+        setProgress(null);
+        setJustUpdatedVersion(FIRMWARE_BUNDLE.version);
       }
-      setTimeout(async () => {
-        if (onCheckFirmware) {
-          try {
-            await onCheckFirmware();
-          } catch (_) {}
-        }
-        setProgress({ phase: 'rebooted', percent: 100 });
-      }, 2000);
     } catch (err) {
-      if (err.name !== 'AbortError') {
-        setErrorMsg(err.message || 'Drive update failed');
+      const e = err as { name?: string; message?: string };
+      if (e?.name !== 'AbortError') {
+        setErrorMsg(e?.message || 'Drive update failed');
       }
       setProgress(null);
     }
@@ -167,8 +189,9 @@ export function FirmwareUpdateModal({
 
   const status = firmwareDiff?.status;
   const isUpToDate = isConnected && status === 'up_to_date';
-  const hasUpdate = isConnected && status === 'update_available';
-  const isLegacy = isConnected && status === 'legacy_unknown';
+  const isUpdateFinished = Boolean(justUpdatedVersion);
+  const hasUpdate = isConnected && status === 'update_available' && !isUpdateFinished;
+  const isLegacy = isConnected && status === 'legacy_unknown' && !isUpdateFinished;
 
   return (
     <dialog
@@ -208,12 +231,22 @@ export function FirmwareUpdateModal({
         </div>
 
         <div className="fw-modal-body">
-          {hasRebooted ? (
+          {isUpdateFinished ? (
             <div className="fw-status-box success">
               <CheckCircle2 size={18} />
               <div>
-                <strong>Firmware Updated! Device is rebooting...</strong>
-                <p>Wait ~2 seconds for your device to restart, then reconnect to confirm.</p>
+                <strong>
+                  {isUpToDate
+                    ? `Firmware Updated & Up to Date (v${firmwareDiff?.deviceVersion || justUpdatedVersion})`
+                    : `Firmware Update Finished (v${justUpdatedVersion})`}
+                </strong>
+                <p>
+                  {isUpToDate
+                    ? `Update finished cleanly. Your device is now running the latest firmware (v${firmwareDiff?.deviceVersion || justUpdatedVersion}).`
+                    : isConnected
+                      ? `All v${justUpdatedVersion} firmware files were installed and the device restarted. Click Check Now below if it is still finishing boot.`
+                      : `All v${justUpdatedVersion} firmware files were installed. Your device has restarted — reconnect whenever you are ready to confirm live telemetry.`}
+                </p>
               </div>
             </div>
           ) : isUpToDate ? (
@@ -356,7 +389,7 @@ export function FirmwareUpdateModal({
                   {progress.phase === 'starting' && 'Preparing update...'}
                   {progress.phase === 'uploading' &&
                     (progress.fileName ? `Installing ${progress.fileName}...` : 'Installing firmware update...')}
-                  {progress.phase === 'rebooting' && 'Rebooting device...'}
+                  {progress.phase === 'rebooting' && (progress.fileName || 'Rebooting device & verifying...')}
                 </span>
                 <strong>{progress.percent ?? 0}%</strong>
               </div>
@@ -420,7 +453,7 @@ export function FirmwareUpdateModal({
                 className="ghost"
                 onClick={() => {
                   setErrorMsg(null);
-                  onCheckFirmware();
+                  onCheckFirmware?.();
                 }}
                 disabled={isBusy || isCheckingFirmware}
               >
@@ -431,18 +464,23 @@ export function FirmwareUpdateModal({
           </div>
 
           <div className="fw-footer-right">
-            <button type="button" className="ghost" onClick={handleClose} disabled={isBusy}>
-              Close
-            </button>
-
-            {hasRebooted && (
-              <button type="button" className="primary" onClick={onReconnect}>
+            {isUpdateFinished && !isConnected && (
+              <button type="button" className="ghost" onClick={onReconnect}>
                 <Usb size={15} />
                 <span>Reconnect Device</span>
               </button>
             )}
 
-            {isConnected && !isUpToDate && !hasRebooted && (
+            <button
+              type="button"
+              className={isUpdateFinished || isUpToDate ? 'primary' : 'ghost'}
+              onClick={handleClose}
+              disabled={isBusy}
+            >
+              {isUpdateFinished ? 'Done' : 'Close'}
+            </button>
+
+            {isConnected && !isUpToDate && !isUpdateFinished && (
               <button
                 type="button"
                 className="primary"

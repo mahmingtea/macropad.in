@@ -555,11 +555,12 @@ export function useWebSerial(
     }
   }, [appendLog, onProfilesReceived, onOsModeReceived, disconnect, onDeviceEvent, writeSerialCommand]);
 
-  const checkFirmwareStatus = useCallback(async () => {
+  const checkFirmwareStatus = useCallback(async (options?: { preserveOnTimeout?: boolean }) => {
     if (!writerRef.current) return null;
     setIsCheckingFirmware(true);
     try {
       let resp = null;
+      let timedOut = false;
       // Step 1: Try lightweight GET_FW_VER first (<1ms, no heap allocation, supported on v0.0.7+)
       try {
         resp = await sendAndWait(
@@ -576,7 +577,8 @@ export function useWebSerial(
             { timeoutMs: 2500 },
           );
         } catch (_) {
-          // Device did not respond: gracefully mark as legacy pre-OTA firmware
+          // Device did not respond in time (e.g. still booting KMK after soft reboot)
+          timedOut = true;
           resp = 'UNKNOWN_CMD';
         }
       }
@@ -592,7 +594,10 @@ export function useWebSerial(
         setFirmwareDiff(diff);
         return diff;
       }
-      // If UNKNOWN_CMD or timeout: gracefully mark as legacy pre-OTA firmware
+      if (timedOut && options?.preserveOnTimeout) {
+        return null;
+      }
+      // If UNKNOWN_CMD or initial-connect timeout: gracefully mark as legacy pre-OTA firmware
       const diff = computeFirmwareDiff(null);
       setFirmwareDiff(diff);
       return diff;
@@ -701,11 +706,6 @@ export function useWebSerial(
       }
 
       appendLog('SYS', 'OTA firmware update complete! Device is rebooting...');
-      setTimeout(() => {
-        if (writerRef.current) {
-          checkFirmwareStatus().catch(() => {});
-        }
-      }, 2500);
     } finally {
       otaBusyRef.current = false;
     }
@@ -812,9 +812,9 @@ export function useWebSerial(
       // Auto-refresh firmware status after reboot completes
       setTimeout(() => {
         if (writerRef.current) {
-          checkFirmwareStatus().catch(() => {});
+          checkFirmwareStatus({ preserveOnTimeout: true }).catch(() => {});
         }
-      }, 2500);
+      }, 2800);
     }
   }, [appendLog, checkFirmwareStatus]);
 

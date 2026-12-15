@@ -8,7 +8,7 @@ import {
   ExternalLink,
   RotateCw,
   AlertTriangle,
-  BookmarkPlus,
+  Download,
   CheckCircle2,
 } from 'lucide-react';
 import {
@@ -23,7 +23,7 @@ export function AiProfileModal({
   activeSlotIdx = 0,
   osMode = 'mac',
   onApplyToSlot,
-  onSaveToLibrary,
+  onDownloadPreset,
 }) {
   const dialogRef = useRef(null);
   useBodyScrollLock(Boolean(isOpen));
@@ -91,12 +91,6 @@ export function AiProfileModal({
   const handleApplyToSlot = () => {
     if (!parsedProfile || !onApplyToSlot) return;
     onApplyToSlot(parsedProfile, activeSlotIdx);
-    onClose();
-  };
-
-  const handleSaveToLibrary = () => {
-    if (!parsedProfile || !onSaveToLibrary) return;
-    onSaveToLibrary(parsedProfile);
     onClose();
   };
 
@@ -301,15 +295,19 @@ export function AiProfileModal({
           <div className="fw-footer-right">
             {parsedProfile && (
               <>
-                <button
-                  type="button"
-                  className="secondary"
-                  onClick={handleSaveToLibrary}
-                  title="Save this AI preset into your Local Library"
-                >
-                  <BookmarkPlus size={15} />
-                  <span>Save to Library</span>
-                </button>
+                {onDownloadPreset && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => {
+                      onDownloadPreset(parsedProfile);
+                    }}
+                    title="Download this AI preset as a .json file to your computer"
+                  >
+                    <Download size={15} />
+                    <span>Download Preset</span>
+                  </button>
+                )}
 
                 <button
                   type="button"

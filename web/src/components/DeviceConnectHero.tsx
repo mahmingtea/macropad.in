@@ -1,10 +1,9 @@
-import { Usb, Laptop, Box, ArrowRight, AlertTriangle, Wrench, Smartphone } from 'lucide-react';
+import { Usb, Box, ArrowRight, AlertTriangle, Wrench, Smartphone } from 'lucide-react';
 import { PRODUCT_CONFIG } from '../config/product';
 
 export interface DeviceConnectHeroProps {
   onConnect: () => void;
   isSupported?: boolean;
-  onSwitchToLibrary: () => void;
   onSwitchToGuide?: () => void;
   onSwitchToBuild?: () => void;
 }
@@ -12,7 +11,6 @@ export interface DeviceConnectHeroProps {
 export function DeviceConnectHero({
   onConnect,
   isSupported = true,
-  onSwitchToLibrary,
   onSwitchToGuide,
   onSwitchToBuild,
 }: DeviceConnectHeroProps) {
@@ -31,7 +29,7 @@ export function DeviceConnectHero({
           <h2 className="device-connect-title">Explore on Mobile</h2>
           <p className="device-connect-desc">
             Web Serial hardware connection requires a desktop Chromium browser (Chrome, Edge, Brave, Arc) with a USB-C cable.
-            While visiting on mobile, you can explore the complete hardware build guide, inspect the 3D case model, and browse presets.
+            While visiting on mobile, you can explore the complete hardware build guide and inspect the 3D case model.
           </p>
 
           <div className="device-connect-mobile-actions">
@@ -60,17 +58,6 @@ export function DeviceConnectHero({
                   <ArrowRight size={13} />
                 </button>
               )}
-
-              <button
-                type="button"
-                className="ghost fallback-btn"
-                onClick={onSwitchToLibrary}
-                title="Browse preset macro profiles"
-              >
-                <Laptop size={14} />
-                <span>Browse Presets</span>
-                <ArrowRight size={13} />
-              </button>
             </div>
           </div>
 
@@ -124,7 +111,7 @@ export function DeviceConnectHero({
           </button>
         </div>
 
-        {/* Offline Fallback / Local Library & 3D Guide Hints */}
+        {/* Offline Fallback / Build & 3D Guide Hints */}
         <div className="device-connect-fallback" style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'center' }}>
           <span className="fallback-text">
             Building your macropad or working offline?
@@ -142,16 +129,6 @@ export function DeviceConnectHero({
                 <ArrowRight size={13} />
               </button>
             )}
-            <button
-              type="button"
-              className="ghost fallback-btn"
-              onClick={onSwitchToLibrary}
-              title="Design and organize presets in the Local Library without hardware"
-            >
-              <Laptop size={14} />
-              <span>Browse Local Library</span>
-              <ArrowRight size={13} />
-            </button>
             {onSwitchToGuide && (
               <button
                 type="button"

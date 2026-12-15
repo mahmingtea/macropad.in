@@ -1,14 +1,10 @@
 import { useState, useEffect } from 'react';
-import { Sliders, HardDrive, Laptop, Hammer, Wrench, Box, Sun, Moon } from 'lucide-react';
+import { Sliders, Hammer, Wrench, Box, Sun, Moon } from 'lucide-react';
 import { PRODUCT_CONFIG } from '../config/product';
 
 export interface HeaderProps {
-  viewMode: 'device' | 'pc_library' | 'case' | 'build';
-  onChangeViewMode: (mode: 'device' | 'pc_library' | 'case' | 'build') => void;
-  pcLibraryCount: number;
-  deviceSlotCount: number;
-  maxDeviceSlots?: number;
-  isConnected: boolean;
+  viewMode: 'device' | 'case' | 'build';
+  onChangeViewMode: (mode: 'device' | 'case' | 'build') => void;
   theme: string;
   onToggleTheme: () => void;
 }
@@ -16,22 +12,15 @@ export interface HeaderProps {
 export function Header({
   viewMode,
   onChangeViewMode,
-  pcLibraryCount,
-  deviceSlotCount,
-  maxDeviceSlots = 4,
-  isConnected,
   theme,
   onToggleTheme,
 }: HeaderProps) {
-  const isStudioActive = viewMode === 'device' || viewMode === 'pc_library';
+  const isStudioActive = viewMode === 'device';
   const isDiyActive = viewMode === 'build' || viewMode === 'case';
-  const [lastStudioMode, setLastStudioMode] = useState<'device' | 'pc_library'>('device');
   const [lastDiyMode, setLastDiyMode] = useState<'build' | 'case'>('build');
 
   useEffect(() => {
-    if (viewMode === 'device' || viewMode === 'pc_library') {
-      setLastStudioMode(viewMode);
-    } else if (viewMode === 'build' || viewMode === 'case') {
+    if (viewMode === 'build' || viewMode === 'case') {
       setLastDiyMode(viewMode);
     }
   }, [viewMode]);
@@ -77,10 +66,10 @@ export function Header({
             className={`view-mode-btn ${isStudioActive ? 'active' : ''}`}
             onClick={() => {
               if (!isStudioActive) {
-                onChangeViewMode(lastStudioMode);
+                onChangeViewMode('device');
               }
             }}
-            title="Hardware Device & Local Library"
+            title="Device Workbench & Preset Editor"
           >
             <Sliders size={15} />
             <span>Studio</span>
@@ -119,42 +108,8 @@ export function Header({
         </div>
       </div>
 
-      {/* Sub-navigation directly under Studio (Device & Local Library) or DIY (Build Guide & 3D Case) */}
-      {isStudioActive ? (
-        <div className="diy-subnav-bar">
-          <div className="diy-subnav-segmented" role="tablist" aria-label="Studio sections">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewMode === 'device'}
-              className={`diy-subnav-btn ${viewMode === 'device' ? 'active' : ''}`}
-              onClick={() => onChangeViewMode('device')}
-              title="Hardware Device Workbench"
-            >
-              <HardDrive size={14} />
-              <span>Device</span>
-              <span className="view-mode-badge" title={isConnected ? `${deviceSlotCount} of ${maxDeviceSlots} active profiles` : 'Disconnected'}>
-                {isConnected ? `${deviceSlotCount}/${maxDeviceSlots}` : 'Offline'}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewMode === 'pc_library'}
-              className={`diy-subnav-btn ${viewMode === 'pc_library' ? 'active' : ''}`}
-              onClick={() => onChangeViewMode('pc_library')}
-              title="Local Presets Library"
-            >
-              <Laptop size={14} />
-              <span>Local Library</span>
-              <span className="view-mode-badge" title={`${pcLibraryCount} presets saved`}>
-                {pcLibraryCount}
-              </span>
-            </button>
-          </div>
-        </div>
-      ) : (
+      {/* Sub-navigation under DIY (Build Guide & 3D Case) */}
+      {isDiyActive && (
         <div className="diy-subnav-bar">
           <div className="diy-subnav-segmented" role="tablist" aria-label="DIY sections">
             <button

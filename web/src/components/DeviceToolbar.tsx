@@ -1,3 +1,4 @@
+import React, { useRef } from 'react';
 import {
   Cpu,
   ArrowUpCircle,
@@ -5,7 +6,8 @@ import {
   PowerOff,
   Sparkles,
   Lightbulb,
-  BookmarkPlus,
+  Download,
+  Upload,
 } from 'lucide-react';
 
 export interface DeviceToolbarProps {
@@ -21,7 +23,8 @@ export interface DeviceToolbarProps {
   onDisconnect: () => void;
   onOpenAiModal?: () => void;
   onOpenRgbModal?: () => void;
-  onSaveCurrentSlotToPc?: () => void;
+  onSavePresetToFile?: () => void;
+  onLoadPresetFromFile?: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 export function DeviceToolbar({
@@ -33,8 +36,10 @@ export function DeviceToolbar({
   onDisconnect,
   onOpenAiModal,
   onOpenRgbModal,
-  onSaveCurrentSlotToPc,
+  onSavePresetToFile,
+  onLoadPresetFromFile,
 }: DeviceToolbarProps) {
+  const presetFileInputRef = useRef<HTMLInputElement | null>(null);
   const fwStatus = firmwareDiff?.status;
 
   const renderFwButton = () => {
@@ -176,16 +181,38 @@ export function DeviceToolbar({
           </button>
         )}
 
-        {onSaveCurrentSlotToPc && (
+        {onLoadPresetFromFile && (
+          <>
+            <input
+              ref={presetFileInputRef}
+              type="file"
+              accept=".json"
+              onChange={onLoadPresetFromFile}
+              style={{ display: 'none' }}
+            />
+            <button
+              type="button"
+              className="ghost"
+              onClick={() => presetFileInputRef.current?.click()}
+              title="Load a saved preset .json file from your computer into the active slot"
+              style={{ fontSize: '0.8rem', padding: '6px 12px' }}
+            >
+              <Upload size={14} />
+              <span>Load Preset</span>
+            </button>
+          </>
+        )}
+
+        {onSavePresetToFile && (
           <button
             type="button"
             className="ghost"
-            onClick={onSaveCurrentSlotToPc}
-            title="Save active profile as a preset in Local Library"
+            onClick={onSavePresetToFile}
+            title="Download active profile preset as a .json file to your computer"
             style={{ fontSize: '0.8rem', padding: '6px 12px' }}
           >
-            <BookmarkPlus size={14} />
-            <span>Save to Library</span>
+            <Download size={14} />
+            <span>Save Preset</span>
           </button>
         )}
       </div>

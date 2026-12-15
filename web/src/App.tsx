@@ -12,7 +12,6 @@ import { AppFooter } from './components/AppFooter';
 import { ToastBanner } from './components/ToastBanner';
 import { RgbSettingsModal } from './components/RgbSettingsModal';
 import { SerialConsole } from './components/SerialConsole';
-import { PcLibraryView } from './components/PcLibraryView';
 import { FirmwareUpdateModal } from './components/FirmwareUpdateModal';
 import { AiProfileModal } from './components/AiProfileModal';
 import { useWebSerial } from './hooks/useWebSerial';
@@ -25,13 +24,8 @@ const CaseGuideView = React.lazy(() => import('./components/CaseGuideView'));
 const BuildGuideView = React.lazy(() => import('./components/BuildGuideView'));
 import { PRODUCT_CONFIG } from './config/product';
 import {
-  getPcLibrary,
-  savePcProfile,
-  deletePcProfile,
-  duplicatePcProfile,
   getDeviceDraft,
   saveDeviceDraft,
-  generateId,
   createDefaultConfig,
   STORAGE_KEYS,
   DEFAULT_PROFILE_COLORS,
@@ -106,25 +100,6 @@ export default function App() {
 
   // AI Preset Generator Modal State
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
-
-  // Local Library State
-  const [pcLibrary, setPcLibrary] = useState(() => getPcLibrary());
-
-  useEffect(() => {
-    if (viewMode === 'pc_library') {
-      setPcLibrary(getPcLibrary());
-    }
-  }, [viewMode]);
-
-  useEffect(() => {
-    const handleSync = () => setPcLibrary(getPcLibrary());
-    window.addEventListener('storage', handleSync);
-    window.addEventListener('macropad_library_updated', handleSync);
-    return () => {
-      window.removeEventListener('storage', handleSync);
-      window.removeEventListener('macropad_library_updated', handleSync);
-    };
-  }, []);
 
   const [activeProfileIdx, setActiveProfileIdx] = useState(0);
   const [selectedKeyIdx, setSelectedKeyIdx] = useState(0);
@@ -588,39 +563,27 @@ export default function App() {
     showToast(`Downloaded ${filename} backup`);
   };
 
-  const handleSaveCurrentSlotToPc = (customName) => {
-    const cur = config.profiles[activeProfileIdx];
-    if (!cur) return;
-    const toSave = {
-      ...cur,
-      id: generateId(),
-      name: (customName || cur.name || `#${activeProfileIdx + 1}`).trim().slice(0, 16),
+  const handleDownloadPreset = (profileToSave: any, slotIdx = activeProfileIdx) => {
+    if (!profileToSave) return;
+    const [sanitized] = sanitizeProfilesForDevice([profileToSave], osMode);
+    const presetData = {
+      type: 'hmehkhep_preset',
+      model: '3x3_mini',
       os_mode: osMode,
+      icon: profileToSave.icon || 'custom',
+      ...sanitized,
+      name: (profileToSave.name || sanitized.name || `Profile ${slotIdx + 1}`).trim().slice(0, 12),
     };
-    const saved = savePcProfile(toSave);
-    if (saved) {
-      setPcLibrary(getPcLibrary());
-      showToast(`Saved "${saved.name}" to Local Library!`);
-    }
+    const slug = (presetData.name || 'preset')
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    const filename = `${PRODUCT_CONFIG.defaultExportPrefix}_preset_${slug || 'profile'}.json`;
+    downloadJsonFile(presetData, filename);
+    showToast(`Downloaded preset "${presetData.name}" (${filename})`);
   };
 
-  const handleSaveAllSlotsToPc = () => {
-    const profiles = config.profiles || [];
-    let count = 0;
-    profiles.forEach((p, idx) => {
-      savePcProfile({
-        ...p,
-        id: generateId(),
-        name: `${p.name || 'Profile'} #${idx + 1}`.slice(0, 16),
-        os_mode: osMode,
-      });
-      count++;
-    });
-    setPcLibrary(getPcLibrary());
-    showToast(`Saved all ${count} profiles to Local Library!`);
-  };
-
-  const handleLoadProfileToSlot = (pcProfile, targetSlotIdx) => {
+  const handleLoadProfileToSlot = (presetProfile, targetSlotIdx) => {
     const safeSlot = Math.max(0, Math.min(targetSlotIdx, MAX_PROFILES - 1));
 
     setConfig((prev) => {
@@ -629,10 +592,10 @@ export default function App() {
         next.push(createBlankProfile(next.length, 'work'));
       }
 
-      const norm = normalizeProfileForOs(pcProfile, osMode, safeSlot);
+      const norm = normalizeProfileForOs(presetProfile, osMode, safeSlot);
       next[safeSlot] = {
         ...norm,
-        icon: pcProfile.icon || 'custom',
+        icon: presetProfile.icon || 'custom',
       };
 
       return { ...prev, profiles: next };
@@ -640,76 +603,23 @@ export default function App() {
 
     setActiveProfileIdx(safeSlot);
     setViewMode('device');
-    showToast(`Loaded "${pcProfile.name}" into #${safeSlot + 1}!`);
+    showToast(`Loaded "${presetProfile.name || `Profile ${safeSlot + 1}`}" into #${safeSlot + 1}!`);
   };
 
-  const handleSaveAiProfileToPc = (aiProfile) => {
-    if (!aiProfile) return;
-    const toSave = {
-      ...aiProfile,
-      id: generateId(),
-      os_mode: osMode,
-    };
-    const saved = savePcProfile(toSave);
-    if (saved) {
-      setPcLibrary(getPcLibrary());
-      showToast(`Saved AI preset "${saved.name}" to Local Library!`);
-    }
-  };
-
-  const handleDeletePcProfile = (id) => {
-    if (deletePcProfile(id)) {
-      setPcLibrary(getPcLibrary());
-      showToast('Deleted preset from Local Library');
-    }
-  };
-
-  const handleDuplicatePcProfile = (id) => {
-    const dup = duplicatePcProfile(id);
-    if (dup) {
-      setPcLibrary(getPcLibrary());
-      showToast(`Duplicated to "${dup.name}"`);
-    }
-  };
-
-  const handleExportLibraryJson = () => {
-    downloadJsonFile(pcLibrary, `${PRODUCT_CONFIG.defaultExportPrefix}_library.json`);
-    showToast('Downloaded Local Library backup');
-  };
-
-  const handleImportLibraryJson = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    readJsonFile(
-      file,
-      (parsed) => {
-        const list = Array.isArray(parsed) ? parsed : (parsed.profiles ? parsed.profiles : [parsed]);
-        let importedCount = 0;
-        list.forEach((item) => {
-          if (item && item.keymap) {
-            savePcProfile({
-              ...item,
-              id: generateId(),
-              name: item.name || 'Imported Preset',
-            });
-            importedCount++;
-          }
-        });
-        setPcLibrary(getPcLibrary());
-        showToast(`Imported ${importedCount} presets into Local Library!`);
-      },
-      (err) => showToast(`JSON Import Error: ${err.message}`, true)
+  const isSinglePresetObj = (obj: any) =>
+    Boolean(
+      obj &&
+        typeof obj === 'object' &&
+        (Array.isArray(obj.keymap) || Array.isArray(obj.keymap_mac) || Array.isArray(obj.keymap_win))
     );
-    e.target.value = '';
-  };
 
-  const handleImportJson = (e) => {
-    const file = e.target.files[0];
+  const importFromJsonFile = (e: React.ChangeEvent<HTMLInputElement>, singleSlotOnly: boolean) => {
+    const file = e.target.files?.[0];
     if (!file) return;
     readJsonFile(
       file,
       (parsed) => {
-        if (parsed.profiles && Array.isArray(parsed.profiles)) {
+        if (!singleSlotOnly && parsed?.profiles && Array.isArray(parsed.profiles)) {
           parsed.profiles = parsed.profiles.slice(0, MAX_PROFILES);
           if (parsed.os_mode === 'mac' || parsed.os_mode === 'win') {
             setOsMode(parsed.os_mode);
@@ -723,14 +633,36 @@ export default function App() {
           }
           setSelectedKeyIdx(0);
           showToast(`Imported ${parsed.profiles.length} profiles from JSON!`);
-        } else {
-          showToast('Invalid JSON: missing profiles array', true);
+          return;
         }
+
+        const candidate = isSinglePresetObj(parsed)
+          ? parsed
+          : Array.isArray(parsed) && isSinglePresetObj(parsed[0])
+            ? parsed[0]
+            : parsed?.profiles && Array.isArray(parsed.profiles) && isSinglePresetObj(parsed.profiles[0])
+              ? parsed.profiles[0]
+              : null;
+
+        if (candidate) {
+          handleLoadProfileToSlot(candidate, activeProfileIdx);
+          return;
+        }
+
+        showToast(
+          singleSlotOnly
+            ? 'Invalid preset JSON: missing keymap data'
+            : 'Invalid JSON: missing profiles or keymap data',
+          true
+        );
       },
       (err) => showToast(`JSON parse error: ${err.message}`, true)
     );
     e.target.value = '';
   };
+
+  const handleLoadPresetFile = (e: React.ChangeEvent<HTMLInputElement>) => importFromJsonFile(e, true);
+  const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => importFromJsonFile(e, false);
 
   const currentProfile = config.profiles[activeProfileIdx] || {};
   const currentKeyLabel =
@@ -756,10 +688,6 @@ export default function App() {
       <Header
         viewMode={viewMode}
         onChangeViewMode={handleViewModeChange}
-        pcLibraryCount={pcLibrary.length}
-        deviceSlotCount={config.profiles.length}
-        maxDeviceSlots={MAX_PROFILES}
-        isConnected={isConnected}
         theme={theme}
         onToggleTheme={toggleTheme}
       />
@@ -794,26 +722,10 @@ export default function App() {
               initialTab={caseInitialTab}
             />
           </React.Suspense>
-        ) : viewMode === 'pc_library' ? (
-          <PcLibraryView
-            pcLibrary={pcLibrary}
-            activeDeviceProfile={currentProfile}
-            activeSlotIdx={activeProfileIdx}
-            onSaveCurrentSlotToPc={handleSaveCurrentSlotToPc}
-            onSaveAllSlotsToPc={handleSaveAllSlotsToPc}
-            onLoadProfileToSlot={handleLoadProfileToSlot}
-            onDeletePcProfile={handleDeletePcProfile}
-            onDuplicatePcProfile={handleDuplicatePcProfile}
-            onImportLibrary={handleImportLibraryJson}
-            onExportLibrary={handleExportLibraryJson}
-            onOpenAiModal={() => setIsAiModalOpen(true)}
-            isConnected={isConnected}
-          />
         ) : !isConnected ? (
           <DeviceConnectHero
             onConnect={connect}
             isSupported={isSupported}
-            onSwitchToLibrary={() => handleViewModeChange('pc_library')}
             onSwitchToGuide={() => handleViewModeChange('case')}
             onSwitchToBuild={() => handleViewModeChange('build')}
           />
@@ -837,7 +749,8 @@ export default function App() {
               onDisconnect={() => disconnect(true)}
               onOpenAiModal={() => setIsAiModalOpen(true)}
               onOpenRgbModal={() => setIsRgbModalOpen(true)}
-              onSaveCurrentSlotToPc={() => handleSaveCurrentSlotToPc(currentProfile.name)}
+              onSavePresetToFile={() => handleDownloadPreset(currentProfile, activeProfileIdx)}
+              onLoadPresetFromFile={handleLoadPresetFile}
             />
 
             <ProfileTabs
@@ -955,7 +868,7 @@ export default function App() {
         activeSlotIdx={activeProfileIdx}
         osMode={osMode}
         onApplyToSlot={handleLoadProfileToSlot}
-        onSaveToLibrary={handleSaveAiProfileToPc}
+        onDownloadPreset={(aiProfile) => handleDownloadPreset(aiProfile, activeProfileIdx)}
       />
 
       {isDirty && (

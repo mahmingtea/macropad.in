@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 
-export type AppViewMode = 'device' | 'pc_library' | 'case' | 'build';
+export type AppViewMode = 'device' | 'case' | 'build';
 export type CaseGuideTab = 'downloads' | 'slicer';
 
 /**
- * Synchronizes top-level DIY / Studio view state with URL hash routes (#/build, #/3d, #/device, #/library).
+ * Synchronizes top-level DIY / Studio view state with URL hash routes (#/build, #/3d, #/device).
  */
 export function useHashRoute() {
   const [viewMode, setViewMode] = useState<AppViewMode>('build');
@@ -18,9 +18,7 @@ export function useHashRoute() {
       } else if (hash === '#/3d' || hash === '#3d' || hash === '#/case' || hash === '#case' || hash === '#/guide' || hash === '#guide') {
         setViewMode('case');
         setCaseInitialTab('downloads');
-      } else if (hash === '#/library' || hash === '#library') {
-        setViewMode('pc_library');
-      } else if (hash === '#/device' || hash === '#/studio' || hash === '#device') {
+      } else if (hash === '#/device' || hash === '#/studio' || hash === '#device' || hash === '#/library' || hash === '#library') {
         setViewMode('device');
       }
     };
@@ -35,8 +33,6 @@ export function useHashRoute() {
       window.location.hash = '#/build';
     } else if (mode === 'case') {
       window.location.hash = '#/3d';
-    } else if (mode === 'pc_library') {
-      window.location.hash = '#/library';
     } else {
       window.location.hash = '#/device';
     }

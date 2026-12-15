@@ -58,7 +58,7 @@ export const STANDARD_STLS = [
     filename: '3x3-mini-keycap.stl',
     size: '~76 KB',
     description:
-      'Flat-top 1U MX keycap (18.3 × 18.3 × 9.3 mm; requires 0.16mm layer height). Very difficult to print cleanly on FDM — buying blank MX keycaps is recommended for a smoother, premium feel.',
+      'Flat-top 1U MX keycap (18.3 × 18.3 × 9.3 mm; requires 0.16mm layer height — print one at a time instead of batch printing for better results). Very difficult to print cleanly on FDM — buying blank MX keycaps is recommended for a smoother, premium feel.',
   },
 ];
 

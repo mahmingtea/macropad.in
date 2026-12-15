@@ -7,12 +7,13 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>hmehkhep</title>
-    <!-- Inline FOUC prevention script (Defaults to Light Mode) -->
+    <!-- Inline FOUC prevention script (Defaults to System Light/Dark Preference) -->
     <script>
       (function() {
         var userToggled = localStorage.getItem('macropad_user_toggled_theme');
         var savedTheme = userToggled ? localStorage.getItem('macropad_theme') : null;
-        var theme = savedTheme || 'light';
+        var systemTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        var theme = savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : systemTheme;
         document.documentElement.dataset.theme = theme;
         var meta = document.querySelector('meta[name="color-scheme"]');
         if (meta) meta.content = theme;

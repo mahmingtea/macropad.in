@@ -48,6 +48,7 @@ interface SerialPort extends EventTarget {
   writable: WritableStream<Uint8Array> | null;
   open(options: { baudRate: number }): Promise<void>;
   close(): Promise<void>;
+  setSignals?(signals: { dataTerminalReady?: boolean; requestToSend?: boolean; break?: boolean }): Promise<void>;
   getInfo(): { usbVendorId?: number; usbProductId?: number };
 }
 

@@ -4,6 +4,7 @@ import { PRODUCT_CONFIG } from '../config/product';
 export interface DeviceConnectHeroProps {
   onConnect: () => void;
   isSupported?: boolean;
+  connectionError?: string | null;
   onSwitchToGuide?: () => void;
   onSwitchToBuild?: () => void;
 }
@@ -11,12 +12,15 @@ export interface DeviceConnectHeroProps {
 export function DeviceConnectHero({
   onConnect,
   isSupported = true,
+  connectionError = null,
   onSwitchToGuide,
   onSwitchToBuild,
 }: DeviceConnectHeroProps) {
   const isMobile =
     typeof navigator !== 'undefined' &&
     /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+  const isLinux =
+    typeof navigator !== 'undefined' && /Linux/i.test(navigator.userAgent) && !isMobile;
 
   if (isMobile) {
     return (
@@ -86,13 +90,27 @@ export function DeviceConnectHero({
           your key bindings, rotary knob controls, indicator colors, and firmware.
         </p>
 
-        {/* Browser Notice (if unsupported) */}
+        {/* Browser Notice (if unsupported) or Connection Error */}
         {!isSupported ? (
           <div className="device-connect-warning">
             <AlertTriangle size={18} />
             <div>
               <strong>Web Serial Not Supported:</strong> This browser doesn't support the Web Serial API.
               Please switch to Google Chrome, Microsoft Edge, Brave, Arc, or Opera to connect your hardware.
+            </div>
+          </div>
+        ) : connectionError ? (
+          <div className="device-connect-warning" role="alert">
+            <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+            <div>
+              <strong>Could not open serial port:</strong> {connectionError}
+              {isLinux && (
+                <div style={{ marginTop: 6, fontSize: '0.8rem', opacity: 0.92 }}>
+                  On Linux (Arch/CachyOS), add your user to <code>uucp</code> (<code>dialout</code> on Ubuntu/Debian),
+                  wait a moment if <code>ModemManager</code> is probing <code>/dev/ttyACM0</code>, or use a non-Flatpak browser build:
+                  {' '}<code>sudo usermod -aG uucp $USER</code> (then log out &amp; back in).
+                </div>
+              )}
             </div>
           </div>
         ) : null}

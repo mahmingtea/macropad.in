@@ -283,6 +283,7 @@ export default function App() {
   const {
     isConnected,
     isSupported,
+    connectionError,
     logs,
     firmwareDiff,
     isCheckingFirmware,
@@ -749,6 +750,7 @@ export default function App() {
           <DeviceConnectHero
             onConnect={connect}
             isSupported={isSupported}
+            connectionError={connectionError}
             onSwitchToGuide={() => handleViewModeChange('case')}
             onSwitchToBuild={() => handleViewModeChange('build')}
           />

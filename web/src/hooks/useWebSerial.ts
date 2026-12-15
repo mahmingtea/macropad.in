@@ -29,6 +29,7 @@ export function useWebSerial(
   const [isConnected, setIsConnected] = useState(false);
   const [isSupported, setIsSupported] = useState(true);
   const [statusMessage, setStatusMessage] = useState('Disconnected');
+  const [connectionError, setConnectionError] = useState<string | null>(null);
   const [logs, setLogs] = useState<SerialLogEntry[]>([]);
   const [activePortInfo, setActivePortInfo] = useState<{ usbVendorId?: number; usbProductId?: number } | null>(null);
   const [firmwareDiff, setFirmwareDiff] = useState<FirmwareDiffResult | null>(null);
@@ -207,6 +208,7 @@ export function useWebSerial(
       receivedFirstConfigRef.current = false;
       receivedFwInfoRef.current = false;
       setFirmwareDiff(null);
+      setConnectionError(null);
       setStatusMessage('Requesting USB Serial device...');
       appendLog('SYS', 'Requesting serial port picker...');
       const port = await navigator.serial.requestPort({});
@@ -223,6 +225,10 @@ export function useWebSerial(
         await port.open({ baudRate: 115200 });
       } else {
         appendLog('SYS', 'Reusing already-open COM port (115200 baud)...');
+      }
+      // Assert DTR so Linux cdc_acm / CircuitPython USB CDC streams reliably
+      if (typeof port.setSignals === 'function') {
+        await port.setSignals({ dataTerminalReady: true }).catch(() => {});
       }
       portRef.current = port;
 
@@ -544,10 +550,13 @@ export function useWebSerial(
       }, 3500);
 
     } catch (err) {
-      if (err.name !== 'NotFoundError') {
+      const e = err as { name?: string; message?: string };
+      if (e?.name !== 'NotFoundError') {
+        const msg = e?.message || String(err);
         console.error(err);
-        appendLog('ERR', `Connection failed: ${err.message}`);
-        setStatusMessage(`Connection failed: ${err.message}`);
+        appendLog('ERR', `Connection failed: ${msg}`);
+        setStatusMessage(`Connection failed: ${msg}`);
+        setConnectionError(msg);
       } else {
         setStatusMessage('Port selection canceled');
       }
@@ -822,6 +831,7 @@ export function useWebSerial(
     isConnected,
     isSupported,
     statusMessage,
+    connectionError,
     logs,
     activePortInfo,
     firmwareDiff,

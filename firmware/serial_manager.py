@@ -14,6 +14,7 @@ import time
 import supervisor
 import json
 from kmk.extensions import Extension
+from kmk.keys import KC
 from rgb_manager import rgb_to_hex
 
 try:
@@ -673,13 +674,15 @@ class SerialManager(Extension):
                 self.reply("PROFILES_ERR:Parsed profiles empty\n")
                 return
 
+            # Build KMK keymaps before committing active profile state
+            new_keymaps = build_profile_keymaps(parsed, self.settings.os_mode)
             self.settings.profiles = parsed
             safe_active = max(0, min(self.settings.active_profile_idx, len(self.settings.profiles) - 1))
             self.settings.active_profile_idx = safe_active
 
             # Update active single-OS keymaps & dummy encoder maps
             if self.keyboard:
-                self.keyboard.keymap = build_profile_keymaps(self.settings.profiles, self.settings.os_mode)
+                self.keyboard.keymap = new_keymaps
                 if self.encoder_handler:
                     self.encoder_handler.map = [((KC.NO, KC.NO, KC.NO),)] * len(self.settings.profiles)
                 self.keyboard.active_layers = [self.settings.get_hardware_layer()]

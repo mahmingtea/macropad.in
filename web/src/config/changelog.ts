@@ -4,9 +4,23 @@
 
 export const FIRMWARE_CHANGELOG = [
   {
-    version: '0.0.21',
+    version: '0.0.22',
     date: 'Latest Release',
     isLatest: true,
+    title: 'Fix KC Import in SET_PROFILES Full Sync',
+    changes: [
+      {
+        type: 'fix',
+        category: 'Serial & Profiles',
+        title: 'Import KC in serial_manager.py',
+        description: 'Added missing from kmk.keys import KC in serial_manager.py so SET_PROFILES no longer throws PROFILES_ERR:name \'KC\' isn\'t defined when adding, duplicating, or deleting profiles, and completes layer switching, LED #1 updates, and NVRAM persistence.',
+      },
+    ],
+  },
+  {
+    version: '0.0.21',
+    date: 'Prior Release',
+    isLatest: false,
     title: 'Reliable Profile Add/Delete Sync, Full Serial RX Drain & Compact NVRAM',
     changes: [
       {

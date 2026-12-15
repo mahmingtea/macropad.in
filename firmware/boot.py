@@ -19,8 +19,8 @@ import usb_hid
 try:
     from version import PRODUCT_MANUFACTURER, PRODUCT_NAME
 except ImportError:
-    PRODUCT_MANUFACTURER = "hmehkhep"
-    PRODUCT_NAME = "hmehkhep-mini"
+    PRODUCT_MANUFACTURER = "macropad.in"
+    PRODUCT_NAME = "macropad.in"
 
 # 1. Custom USB Identification
 try:

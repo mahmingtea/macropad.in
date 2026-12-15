@@ -1,12 +1,13 @@
 // Central product and brand configuration
 export const PRODUCT_CONFIG = {
-  name: 'Macro Pad',
-  brand: 'hmehkhep',
-  title: 'hmehkhep',
-  pageTitle: 'hmehkhep',
+  name: 'macropad.in',
+  brand: 'macropad.in',
+  title: 'macropad.in',
+  pageTitle: 'macropad.in',
+  siteUrl: 'https://macropad.in',
   connectTitle: 'Connect device via Web Serial',
   connectedStatus: 'Device Connected',
-  defaultExportPrefix: 'hmehkhep',
+  defaultExportPrefix: 'macropad_in',
   repoUrl: 'https://github.com/mahmingtea/hmehkhep',
   supportUrl: 'https://razorpay.me/@mahmingtea',
 };

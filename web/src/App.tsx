@@ -581,7 +581,7 @@ export default function App() {
     if (!profileToSave) return;
     const [sanitized] = sanitizeProfilesForDevice([profileToSave], osMode);
     const presetData = {
-      type: 'hmehkhep_preset',
+      type: 'macropad_in_preset',
       model: '3x3_mini',
       os_mode: osMode,
       icon: profileToSave.icon || 'custom',

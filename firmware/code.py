@@ -142,7 +142,7 @@ def main():
             from version import PRODUCT_NAME
             print(f"[{PRODUCT_NAME}] Starting KMK Engine...")
         except ImportError:
-            print("[hmehkhep-mini] Starting KMK Engine...")
+            print("[macropad.in] Starting KMK Engine...")
 
         keyboard.go()
 

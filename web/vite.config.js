@@ -102,7 +102,7 @@ function firmwareBundlePlugin() {
       const versionSrc = fs.readFileSync(path.join(FIRMWARE_DIR, 'version.py'), 'utf8');
       const version = versionSrc.match(/FW_VERSION\s*=\s*["']([^"']+)["']/)?.[1] || '0.0.0';
       const model = versionSrc.match(/FW_MODEL\s*=\s*["']([^"']+)["']/)?.[1] || '3x3_mini';
-      const productName = versionSrc.match(/PRODUCT_NAME\s*=\s*["']([^"']+)["']/)?.[1] || 'hmehkhep-mini';
+      const productName = versionSrc.match(/PRODUCT_NAME\s*=\s*["']([^"']+)["']/)?.[1] || 'macropad.in';
 
       const files = FIRMWARE_FILES.map((name) => {
         const filePath = path.join(FIRMWARE_DIR, name);

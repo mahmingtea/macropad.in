@@ -1,6 +1,6 @@
-# hmehkhep
+# macropad.in
 
-Open-source macro pad hardware, [KMK Firmware](http://kmkfw.io/), 3D-printable enclosure, and **React + Vite Web Studio** ([`github.com/mahmingtea/hmehkhep`](https://github.com/mahmingtea/hmehkhep)).
+Open-source no-PCB macro pad hardware powered by **Waveshare RP2040-Zero**, [KMK Firmware](http://kmkfw.io/), a 3D-printable enclosure, and the **React + Vite Web Studio** hosted at [**macropad.in**](https://macropad.in) ([`github.com/mahmingtea/hmehkhep`](https://github.com/mahmingtea/hmehkhep)).
 
 Currently includes the **3x3 Mini Macro-Pad (Dual-RGB, Headless)** built on the **Waveshare RP2040-Zero**, a dedicated **Mode switch**, an **EC11 rotary encoder**, and **dual WS2812B indicator LEDs** visible through two casing holes directly beneath the Mode key.
 
@@ -17,7 +17,7 @@ Currently includes the **3x3 Mini Macro-Pad (Dual-RGB, Headless)** built on the 
   * **Hold Mode Key + Click Knob:** Toggles OS mode (`macOS <-> Windows`) and automatically switches shortcuts (`CMD <-> CTRL`).
   * **Hold Mode Key + Twist Knob:** Adjusts LED brightness (`10%–100%` in `5%` steps).
   * **Hold Mode Key + K1 / K2 / K3:** Switches LED sleep mode (`5 min timeout` / `Always On` / `Always Off`).
-* **Web Studio Configurator ([`web/`](web/)):** Live browser configurator over **Web Serial API** (`navigator.serial`) featuring keystroke recording (for both keys and rotary knob directions/press), quick 2-color LED popover, local preset library, and live key/knob telemetry.
+- **Web Studio Configurator ([`macropad.in`](https://macropad.in) / [`web/`](web/)):** Live browser configurator over **Web Serial API** (`navigator.serial`) featuring keystroke recording (for both keys and rotary knob directions/press), quick 2-color LED popover, downloadable `.json` presets, and live key/knob telemetry.
 * **Stealth Mode vs. Edit Mode:** Normal plug-in boots as a clean USB HID keyboard + Web Serial device; hold the rotary knob button while plugging in USB to mount `CIRCUITPY`.
 
 ---

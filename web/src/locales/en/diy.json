@@ -1,10 +1,10 @@
 {
   "buildGuide": {
     "hero": {
-      "badge": "Completed Build • Powered On",
-      "title": "Hardware Assembly & Wiring Manual",
-      "description": "Welcome to the official build manual for the MacroPad 3×3 Mini. Follow this guide to assemble your custom keypad using verified component specifications, COL2ROW diode soldering visuals, backside matrix wiring schematics, and accurate pinout mapping for the Waveshare RP2040-Zero.",
-      "photoTitle": "MacroPad 3×3 Mini — Completed & Powered On",
+      "badge": "Waveshare RP2040-Zero • No PCB Required",
+      "title": "Hand-Wired Macro Pad Build Manual",
+      "description": "Build your own macropad.in keypad inside a 3D-printed enclosure—no custom PCB required. Follow this step-by-step guide with verified parts, COL2ROW diode soldering, backside matrix wiring diagrams, and exact GPIO pinouts for the Waveshare RP2040-Zero.",
+      "photoTitle": "macropad.in — Completed & Powered On",
       "photoSubtitle": "Finished two-tone 3D-printed unit running KMK firmware via USB-C with active Dual-RGB status window",
       "zoomOverlay": "Zoom Finished Build",
       "details": [
@@ -303,7 +303,7 @@
       "tag": "Step 5b • Full Wiring Verification",
       "title": "Completed Interior Wiring Reference",
       "desc": "Verify all soldered connections against this real hardware photograph before seating the RP2040-Zero into its bay and closing the enclosure. Click any numbered pin or zoom for inspection.",
-      "photoTitle": "MacroPad 3×3 Mini — Completed Interior Wiring Reference",
+      "photoTitle": "macropad.in — Completed Interior Wiring Reference",
       "photoSubtitle": "Final soldered interior showing RP2040-Zero, HW-040 encoder, dual WS2812B LEDs, M2 inserts, and 3×3 matrix wiring",
       "zoomOverlay": "Click for High-Res Zoom & Annotation Notes",
       "notesHeading": "Assembly Notes:",

@@ -21,7 +21,7 @@ export const SUGGESTED_APPS = [
 export function generateAiProfilePrompt(appName = 'Excel / Sheets', details = '') {
   const targetDesc = details ? `${appName} (${details})` : appName;
 
-  return `You are an expert keyboard shortcut designer for the "MacroPad Studio".
+  return `You are an expert keyboard shortcut designer for "macropad.in Studio".
 Please design an ergonomic, productive preset profile for: "${targetDesc}".
 
 ### Hardware Specifications:

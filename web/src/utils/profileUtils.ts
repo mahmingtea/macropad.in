@@ -169,6 +169,7 @@ export function computeConfigDiff(
     return {
       hasChanges: false,
       count: 0,
+      profileCountChanged: false,
       changedKeys: [],
       changedEncoders: [],
       changedColors: [],
@@ -183,6 +184,8 @@ export function computeConfigDiff(
 
   const curProfs = current.profiles;
   const baseProfs = baseline.profiles;
+  const profileCountChanged = curProfs.length !== baseProfs.length;
+  const profileCountDelta = Math.abs(curProfs.length - baseProfs.length);
 
   for (let pIdx = 0; pIdx < Math.min(curProfs.length, baseProfs.length); pIdx++) {
     const cp = curProfs[pIdx];
@@ -244,10 +247,16 @@ export function computeConfigDiff(
     }
   }
 
-  const count = changedKeys.length + changedEncoders.length + changedColors.length + changedNames.length;
+  const count =
+    changedKeys.length +
+    changedEncoders.length +
+    changedColors.length +
+    changedNames.length +
+    profileCountDelta;
   return {
     hasChanges: count > 0,
     count,
+    profileCountChanged,
     changedKeys,
     changedEncoders,
     changedColors,

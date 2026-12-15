@@ -84,6 +84,7 @@ export interface ChangedNameDiff {
 export interface ConfigDiff {
   hasChanges: boolean;
   count: number;
+  profileCountChanged?: boolean;
   changedKeys: ChangedKeyDiff[];
   changedEncoders: ChangedEncoderDiff[];
   changedColors: ChangedColorDiff[];

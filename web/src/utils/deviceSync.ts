@@ -48,13 +48,16 @@ export async function saveChangesToHardware({
   commitNvmOnDevice,
   syncProfiles,
 }: SaveChangesParams): Promise<boolean> {
-  let allGranularOk = true;
+  // Adding, duplicating, or deleting profiles requires full SET_PROFILES sync to resize NVRAM slots
+  let allGranularOk = !configDiff.profileCountChanged;
 
-  for (const item of configDiff.changedKeys) {
-    const resp = await saveKeyOnDevice(item.pIdx, item.kIdx, item.macKey, item.winKey, item.label);
-    if (resp && resp.includes('UNKNOWN_CMD')) {
-      allGranularOk = false;
-      break;
+  if (allGranularOk) {
+    for (const item of configDiff.changedKeys) {
+      const resp = await saveKeyOnDevice(item.pIdx, item.kIdx, item.macKey, item.winKey, item.label);
+      if (resp && resp.includes('UNKNOWN_CMD')) {
+        allGranularOk = false;
+        break;
+      }
     }
   }
 
@@ -111,6 +114,7 @@ export async function saveChangesToHardware({
     version: 1,
     profiles: sanitizedProfiles,
     os_mode: osMode,
+    os_colors: config.os_colors,
     active_profile: activeProfileIdx,
     brightness,
     led_sleep: {

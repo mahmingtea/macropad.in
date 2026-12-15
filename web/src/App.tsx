@@ -553,6 +553,7 @@ export default function App() {
   const handleDiscardChanges = () => {
     if (!savedConfig) return;
     setConfig(JSON.parse(JSON.stringify(savedConfig)));
+    setActiveProfileIdx((prev) => Math.min(prev, Math.max(0, (savedConfig.profiles?.length || 1) - 1)));
     showToast('Discarded unsaved changes');
   };
 

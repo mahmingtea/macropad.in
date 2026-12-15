@@ -1,15 +1,22 @@
 import { DEFAULT_OS_COLORS, DEFAULT_PROFILE_COLORS } from './storage';
 import { translateKeyStrForUi } from './keyTranslation';
+import type {
+  ChangedColorDiff,
+  ChangedEncoderDiff,
+  ChangedKeyDiff,
+  ChangedNameDiff,
+  ConfigDiff,
+  DeviceConfig,
+  DeviceProfile,
+  LedSleepConfig,
+} from '../types/macropad';
+
+export type { LedSleepConfig };
 
 export const MAX_PROFILES = 4;
 export const TOTAL_KEYS = 9;
 
 const DEFAULT_ENCODER = ['VOL-', 'VOL+', 'MUTE'] as const;
-
-export interface LedSleepConfig {
-  mode: string;
-  timeoutSec: number;
-}
 
 function padArray(arr: string[], targetLen: number, fillValue: string | ((idx: number) => string)): string[] {
   const out = arr.slice(0, targetLen);
@@ -19,8 +26,8 @@ function padArray(arr: string[], targetLen: number, fillValue: string | ((idx: n
   return out;
 }
 
-function sanitizeKeyList(list: any): string[] {
-  const clean = (Array.isArray(list) ? list : []).map((k: any) => {
+function sanitizeKeyList(list: unknown): string[] {
+  const clean = (Array.isArray(list) ? list : []).map((k: unknown) => {
     if (!k || typeof k !== 'string' || !k.trim() || k.trim() === 'TEXT()' || k.trim() === 'MACRO()') {
       return 'NO';
     }
@@ -29,8 +36,8 @@ function sanitizeKeyList(list: any): string[] {
   return padArray(clean, TOTAL_KEYS, 'NO');
 }
 
-function sanitizeEncoderList(list: any): string[] {
-  const clean = (Array.isArray(list) ? list : []).map((k: any) =>
+function sanitizeEncoderList(list: unknown): string[] {
+  const clean = (Array.isArray(list) ? list : []).map((k: unknown) =>
     k && typeof k === 'string' && k.trim() ? k.trim() : 'NO'
   );
   return padArray(clean, 3, 'NO');
@@ -39,7 +46,7 @@ function sanitizeEncoderList(list: any): string[] {
 /**
  * Creates a fresh default profile slot populated with empty keys and default encoder volume controls.
  */
-export function createBlankProfile(slotIdx: number, icon = 'custom') {
+export function createBlankProfile(slotIdx: number, icon = 'custom'): DeviceProfile {
   const emptyKm = new Array(TOTAL_KEYS).fill('NO');
   const emptyEnc = [...DEFAULT_ENCODER];
   return {
@@ -60,9 +67,13 @@ export function createBlankProfile(slotIdx: number, icon = 'custom') {
 /**
  * Normalizes a profile's OS-specific keymaps, encoder bindings, labels, and metadata.
  */
-export function normalizeProfileForOs(prof: any, activeOs: 'mac' | 'win' | string = 'win', pIdx = 0) {
+export function normalizeProfileForOs(
+  prof: Partial<DeviceProfile> | null | undefined,
+  activeOs: 'mac' | 'win' | string = 'win',
+  pIdx = 0
+): DeviceProfile {
   const isMac = activeOs === 'mac';
-  const rawKeymap = prof?.keymap || [];
+  const rawKeymap = Array.isArray(prof?.keymap) ? prof.keymap : [];
   const keymapMac = sanitizeKeyList(
     prof?.keymap_mac || (isMac ? rawKeymap : rawKeymap.map((k: string) => translateKeyStrForUi(k, 'mac')))
   );
@@ -70,7 +81,7 @@ export function normalizeProfileForOs(prof: any, activeOs: 'mac' | 'win' | strin
     prof?.keymap_win || (!isMac ? rawKeymap : rawKeymap.map((k: string) => translateKeyStrForUi(k, 'win')))
   );
 
-  const rawEncoder = prof?.encoder || [...DEFAULT_ENCODER];
+  const rawEncoder = Array.isArray(prof?.encoder) ? prof.encoder : [...DEFAULT_ENCODER];
   const encMac = sanitizeEncoderList(
     prof?.encoder_mac || (isMac ? rawEncoder : rawEncoder.map((k: string) => translateKeyStrForUi(k, 'mac')))
   );
@@ -78,9 +89,9 @@ export function normalizeProfileForOs(prof: any, activeOs: 'mac' | 'win' | strin
     prof?.encoder_win || (!isMac ? rawEncoder : rawEncoder.map((k: string) => translateKeyStrForUi(k, 'win')))
   );
 
-  const rawLabels = Array.isArray(prof?.key_labels) ? prof.key_labels : [];
+  const rawLabels: unknown[] = Array.isArray(prof?.key_labels) ? prof.key_labels : [];
   const cleanLabels = padArray(
-    rawLabels.map((l: any, i: number) => (l && typeof l === 'string' && l.trim() ? l.trim() : `Key ${i + 1}`)),
+    rawLabels.map((l: unknown, i: number) => (l && typeof l === 'string' && l.trim() ? l.trim() : `Key ${i + 1}`)),
     TOTAL_KEYS,
     (idx) => `Key ${idx + 1}`
   );
@@ -103,7 +114,10 @@ export function normalizeProfileForOs(prof: any, activeOs: 'mac' | 'win' | strin
 /**
  * Sanitizes all profiles into the clean firmware JSON format expected by RP2040-Zero over Web Serial.
  */
-export function sanitizeProfilesForDevice(rawProfiles: any[], activeOs: 'mac' | 'win' | string = 'win') {
+export function sanitizeProfilesForDevice(
+  rawProfiles: Array<Partial<DeviceProfile>> | null | undefined,
+  activeOs: 'mac' | 'win' | string = 'win'
+): DeviceProfile[] {
   return (rawProfiles || []).map((prof, pIdx) => {
     const norm = normalizeProfileForOs(prof, activeOs, pIdx);
     return {
@@ -124,7 +138,12 @@ export function sanitizeProfilesForDevice(rawProfiles: any[], activeOs: 'mac' | 
 /**
  * Serializes device configuration into a deterministic JSON snapshot string for change tracking.
  */
-export function serializeConfigForSync(cfg: any, osMode: string, brightness: number, ledSleep: Partial<LedSleepConfig>) {
+export function serializeConfigForSync(
+  cfg: Partial<DeviceConfig> | null | undefined,
+  osMode: string,
+  brightness: number,
+  ledSleep: Partial<LedSleepConfig>
+): string {
   if (!cfg || !cfg.profiles) return '';
   return JSON.stringify({
     model: '3x3_mini',
@@ -142,22 +161,25 @@ export function serializeConfigForSync(cfg: any, osMode: string, brightness: num
 /**
  * Computes field-level differences between current working profiles and the saved device baseline.
  */
-export function computeConfigDiff(current: any, baseline: any) {
+export function computeConfigDiff(
+  current: Partial<DeviceConfig> | null | undefined,
+  baseline: Partial<DeviceConfig> | null | undefined
+): ConfigDiff {
   if (!current || !baseline || !current.profiles || !baseline.profiles) {
     return {
       hasChanges: false,
       count: 0,
-      changedKeys: [] as any[],
-      changedEncoders: [] as any[],
-      changedColors: [] as any[],
-      changedNames: [] as any[],
+      changedKeys: [],
+      changedEncoders: [],
+      changedColors: [],
+      changedNames: [],
     };
   }
 
-  const changedKeys: any[] = [];
-  const changedEncoders: any[] = [];
-  const changedColors: any[] = [];
-  const changedNames: any[] = [];
+  const changedKeys: ChangedKeyDiff[] = [];
+  const changedEncoders: ChangedEncoderDiff[] = [];
+  const changedColors: ChangedColorDiff[] = [];
+  const changedNames: ChangedNameDiff[] = [];
 
   const curProfs = current.profiles;
   const baseProfs = baseline.profiles;
@@ -261,15 +283,15 @@ export function downloadJsonFile(data: unknown, filename: string): void {
  */
 export function readJsonFile(
   file: File,
-  onParsed: (parsed: any) => void,
+  onParsed: (parsed: unknown) => void,
   onError: (err: Error) => void
 ): void {
   const reader = new FileReader();
   reader.onload = (event) => {
     try {
-      const parsed = JSON.parse(event.target?.result as string);
+      const parsed: unknown = JSON.parse(String(event.target?.result ?? ''));
       onParsed(parsed);
-    } catch (err: any) {
+    } catch (err: unknown) {
       onError(err instanceof Error ? err : new Error(String(err)));
     }
   };

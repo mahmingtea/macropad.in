@@ -2,8 +2,9 @@ import { useState, useId } from 'react';
 import { X } from 'lucide-react';
 import { RotaryKnob } from './RotaryKnob';
 import { PRODUCT_CONFIG } from '../config/product';
+import type { DeviceProfile, KnobDirection, OsColors, OsMode } from '../types/macropad';
 
-function formatKeyDisplay(code, osMode = 'win') {
+function formatKeyDisplay(code: string | undefined, osMode = 'win'): string {
   if (!code || typeof code !== 'string') return '';
   const trimmed = code.trim();
   const upper = trimmed.toUpperCase();
@@ -27,7 +28,7 @@ function formatKeyDisplay(code, osMode = 'win') {
   if (upper === 'CMD+CMD+Q' || upper === 'CTRL+CMD+Q') return 'CTRL+CMD+Q';
 
   if (osMode === 'mac') {
-    const macMap = {
+    const macMap: Record<string, string> = {
       'CTRL+C': 'CMD+C',
       'CTRL+V': 'CMD+V',
       'CTRL+X': 'CMD+X',
@@ -53,7 +54,7 @@ function formatKeyDisplay(code, osMode = 'win') {
     let res = macMap[upper] || (upper.startsWith('MOD+') ? 'CMD+' + trimmed.slice(4) : trimmed);
     return res.replace(/\bALT\b/g, 'OPT').replace(/\bLALT\b/g, 'OPT').replace(/\bRALT\b/g, 'OPT');
   } else if (osMode === 'win') {
-    const winMap = {
+    const winMap: Record<string, string> = {
       'CMD+C': 'CTRL+C',
       'CMD+V': 'CTRL+V',
       'CMD+X': 'CTRL+X',
@@ -83,7 +84,7 @@ function formatKeyDisplay(code, osMode = 'win') {
 }
 
 export interface PhysicalDevice3x3Props {
-  profile?: any;
+  profile?: Partial<DeviceProfile>;
   activeProfileIdx?: number;
   totalProfiles?: number;
   selectedKeyIdx?: number | null;
@@ -95,17 +96,17 @@ export interface PhysicalDevice3x3Props {
   onClickKnob?: () => void;
   onSelectKnob?: () => void;
   isKnobSelected?: boolean;
-  osMode?: 'win' | 'mac' | string;
-  osColors?: { mac?: string; win?: string };
+  osMode?: OsMode;
+  osColors?: OsColors;
   isConnected?: boolean;
   onConnect?: () => void;
   pressedKeys?: Set<number> | null;
   knobRotationDeg?: number;
-  isKnobTwisting?: any;
+  isKnobTwisting?: KnobDirection | null;
   isKnobPressed?: boolean;
   onCycleProfile?: () => void;
   onToggleOsMode?: () => void;
-  onChangeOsColor?: (mode: string, color: string) => void;
+  onChangeOsColor?: (mode: OsMode, color: string) => void;
   onChangeProfileColor?: (color: string) => void;
 }
 

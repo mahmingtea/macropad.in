@@ -3,25 +3,25 @@ import { Sliders, RotateCw, Lightbulb, Download, Upload as FileUpload } from 'lu
 import { KeyEditor } from './KeyEditor';
 import { EncoderControls } from './EncoderControls';
 import { IndicatorLightsPanel } from './IndicatorLightsPanel';
-import { LedSleepConfig } from '../utils/profileUtils';
+import type { DeviceProfile, LedSleepConfig, OsColors, OsMode, ProfileFieldKey } from '../types/macropad';
 
 interface StudioInspectorProps {
-  selectedTarget: string;
+  selectedTarget: 'key' | 'knob' | 'rgb';
   onSelectTarget: (target: 'key' | 'knob' | 'rgb') => void;
   activeProfileIdx: number;
   selectedKeyIdx: number;
-  currentProfile: any;
+  currentProfile: DeviceProfile;
   currentKeyLabel: string;
   currentKeyCode: string;
-  osMode: 'mac' | 'win';
-  osColors: { mac?: string; win?: string };
+  osMode: OsMode;
+  osColors: OsColors;
   brightness: number;
   ledSleep: LedSleepConfig;
   onUpdateKey: (label: string, code: string) => void;
   onUpdateEncoder: (encoder: string[]) => void;
-  onUpdateProfileField: (field: string, value: any) => void;
+  onUpdateProfileField: (field: ProfileFieldKey, value: string) => void;
   onOpenPaletteModal: () => void;
-  onChangeOsColor: (modeKey: 'mac' | 'win', hex: string) => void;
+  onChangeOsColor: (modeKey: OsMode, hex: string) => void;
   onToggleOsMode: () => void;
   onChangeBrightness: (brightness: number) => void;
   onChangeLedSleep: (mode: string, timeoutSec?: number) => void;

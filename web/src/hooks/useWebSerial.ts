@@ -1,26 +1,48 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { computeFirmwareDiff } from '../utils/firmwareOta';
+import type { FirmwareFile } from 'virtual:firmware-bundle';
+import type {
+  DeviceConfig,
+  DeviceEvent,
+  FirmwareDiffResult,
+  FirmwareProgress,
+  SerialLogDirection,
+  SerialLogEntry,
+  SerialSyncPayload,
+} from '../types/macropad';
 
 const OTA_CHUNK_B64_CHARS = 192; // Multiple of 4 chars -> exact 144 raw bytes per chunk
 
-export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent, onDisconnect) {
+interface SerialWaiter {
+  matcher: (line: string) => boolean;
+  resolve: (line: string) => void;
+  reject: (err: Error) => void;
+  timer: ReturnType<typeof setTimeout>;
+}
+
+export function useWebSerial(
+  onProfilesReceived?: (config: DeviceConfig) => void,
+  onOsModeReceived?: (mode: string) => void,
+  onDeviceEvent?: (event: DeviceEvent) => void,
+  onDisconnect?: (isManual: boolean) => void
+) {
   const [isConnected, setIsConnected] = useState(false);
   const [isSupported, setIsSupported] = useState(true);
   const [statusMessage, setStatusMessage] = useState('Disconnected');
-  const [logs, setLogs] = useState([]);
-  const [activePortInfo, setActivePortInfo] = useState(null);
-  const [firmwareDiff, setFirmwareDiff] = useState(null);
+  const [logs, setLogs] = useState<SerialLogEntry[]>([]);
+  const [activePortInfo, setActivePortInfo] = useState<{ usbVendorId?: number; usbProductId?: number } | null>(null);
+  const [firmwareDiff, setFirmwareDiff] = useState<FirmwareDiffResult | null>(null);
   const [isCheckingFirmware, setIsCheckingFirmware] = useState(false);
 
-  const portRef = useRef(null);
-  const readerRef = useRef(null);
-  const writerRef = useRef(null);
-  const readableStreamClosedRef = useRef(null);
-  const writableStreamClosedRef = useRef(null);
+  const portRef = useRef<SerialPort | null>(null);
+  const readerRef = useRef<ReadableStreamDefaultReader<string> | null>(null);
+  const writerRef = useRef<WritableStreamDefaultWriter<string> | null>(null);
+  const readableStreamClosedRef = useRef<Promise<void> | null>(null);
+  const writableStreamClosedRef = useRef<Promise<void> | null>(null);
   const isReadingRef = useRef(false);
   const receivedFirstConfigRef = useRef(false);
   const receivedFwInfoRef = useRef(false);
-  const pendingWaitersRef = useRef([]);
+  const pendingWaitersRef = useRef<SerialWaiter[]>([]);
   const otaBusyRef = useRef(false);
 
   const onDisconnectRef = useRef(onDisconnect);
@@ -35,12 +57,12 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
     }
   }, []);
 
-  const appendLog = useCallback((direction, text) => {
+  const appendLog = useCallback((direction: SerialLogDirection, text: string) => {
     const time = new Date().toLocaleTimeString('en-US', { hour12: false });
     setLogs((prev) => [...prev.slice(-150), { direction, text, time }]);
   }, []);
 
-  const writeSerialCommand = useCallback(async (command, quiet = false) => {
+  const writeSerialCommand = useCallback(async (command: string, quiet = false) => {
     if (!writerRef.current) {
       if (!quiet) appendLog('ERR', 'Cannot send: Serial port not connected');
       return false;
@@ -63,19 +85,20 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
         await writerRef.current.write(fullCmd);
       }
       return true;
-    } catch (err) {
-      appendLog('ERR', `Write failed: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      appendLog('ERR', `Write failed: ${msg}`);
       return false;
     }
   }, [appendLog]);
 
-  const send = useCallback((command) => writeSerialCommand(command, false), [writeSerialCommand]);
+  const send = useCallback((command: string) => writeSerialCommand(command, false), [writeSerialCommand]);
 
   const sendAndWait = useCallback(async (command: string, matcher: (line: string) => boolean, { timeoutMs = 4000, quiet = false } = {}): Promise<string> => {
     if (!writerRef.current) {
       throw new Error('Serial port not connected');
     }
-    let waiterObj: any;
+    let waiterObj!: SerialWaiter;
     const responsePromise = new Promise<string>((resolve, reject) => {
       const timer = setTimeout(() => {
         pendingWaitersRef.current = pendingWaitersRef.current.filter((w) => w !== waiterObj);
@@ -161,7 +184,7 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
   useEffect(() => {
     if (!('serial' in navigator)) return;
 
-    const handleHardwareDisconnect = (event) => {
+    const handleHardwareDisconnect = (event: Event) => {
       if (!portRef.current || event.target === portRef.current) {
         appendLog('SYS', 'Device physically unplugged (USB disconnect event detected)');
         disconnect(false);
@@ -211,11 +234,19 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
 
       // Track stream promises to properly await pipeTo closures on disconnect
       const textEncoder = new TextEncoderStream();
-      writableStreamClosedRef.current = textEncoder.readable.pipeTo(port.writable as any);
+      if (port.writable) {
+        writableStreamClosedRef.current = textEncoder.readable.pipeTo(
+          port.writable as unknown as WritableStream<Uint8Array<ArrayBuffer>>
+        );
+      }
       writerRef.current = textEncoder.writable.getWriter();
 
       const textDecoder = new TextDecoderStream();
-      readableStreamClosedRef.current = port.readable.pipeTo(textDecoder.writable as any);
+      if (port.readable) {
+        readableStreamClosedRef.current = port.readable.pipeTo(
+          textDecoder.writable as unknown as WritableStream<Uint8Array<ArrayBuffer>>
+        );
+      }
       const reader = textDecoder.readable.getReader();
       readerRef.current = reader;
       isReadingRef.current = true;
@@ -224,7 +255,7 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
         let rxBuffer = '';
         let isBufferingJson = false;
         let jsonBuffer = '';
-        let jsonBufferTimer = null;
+        let jsonBufferTimer: ReturnType<typeof setTimeout> | null = null;
 
         try {
           while (isReadingRef.current) {
@@ -570,13 +601,14 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
     }
   }, [sendAndWait]);
 
-  const flashFirmwareOta = useCallback(async (filesToFlash, onProgress) => {
-    if (!filesToFlash || filesToFlash.length === 0) return;
-    if (!writerRef.current) throw new Error('Device not connected');
-    if (otaBusyRef.current) throw new Error('Firmware update already in progress');
+  const flashFirmwareOta = useCallback(
+    async (filesToFlash: FirmwareFile[], onProgress?: (progress: FirmwareProgress) => void) => {
+      if (!filesToFlash || filesToFlash.length === 0) return;
+      if (!writerRef.current) throw new Error('Device not connected');
+      if (otaBusyRef.current) throw new Error('Firmware update already in progress');
 
-    otaBusyRef.current = true;
-    const totalBytes = filesToFlash.reduce((acc, f) => acc + f.size, 0);
+      otaBusyRef.current = true;
+      const totalBytes = filesToFlash.reduce((acc: number, f: FirmwareFile) => acc + f.size, 0);
     let sentBytesTotal = 0;
 
     try {
@@ -680,7 +712,7 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
   }, [appendLog, sendAndWait]);
 
   const requestProfiles = useCallback(() => send('GET_PROFILES'), [send]);
-  const syncProfiles = useCallback(async (configObject) => {
+  const syncProfiles = useCallback(async (configObject: SerialSyncPayload) => {
     try {
       const resp = await sendAndWait(
         `SET_PROFILES ${JSON.stringify(configObject)}`,
@@ -692,43 +724,65 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
         return false;
       }
       return true;
-    } catch (err) {
-      appendLog('ERR', `Sync profiles failed: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      appendLog('ERR', `Sync profiles failed: ${msg}`);
       return false;
     }
   }, [sendAndWait, appendLog]);
 
-  const saveKeyOnDevice = useCallback(async (pIdx, kIdx, macKey, winKey, label = '') => {
-    return sendAndWait(
-      `SET_KEY ${pIdx} ${kIdx} ${macKey} ${winKey} ${label || ''}`,
-      (line) => line.includes('KEY_OK:') || line.includes('KEY_ERR:') || line.includes('UNKNOWN_CMD'),
-      { timeoutMs: 3000 }
-    );
-  }, [sendAndWait]);
+  const saveKeyOnDevice = useCallback(
+    async (pIdx: number, kIdx: number, macKey: string, winKey: string, label = '') => {
+      return sendAndWait(
+        `SET_KEY ${pIdx} ${kIdx} ${macKey} ${winKey} ${label || ''}`,
+        (line) => line.includes('KEY_OK:') || line.includes('KEY_ERR:') || line.includes('UNKNOWN_CMD'),
+        { timeoutMs: 3000 }
+      );
+    },
+    [sendAndWait]
+  );
 
-  const saveEncoderOnDevice = useCallback(async (pIdx, ccwMac, cwMac, prMac, ccwWin, cwWin, prWin, label = '') => {
-    return sendAndWait(
-      `SET_ENC ${pIdx} ${ccwMac} ${cwMac} ${prMac} ${ccwWin} ${cwWin} ${prWin} ${label || ''}`,
-      (line) => line.includes('ENC_OK:') || line.includes('ENC_ERR:') || line.includes('UNKNOWN_CMD'),
-      { timeoutMs: 3000 }
-    );
-  }, [sendAndWait]);
+  const saveEncoderOnDevice = useCallback(
+    async (
+      pIdx: number,
+      ccwMac: string,
+      cwMac: string,
+      prMac: string,
+      ccwWin: string,
+      cwWin: string,
+      prWin: string,
+      label = ''
+    ) => {
+      return sendAndWait(
+        `SET_ENC ${pIdx} ${ccwMac} ${cwMac} ${prMac} ${ccwWin} ${cwWin} ${prWin} ${label || ''}`,
+        (line) => line.includes('ENC_OK:') || line.includes('ENC_ERR:') || line.includes('UNKNOWN_CMD'),
+        { timeoutMs: 3000 }
+      );
+    },
+    [sendAndWait]
+  );
 
-  const saveColorOnDevice = useCallback(async (pIdx, hexColor) => {
-    return sendAndWait(
-      `SET_COLOR ${pIdx} ${hexColor}`,
-      (line) => line.includes('COLOR_OK:') || line.includes('COLOR_ERR:') || line.includes('UNKNOWN_CMD'),
-      { timeoutMs: 3000 }
-    );
-  }, [sendAndWait]);
+  const saveColorOnDevice = useCallback(
+    async (pIdx: number, hexColor: string) => {
+      return sendAndWait(
+        `SET_COLOR ${pIdx} ${hexColor}`,
+        (line) => line.includes('COLOR_OK:') || line.includes('COLOR_ERR:') || line.includes('UNKNOWN_CMD'),
+        { timeoutMs: 3000 }
+      );
+    },
+    [sendAndWait]
+  );
 
-  const saveNameOnDevice = useCallback(async (pIdx, name) => {
-    return sendAndWait(
-      `SET_NAME ${pIdx} ${name}`,
-      (line) => line.includes('NAME_OK:') || line.includes('NAME_ERR:') || line.includes('UNKNOWN_CMD'),
-      { timeoutMs: 3000 }
-    );
-  }, [sendAndWait]);
+  const saveNameOnDevice = useCallback(
+    async (pIdx: number, name: string) => {
+      return sendAndWait(
+        `SET_NAME ${pIdx} ${name}`,
+        (line) => line.includes('NAME_OK:') || line.includes('NAME_ERR:') || line.includes('UNKNOWN_CMD'),
+        { timeoutMs: 3000 }
+      );
+    },
+    [sendAndWait]
+  );
 
   const commitNvmOnDevice = useCallback(async () => {
     return sendAndWait(
@@ -739,13 +793,16 @@ export function useWebSerial(onProfilesReceived, onOsModeReceived, onDeviceEvent
   }, [sendAndWait]);
 
   const ping = useCallback(() => send('PING'), [send]);
-  const setActiveProfileOnDevice = useCallback((index) => send(`SET_ACTIVE ${index}`), [send]);
+  const setActiveProfileOnDevice = useCallback((index: number) => send(`SET_ACTIVE ${index}`), [send]);
   const requestActiveProfile = useCallback(() => send('GET_ACTIVE'), [send]);
-  const setOsModeOnDevice = useCallback((mode) => send(`SET_OS ${mode}`), [send]);
+  const setOsModeOnDevice = useCallback((mode: string) => send(`SET_OS ${mode}`), [send]);
   const requestOsMode = useCallback(() => send('GET_OS'), [send]);
-  const setBrightnessOnDevice = useCallback((pct) => send(`SET_BRIGHTNESS ${Math.round(pct)}`), [send]);
+  const setBrightnessOnDevice = useCallback((pct: number) => send(`SET_BRIGHTNESS ${Math.round(pct)}`), [send]);
   const requestBrightness = useCallback(() => send('GET_BRIGHTNESS'), [send]);
-  const setLedSleepOnDevice = useCallback((mode, timeoutSec = 300) => send(`SET_LED_SLEEP ${mode} ${Math.round(timeoutSec)}`), [send]);
+  const setLedSleepOnDevice = useCallback(
+    (mode: string, timeoutSec = 300) => send(`SET_LED_SLEEP ${mode} ${Math.round(timeoutSec)}`),
+    [send]
+  );
   const requestLedSleep = useCallback(() => send('GET_LED_SLEEP'), [send]);
 
   const softReboot = useCallback(() => {

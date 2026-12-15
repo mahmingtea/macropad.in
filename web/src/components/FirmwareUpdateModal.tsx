@@ -1,5 +1,8 @@
+import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
+import type { FirmwareFile } from 'virtual:firmware-bundle';
+import type { FirmwareDiffResult, FirmwareProgress } from '../types/macropad';
 import {
   X,
   CheckCircle2,
@@ -17,6 +20,18 @@ import {
 import { FIRMWARE_BUNDLE, flashViaFileSystemAccess } from '../utils/firmwareOta';
 import { FIRMWARE_CHANGELOG } from '../config/changelog';
 
+export interface FirmwareUpdateModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  isConnected: boolean;
+  firmwareDiff: FirmwareDiffResult | null;
+  isCheckingFirmware: boolean;
+  onCheckFirmware?: () => Promise<FirmwareDiffResult | null>;
+  onInstallOta: (files: FirmwareFile[], onProgress: (p: FirmwareProgress) => void) => Promise<void>;
+  onReconnect: () => void;
+  onSoftReboot?: () => void;
+}
+
 export function FirmwareUpdateModal({
   isOpen,
   onClose,
@@ -27,12 +42,12 @@ export function FirmwareUpdateModal({
   onInstallOta,
   onReconnect,
   onSoftReboot,
-}) {
-  const dialogRef = useRef(null);
+}: FirmwareUpdateModalProps) {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
   useBodyScrollLock(Boolean(isOpen));
   const prevConnectedRef = useRef(isConnected);
-  const [progress, setProgress] = useState(null);
-  const [errorMsg, setErrorMsg] = useState(null);
+  const [progress, setProgress] = useState<FirmwareProgress | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showAllVersions, setShowAllVersions] = useState(false);
 
   const isBusy =
@@ -80,7 +95,7 @@ export function FirmwareUpdateModal({
     onClose();
   };
 
-  const handleDialogClick = (event) => {
+  const handleDialogClick = (event: React.MouseEvent<HTMLDialogElement>) => {
     if (isBusy) return;
     if ('closedBy' in HTMLDialogElement.prototype) return;
     const dialog = dialogRef.current;

@@ -1,7 +1,9 @@
+import type React from 'react';
 import { useState } from 'react';
 import { RotateCcw, RotateCw, CircleDot } from 'lucide-react';
+import type { KnobDirection, OsMode } from '../types/macropad';
 
-function formatEncoderKey(key, isMac = false) {
+function formatEncoderKey(key: string | undefined, isMac = false): string {
   if (!key) return '';
   const upper = String(key).toUpperCase();
   if (upper === 'VOLD' || upper === 'VOLUME_DOWN') return 'VOL-';
@@ -10,6 +12,20 @@ function formatEncoderKey(key, isMac = false) {
     return String(key).replace(/\bALT\b/g, 'OPT').replace(/\bLALT\b/g, 'OPT').replace(/\bRALT\b/g, 'OPT');
   }
   return key;
+}
+
+export interface RotaryKnobProps {
+  encoder?: string[];
+  encoderLabel?: string;
+  onTurnCcw?: (code: string) => void;
+  onTurnCw?: (code: string) => void;
+  onClickKnob?: (code: string) => void;
+  onSelectKnob?: () => void;
+  isSelected?: boolean;
+  rotationDeg?: number;
+  isTwisting?: KnobDirection | null;
+  isPressed?: boolean;
+  osMode?: OsMode | string;
 }
 
 export function RotaryKnob({
@@ -24,7 +40,7 @@ export function RotaryKnob({
   isTwisting = null,
   isPressed = false,
   osMode = 'win',
-}: any) {
+}: RotaryKnobProps) {
   const isMac = osMode === 'mac';
   const [knobRotation, setKnobRotation] = useState(0);
   const effectiveRotation = knobRotation + rotationDeg;
@@ -37,19 +53,19 @@ export function RotaryKnob({
   const cwDisplay = formatEncoderKey(rawCw, isMac);
   const clickDisplay = formatEncoderKey(rawClick, isMac);
 
-  const handleTurnCcw = (e) => {
+  const handleTurnCcw = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     setKnobRotation((prev) => prev - 24);
     if (onTurnCcw) onTurnCcw(rawCcw);
   };
 
-  const handleTurnCw = (e) => {
+  const handleTurnCw = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     setKnobRotation((prev) => prev + 24);
     if (onTurnCw) onTurnCw(rawCw);
   };
 
-  const handleClick = (e) => {
+  const handleClick = (e: React.MouseEvent<HTMLElement>) => {
     e.stopPropagation();
     if (onClickKnob) onClickKnob(rawClick);
     if (onSelectKnob) onSelectKnob();

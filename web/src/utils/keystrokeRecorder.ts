@@ -2,7 +2,7 @@
  * Utility to map browser KeyboardEvent to KMK keycode and human-friendly keycap label.
  */
 
-const COMMON_HOTKEY_LABELS = {
+const COMMON_HOTKEY_LABELS: Record<string, string> = {
   'CTRL+C': 'Copy',
   'CMD+C': 'Copy',
   'CTRL+V': 'Paste',
@@ -46,7 +46,7 @@ const COMMON_HOTKEY_LABELS = {
   'PREV': 'Prev Track',
 };
 
-const CODE_MAP = {
+const CODE_MAP: Record<string, { code: string; label: string }> = {
   CapsLock: { code: 'CAPS', label: 'Caps Lock' },
   Escape: { code: 'ESC', label: 'Escape' },
   Tab: { code: 'TAB', label: 'Tab' },
@@ -96,12 +96,15 @@ const CODE_MAP = {
   NumpadDecimal: { code: '.', label: 'Num .' },
 };
 
-export function parseKeyboardEventToKMK(e, osMode = 'win') {
+export function parseKeyboardEventToKMK(
+  e: KeyboardEvent,
+  osMode: 'mac' | 'win' | string = 'win'
+): { code: string; label: string } {
   const isMac = osMode === 'mac';
   const code = e.code;
   const key = e.key;
 
-  let base = null;
+  let base: { code: string; label: string } | null = null;
 
   // 1. Function Keys (F1-F24)
   if (/^F\d+$/.test(code)) {

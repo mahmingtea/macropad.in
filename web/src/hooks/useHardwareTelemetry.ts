@@ -1,12 +1,13 @@
 import { useState, useRef, useCallback } from 'react';
 import { TOTAL_KEYS, formatLedSleepLabel } from '../utils/profileUtils';
 import { STORAGE_KEYS } from '../utils/storage';
+import type { DeviceEvent, KnobDirection, LedSleepConfig } from '../types/macropad';
 
 interface UseHardwareTelemetryParams {
-  ledSleepRef: React.MutableRefObject<{ mode: string; timeoutSec: number }>;
+  ledSleepRef: React.MutableRefObject<LedSleepConfig>;
   onProfileSwitch: (profileIdx: number) => void;
   onSelectKey: (keyIdx: number) => void;
-  onLedSleepUpdate: (ledSleep: { mode: string; timeoutSec: number }) => void;
+  onLedSleepUpdate: (ledSleep: LedSleepConfig) => void;
   onBrightnessUpdate: (brightness: number) => void;
   showToast: (message: string, isError?: boolean) => void;
 }
@@ -25,7 +26,7 @@ export function useHardwareTelemetry({
 }: UseHardwareTelemetryParams) {
   const [pressedKeys, setPressedKeys] = useState<Set<number>>(() => new Set<number>());
   const [knobRotationDeg, setKnobRotationDeg] = useState(0);
-  const [isKnobTwisting, setIsKnobTwisting] = useState<string | null>(null);
+  const [isKnobTwisting, setIsKnobTwisting] = useState<KnobDirection | null>(null);
   const [isKnobPressed, setIsKnobPressed] = useState(false);
 
   const knobTwistTimeoutRef = useRef<number | null>(null);
@@ -38,7 +39,7 @@ export function useHardwareTelemetry({
   }, []);
 
   const handleDeviceEvent = useCallback(
-    (event: any) => {
+    (event: DeviceEvent) => {
       if (event.type === 'key_press') {
         const idx = event.keyIdx;
         setPressedKeys((prev) => {

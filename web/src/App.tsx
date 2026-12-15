@@ -46,6 +46,13 @@ import {
   readJsonFile,
 } from './utils/profileUtils';
 import { saveChangesToHardware } from './utils/deviceSync';
+import type {
+  DeviceConfig,
+  DeviceProfile,
+  LedSleepConfig,
+  OsMode,
+  ProfileFieldKey,
+} from './types/macropad';
 import { Loader2 } from 'lucide-react';
 
 export default function App() {
@@ -59,7 +66,7 @@ export default function App() {
     return saved === 'mac' ? 'mac' : 'win';
   });
 
-  const [config, setConfig] = useState(() => {
+  const [config, setConfig] = useState<DeviceConfig>(() => {
     const draft = getDeviceDraft();
     if (draft && draft.profiles && Array.isArray(draft.profiles) && draft.profiles.length > 0) {
       return draft;
@@ -69,10 +76,10 @@ export default function App() {
   });
 
   // Saved baseline on device (used to compute diffs & enable discard/save)
-  const [savedConfig, setSavedConfig] = useState(() => config);
+  const [savedConfig, setSavedConfig] = useState<DeviceConfig>(() => config);
   const [isSaving, setIsSaving] = useState(false);
 
-  const [brightness, setBrightness] = useState(() => {
+  const [brightness, setBrightness] = useState<number>(() => {
     const draft = getDeviceDraft();
     if (draft && typeof draft.brightness === 'number') {
       return draft.brightness;
@@ -82,7 +89,7 @@ export default function App() {
   });
 
   // Indicator LED Sleep State (Default: 5 min / 300s idle timeout)
-  const [ledSleep, setLedSleep] = useState(() => {
+  const [ledSleep, setLedSleep] = useState<LedSleepConfig>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEYS.LED_SLEEP);
       if (saved) {
@@ -103,15 +110,15 @@ export default function App() {
 
   const [activeProfileIdx, setActiveProfileIdx] = useState(0);
   const [selectedKeyIdx, setSelectedKeyIdx] = useState(0);
-  const [selectedTarget, setSelectedTarget] = useState('key'); // 'key', 'knob', 'rgb'
+  const [selectedTarget, setSelectedTarget] = useState<'key' | 'knob' | 'rgb'>('key');
 
   // Auto-Sync to Hardware State (Hybrid Model: 800ms debounce)
   const [, setSyncStatus] = useState('idle'); // 'idle' | 'pending' | 'syncing' | 'synced' | 'error'
-  const lastSyncedPayloadRef = useRef(null);
-  const autoSyncTimerRef = useRef(null);
+  const lastSyncedPayloadRef = useRef<string | null>(null);
+  const autoSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isReceivingDeviceDataRef = useRef(false);
   const hasLoadedInitialConfigRef = useRef(false);
-  const ledSleepRef = useRef(ledSleep);
+  const ledSleepRef = useRef<LedSleepConfig>(ledSleep);
   useEffect(() => {
     ledSleepRef.current = ledSleep;
   }, [ledSleep]);
@@ -131,21 +138,25 @@ export default function App() {
     document.title = PRODUCT_CONFIG.pageTitle;
   }, []);
 
-  const switchProfilesOs = useCallback((profiles, targetMode) => {
+  const switchProfilesOs = useCallback((profiles: DeviceProfile[] | undefined, targetMode: OsMode) => {
     return (profiles || []).map((p, idx) => normalizeProfileForOs(p, targetMode, idx));
   }, []);
 
-  const handleProfilesFromDevice = useCallback((receivedConfig) => {
+  const handleProfilesFromDevice = useCallback((receivedConfig: DeviceConfig) => {
     isReceivingDeviceDataRef.current = true;
-    const devOsMode = (receivedConfig.os_mode === 'mac' || receivedConfig.os_mode === 'win')
-      ? receivedConfig.os_mode
-      : (localStorage.getItem(STORAGE_KEYS.OS_MODE) || 'win');
+    const savedOs = localStorage.getItem(STORAGE_KEYS.OS_MODE);
+    const devOsMode: OsMode =
+      receivedConfig.os_mode === 'mac' || receivedConfig.os_mode === 'win'
+        ? receivedConfig.os_mode
+        : savedOs === 'mac'
+          ? 'mac'
+          : 'win';
 
     setOsMode(devOsMode);
     localStorage.setItem(STORAGE_KEYS.OS_MODE, devOsMode);
 
     if (receivedConfig.profiles && Array.isArray(receivedConfig.profiles)) {
-      receivedConfig.profiles = receivedConfig.profiles.map((p, idx) =>
+      receivedConfig.profiles = receivedConfig.profiles.map((p: DeviceProfile, idx: number) =>
         normalizeProfileForOs(p, devOsMode, idx)
       );
     }
@@ -170,8 +181,8 @@ export default function App() {
     let targetActive = 0;
     if (typeof receivedConfig.active_profile === 'number') {
       targetActive = receivedConfig.active_profile;
-    } else if (receivedConfig.active_profile !== undefined && !isNaN(parseInt(receivedConfig.active_profile, 10))) {
-      targetActive = parseInt(receivedConfig.active_profile, 10);
+    } else if (receivedConfig.active_profile !== undefined && !isNaN(parseInt(String(receivedConfig.active_profile), 10))) {
+      targetActive = parseInt(String(receivedConfig.active_profile), 10);
     }
     const maxIdx = Math.max(0, (receivedConfig.profiles || []).length - 1);
     targetActive = Math.max(0, Math.min(targetActive, maxIdx));
@@ -197,13 +208,13 @@ export default function App() {
     showToast(`Connected to device (${devOsMode === 'mac' ? 'macOS ' : 'Windows ⊞'})`);
   }, []);
 
-  const handleOsModeFromDevice = useCallback((mode) => {
+  const handleOsModeFromDevice = useCallback((mode: string) => {
     if (mode === 'mac' || mode === 'win') {
       isReceivingDeviceDataRef.current = true;
       setOsMode(mode);
       localStorage.setItem(STORAGE_KEYS.OS_MODE, mode);
-      setConfig(prev => {
-        const next = {
+      setConfig((prev) => {
+        const next: DeviceConfig = {
           ...prev,
           os_mode: mode,
           profiles: switchProfilesOs(prev.profiles, mode),
@@ -302,13 +313,13 @@ export default function App() {
     }
   }, [isConnected]);
 
-  const handleChangeOsMode = (mode) => {
+  const handleChangeOsMode = (mode: OsMode) => {
     setOsMode(mode);
     localStorage.setItem(STORAGE_KEYS.OS_MODE, mode);
     if (isConnected) {
       setOsModeOnDevice(mode);
     }
-    setConfig(prev => ({
+    setConfig((prev) => ({
       ...prev,
       os_mode: mode,
       profiles: switchProfilesOs(prev.profiles, mode),
@@ -316,7 +327,7 @@ export default function App() {
     showToast(`OS Mode set to ${mode === 'mac' ? 'macOS  (CMD shortcuts)' : 'Windows ⊞ (CTRL shortcuts)'}`);
   };
 
-  const handleChangeBrightness = useCallback((newBrightness) => {
+  const handleChangeBrightness = useCallback((newBrightness: number) => {
     const val = Math.max(10, Math.min(100, Math.round(newBrightness)));
     setBrightness(val);
     localStorage.setItem(STORAGE_KEYS.BRIGHTNESS, String(val));
@@ -330,8 +341,8 @@ export default function App() {
     }
   }, [isConnected, setBrightnessOnDevice]);
 
-  const handleChangeLedSleep = useCallback((newMode, newTimeoutSec) => {
-    const updated = {
+  const handleChangeLedSleep = useCallback((newMode: string, newTimeoutSec?: number) => {
+    const updated: LedSleepConfig = {
       mode: newMode || ledSleep.mode,
       timeoutSec: newTimeoutSec !== undefined ? Number(newTimeoutSec) : (ledSleep.timeoutSec || 300),
     };
@@ -345,7 +356,7 @@ export default function App() {
   }, [isConnected, ledSleep, setLedSleepOnDevice, showToast]);
 
   // Profile CRUD Actions
-  const handleSelectProfile = (idx) => {
+  const handleSelectProfile = (idx: number) => {
     setActiveProfileIdx(idx);
     if (isConnected) {
       setActiveProfileOnDevice(idx);
@@ -404,48 +415,48 @@ export default function App() {
     }
     const name = config.profiles[activeProfileIdx].name;
     const updated = config.profiles.filter((_, i) => i !== activeProfileIdx);
-    setConfig(prev => ({ ...prev, profiles: updated }));
-    setActiveProfileIdx(prev => Math.max(0, prev - 1));
+    setConfig((prev) => ({ ...prev, profiles: updated }));
+    setActiveProfileIdx((prev) => Math.max(0, prev - 1));
     showToast(`Deleted ${name}`);
   };
 
-  const handleUpdateProfileField = (field, value) => {
-    setConfig(prev => {
+  const handleUpdateProfileField = (field: ProfileFieldKey, value: string) => {
+    setConfig((prev) => {
       const nextProfiles = [...prev.profiles];
       nextProfiles[activeProfileIdx] = {
         ...nextProfiles[activeProfileIdx],
-        [field]: value
+        [field]: value,
       };
       return { ...prev, profiles: nextProfiles };
     });
   };
 
-  const handleChangeOsColor = (modeKey, hex) => {
-    setConfig(prev => ({
+  const handleChangeOsColor = (modeKey: OsMode, hex: string) => {
+    setConfig((prev) => ({
       ...prev,
       os_colors: {
         ...(prev.os_colors || DEFAULT_OS_COLORS),
         [modeKey]: hex,
-      }
+      },
     }));
   };
 
   const handleResetColors = () => {
-    setConfig(prev => ({
+    setConfig((prev) => ({
       ...prev,
       os_colors: { ...DEFAULT_OS_COLORS },
       brightness: DEFAULT_BRIGHTNESS,
       profiles: prev.profiles.map((p, i) => ({
         ...p,
-        color: DEFAULT_PROFILE_COLORS[i % DEFAULT_PROFILE_COLORS.length]
-      }))
+        color: DEFAULT_PROFILE_COLORS[i % DEFAULT_PROFILE_COLORS.length],
+      })),
     }));
     handleChangeBrightness(DEFAULT_BRIGHTNESS);
     showToast('Reset indicator colors & brightness to defaults');
   };
 
-  const handleUpdateEncoder = (newEncoder) => {
-    setConfig(prev => {
+  const handleUpdateEncoder = (newEncoder: string[]) => {
+    setConfig((prev) => {
       const nextProfiles = [...prev.profiles];
       const cur = { ...nextProfiles[activeProfileIdx] };
       const isMac = osMode === 'mac';
@@ -462,7 +473,7 @@ export default function App() {
     });
   };
 
-  const handleUpdateKey = (newLabel, newCode) => {
+  const handleUpdateKey = (newLabel: string, newCode: string) => {
     setConfig(prev => {
       const nextProfiles = [...prev.profiles];
       const cur = { ...nextProfiles[activeProfileIdx] };
@@ -563,7 +574,10 @@ export default function App() {
     showToast(`Downloaded ${filename} backup`);
   };
 
-  const handleDownloadPreset = (profileToSave: any, slotIdx = activeProfileIdx) => {
+  const handleDownloadPreset = (
+    profileToSave: Partial<DeviceProfile> | null | undefined,
+    slotIdx = activeProfileIdx
+  ) => {
     if (!profileToSave) return;
     const [sanitized] = sanitizeProfilesForDevice([profileToSave], osMode);
     const presetData = {
@@ -583,7 +597,7 @@ export default function App() {
     showToast(`Downloaded preset "${presetData.name}" (${filename})`);
   };
 
-  const handleLoadProfileToSlot = (presetProfile, targetSlotIdx) => {
+  const handleLoadProfileToSlot = (presetProfile: Partial<DeviceProfile>, targetSlotIdx: number) => {
     const safeSlot = Math.max(0, Math.min(targetSlotIdx, MAX_PROFILES - 1));
 
     setConfig((prev) => {
@@ -606,11 +620,14 @@ export default function App() {
     showToast(`Loaded "${presetProfile.name || `Profile ${safeSlot + 1}`}" into #${safeSlot + 1}!`);
   };
 
-  const isSinglePresetObj = (obj: any) =>
+  const isSinglePresetObj = (obj: unknown): obj is Partial<DeviceProfile> =>
     Boolean(
       obj &&
         typeof obj === 'object' &&
-        (Array.isArray(obj.keymap) || Array.isArray(obj.keymap_mac) || Array.isArray(obj.keymap_win))
+        ('keymap' in obj || 'keymap_mac' in obj || 'keymap_win' in obj) &&
+        (Array.isArray((obj as Partial<DeviceProfile>).keymap) ||
+          Array.isArray((obj as Partial<DeviceProfile>).keymap_mac) ||
+          Array.isArray((obj as Partial<DeviceProfile>).keymap_win))
     );
 
   const importFromJsonFile = (e: React.ChangeEvent<HTMLInputElement>, singleSlotOnly: boolean) => {
@@ -618,21 +635,27 @@ export default function App() {
     if (!file) return;
     readJsonFile(
       file,
-      (parsed) => {
-        if (!singleSlotOnly && parsed?.profiles && Array.isArray(parsed.profiles)) {
-          parsed.profiles = parsed.profiles.slice(0, MAX_PROFILES);
-          if (parsed.os_mode === 'mac' || parsed.os_mode === 'win') {
-            setOsMode(parsed.os_mode);
-            localStorage.setItem(STORAGE_KEYS.OS_MODE, parsed.os_mode);
+      (parsed: unknown) => {
+        const parsedRecord = parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+          ? (parsed as Partial<DeviceConfig>)
+          : null;
+
+        if (!singleSlotOnly && parsedRecord?.profiles && Array.isArray(parsedRecord.profiles)) {
+          const importedProfiles = parsedRecord.profiles
+            .slice(0, MAX_PROFILES)
+            .map((p, idx) => normalizeProfileForOs(p, parsedRecord.os_mode || osMode, idx));
+          if (parsedRecord.os_mode === 'mac' || parsedRecord.os_mode === 'win') {
+            setOsMode(parsedRecord.os_mode);
+            localStorage.setItem(STORAGE_KEYS.OS_MODE, parsedRecord.os_mode);
           }
-          setConfig({ ...parsed, model: '3x3_mini' });
-          if (typeof parsed.active_profile === 'number') {
-            setActiveProfileIdx(Math.max(0, Math.min(parsed.active_profile, parsed.profiles.length - 1)));
+          setConfig({ ...parsedRecord, profiles: importedProfiles, model: '3x3_mini' });
+          if (typeof parsedRecord.active_profile === 'number') {
+            setActiveProfileIdx(Math.max(0, Math.min(parsedRecord.active_profile, importedProfiles.length - 1)));
           } else {
             setActiveProfileIdx(0);
           }
           setSelectedKeyIdx(0);
-          showToast(`Imported ${parsed.profiles.length} profiles from JSON!`);
+          showToast(`Imported ${importedProfiles.length} profiles from JSON!`);
           return;
         }
 
@@ -640,8 +663,8 @@ export default function App() {
           ? parsed
           : Array.isArray(parsed) && isSinglePresetObj(parsed[0])
             ? parsed[0]
-            : parsed?.profiles && Array.isArray(parsed.profiles) && isSinglePresetObj(parsed.profiles[0])
-              ? parsed.profiles[0]
+            : parsedRecord?.profiles && Array.isArray(parsedRecord.profiles) && isSinglePresetObj(parsedRecord.profiles[0])
+              ? parsedRecord.profiles[0]
               : null;
 
         if (candidate) {
@@ -664,7 +687,7 @@ export default function App() {
   const handleLoadPresetFile = (e: React.ChangeEvent<HTMLInputElement>) => importFromJsonFile(e, true);
   const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => importFromJsonFile(e, false);
 
-  const currentProfile = config.profiles[activeProfileIdx] || {};
+  const currentProfile: DeviceProfile = config.profiles[activeProfileIdx] || createBlankProfile(activeProfileIdx);
   const currentKeyLabel =
     currentProfile.key_labels && currentProfile.key_labels[selectedKeyIdx] !== undefined
       ? currentProfile.key_labels[selectedKeyIdx]
@@ -674,7 +697,7 @@ export default function App() {
       ? currentProfile.keymap[selectedKeyIdx]
       : '';
 
-  const handleSelectKey = (idx) => {
+  const handleSelectKey = (idx: number) => {
     setSelectedKeyIdx(idx);
     setSelectedTarget('key');
   };

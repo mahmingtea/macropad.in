@@ -1,16 +1,18 @@
+import type { CSSProperties } from 'react';
 import { Plus, Copy, Trash2 } from 'lucide-react';
 import { DEFAULT_PROFILE_COLORS } from '../utils/storage';
+import type { DeviceProfile, ProfileFieldKey } from '../types/macropad';
 
 const MAX_PROFILES = 4;
 
 export interface ProfileTabsProps {
-  profiles: any[];
+  profiles: DeviceProfile[];
   activeIdx: number;
   onSelectProfile: (idx: number) => void;
   onAddProfile: () => void;
   onDuplicateProfile: () => void;
   onDeleteProfile: () => void;
-  onUpdateProfileField: (field: string, val: any) => void;
+  onUpdateProfileField: (field: ProfileFieldKey, val: string) => void;
 }
 
 export function ProfileTabs({
@@ -22,7 +24,7 @@ export function ProfileTabs({
   onDeleteProfile,
   onUpdateProfileField,
 }: ProfileTabsProps) {
-  const currentProfile = profiles[activeIdx] || {};
+  const currentProfile: Partial<DeviceProfile> = profiles[activeIdx] || {};
   const currentColor = currentProfile.color || DEFAULT_PROFILE_COLORS[activeIdx % DEFAULT_PROFILE_COLORS.length];
 
   return (
@@ -40,7 +42,7 @@ export function ProfileTabs({
                 role="tab"
                 aria-selected={isActive}
                 className={`profile-tab-item ${isActive ? 'active' : ''}`}
-                style={{ ['--tab-color' as any]: tabColor }}
+                style={{ '--tab-color': tabColor } as CSSProperties}
                 onClick={() => onSelectProfile(idx)}
               >
                 <span className="tab-badge">#{idx + 1}</span>

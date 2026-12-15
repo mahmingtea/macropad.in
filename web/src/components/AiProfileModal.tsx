@@ -11,11 +11,21 @@ import {
   Download,
   CheckCircle2,
 } from 'lucide-react';
+import type { DeviceProfile, OsMode } from '../types/macropad';
 import {
   SUGGESTED_APPS,
   generateAiProfilePrompt,
   parseAiProfile,
 } from '../utils/aiProfileHelper';
+
+export interface AiProfileModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  activeSlotIdx?: number;
+  osMode?: OsMode;
+  onApplyToSlot?: (profile: DeviceProfile, slotIdx: number) => void;
+  onDownloadPreset?: (profile: DeviceProfile) => void;
+}
 
 export function AiProfileModal({
   isOpen,
@@ -24,15 +34,15 @@ export function AiProfileModal({
   osMode = 'mac',
   onApplyToSlot,
   onDownloadPreset,
-}) {
-  const dialogRef = useRef(null);
+}: AiProfileModalProps) {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
   useBodyScrollLock(Boolean(isOpen));
   const [selectedApp, setSelectedApp] = useState('Photoshop');
   const [customDetails, setCustomDetails] = useState('');
   const [pastedText, setPastedText] = useState('');
   const [hasCopied, setHasCopied] = useState(false);
-  const [parseError, setParseError] = useState(null);
-  const [parsedProfile, setParsedProfile] = useState(null);
+  const [parseError, setParseError] = useState<string | null>(null);
+  const [parsedProfile, setParsedProfile] = useState<DeviceProfile | null>(null);
 
   // Sync dialog visibility
   useEffect(() => {
@@ -83,7 +93,7 @@ export function AiProfileModal({
     }
   };
 
-  const handleSelectChip = (chip) => {
+  const handleSelectChip = (chip: (typeof SUGGESTED_APPS)[number]) => {
     setSelectedApp(chip.name);
     setCustomDetails('');
   };

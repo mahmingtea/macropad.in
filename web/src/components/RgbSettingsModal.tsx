@@ -1,7 +1,9 @@
+import type React from 'react';
 import { useEffect, useRef } from 'react';
 import { X, Lightbulb, Check, RotateCcw, Sun, Moon, Clock } from 'lucide-react';
 import { DEVICE_SHORTCUTS } from '../config/deviceShortcuts';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
+import type { LedSleepConfig, OsColors, OsMode } from '../types/macropad';
 
 const COLOR_PALETTE = [
   '#FF0000', // Red (General default)
@@ -21,6 +23,23 @@ const COLOR_PALETTE = [
   '#14B8A6', // Teal
 ];
 
+export interface RgbSettingsModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  isConnected: boolean;
+  activeProfileName?: string;
+  activeProfileColor?: string;
+  onChangeProfileColor: (hex: string) => void;
+  osMode?: OsMode;
+  osColors?: OsColors;
+  onChangeOsColor: (modeKey: OsMode, hex: string) => void;
+  brightness?: number;
+  onChangeBrightness: (brightness: number) => void;
+  onResetColors: () => void;
+  ledSleep?: LedSleepConfig;
+  onChangeLedSleep: (mode: string, timeoutSec?: number) => void;
+}
+
 export function RgbSettingsModal({
   isOpen,
   onClose,
@@ -36,8 +55,8 @@ export function RgbSettingsModal({
   onResetColors,
   ledSleep = { mode: 'timeout', timeoutSec: 300 },
   onChangeLedSleep,
-}) {
-  const dialogRef = useRef(null);
+}: RgbSettingsModalProps) {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
   useBodyScrollLock(Boolean(isOpen));
 
   // Automatically close dialog if the device disconnects
@@ -62,7 +81,7 @@ export function RgbSettingsModal({
     }
   }, [isOpen]);
 
-  const handleClickBackdrop = (event) => {
+  const handleClickBackdrop = (event: React.MouseEvent<HTMLDialogElement>) => {
     const dialog = dialogRef.current;
     if (!dialog || event.target !== dialog) return;
 

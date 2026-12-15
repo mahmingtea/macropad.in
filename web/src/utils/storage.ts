@@ -2,6 +2,8 @@
  * LocalStorage Persistence and Profile Library Management for MacroPad 3x3 Mini
  */
 
+import type { DeviceConfig, DeviceProfile, OsMode } from '../types/macropad';
+
 export const STORAGE_KEYS = {
   DEVICE_DRAFT: 'macropad_3x3_device_draft',
   OS_MODE: 'macropad_os_mode',
@@ -267,13 +269,13 @@ export const STARTER_PRESETS = [
   },
 ];
 
-export function getDeviceDraft() {
+export function getDeviceDraft(): DeviceConfig | null {
   try {
     const raw =
       localStorage.getItem(STORAGE_KEYS.DEVICE_DRAFT) ||
       localStorage.getItem('macropad_device_draft_3x3');
     if (!raw) return null;
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(raw) as DeviceConfig;
     if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
       // One-time migration for previous Mac default (#38BDF8) -> White (#FFFFFF)
       if (!localStorage.getItem('macropad_3x3_mac_white_v1')) {
@@ -286,7 +288,7 @@ export function getDeviceDraft() {
       // One-time migration to strip "3x3" / "3×3" from default profile names
       if (!localStorage.getItem('macropad_3x3_clean_names_v1')) {
         let renamed = false;
-        parsed.profiles = parsed.profiles.map((p) => {
+        parsed.profiles = parsed.profiles.map((p: DeviceProfile) => {
           if (p && typeof p.name === 'string' && /\s*3[×x]3\s*/i.test(p.name)) {
             renamed = true;
             return { ...p, name: p.name.replace(/\s*3[×x]3\s*/gi, ' ').trim() };
@@ -393,7 +395,7 @@ export function getDeviceDraft() {
   return null;
 }
 
-export function saveDeviceDraft(config) {
+export function saveDeviceDraft(config: DeviceConfig | null | undefined): void {
   try {
     if (!config || !config.profiles) return;
     localStorage.setItem(STORAGE_KEYS.DEVICE_DRAFT, JSON.stringify(config));
@@ -410,11 +412,11 @@ const DEFAULT_SLOT_IDS = [
   'starter_3x3_timeline',
 ];
 
-export function createDefaultConfig(os = 'win') {
+export function createDefaultConfig(os: OsMode | string = 'win'): DeviceConfig {
   const isMac = os === 'mac';
   const defaultSlots = DEFAULT_SLOT_IDS
     .map((id) => STARTER_PRESETS.find((p) => p.id === id))
-    .filter(Boolean);
+    .filter((p): p is (typeof STARTER_PRESETS)[number] => Boolean(p));
 
   return {
     model: '3x3_mini',

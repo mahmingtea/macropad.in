@@ -1,8 +1,10 @@
+import type React from 'react';
 import { useState, useRef, useEffect } from 'react';
 import { Terminal, ChevronUp, ChevronDown, Trash2, Send } from 'lucide-react';
+import type { SerialLogEntry } from '../types/macropad';
 
 export interface SerialConsoleProps {
-  logs: Array<{ direction: string; text: string; time: string }>;
+  logs: SerialLogEntry[];
   onClear: () => void;
   onSendCommand: (cmd: string) => void;
   isConnected: boolean;
@@ -28,7 +30,7 @@ export function SerialConsole({
     return null;
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!inputCmd.trim()) return;
     onSendCommand(inputCmd.trim());

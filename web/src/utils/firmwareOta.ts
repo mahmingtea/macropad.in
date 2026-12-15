@@ -1,4 +1,11 @@
 import { FIRMWARE_BUNDLE } from 'virtual:firmware-bundle';
+import type {
+  FirmwareDeviceInfo,
+  FirmwareDiffResult,
+  FirmwareDiffStatus,
+  FirmwareFileDiff,
+  FirmwareProgress,
+} from '../types/macropad';
 
 export { FIRMWARE_BUNDLE };
 
@@ -7,7 +14,7 @@ export { FIRMWARE_BUNDLE };
  * Uses lightweight string version comparison (<0.1ms).
  * Only queues files when version differs or per-file CRC diff is present.
  */
-export function computeFirmwareDiff(deviceInfo) {
+export function computeFirmwareDiff(deviceInfo: FirmwareDeviceInfo | null | undefined): FirmwareDiffResult {
   const webVersion = FIRMWARE_BUNDLE.version;
   const webFiles = FIRMWARE_BUNDLE.files;
 
@@ -19,7 +26,7 @@ export function computeFirmwareDiff(deviceInfo) {
       webVersion,
       modelMatch: true,
       writable: null,
-      changedFiles: webFiles.map((f) => ({ ...f, deviceCrc: null, changeType: 'unknown' })),
+      changedFiles: webFiles.map((f): FirmwareFileDiff => ({ ...f, deviceCrc: null, changeType: 'unknown' })),
       unchangedFiles: [],
       totalChangedBytes: webFiles.reduce((acc, f) => acc + f.size, 0),
     };
@@ -29,12 +36,12 @@ export function computeFirmwareDiff(deviceInfo) {
   const isUpToDate = devVersion === webVersion;
   const hasFilesMap = deviceInfo.files && typeof deviceInfo.files === 'object' && Object.keys(deviceInfo.files).length > 0;
 
-  const changedFiles = [];
-  const unchangedFiles = [];
+  const changedFiles: FirmwareFileDiff[] = [];
+  const unchangedFiles: FirmwareFileDiff[] = [];
 
   if (hasFilesMap) {
     // If device provides per-file CRC map (e.g. legacy firmware)
-    const deviceFiles = deviceInfo.files;
+    const deviceFiles = deviceInfo.files!;
     for (const f of webFiles) {
       const devCrc = deviceFiles[f.name] ? String(deviceFiles[f.name]).toLowerCase() : null;
       if (!devCrc || devCrc !== f.crc32.toLowerCase()) {
@@ -66,7 +73,8 @@ export function computeFirmwareDiff(deviceInfo) {
   // Upload version.py very last so interrupted updates remain detectable
   changedFiles.sort((a, b) => (a.name === 'version.py' ? 1 : b.name === 'version.py' ? -1 : 0));
 
-  const status = isUpToDate && changedFiles.length === 0 ? 'up_to_date' : 'update_available';
+  const status: FirmwareDiffStatus =
+    isUpToDate && changedFiles.length === 0 ? 'up_to_date' : 'update_available';
   const modelMatch = !deviceInfo.model || deviceInfo.model === FIRMWARE_BUNDLE.model;
 
   return {
@@ -117,7 +125,9 @@ async function writeRelativeFile(
  * via the native Web File System Access API (window.showDirectoryPicker).
  * Requires zero terminal commands and runs 100% in the web browser.
  */
-export async function flashViaFileSystemAccess(onProgress) {
+export async function flashViaFileSystemAccess(
+  onProgress?: (progress: FirmwareProgress) => void
+): Promise<boolean> {
   if (!('showDirectoryPicker' in window)) {
     throw new Error('Web File System Access is not supported in this browser. Please use Google Chrome or Microsoft Edge.');
   }

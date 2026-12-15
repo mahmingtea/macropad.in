@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Volume2,
@@ -13,10 +14,34 @@ import {
   Sun,
   Keyboard,
   Layers,
+  type LucideIcon,
 } from 'lucide-react';
 import { parseKeyboardEventToKMK } from '../utils/keystrokeRecorder';
+import type { OsMode } from '../types/macropad';
 
-function formatEncoderKey(key, isMac = false) {
+type EncoderSlot = 'ccw' | 'cw' | 'click';
+
+interface EncoderPresetItem {
+  id: string;
+  name: string;
+  label: string;
+  icon: LucideIcon;
+  ccw: string;
+  cw: string;
+  click: string;
+  badge: string;
+  desc: string;
+}
+
+export interface EncoderControlsProps {
+  encoder?: string[];
+  encoderLabel?: string;
+  onChangeEncoder: (encoder: string[]) => void;
+  onChangeLabel: (label: string) => void;
+  osMode?: OsMode;
+}
+
+function formatEncoderKey(key: string | undefined, isMac = false): string {
   if (!key) return '';
   const upper = String(key).toUpperCase();
   if (upper === 'VOLD' || upper === 'VOLUME_DOWN') return 'VOL-';
@@ -27,7 +52,7 @@ function formatEncoderKey(key, isMac = false) {
   return key;
 }
 
-const SLOT_META = {
+const SLOT_META: Record<EncoderSlot, { title: string; short: string; step: number }> = {
   ccw: { title: 'Turn Left', short: 'CCW', step: 1 },
   cw: { title: 'Turn Right', short: 'CW', step: 2 },
   click: { title: 'Knob Click', short: 'Click', step: 3 },
@@ -39,7 +64,7 @@ export function EncoderControls({
   onChangeEncoder,
   onChangeLabel,
   osMode = 'win',
-}) {
+}: EncoderControlsProps) {
   const isMac = osMode === 'mac';
 
   const rawCcw = (encoder && encoder[0]) || 'VOL-';
@@ -50,19 +75,18 @@ export function EncoderControls({
   const cw = formatEncoderKey(rawCw, isMac);
   const click = formatEncoderKey(rawClick, isMac);
 
-  // Recording state: null | 'ccw' | 'cw' | 'click'
-  const [recordingSlot, setRecordingSlot] = useState(null);
+  const [recordingSlot, setRecordingSlot] = useState<EncoderSlot | null>(null);
   const [isSequenceMode, setIsSequenceMode] = useState(false);
-  const [lastRecorded, setLastRecorded] = useState(null);
-  const pendingModifierRef = useRef(null);
-  const latestEncoderRef = useRef([ccw, cw, click]);
+  const [lastRecorded, setLastRecorded] = useState<{ slot: EncoderSlot; code: string } | null>(null);
+  const pendingModifierRef = useRef<string | null>(null);
+  const latestEncoderRef = useRef<string[]>([ccw, cw, click]);
 
   useEffect(() => {
     latestEncoderRef.current = [ccw, cw, click];
   }, [ccw, cw, click]);
 
   // Preset definitions
-  const PRESETS = [
+  const PRESETS: EncoderPresetItem[] = [
     {
       id: 'volume',
       name: 'System Volume',
@@ -162,10 +186,11 @@ export function EncoderControls({
   );
 
   const commitRecordedKey = useCallback(
-    (code) => {
+    (code: string) => {
+      if (!recordingSlot) return;
       const cleanCode = isMac ? code.replace(/\bALT\b/g, 'OPT') : code;
       const [curCcw, curCw, curClick] = latestEncoderRef.current;
-      let nextEncoder;
+      let nextEncoder: string[];
 
       if (recordingSlot === 'ccw') {
         nextEncoder = [cleanCode, curCw, curClick];
@@ -199,7 +224,7 @@ export function EncoderControls({
   useEffect(() => {
     if (!recordingSlot) return;
 
-    const handleKeyDown = (e) => {
+    const handleKeyDown = (e: KeyboardEvent) => {
       e.preventDefault();
       e.stopPropagation();
       if (e.repeat) return;
@@ -216,7 +241,7 @@ export function EncoderControls({
       }
     };
 
-    const handleKeyUp = (e) => {
+    const handleKeyUp = (e: KeyboardEvent) => {
       if (
         pendingModifierRef.current === e.key &&
         ['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)
@@ -245,7 +270,7 @@ export function EncoderControls({
     }
   };
 
-  const handleToggleSlotRecord = (slot) => {
+  const handleToggleSlotRecord = (slot: EncoderSlot) => {
     blurActiveInput();
     pendingModifierRef.current = null;
     setIsSequenceMode(false);
@@ -265,14 +290,14 @@ export function EncoderControls({
     }
   };
 
-  const handleCancelRecording = (e) => {
+  const handleCancelRecording = (e?: React.MouseEvent<HTMLButtonElement>) => {
     e?.stopPropagation();
     pendingModifierRef.current = null;
     setRecordingSlot(null);
     setIsSequenceMode(false);
   };
 
-  const applyPreset = (preset) => {
+  const applyPreset = (preset: EncoderPresetItem) => {
     pendingModifierRef.current = null;
     setRecordingSlot(null);
     setIsSequenceMode(false);
@@ -284,7 +309,7 @@ export function EncoderControls({
     onChangeLabel(preset.label);
   };
 
-  const handleManualKeyChange = (newCcw, newCw, newClick) => {
+  const handleManualKeyChange = (newCcw: string, newCw: string, newClick: string) => {
     const cleanCcw = isMac ? newCcw.replace(/\bALT\b/g, 'OPT') : newCcw;
     const cleanCw = isMac ? newCw.replace(/\bALT\b/g, 'OPT') : newCw;
     const cleanClick = isMac ? newClick.replace(/\bALT\b/g, 'OPT') : newClick;

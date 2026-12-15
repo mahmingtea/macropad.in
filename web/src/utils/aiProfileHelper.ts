@@ -75,7 +75,7 @@ Return ONLY valid JSON matching this exact structure (no surrounding conversatio
  * Normalizes a single keycode string (e.g. "Cmd+c" -> "CMD+C", "Ctrl-Alt-Del" -> "CTRL+ALT+DEL").
  * Correctly distinguishes macOS (Option/OPT, Command/CMD) vs Windows (Alt/ALT, Windows/WIN).
  */
-export function normalizeKeycode(raw: string, targetOs: 'mac' | 'win' = 'mac'): string {
+export function normalizeKeycode(raw: unknown, targetOs: 'mac' | 'win' = 'mac'): string {
   if (!raw || typeof raw !== 'string') return 'NO';
   let s = raw.trim();
   if (!s || s === 'none' || s === 'null') return 'NO';
@@ -110,11 +110,13 @@ export function normalizeKeycode(raw: string, targetOs: 'mac' | 'win' = 'mac'): 
   return parts.join('+');
 }
 
+import type { DeviceProfile } from '../types/macropad';
+
 /**
  * Extracts and robustly parses a JSON profile from raw AI text.
  * Tolerates surrounding markdown, conversational remarks, and missing fields.
  */
-export function parseAiProfile(rawText: string, currentOsMode: 'mac' | 'win' | string = 'mac') {
+export function parseAiProfile(rawText: string, currentOsMode: 'mac' | 'win' | string = 'mac'): DeviceProfile {
   if (!rawText || typeof rawText !== 'string') {
     throw new Error('Please paste the AI response text.');
   }
@@ -135,16 +137,17 @@ export function parseAiProfile(rawText: string, currentOsMode: 'mac' | 'win' | s
 
   const jsonSnippet = cleanText.substring(firstBrace, lastBrace + 1);
 
-  let parsed: any;
+  let parsed: Record<string, unknown>;
   try {
-    parsed = JSON.parse(jsonSnippet);
-  } catch (err: any) {
+    parsed = JSON.parse(jsonSnippet) as Record<string, unknown>;
+  } catch (err: unknown) {
     // Try minor JSON cleanup (trailing commas)
     try {
       const fixed = jsonSnippet.replace(/,\s*([}\]])/g, '$1');
-      parsed = JSON.parse(fixed);
+      parsed = JSON.parse(fixed) as Record<string, unknown>;
     } catch {
-      throw new Error(`Invalid JSON syntax: ${err.message}. Please check the pasted text.`);
+      const msg = err instanceof Error ? err.message : String(err);
+      throw new Error(`Invalid JSON syntax: ${msg}. Please check the pasted text.`);
     }
   }
 
@@ -162,13 +165,13 @@ export function parseAiProfile(rawText: string, currentOsMode: 'mac' | 'win' | s
   const encoderLabel = String(parsed.encoder_label || parsed.encoderLabel || 'Rotary Knob').trim().slice(0, 16);
 
   // 4. Resolve 9 keys for Mac and Win
-  const rawKmMac = Array.isArray(parsed.keymap_mac)
+  const rawKmMac: unknown[] = Array.isArray(parsed.keymap_mac)
     ? parsed.keymap_mac
     : Array.isArray(parsed.keymap)
     ? parsed.keymap
     : [];
 
-  const rawKmWin = Array.isArray(parsed.keymap_win)
+  const rawKmWin: unknown[] = Array.isArray(parsed.keymap_win)
     ? parsed.keymap_win
     : Array.isArray(parsed.keymap)
     ? parsed.keymap
@@ -178,7 +181,7 @@ export function parseAiProfile(rawText: string, currentOsMode: 'mac' | 'win' | s
   const keymapWin = Array.from({ length: 9 }, (_, i) => normalizeKeycode(rawKmWin[i] || keymapMac[i] || 'NO', 'win'));
 
   // 5. Resolve 9 key labels
-  const rawLabels = Array.isArray(parsed.key_labels)
+  const rawLabels: unknown[] = Array.isArray(parsed.key_labels)
     ? parsed.key_labels
     : Array.isArray(parsed.labels)
     ? parsed.labels
@@ -198,13 +201,13 @@ export function parseAiProfile(rawText: string, currentOsMode: 'mac' | 'win' | s
   });
 
   // 6. Resolve Rotary Encoder [CCW, CW, Press]
-  const rawEncMac = Array.isArray(parsed.encoder_mac)
+  const rawEncMac: unknown[] = Array.isArray(parsed.encoder_mac)
     ? parsed.encoder_mac
     : Array.isArray(parsed.encoder)
     ? parsed.encoder
     : ['VOL-', 'VOL+', 'MUTE'];
 
-  const rawEncWin = Array.isArray(parsed.encoder_win)
+  const rawEncWin: unknown[] = Array.isArray(parsed.encoder_win)
     ? parsed.encoder_win
     : Array.isArray(parsed.encoder)
     ? parsed.encoder

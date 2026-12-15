@@ -5,12 +5,55 @@ import {
   Sliders, Type, CircleDot, Clock, Plus, Trash2,
   Square, Timer, ChevronRight, Zap, Layers
 } from 'lucide-react';
+import type { OsMode } from '../types/macropad';
+
+type MacroActionKind = 'TAP' | 'PRESS' | 'RELEASE';
+type KeyEditorTab = 'keys' | 'macro' | 'text';
+
+interface MacroDelayStep {
+  id: string;
+  type: 'delay';
+  ms: number | '';
+}
+
+interface MacroActionStep {
+  id: string;
+  type: 'action';
+  action: MacroActionKind;
+  key: string;
+  label: string;
+}
+
+type MacroStep = MacroDelayStep | MacroActionStep;
+type MacroPresetStepInput = Omit<MacroDelayStep, 'id'> | Omit<MacroActionStep, 'id'>;
+
+interface MacroPreset {
+  name: string;
+  label: string;
+  desc: string;
+  steps?: MacroPresetStepInput[];
+  macSteps?: MacroPresetStepInput[];
+  winSteps?: MacroPresetStepInput[];
+}
+
+interface PresetLibraryItem {
+  label: string;
+  code: string;
+}
+
+export interface KeyEditorProps {
+  selectedKeyIdx: number;
+  currentLabel: string;
+  currentCode: string;
+  onChangeKey: (label: string, code: string) => void;
+  osMode?: OsMode;
+}
 
 function generateId() {
   return 'step_' + Math.random().toString(36).substr(2, 9);
 }
 
-function parseMacroStringToSteps(code) {
+function parseMacroStringToSteps(code: string): MacroStep[] {
   if (!code || typeof code !== 'string') return [];
   const trimmed = code.trim();
   const upper = trimmed.toUpperCase();
@@ -19,7 +62,7 @@ function parseMacroStringToSteps(code) {
   if (!inner) return [];
 
   const tokens = inner.split(',').map((t) => t.trim()).filter(Boolean);
-  const steps = [];
+  const steps: MacroStep[] = [];
 
   for (const token of tokens) {
     const tUpper = token.toUpperCase();
@@ -69,12 +112,12 @@ function parseMacroStringToSteps(code) {
   return steps;
 }
 
-function stepsToMacroString(steps) {
+function stepsToMacroString(steps: MacroStep[]): string {
   if (!steps || steps.length === 0) return 'MACRO()';
-  const tokens = [];
+  const tokens: string[] = [];
   for (const s of steps) {
     if (s.type === 'delay') {
-      const val = s.ms === '' || s.ms === undefined || s.ms === null ? 50 : parseInt(s.ms, 10);
+      const val = s.ms === '' || s.ms === undefined || s.ms === null ? 50 : parseInt(String(s.ms), 10);
       const ms = isNaN(val) ? 50 : Math.max(0, Math.min(val, 10000));
       tokens.push(String(ms));
     } else if (s.type === 'action') {
@@ -88,7 +131,7 @@ function stepsToMacroString(steps) {
   return `MACRO(${tokens.join(',')})`;
 }
 
-const QUICK_MACRO_KEYS = [
+const QUICK_MACRO_KEYS: PresetLibraryItem[] = [
   { label: 'ESC', code: 'ESC' },
   { label: 'TAB', code: 'TAB' },
   { label: 'ENTER', code: 'ENT' },
@@ -102,7 +145,7 @@ const QUICK_MACRO_KEYS = [
   { label: 'F5', code: 'F5' },
 ];
 
-const MACRO_PRESETS = [
+const MACRO_PRESETS: MacroPreset[] = [
   {
     name: 'Hadoken (QCF 236P)',
     label: 'Hadoken',
@@ -322,7 +365,7 @@ const PRESETS_LIBRARY_MAC = [
   },
 ];
 
-function detectKeyActionType(code) {
+function detectKeyActionType(code: string): KeyEditorTab {
   if (!code || typeof code !== 'string') return 'keys';
   const upper = code.trim().toUpperCase();
 
@@ -343,7 +386,7 @@ export function KeyEditor({
   currentCode,
   onChangeKey,
   osMode = 'win',
-}) {
+}: KeyEditorProps) {
   const cols = 3;
   const row = Math.floor(selectedKeyIdx / cols);
   const col = selectedKeyIdx % cols;
@@ -352,12 +395,12 @@ export function KeyEditor({
 
   // Active Inspector Tab: 'keys' | 'macro' | 'text'
   const detectedInitialType = detectKeyActionType(currentCode);
-  const [activeTab, setActiveTab] = useState(detectedInitialType);
+  const [activeTab, setActiveTab] = useState<KeyEditorTab>(detectedInitialType);
 
   // Keystroke Recording State
   const [isRecording, setIsRecording] = useState(false);
-  const [lastRecorded, setLastRecorded] = useState(null);
-  const recordBtnRef = useRef(null);
+  const [lastRecorded, setLastRecorded] = useState<string | null>(null);
+  const recordBtnRef = useRef<HTMLButtonElement | null>(null);
 
   // Decompose current code into modifiers and base key (only for standard key types)
   const isStandardKeyType = detectKeyActionType(currentCode) === 'keys';
@@ -393,7 +436,7 @@ export function KeyEditor({
   useEffect(() => {
     if (!isRecording) return;
 
-    const handleKeyDown = (e) => {
+    const handleKeyDown = (e: KeyboardEvent) => {
       e.preventDefault();
       e.stopPropagation();
 
@@ -409,7 +452,7 @@ export function KeyEditor({
       }
     };
 
-    const handleKeyUp = (e) => {
+    const handleKeyUp = (e: KeyboardEvent) => {
       if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) {
         const result = parseKeyboardEventToKMK(e, osMode);
         if (result && result.code) {
@@ -435,12 +478,12 @@ export function KeyEditor({
 
   // Macro Studio State
   const [isRecordingMacro, setIsRecordingMacro] = useState(false);
-  const [macroTimingMode, setMacroTimingMode] = useState('recorded'); // 'recorded' | '50' | '100'
-  const [macroSteps, setMacroSteps] = useState(() => {
+  const [macroTimingMode, setMacroTimingMode] = useState<'recorded' | '50' | '100'>('recorded');
+  const [macroSteps, setMacroSteps] = useState<MacroStep[]>(() => {
     return detectedInitialType === 'macro' ? parseMacroStringToSteps(currentCode) : [];
   });
-  const lastMacroTimeRef = useRef(null);
-  const modifierPressedRef = useRef(null);
+  const lastMacroTimeRef = useRef<number | null>(null);
+  const modifierPressedRef = useRef<string | null>(null);
 
   // Auto-switch tab and sync state whenever selected key changes
   const prevKeyIdxRef = useRef(selectedKeyIdx);
@@ -482,7 +525,7 @@ export function KeyEditor({
   useEffect(() => {
     if (!isRecordingMacro) return;
 
-    const handleMacroKeyDown = (e) => {
+    const handleMacroKeyDown = (e: KeyboardEvent) => {
       e.preventDefault();
       e.stopPropagation();
 
@@ -513,7 +556,7 @@ export function KeyEditor({
       }
       lastMacroTimeRef.current = now;
 
-      const newStepKey = {
+      const newStepKey: MacroActionStep = {
         id: generateId(),
         type: 'action',
         action: 'TAP',
@@ -538,7 +581,7 @@ export function KeyEditor({
       });
     };
 
-    const handleMacroKeyUp = (e) => {
+    const handleMacroKeyUp = (e: KeyboardEvent) => {
       if (['Control', 'Shift', 'Alt', 'Meta'].includes(e.key)) {
         if (modifierPressedRef.current === e.key) {
           modifierPressedRef.current = null;
@@ -561,7 +604,7 @@ export function KeyEditor({
           }
           lastMacroTimeRef.current = now;
 
-          const newStepKey = {
+          const newStepKey: MacroActionStep = {
             id: generateId(),
             type: 'action',
             action: 'TAP',
@@ -612,10 +655,10 @@ export function KeyEditor({
     modifierPressedRef.current = null;
   };
 
-  const handleUpdateStepDelay = (id, newMs) => {
+  const handleUpdateStepDelay = (id: string, newMs: string) => {
     if (newMs === '') {
       setMacroSteps((prev) => {
-        const next = prev.map((s) => (s.id === id ? { ...s, ms: '' } : s));
+        const next = prev.map((s) => (s.id === id && s.type === 'delay' ? { ...s, ms: '' as const } : s));
         onChangeKey(currentLabel, stepsToMacroString(next));
         return next;
       });
@@ -625,17 +668,17 @@ export function KeyEditor({
     if (isNaN(val)) return;
     const clamped = Math.max(0, Math.min(val, 10000));
     setMacroSteps((prev) => {
-      const next = prev.map((s) => (s.id === id ? { ...s, ms: clamped } : s));
+      const next = prev.map((s) => (s.id === id && s.type === 'delay' ? { ...s, ms: clamped } : s));
       onChangeKey(currentLabel, stepsToMacroString(next));
       return next;
     });
   };
 
-  const handleBlurStepDelay = (id) => {
+  const handleBlurStepDelay = (id: string) => {
     setMacroSteps((prev) => {
       const next = prev.map((s) => {
-        if (s.id !== id) return s;
-        const val = parseInt(s.ms, 10);
+        if (s.id !== id || s.type !== 'delay') return s;
+        const val = parseInt(String(s.ms), 10);
         const finalMs = isNaN(val) || s.ms === '' ? 50 : Math.max(0, Math.min(val, 10000));
         return { ...s, ms: finalMs };
       });
@@ -644,20 +687,20 @@ export function KeyEditor({
     });
   };
 
-  const handleUpdateStepAction = (id, newAction) => {
+  const handleUpdateStepAction = (id: string, newAction: MacroActionKind) => {
     setMacroSteps((prev) => {
-      const next = prev.map((s) => (s.id === id ? { ...s, action: newAction } : s));
+      const next = prev.map((s) => (s.id === id && s.type === 'action' ? { ...s, action: newAction } : s));
       onChangeKey(currentLabel, stepsToMacroString(next));
       return next;
     });
   };
 
-  const handleDeleteStep = (id) => {
+  const handleDeleteStep = (id: string) => {
     setMacroSteps((prev) => {
       const idx = prev.findIndex((s) => s.id === id);
       if (idx === -1) return prev;
       const target = prev[idx];
-      let next = [...prev];
+      const next = [...prev];
       if (target.type === 'action') {
         if (idx > 0 && next[idx - 1].type === 'delay') {
           next.splice(idx - 1, 2);
@@ -674,7 +717,7 @@ export function KeyEditor({
     });
   };
 
-  const handleNormalizeDelays = (ms) => {
+  const handleNormalizeDelays = (ms: number) => {
     setMacroSteps((prev) => {
       const next = prev.map((s) => (s.type === 'delay' ? { ...s, ms } : s));
       onChangeKey(currentLabel, stepsToMacroString(next));
@@ -682,7 +725,7 @@ export function KeyEditor({
     });
   };
 
-  const handleQuickAddKey = (keyCode, keyLabel) => {
+  const handleQuickAddKey = (keyCode: string, keyLabel: string) => {
     setMacroSteps((prev) => {
       const next = [...prev];
       const defaultDelay = macroTimingMode === '50' ? 50 : 100;
@@ -705,7 +748,7 @@ export function KeyEditor({
 
   const handleAddDelayManual = (ms = 100) => {
     setMacroSteps((prev) => {
-      const next = [...prev, { id: generateId(), type: 'delay', ms }];
+      const next: MacroStep[] = [...prev, { id: generateId(), type: 'delay', ms }];
       onChangeKey(currentLabel, stepsToMacroString(next));
       return next;
     });
@@ -716,9 +759,9 @@ export function KeyEditor({
     onChangeKey(currentLabel, 'MACRO()');
   };
 
-  const handleApplyPreset = (preset) => {
-    const rawSteps = isMac && preset.macSteps ? preset.macSteps : (preset.steps || preset.winSteps);
-    const stepsWithIds = rawSteps.map((s) => ({
+  const handleApplyPreset = (preset: MacroPreset) => {
+    const rawSteps = isMac && preset.macSteps ? preset.macSteps : (preset.steps || preset.winSteps || []);
+    const stepsWithIds: MacroStep[] = rawSteps.map((s) => ({
       ...s,
       id: generateId(),
     }));
@@ -731,8 +774,8 @@ export function KeyEditor({
     !VALID_NAMED_KEYS.includes(baseKey) &&
     !VALID_NAMED_KEYS.some((k) => k.startsWith(baseKey));
 
-  const toggleMod = (modName) => {
-    const newMods = [];
+  const toggleMod = (modName: string) => {
+    const newMods: string[] = [];
     if (modName === 'CTRL' ? !hasCtrl : hasCtrl) newMods.push('CTRL');
     if (modName === 'SHIFT' ? !hasShift : hasShift) newMods.push('SHIFT');
     const wantAlt = modName === 'ALT' || modName === 'OPT' ? !hasAlt : hasAlt;
@@ -749,7 +792,7 @@ export function KeyEditor({
     onChangeKey(currentLabel, newCode);
   };
 
-  const handleBaseKeyChange = (val) => {
+  const handleBaseKeyChange = (val: string) => {
     let raw = val.trim().toUpperCase();
 
     // Restrict multi-letter entry: only allow if it's a valid named key or prefix
@@ -761,7 +804,7 @@ export function KeyEditor({
       }
     }
 
-    const activeMods = [];
+    const activeMods: string[] = [];
     if (hasCtrl) activeMods.push('CTRL');
     if (hasShift) activeMods.push('SHIFT');
     if (hasAlt) activeMods.push(isMac ? 'OPT' : 'ALT');
@@ -776,12 +819,12 @@ export function KeyEditor({
     onChangeKey(currentLabel, newCode);
   };
 
-  const handleTextMacroChange = (val) => {
+  const handleTextMacroChange = (val: string) => {
     const code = val ? `TEXT(${val})` : 'TEXT()';
     onChangeKey(currentLabel, code);
   };
 
-  const handlePresetSelect = (preset) => {
+  const handlePresetSelect = (preset: PresetLibraryItem) => {
     const code = isMac ? preset.code.replace(/\bALT\b/g, 'OPT') : preset.code;
     onChangeKey(preset.label, code);
   };
@@ -809,7 +852,7 @@ export function KeyEditor({
     const curType = detectKeyActionType(currentCode);
     if (curType !== 'macro') {
       if (currentCode && currentCode !== 'NO') {
-        const initial = [{
+        const initial: MacroStep[] = [{
           id: generateId(),
           type: 'action',
           action: 'TAP',
@@ -1353,7 +1396,7 @@ export function KeyEditor({
                           <select
                             className="macro-step-action-select"
                             value={step.action || 'TAP'}
-                            onChange={(e) => handleUpdateStepAction(step.id, e.target.value)}
+                            onChange={(e) => handleUpdateStepAction(step.id, e.target.value as MacroActionKind)}
                           >
                             <option value="TAP">TAP</option>
                             <option value="PRESS">PRESS</option>

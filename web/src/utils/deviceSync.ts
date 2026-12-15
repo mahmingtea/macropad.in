@@ -1,23 +1,34 @@
 import { LedSleepConfig, sanitizeProfilesForDevice } from './profileUtils';
+import type { ConfigDiff, DeviceConfig, OsMode, SerialSyncPayload } from '../types/macropad';
 
 export interface SaveChangesParams {
-  config: any;
-  configDiff: {
-    changedKeys: any[];
-    changedEncoders: any[];
-    changedColors: any[];
-    changedNames: any[];
-  };
-  osMode: 'mac' | 'win';
+  config: DeviceConfig;
+  configDiff: ConfigDiff;
+  osMode: OsMode;
   activeProfileIdx: number;
   brightness: number;
   ledSleep: LedSleepConfig;
-  saveKeyOnDevice: (...args: any[]) => Promise<string | null | undefined>;
-  saveEncoderOnDevice: (...args: any[]) => Promise<string | null | undefined>;
-  saveColorOnDevice: (...args: any[]) => Promise<string | null | undefined>;
-  saveNameOnDevice: (...args: any[]) => Promise<string | null | undefined>;
+  saveKeyOnDevice: (
+    pIdx: number,
+    kIdx: number,
+    macKey: string,
+    winKey: string,
+    label?: string
+  ) => Promise<string | null | undefined>;
+  saveEncoderOnDevice: (
+    pIdx: number,
+    ccwMac: string,
+    cwMac: string,
+    prMac: string,
+    ccwWin: string,
+    cwWin: string,
+    prWin: string,
+    label?: string
+  ) => Promise<string | null | undefined>;
+  saveColorOnDevice: (pIdx: number, hexColor: string) => Promise<string | null | undefined>;
+  saveNameOnDevice: (pIdx: number, name: string) => Promise<string | null | undefined>;
   commitNvmOnDevice: () => Promise<string | null | undefined>;
-  syncProfiles: (payload: any) => Promise<boolean>;
+  syncProfiles: (payload: SerialSyncPayload) => Promise<boolean>;
 }
 
 /**

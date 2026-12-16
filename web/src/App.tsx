@@ -799,10 +799,12 @@ export default function App() {
                   selectedKeyIdx={selectedKeyIdx}
                   onSelectKey={handleSelectKey}
                   onSelectKnob={handleSelectKnob}
+                  onSelectLights={() => setSelectedTarget('rgb')}
                   onTurnKnobCcw={handleSelectKnob}
                   onTurnKnobCw={handleSelectKnob}
                   onClickKnob={() => setSelectedTarget('knob')}
                   isKnobSelected={selectedTarget === 'knob'}
+                  isLightsSelected={selectedTarget === 'rgb'}
                   osMode={osMode}
                   osColors={config.os_colors || DEFAULT_OS_COLORS}
                   isConnected={isConnected}
@@ -813,8 +815,6 @@ export default function App() {
                   isKnobPressed={isKnobPressed}
                   onCycleProfile={handleCycleProfile}
                   onToggleOsMode={handleToggleOsMode}
-                  onChangeOsColor={handleChangeOsColor}
-                  onChangeProfileColor={(c) => handleUpdateProfileField('color', c)}
                 />
                 <DeviceShortcutsCard />
               </div>
@@ -822,7 +822,6 @@ export default function App() {
               {/* Right Column: Studio Inspector */}
               <StudioInspector
                 selectedTarget={selectedTarget}
-                onSelectTarget={setSelectedTarget}
                 activeProfileIdx={activeProfileIdx}
                 selectedKeyIdx={selectedKeyIdx}
                 currentProfile={currentProfile}

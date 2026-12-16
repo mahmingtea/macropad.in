@@ -1,5 +1,4 @@
-import { useState, useId } from 'react';
-import { X } from 'lucide-react';
+import { useState } from 'react';
 import { RotaryKnob } from './RotaryKnob';
 import { PRODUCT_CONFIG } from '../config/product';
 import type { DeviceProfile, KnobDirection, OsColors, OsMode } from '../types/macropad';
@@ -98,6 +97,8 @@ export interface PhysicalDevice3x3Props {
   onClickKnob?: () => void;
   onSelectKnob?: () => void;
   isKnobSelected?: boolean;
+  onSelectLights?: () => void;
+  isLightsSelected?: boolean;
   osMode?: OsMode;
   osColors?: OsColors;
   isConnected?: boolean;
@@ -108,8 +109,6 @@ export interface PhysicalDevice3x3Props {
   isKnobPressed?: boolean;
   onCycleProfile?: () => void;
   onToggleOsMode?: () => void;
-  onChangeOsColor?: (mode: OsMode, color: string) => void;
-  onChangeProfileColor?: (color: string) => void;
 }
 
 export function PhysicalDevice3x3({
@@ -125,6 +124,8 @@ export function PhysicalDevice3x3({
   onClickKnob,
   onSelectKnob,
   isKnobSelected,
+  onSelectLights,
+  isLightsSelected,
   osMode = 'win',
   osColors = { mac: '#FFFFFF', win: '#0078D4' },
   isConnected = false,
@@ -135,17 +136,12 @@ export function PhysicalDevice3x3({
   isKnobPressed = false,
   onCycleProfile,
   onToggleOsMode,
-  onChangeOsColor,
-  onChangeProfileColor,
 }: PhysicalDevice3x3Props) {
   const currentProfile = profile || {};
   const keymap = currentProfile.keymap || new Array(9).fill('NO');
   const labels = currentProfile.key_labels || new Array(9).fill('');
   const profileColor = currentProfile.color || '#FF3366';
   const osColor = osMode === 'mac' ? (osColors?.mac || '#FFFFFF') : (osColors?.win || '#0078D4');
-  const validOsSwatch = /^#[0-9A-Fa-f]{6}$/.test(osColor) ? osColor : (osMode === 'mac' ? '#FFFFFF' : '#0078D4');
-  const validProfileSwatch = /^#[0-9A-Fa-f]{6}$/.test(profileColor) ? profileColor : '#FF3366';
-  const quickColorsPopoverId = useId();
 
   // Simulated top button state
   const [isTopBtnHeld, setIsTopBtnHeld] = useState(false);
@@ -211,9 +207,10 @@ export function PhysicalDevice3x3({
           {/* Col 1, Row 2: Frosted Pill Indicator LED Window Directly Under Mode Key (led.stl) */}
           <button
             type="button"
-            popovertarget={quickColorsPopoverId}
-            className="ghost mini-lights-under-mode"
-            aria-label={`Change active ${osMode === 'mac' ? 'Mac' : 'Windows'} and ${currentProfile.name || 'Profile'} indicator colors`}
+            onClick={onSelectLights}
+            className={`ghost mini-lights-under-mode ${isLightsSelected ? 'selected' : ''}`}
+            aria-label={`Configure indicator light settings for ${osMode === 'mac' ? 'Mac' : 'Windows'} and ${currentProfile.name || 'Profile'}`}
+            title="Click to configure Indicator Light settings"
           >
             <span className="mini-led-pill-window" aria-hidden="true">
               <span
@@ -264,7 +261,7 @@ export function PhysicalDevice3x3({
                   const label = labels[idx] || `Key ${idx + 1}`;
                   const rawCode = keymap[idx] || 'NO';
                   const displayCode = formatKeyDisplay(rawCode, osMode);
-                  const isSelected = idx === selectedKeyIdx;
+                  const isSelected = !isKnobSelected && !isLightsSelected && idx === selectedKeyIdx;
                   const isPhysicallyPressed = pressedKeys ? pressedKeys.has(idx) : false;
 
                   return (
@@ -312,81 +309,6 @@ export function PhysicalDevice3x3({
             />
             <span>{currentProfile.name || `Profile ${activeProfileIdx + 1}`}</span>
           </span>
-        </div>
-      </div>
-
-      {/* Quick 2-Color Indicator Popover (Focused OS + Active Profile Color Picker) */}
-      <div
-        id={quickColorsPopoverId}
-        popover="auto"
-        className="mini-lights-popover"
-        aria-label="Quick indicator colors"
-      >
-        <div className="mini-popover-header">
-          <span className="mini-popover-title">Indicator Colors</span>
-          <button
-            type="button"
-            className="ghost mini-popover-close"
-            popovertarget={quickColorsPopoverId}
-            popovertargetaction="hide"
-            aria-label="Close color picker"
-          >
-            <X size={14} />
-          </button>
-        </div>
-
-        <div className="mini-popover-rows">
-          {/* Active OS Light Color */}
-          <div className="mini-popover-row">
-            <div className="mini-popover-label-group">
-              <span className="mini-popover-name">OS Light</span>
-              <span className="mini-popover-sub">{osMode === 'mac' ? ' macOS' : '⊞ Windows'}</span>
-            </div>
-            <div className="mini-popover-inputs">
-              <input
-                type="color"
-                aria-label={`${osMode === 'mac' ? 'macOS' : 'Windows'} indicator color`}
-                value={validOsSwatch}
-                onChange={(e) => onChangeOsColor && onChangeOsColor(osMode, e.target.value.toUpperCase())}
-                className="mini-popover-swatch"
-              />
-              <input
-                type="text"
-                aria-label={`${osMode === 'mac' ? 'macOS' : 'Windows'} hex color`}
-                maxLength={7}
-                value={osColor}
-                onChange={(e) => onChangeOsColor && onChangeOsColor(osMode, e.target.value)}
-                className="mini-popover-hex"
-              />
-            </div>
-          </div>
-
-          {/* Active Profile Light Color */}
-          <div className="mini-popover-row">
-            <div className="mini-popover-label-group">
-              <span className="mini-popover-name">Profile Light</span>
-              <span className="mini-popover-sub">
-                #{activeProfileIdx + 1} {currentProfile.name || `Profile ${activeProfileIdx + 1}`}
-              </span>
-            </div>
-            <div className="mini-popover-inputs">
-              <input
-                type="color"
-                aria-label="Active profile indicator color"
-                value={validProfileSwatch}
-                onChange={(e) => onChangeProfileColor && onChangeProfileColor(e.target.value.toUpperCase())}
-                className="mini-popover-swatch"
-              />
-              <input
-                type="text"
-                aria-label="Active profile hex color"
-                maxLength={7}
-                value={profileColor}
-                onChange={(e) => onChangeProfileColor && onChangeProfileColor(e.target.value)}
-                className="mini-popover-hex"
-              />
-            </div>
-          </div>
         </div>
       </div>
     </div>

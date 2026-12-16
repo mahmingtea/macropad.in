@@ -58,19 +58,19 @@ export const IndicatorLightsPanel: React.FC<IndicatorLightsPanelProps> = ({
   const activeProfileHex = profileColor || '#FF3366';
 
   return (
-    <div className="studio-card" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Lightbulb size={18} color="var(--accent)" />
-          <h3 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 700 }}>Indicator Lights Settings</h3>
+    <div className="studio-card inspector-card" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <div className="studio-card-header" style={{ marginBottom: 0 }}>
+        <div className="card-heading">
+          <Lightbulb size={16} color="var(--accent)" />
+          <span>Indicator Lights Inspector</span>
         </div>
         <button
           type="button"
-          className="primary"
+          className="ghost"
           onClick={onOpenPaletteModal}
-          style={{ fontSize: '0.78rem', padding: '5px 10px' }}
+          style={{ fontSize: '0.76rem', padding: '4px 10px' }}
         >
-          Palette Dialog
+          Full Palette Dialog
         </button>
       </div>
 

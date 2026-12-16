@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sliders, RotateCw, Lightbulb, Download, Upload as FileUpload } from 'lucide-react';
+import { Download, Upload as FileUpload } from 'lucide-react';
 import { KeyEditor } from './KeyEditor';
 import { EncoderControls } from './EncoderControls';
 import { IndicatorLightsPanel } from './IndicatorLightsPanel';
@@ -7,7 +7,6 @@ import type { DeviceProfile, LedSleepConfig, OsColors, OsMode, ProfileFieldKey }
 
 interface StudioInspectorProps {
   selectedTarget: 'key' | 'knob' | 'rgb';
-  onSelectTarget: (target: 'key' | 'knob' | 'rgb') => void;
   activeProfileIdx: number;
   selectedKeyIdx: number;
   currentProfile: DeviceProfile;
@@ -30,11 +29,10 @@ interface StudioInspectorProps {
 }
 
 /**
- * Right-hand inspector column in Device Studio (Key Editor, Rotary Knob, Indicator Lights, and JSON Backup).
+ * Right-hand inspector column in Device Studio (Key, Rotary Knob, or Indicator Lights based on clicked pad control, plus JSON Backup).
  */
 export const StudioInspector: React.FC<StudioInspectorProps> = ({
   selectedTarget,
-  onSelectTarget,
   activeProfileIdx,
   selectedKeyIdx,
   currentProfile,
@@ -57,33 +55,6 @@ export const StudioInspector: React.FC<StudioInspectorProps> = ({
 }) => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-      <div className="inspector-tab-row">
-        <button
-          type="button"
-          className={`inspector-tab-btn ${selectedTarget === 'key' ? 'active' : ''}`}
-          onClick={() => onSelectTarget('key')}
-        >
-          <Sliders size={14} />
-          <span>Key #{selectedKeyIdx + 1}</span>
-        </button>
-        <button
-          type="button"
-          className={`inspector-tab-btn ${selectedTarget === 'knob' ? 'active' : ''}`}
-          onClick={() => onSelectTarget('knob')}
-        >
-          <RotateCw size={14} />
-          <span>Rotary Knob</span>
-        </button>
-        <button
-          type="button"
-          className={`inspector-tab-btn ${selectedTarget === 'rgb' ? 'active' : ''}`}
-          onClick={() => onSelectTarget('rgb')}
-        >
-          <Lightbulb size={14} />
-          <span>Indicator Lights</span>
-        </button>
-      </div>
-
       {selectedTarget === 'key' ? (
         <KeyEditor
           key={`${activeProfileIdx}-${selectedKeyIdx}`}

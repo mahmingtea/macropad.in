@@ -275,7 +275,6 @@ const PRESETS_LIBRARY_WIN = [
       { label: 'Find', code: 'CTRL+F' },
       { label: 'Lock Screen', code: 'WIN+L' },
       { label: 'Screenshot (Win Snip)', code: 'WIN+SHIFT+S' },
-      { label: 'Print Screen (Win / Linux)', code: 'PSCR' },
       { label: 'File Explorer', code: 'WIN+E' },
       { label: 'Task View', code: 'WIN+TAB' },
       { label: 'Run Dialog', code: 'WIN+R' },

@@ -63,6 +63,43 @@ export function FirmwareUpdateModal({
     progress?.phase === 'uploading' ||
     progress?.phase === 'rebooting';
 
+  // Prompt before closing/reloading/leaving page while flashing
+  useEffect(() => {
+    if (!isBusy) return;
+
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [isBusy]);
+
+  // Reflect live firmware progress in the browser tab title while busy
+  const savedTitleRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (isBusy) {
+      if (savedTitleRef.current === null) {
+        savedTitleRef.current = document.title;
+      }
+      const pct = progress?.percent ?? 0;
+      document.title = `Updating Firmware (${pct}%) — Stay on page`;
+    } else if (savedTitleRef.current !== null) {
+      document.title = savedTitleRef.current;
+      savedTitleRef.current = null;
+    }
+  }, [isBusy, progress?.percent]);
+
+  useEffect(() => {
+    return () => {
+      if (savedTitleRef.current !== null) {
+        document.title = savedTitleRef.current;
+        savedTitleRef.current = null;
+      }
+    };
+  }, []);
+
   // Close dialog automatically on unexpected unplug, but keep it open during or right after an update
   useEffect(() => {
     if (prevConnectedRef.current && !isConnected && isOpen && !isBusy && !justUpdatedVersion) {
@@ -383,20 +420,31 @@ export function FirmwareUpdateModal({
           )}
 
           {isBusy && progress && (
-            <div className="fw-progress-card">
-              <div className="fw-progress-meta">
-                <span>
-                  {progress.phase === 'starting' && 'Preparing update...'}
-                  {progress.phase === 'uploading' &&
-                    (progress.fileName ? `Installing ${progress.fileName}...` : 'Installing firmware update...')}
-                  {progress.phase === 'rebooting' && (progress.fileName || 'Rebooting device & verifying...')}
-                </span>
-                <strong>{progress.percent ?? 0}%</strong>
+            <>
+              <div className="fw-status-box warning" role="alert" aria-live="assertive">
+                <AlertTriangle size={18} />
+                <div>
+                  <strong>Stay on this page — Firmware update in progress</strong>
+                  <p>
+                    Keep this tab open and active until the update completes. Leaving, refreshing, closing this tab, or unplugging your macropad will cause the update to fail.
+                  </p>
+                </div>
               </div>
-              <div className="fw-progress-track">
-                <div className="fw-progress-fill" style={{ width: `${progress.percent ?? 0}%` }} />
+              <div className="fw-progress-card">
+                <div className="fw-progress-meta">
+                  <span>
+                    {progress.phase === 'starting' && 'Preparing update...'}
+                    {progress.phase === 'uploading' &&
+                      (progress.fileName ? `Installing ${progress.fileName}...` : 'Installing firmware update...')}
+                    {progress.phase === 'rebooting' && (progress.fileName || 'Rebooting device & verifying...')}
+                  </span>
+                  <strong>{progress.percent ?? 0}%</strong>
+                </div>
+                <div className="fw-progress-track">
+                  <div className="fw-progress-fill" style={{ width: `${progress.percent ?? 0}%` }} />
+                </div>
               </div>
-            </div>
+            </>
           )}
 
           {/* Changelog Section */}

@@ -1,9 +1,9 @@
 import React from 'react';
-import { ExternalLink, Heart } from 'lucide-react';
+import { ExternalLink, Heart, Mail } from 'lucide-react';
 import { PRODUCT_CONFIG } from '../config/product';
 
 /**
- * Sticky global footer displaying project brand, GitHub link, and support link.
+ * Sticky global footer displaying project brand, GitHub link, contact email, and support link.
  */
 export const AppFooter: React.FC = () => {
   return (
@@ -21,6 +21,16 @@ export const AppFooter: React.FC = () => {
           >
             <span>GitHub</span>
             <ExternalLink size={12} />
+          </a>
+          <span className="app-footer-sep" aria-hidden="true">·</span>
+          <a
+            href={`mailto:${PRODUCT_CONFIG.contactEmail}`}
+            className="app-footer-link"
+            aria-label={`Contact via email at ${PRODUCT_CONFIG.contactEmail}`}
+            title={`Contact: ${PRODUCT_CONFIG.contactEmail}`}
+          >
+            <Mail size={13} />
+            <span>{PRODUCT_CONFIG.contactEmail}</span>
           </a>
           <span className="app-footer-sep" aria-hidden="true">·</span>
           <a

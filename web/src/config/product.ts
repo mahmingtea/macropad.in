@@ -10,4 +10,5 @@ export const PRODUCT_CONFIG = {
   defaultExportPrefix: 'macropad_in',
   repoUrl: 'https://github.com/mahmingtea/macropad.in',
   supportUrl: 'https://razorpay.me/@mahmingtea',
+  contactEmail: 'hello@mahmingtea.com',
 };
